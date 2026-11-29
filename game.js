@@ -21043,3 +21043,53 @@ function cmDedupe874(a, again) {
     return r;
   };
 }
+
+/* ===================== v875d: 같은 말머리 반복 줄이기 (시뮬: 9커리어 1만 댓글 중 '이 정도면…' 87번, '이 선수…' 57번)
+   · 최근 기사들에서 이미 쓴 말머리면 뜻은 그대로 두고 말머리만 바꿈 ('이 정도면' → '솔직히/이쯤 되면/아무리 봐도…', '이 선수' → 선수 이름) */
+{
+  const OPS875 = [
+    [/^이 정도면 /, () => pick(['솔직히 ', '이쯤 되면 ', '아무리 봐도 ', '진짜 ', '냉정하게 봐도 ', ''])],
+    [/^이 선수가 /, () => { const g = giv(ME.name); return `${jo(g, '이', '가')} `; }],
+    [/^이 선수 /, () => `${giv(ME.name)} `],
+    [/^이건 진짜 /, () => pick(['이건 ', '와 이건 ', '솔직히 이건 '])],
+    [/^이게 바로 /, () => pick(['이게 ', '이런 게 ', '보이냐 이게 '])],
+    [/^올해 OPS /, () => pick(['시즌 OPS ', 'OPS ', '지금 OPS '])],
+    [/^이 나이에 /, () => pick(['이 나이에 ', '저 나이에 ', '그 나이에 '])],
+    [/^이 맛에 /, () => pick(['이 맛에 ', '이러니까 ', '이래서 '])]
+  ];
+  const div875 = a => {
+    try {
+      if (!a || !Array.isArray(a.cm) || Array.isArray(a.faT) || a._op875) return; a._op875 = 1;
+      const H = S._op875 = S._op875 || []; const used = {};
+      H.forEach(h => (h || []).forEach(k => used[k] = (used[k] || 0) + 1));
+      const mine = [];
+      a.cm.forEach(c => {
+        if (!c || typeof c.t !== 'string') return;
+        for (let i = 0; i < OPS875.length; i++) { const [re, fn] = OPS875[i]; if (re.test(c.t)) { if (used[i] || mine.includes(i)) { const t2 = c.t.replace(re, fn()); if (t2.trim().length >= 6) c.t = josaFix(t2); } else mine.push(i); break; } }
+      });
+      H.push(mine); if (H.length > 12) H.shift();
+    } catch (e) {}
+  };
+  const _ar875d = article;
+  article = function (head, body, tone, x) { const r = _ar875d.apply(this, arguments); try { div875(S && S.arts && S.arts[0]); } catch (e) {} return r; };
+  const _adv875d = advance;
+  advance = function () { const r = _adv875d.apply(this, arguments); try { (S.arts || []).slice(0, 4).reverse().forEach(div875); } catch (e) {} return r; };
+}
+
+/* ===================== v875e: 팬 일상 댓글 (직장·단톡방·치킨·하이라이트 같은 '보는 사람 시점') — 경기력 기사에만, 다섯 개 중 하나꼴, 한 번 쓴 줄은 한동안 다시 X */
+{
+  const FANG = [['퇴근길에 하이라이트 세 번 돌려 봄', ['나도 ㅋㅋ', '지하철에서 소리 낼 뻔']], ['회사에서 몰래 문자 중계 보다가 소리 지를 뻔', ['팀장님한테 걸릴 뻔했다 ㅋㅋ', '나만 그런 거 아니었네']], ['이 선수 나오는 날은 치킨 시키는 날임', ['오늘 치킨 맛있겠다', '승리 치킨 ㅋㅋ']], ['직관 간 친구한테 계속 영상 받는 중 부럽다', ['다음엔 같이 가자', '배 아프다 ㅋㅋ']], ['해설위원 목소리 톤 올라가는 거 들었냐 ㅋㅋ', ['캐스터도 흥분함', '중계진도 팬이다 이제']], ['야구 안 보는 여친도 이 선수 이름은 안다', ['이게 스타지', '입덕 시키자']], ['단톡방에 짤만 스무 개 올라옴', ['편집 장인들 일 빠르네', '다 저장함']], ['알고리즘에 이 선수 영상만 뜬다', ['나도 ㅋㅋ', '유튜브가 아는 거지']], ['내일 출근하면 다들 이 얘기만 할 듯', ['월요병 사라짐', '오늘은 잠 못 잔다']], ['이 맛에 비 오는 날도 중계 켠다', ['야구는 이 맛이지', '인정']]];
+  const FANB = [['퇴근하고 중계 틀었다가 바로 껐다', ['현명한 선택', '나는 끝까지 봤다… 후회 중']], ['오늘 경기 보다가 치킨 식어 버림', ['치킨이 무슨 죄냐', '나는 맥주가 미지근해짐']], ['단톡방 조용한 거 보니 다들 화났네', ['아무도 말을 안 함 ㅋㅋ', '오늘은 침묵이 답']], ['오늘은 하이라이트 안 봐도 될 듯', ['하이라이트가 없음 ㅋㅋ', '보면 혈압 오름']], ['이럴 거면 야근이나 할 걸', ['야근이 더 재밌었을 듯', 'ㅋㅋㅋ 공감']], ['해설도 할 말 잃은 거 들렸다', ['침묵이 길더라', '중계진도 지친 듯']], ['내일은 꼭 잘하자 오늘은 봐준다', ['맨날 봐준다 ㅋㅋ', '착한 팬 인정']], ['응원 유니폼 빨래통에 넣었다 당분간 안 입음', ['징크스 생겼다', '다음 주에 다시 꺼내라 ㅋㅋ']]];
+  const _ar875e = article;
+  article = function (head, body, tone, x) {
+    const r = _ar875e.apply(this, arguments);
+    try {
+      const a = S && S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm) || S.stage !== 'pro' || Array.isArray(a.faT)) return r;
+      const T0 = String(tone || ''), good = /^(hype|feat|record|walkoff|psHero|psWin)$/.test(T0), bad = /^(bad|psLose|psGoat)$/.test(T0); if ((!good && !bad) || R() > .2) return r;
+      const U = S._fan875 = S._fan875 || []; const P = (good ? FANG : FANB).filter(z => !U.includes(z[0])); if (!P.length) { S._fan875 = []; return r; }
+      const z = pick(P); U.push(z[0]); if (U.length > 14) U.shift();
+      a.cm.splice(Math.min(a.cm.length, ri(2, 4)), 0, mkC(z[0], R() < .6 ? [{ nk: pick(NICKS), t: pick(z[1]), up: ri(10, 400) }] : [], { up: ri(200, 2400) }));
+    } catch (e) {}
+    return r;
+  };
+}
