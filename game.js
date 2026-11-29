@@ -151,7 +151,7 @@ function stageTxt(){
   if(S.stage==='mil')return S.mil.indy?'독립리그 소속':`${S.mil.type} 복무 중`;
   if(S.stage==='pro')return S.pro.dev?'육성선수':S.pro.debut>S.y?'신인 (입단 예정)':`프로 ${S.y-S.pro.debut+1}년차`;
   return'은퇴'}
-const turnName=()=>`${S.y} ${PHASE[S.phase]}`;
+const turnName=()=>S.phase===0&&S.m>=11?`${S.y-1}~${String(S.y).slice(2)} 스토브리그`:`${S.y} ${PHASE[S.phase]}`;/* v874: 11~12월(드래프트·FA·연봉 협상)인데 '스프링캠프'로 뜨던 것 */
 
 /* ===================== CREATION ===================== */
 function rollZ(){const z={};[...BAT,...PIT,'FB','we','men','dur','pot'].forEach(k=>z[k]=gauss());z.tal=gauss()*.7;z.gt=pick(['조숙형','평균형','평균형','만성형','꾸준형']);
@@ -20681,6 +20681,23 @@ const SCAN868R = ['이건 쉴드 못 친다', '쉴드 치는 사람들 다 똑�
   ];
   NEW871.forEach(e => EV.push(e));
 }
+/* v873: 고교·대학 시절엔 같은 랜덤 이벤트가 그 시절 안에 두 번 안 뜨게 (2년 제한만 있어서 고1·고3에 같은 게 또 뜨던 것) */
+{
+  const _reA873 = randEvent;
+  randEvent = function () {
+    const ama = S && (S.stage === 'hs' || S.stage === 'univ');
+    if (!ama) return _reA873.apply(this, arguments);
+    const A = S._amaEv = S._amaEv || {}, key = S.stage;
+    A[key] = A[key] || [];
+    for (let i = 0; i < 6; i++) {
+      const e = _reA873.apply(this, arguments); if (!e) return null;
+      if (!A[key].includes(e.title)) { A[key].push(e.title); return e; }
+    }
+    return null;
+  };
+}
+/* v874: 지명타자 드래프트 평가 — 수비가 없는 포지션이라 1루수(−0.9)보다 조금 더 낮게 (지명타자만 1순위가 몰리던 것) */
+try { if (typeof DRA836 === 'object' && DRA836.DH == null) DRA836.DH = -2.0; } catch (e) {}
 /* ===================== v872: 숫자 박힌 구체적인 댓글 (11/29 유저 "댓글은 구체적일수록 좋음")
    · 올 시즌 실제 기록(볼넷·삼진·도루·2루타·홈런 / 탈삼진·볼넷·피홈런·세이브)이 눈에 띌 때만, 그 숫자를 그대로 넣어서
    · 잘한 기사엔 좋은 쪽, 못한 기사엔 아쉬운 쪽 · 기사 셋 중 하나꼴 · 같은 종류는 한동안 다시 X */
