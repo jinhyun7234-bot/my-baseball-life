@@ -21048,7 +21048,7 @@ function cmDedupe874(a, again) {
    · 최근 기사들에서 이미 쓴 말머리면 뜻은 그대로 두고 말머리만 바꿈 ('이 정도면' → '솔직히/이쯤 되면/아무리 봐도…', '이 선수' → 선수 이름) */
 {
   const OPS875 = [
-    [/^이 정도면 /, () => pick(['솔직히 ', '이쯤 되면 ', '아무리 봐도 ', '진짜 ', '냉정하게 봐도 ', ''])],
+    [/^이 정도면 /, () => pick(['솔직히 이 정도면 ', '와 이 정도면 ', '이쯤이면 ', '진짜 이 정도면 ', '냉정하게 봐도 이 정도면 '])],
     [/^이 선수가 /, () => { const g = giv(ME.name); return `${jo(g, '이', '가')} `; }],
     [/^이 선수 /, () => `${giv(ME.name)} `],
     [/^이건 진짜 /, () => pick(['이건 ', '와 이건 ', '솔직히 이건 '])],
@@ -21090,6 +21090,16 @@ function cmDedupe874(a, again) {
       const z = pick(P); U.push(z[0]); if (U.length > 14) U.shift();
       a.cm.splice(Math.min(a.cm.length, ri(2, 4)), 0, mkC(z[0], R() < .6 ? [{ nk: pick(NICKS), t: pick(z[1]), up: ri(10, 400) }] : [], { up: ri(200, 2400) }));
     } catch (e) {}
+    return r;
+  };
+}
+
+/* v875f: 장기 메이저 계약(4년↑)에 '2년 안에 유턴 각' 같은 단기 조롱 X (시뮬: 7년 $265M 계약 기사에 달림) */
+{
+  const _ar875f = article;
+  article = function (head, body, tone, x) {
+    const r = _ar875f.apply(this, arguments);
+    try { const a = S && S.arts && S.arts[0], m = String(head || '').match(/(\d+)년/); if (a && Array.isArray(a.cm) && m && +m[1] >= 4) a.cm = a.cm.filter(c => !(c && /2년 안에 유턴/.test(String(c.t || '')))); } catch (e) {}
     return r;
   };
 }
