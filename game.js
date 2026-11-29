@@ -9354,8 +9354,8 @@ function ctVarKBO(c){const a=c.arg,y0=a.yrs,aav=a.tot/y0;return ctLens('KBO',y0,
 function ctVarMLB(c){const a=c.arg,y0=a.yrs,usd0=a.per/USDM;return ctLens('MLB',y0,usd0).map(y=>{const per=Math.round(a.per*ctFac('MLB',y0,y)/1000)*1000,usd=per/USDM,nm=a.noMinor||usd>=8;
   return{...c,t:`${c.t} · ${y}년 ${ctTag(y,y0)}`,s:`${y}년 총액 ${usd2(usd*y)} (연 ${usd2(usd)})`,d:`연봉 ${usd2(usd)} (약 ${money(per)}) · 옵션 연 ${usd2(usd*.14)} · 마이너 거부권 ${nm?'있음':'없음'}`,arg:{...a,yrs:y,per,noMinor:nm,opt:optOf(per*y,y)}}})}
 function ctDiversify(ch,kind){try{if(!Array.isArray(ch))return ch;const ok=c=>c&&c.arg&&!c.arg.cheap&&!c.arg.ret&&!c.arg.optY&&!c._ctv&&(kind==='fa'?c.act==='fa'&&c.arg.tot>0&&c.arg.team!=null:c.act==='abroad'&&c.arg.lg==='MLB'&&c.arg.per>0);
-  const nmK=o=>kind==='fa'?'T'+(o.arg&&o.arg.team):String(o.t).split(' · ')[0],had=new Set(ch.filter(o=>o._ctv).map(nmK));const base=ch.filter(c=>ok(c)&&!had.has(nmK(c))).sort((x,z)=>kind==='fa'?z.arg.tot/z.arg.yrs-x.arg.tot/x.arg.yrs:z.arg.per-x.arg.per).slice(0,kind==='fa'?2:2);const nOff=ch.filter(o=>o.act===(kind==='fa'?'fa':'abroad')||(o.act==='fa'&&o.arg&&!o.arg.cheap)).length,cap=Math.max(0,Math.min(kind==='fa'?3:4,(kind==='fa'?8:8)-nOff));let add=[];
-  base.forEach((c,i)=>{const v=(kind==='fa'?ctVarKBO(c):ctVarMLB(c)).slice(0,i===0?(kind==='fa'?2:3):1);v.forEach(x=>{x._ctv=1;if(!ch.concat(add).some(o=>o.act===x.act&&o.arg&&o.arg.yrs===x.arg.yrs&&(kind==='fa'?o.arg.team===x.arg.team:String(o.t).split(' · ')[0]===String(x.t).split(' · ')[0])))add.push(x)})});
+  const nmK=o=>kind==='fa'?'T'+(o.arg&&o.arg.team):String(o.t).split(' · ')[0],had=new Set(ch.filter(o=>o._ctv).map(nmK));const base=ch.filter(c=>ok(c)&&!had.has(nmK(c))).sort((x,z)=>kind==='fa'?z.arg.tot/z.arg.yrs-x.arg.tot/x.arg.yrs:z.arg.per-x.arg.per).slice(0,kind==='fa'?2:2);const nOff=ch.filter(o=>o.act===(kind==='fa'?'fa':'abroad')||(o.act==='fa'&&o.arg&&!o.arg.cheap)).length,cap=Math.max(0,Math.min(kind==='fa'?2:3,(kind==='fa'?7:7)-nOff));let add=[];
+  base.forEach((c,i)=>{const v=(kind==='fa'?ctVarKBO(c):ctVarMLB(c)).slice(0,i===0?(kind==='fa'?1:2):1);/* v874: 같은 구단 기간 다른 안 조금 줄임 */v.forEach(x=>{x._ctv=1;if(!ch.concat(add).some(o=>o.act===x.act&&o.arg&&o.arg.yrs===x.arg.yrs&&(kind==='fa'?o.arg.team===x.arg.team:String(o.t).split(' · ')[0]===String(x.t).split(' · ')[0])))add.push(x)})});
   add=add.slice(0,cap);add.forEach(x=>{const j=ch.findIndex(o=>kind==='fa'?o.arg&&o.arg.team===x.arg.team&&o.act==='fa':String(o.t).split(' · ')[0]===String(x.t).split(' · ')[0]);let k=j;while(k+1<ch.length&&ch[k+1]._ctv&&String(ch[k+1].t).split(' · ')[0]===String(x.t).split(' · ')[0])k++;ch.splice(k>=0?k+1:ch.length,0,x)})}catch(e){}return ch}
 {const _feD=faEvent;faEvent=function(o,w,f){const q=_feD(o,w,f);try{if(q&&q.ch)ctDiversify(q.ch,'fa')}catch(e){}return q}}
 {const _aoD=abroadOffers;abroadOffers=function(o){return ctDiversify(_aoD(o),'mlb')}}
@@ -20382,25 +20382,25 @@ const SCAN868R = ['이건 쉴드 못 친다', '쉴드 치는 사람들 다 똑�
   const TF870 = {
     KBO: {
       '이글스': {
-        good: [['대전 보살팬들 오늘은 발 뻗고 잔다', ['보살 생활 n년 차 오늘은 행복합니다', '나는 행복합니다 떼창 여기까지 들림 ㅋㅋ']], ['이글스에 이런 선수가 있다니 내가 꿈꾸는 거냐', ['꿈 아님 ㅋㅋ 볼 꼬집어 봐라', '드디어 우리도 자랑할 선수 생겼다']], ['대전 야구장 오늘 매진이었다던데 {n} 보러 간 듯', ['표 구하기 전쟁이었음 ㅋㅋ', '치킨 줄이 경기보다 길었다']], ['8회 육성 응원 오늘 유난히 크게 들리더라', ['앰프 없이 그 소리 나는 게 말이 되냐', '대전 사람들 목 다 쉬었겠다 ㅋㅋ']]],
+        good: [['대전 새 구장 높은 담장도 넘겨 버리네', ['담장 높아도 넘기면 그만 ㅋㅋ', '새 구장 첫 홈런 기념구 누가 가져갔냐']], ['대전 보살팬들 오늘은 발 뻗고 잔다', ['보살 생활 n년 차 오늘은 행복합니다', '나는 행복합니다 떼창 여기까지 들림 ㅋㅋ']], ['이글스에 이런 선수가 있다니 내가 꿈꾸는 거냐', ['꿈 아님 ㅋㅋ 볼 꼬집어 봐라', '드디어 우리도 자랑할 선수 생겼다']], ['대전 야구장 오늘 매진이었다던데 {n} 보러 간 듯', ['표 구하기 전쟁이었음 ㅋㅋ', '치킨 줄이 경기보다 길었다']], ['8회 육성 응원 오늘 유난히 크게 들리더라', ['앰프 없이 그 소리 나는 게 말이 되냐', '대전 사람들 목 다 쉬었겠다 ㅋㅋ']]],
         bad: [['보살팬이라 이 정도는 그냥 웃고 넘김', ['우린 해탈했다 ㅋㅋ', '이 정도로 화내면 이글스 팬 못 함']], ['이글스 팬은 화도 안 낸다 그냥 내일 또 봄', ['그게 보살이지 ㅋㅋ', '내일은 이긴다 아마도']]],
         sign: [['보살팬들 새 식구 왔다', ['8회 육성 응원 들으면 바로 반함', '대전 사람들 정 많다']], ['이글스 오는 거 진짜냐 대전에 꽃길 깔아라', ['보살팬들 오늘 잔치다', '나는 행복합니다 미리 불러 둔다']]],
         ring: [['보살팬들 이 날 보려고 버텼다', ['우리 할아버지도 이 날만 기다렸다 ㅠ', '오늘은 대전이 울어도 된다']]]
       },
       '자이언츠': {
-        good: [['사직 아재들 오늘 막걸리 한 잔씩 하겠다', ['이미 두 병째임 ㅋㅋ', '부산 갈매기 떼창 들린다']], ['{n} 나오면 사직이 노래방 됨', ['응원가 따라 부르다 목 나감', '사직은 응원이 반이다']], ['부산 사람들 오늘 국밥 한 그릇 더 먹는다', ['돼지국밥 + 야구 = 행복', '오늘은 밀면도 먹는다 ㅋㅋ']], ['상대 투수 견제할 때마다 마! 소리 들리던데 ㅋㅋ', ['사직 마! 는 국룰임', '견제 세 번 하면 사직 떠나감 ㅋㅋ']]],
-        bad: [['사직 아재들 오늘 신문지 찢겠다', ['이미 찢었음 ㅋㅋ', '그래도 내일 또 간다 그게 부산']], ['부산 팬들 기대치 높은 거 알지? 이러면 못 버틴다', ['사직은 냉정하다', '잘하면 신, 못하면 국밥집에서 욕먹음 ㅋㅋ']], ['봉다리 머리에 쓰고 응원했는데 이게 뭐냐', ['봉다리가 아깝다 ㅋㅋ', '내일은 봉다리 두 개 쓰고 간다']]],
+        good: [['부산은 잘하면 다른 팀보다 2배로 빨리고 못하면 2배로 까임 ㅋㅋ', ['응원 레버리지 두 배임 ㅋㅋㅋ', '사직은 롤러코스터다', '오늘은 빨리는 날']], ['사직 아재들 오늘 막걸리 한 잔씩 하겠다', ['이미 두 병째임 ㅋㅋ', '부산 갈매기 떼창 들린다']], ['{n} 나오면 사직이 노래방 됨', ['응원가 따라 부르다 목 나감', '사직은 응원이 반이다']], ['부산 사람들 오늘 국밥 한 그릇 더 먹는다', ['돼지국밥 + 야구 = 행복', '오늘은 밀면도 먹는다 ㅋㅋ']], ['상대 투수 견제할 때마다 마! 소리 들리던데 ㅋㅋ', ['사직 마! 는 국룰임', '견제 세 번 하면 사직 떠나감 ㅋㅋ']]],
+        bad: [['부산은 잘하면 2배로 빨리고 못하면 2배로 까인다 오늘은 까이는 날', ['응원 레버리지 두 배 ㅋㅋ', '내일 잘하면 또 2배로 빨아 줌', '사직은 감정 기복이 리그 1등']], ['사직 아재들 오늘 신문지 찢겠다', ['이미 찢었음 ㅋㅋ', '그래도 내일 또 간다 그게 부산']], ['부산 팬들 기대치 높은 거 알지? 이러면 못 버틴다', ['사직은 냉정하다', '잘하면 신, 못하면 국밥집에서 욕먹음 ㅋㅋ']], ['봉다리 머리에 쓰고 응원했는데 이게 뭐냐', ['봉다리가 아깝다 ㅋㅋ', '내일은 봉다리 두 개 쓰고 간다']]],
         sign: [['이제 부산 사나이다', ['사직 노래방에서 응원가 데뷔 각', '부산 팬들 정 많다 잘해라', '마! 소리 듣는 순간 실감 날 거다']], ['부산 오는 거냐 사직 응원 각오해라 ㅋㅋ', ['사직 응원 들으면 소름 돋을 거다', '광안리 뷰 맛집 알려 줌']]],
         ring: [['부산 바다가 오늘 술로 넘친다', ['광안대교 불꽃놀이 해야 됨', '사직 아재들 다 울었다 ㅠ']]]
       },
       '트윈스': {
-        good: [['잠실 1루 쪽 오늘 함성 미쳤다', ['줄무늬 유니폼 오늘 품절각', '잠실 라이벌전도 이 기세면 이긴다']], ['트윈스 팬 기다림은 끝났다 {n} 시대', ['우승 기다린 세월 생각하면 눈물 남', '이번엔 진짜다']]],
+        good: [['잠실에서 이 정도면 다른 구장 가면 기록 더 좋아짐', ['잠실은 리그에서 제일 넓다', '잠실 홈런은 진짜 홈런']], ['잠실 1루 쪽 오늘 함성 미쳤다', ['줄무늬 유니폼 오늘 품절각', '잠실 라이벌전도 이 기세면 이긴다']], ['트윈스 팬 기다림은 끝났다 {n} 시대', ['우승 기다린 세월 생각하면 눈물 남', '이번엔 진짜다']]],
         bad: [['잠실에서 이러면 바로 기사 1면이다', ['서울 팀은 욕도 두 배로 먹음', '잠실 관중 수만큼 욕먹는 중 ㅋㅋ']]],
         sign: [['줄무늬 유니폼 생각보다 잘 어울림', ['잠실 1루 쪽 데뷔 기대', '서울 팀은 관심도 두 배 욕도 두 배']], ['잠실 입성 축하한다 서울 팀은 관심도 두 배', ['욕도 두 배임 ㅋㅋ', '줄무늬 잘 어울리겠다']]],
         ring: [['잠실 오늘 밤새 불 안 꺼진다', ['기다린 보람 있다 ㅠㅠ', '유광 점퍼 장롱에서 꺼낼 때다']]]
       },
       '베어스': {
-        good: [['베어스는 화수분이라더니 진짜 계속 나오네', ['2군에 뭘 숨겨 놓은 거냐 ㅋㅋ', '미라클 베어스 아직 살아 있다']], ['잠실 3루 쪽 오늘 축제다', ['곰들 신났다 ㅋㅋ', '베어스는 가을 냄새 맡으면 무서움']]],
+        good: [['잠실 넓은 구장 쓰면서 이 성적이면 진짜 실력', ['잠실은 타자한테 손해 보는 구장', '원정 가면 더 잘 침 ㅋㅋ']], ['베어스는 화수분이라더니 진짜 계속 나오네', ['2군에 뭘 숨겨 놓은 거냐 ㅋㅋ', '미라클 베어스 아직 살아 있다']], ['잠실 3루 쪽 오늘 축제다', ['곰들 신났다 ㅋㅋ', '베어스는 가을 냄새 맡으면 무서움']]],
         bad: [['미라클은 가을에만 나오는 거냐', ['지금은 정규시즌이라 쉬는 중 ㅋㅋ', '가을 되면 또 나옴']]],
         sign: [['허슬두 정신 보여 줘라', ['베어스는 허슬 없으면 바로 욕먹음 ㅋㅋ', '미라클 DNA 주입 완료']], ['베어스 유니폼 입으면 가을야구 단골 되는 거 알지?', ['가을에 강한 팀 옴', '잠실 3루 쪽 함성 각오해라']]],
         ring: [['미라클은 끝나지 않았다', ['또 기적 썼네 ㅋㅋ', '가을 베어스는 진짜 다르다']]]
@@ -20412,13 +20412,13 @@ const SCAN868R = ['이건 쉴드 못 친다', '쉴드 치는 사람들 다 똑�
         ring: [['역시 한국시리즈 가면 안 지는 팀', ['V 하나 또 추가 ㅋㅋ', '불패 신화 계속된다']]]
       },
       '라이온스': {
-        good: [['대프리카 더위에도 방망이는 식지 않는다', ['대구는 여름에 공도 녹음 ㅋㅋ', '라팍은 원래 타자 친화 구장임']], ['왕조 시절 냄새 난다', ['푸른 피가 다시 끓는다', '라이온스 왕조 시즌2 가자']], ['푸른 피 계보 이을 선수 맞네', ['대구 팬들은 상위권이 기본값임 ㅋㅋ', '왕조 경험한 팬들 눈 높다']]],
+        good: [['라팍은 타자 친화 구장이라 그렇다는 사람들 원정 기록도 봐라', ['원정에서도 잘 침', '구장 탓 하는 건 핑계']], ['대프리카 더위에도 방망이는 식지 않는다', ['대구는 여름에 공도 녹음 ㅋㅋ', '라팍은 원래 타자 친화 구장임']], ['왕조 시절 냄새 난다', ['푸른 피가 다시 끓는다', '라이온스 왕조 시즌2 가자']], ['푸른 피 계보 이을 선수 맞네', ['대구 팬들은 상위권이 기본값임 ㅋㅋ', '왕조 경험한 팬들 눈 높다']]],
         bad: [['대구 더위 먹었나', ['라팍 여름은 사람이 버틸 데가 아님 ㅋㅋ', '에어컨 좀 틀어 줘라']]],
         sign: [['이제 푸른 피 수혈 완료', ['푸른 피 맞는지는 1년 보고 판단함', '라이온스 유니폼 입으면 다 푸른 피임 ㅋㅋ', '왕조 DNA 이식 완료']], ['대구 오면 여름 각오해라 대프리카다', ['선크림 필수 ㅋㅋ', '라팍은 타자 천국이라 좋을 거다']], ['푸른 피 계보에 이름 올리러 왔다', ['프차 선배들 보고 배워라', '대구 팬들 정 많다']]],
         ring: [['왕조가 돌아왔다', ['푸른 피 다시 끓는다 ㅠ', '이게 라이온스지']]]
       },
       '히어로즈': {
-        good: [['고척에서 잘하면 메이저 간다는 공식 알지?', ['히어로즈는 메이저 사관학교 ㅋㅋ', '벌써 스카우트 줄 섰다더라']], ['고척돔은 비도 안 오는데 {n}은 매일 쏟아진다', ['드립 무엇 ㅋㅋ', '근데 맞는 말임']]],
+        good: [['고척은 돔이라 여름에도 체력 관리하기 좋다 그래서 후반기에 안 지침', ['한여름에도 에어컨 야구 ㅋㅋ', '우천 취소 없어서 로테이션도 안 꼬임', '돔 구장 효과 확실히 있다']], ['고척에서 잘하면 메이저 간다는 공식 알지?', ['히어로즈는 메이저 사관학교 ㅋㅋ', '벌써 스카우트 줄 섰다더라']], ['고척돔은 비도 안 오는데 {n}은 매일 쏟아진다', ['드립 무엇 ㅋㅋ', '근데 맞는 말임']]],
         bad: [['고척 지붕 아래서 이러면 핑계도 못 댄다', ['날씨 탓도 못 함 ㅋㅋ', '돔이라 바람 탓도 안 됨']]],
         sign: [['영웅 군단 합류 고척 데뷔 기대', ['고척은 비 안 와서 좋다', '잘하면 메이저 보내 주는 팀 ㅋㅋ']], ['히어로즈 오면 몇 년 뒤 메이저 가는 루트 탄다 ㅋㅋ', ['고척 → 메이저 직행 코스', '잘하면 바로 보내 주는 팀임']]],
         ring: [['고척돔 지붕 뚫렸다', ['이 팀이 우승을 하네 ㅠ', '히어로즈 팬들 이 날만 기다렸다']]]
@@ -20585,6 +20585,8 @@ const SCAN868R = ['이건 쉴드 못 친다', '쉴드 치는 사람들 다 똑�
       if (k === 'sign' && /잔류|재계약|연장/.test(String(head || ''))) return r;
       const mt = myTeam870(); if (!mt) return r;
       let pool = ((TF870[mt[0]] || {})[mt[1]] || {})[k]; if (!pool || !pool.length) return r;
+      /* 투수한텐 타격 얘기(홈런·담장 넘기기·방망이) X, 타자한텐 투구 얘기 X */
+      try { const P0 = isP() && !(ME && ME.tw); pool = pool.filter(([t]) => P0 ? !/넘기|넘겨|홈런|타자한테|잘 침|방망이|타선|타자 친화|원정 기록|쳐도/.test(t) : !/삼진|마운드|투구|로테이션|이닝/.test(t)); if (!pool.length) return r; } catch (e) {}
       /* KBO 우승: 최근에도 우승했으면 '오래 기다렸다'류 대신 짧은 왕조 줄 · 이미 그 팀/도시 얘기 댓글 있으면 X */
       if (k === 'ring' && mt[0] === 'KBO') {
         if (typeof S.drought === 'number' && S.drought < 8) pool = [['또 우승 이 팀 요즘 무섭다', ['왕조 시작이다', '반지 모으는 재미 들렸다 ㅋㅋ']], [`${mt[1]} 반지 또 하나 추가`, ['우승이 익숙해지는 게 무섭다', '다른 팀 팬들 배 아프겠다']]];
@@ -20700,6 +20702,35 @@ const SCAN868R = ['이건 쉴드 못 친다', '쉴드 치는 사람들 다 똑�
 }
 /* v874: 지명타자 드래프트 평가 — 수비가 없는 포지션이라 1루수(−0.9)보다 조금 더 낮게 (지명타자만 1순위가 몰리던 것) */
 try { if (typeof DRA836 === 'object' && DRA836.DH == null) DRA836.DH = -2.0; } catch (e) {}
+/* v874: FA·해외 제안 수 살짝 줄이기 (11/29 유저 "잘할수록 많이 오되 너무 많이는 X, 전체적으로 조금씩") — 실력 곡선으로 상한 · 원소속 잔류 제안은 항상 유지 */
+{
+  const sg874 = x => 1 / (1 + Math.exp(-x));
+  const _feN874 = faEvent;
+  faEvent = function (o, w, f) {
+    const q = _feN874.apply(this, arguments);
+    try {
+      if (!q || !Array.isArray(q.ch)) return q;
+      const maxT = 1 + Math.round(3.4 * sg874((o - 52) / 3.5)), cur = S.pro && S.pro.team;
+      const teams = []; q.ch.forEach(c => { if (c && c.act === 'fa' && c.arg && !c.arg.cheap && !teams.includes(c.arg.team)) teams.push(c.arg.team); });
+      { const cnt = {}; q.ch = q.ch.filter(c => { if (!(c && c.act === 'fa' && c.arg && !c.arg.cheap)) return true; cnt[c.arg.team] = (cnt[c.arg.team] || 0) + 1; return cnt[c.arg.team] <= 2; }); }
+      if (teams.length > maxT) { const keep = teams.filter(t => t === cur).concat(teams.filter(t => t !== cur)).slice(0, maxT); q.ch = q.ch.filter(c => !(c && c.act === 'fa' && c.arg && !c.arg.cheap && !keep.includes(c.arg.team))); }
+    } catch (e) {}
+    return q;
+  };
+  const _aoN874 = abroadOffers;
+  abroadOffers = function (o) {
+    const out = _aoN874.apply(this, arguments);
+    try {
+      if (!Array.isArray(out)) return out;
+      const maxT = 1 + Math.round(2.2 * sg874((o - 68) / 4)), nm = c => String(c.t).split(' · ')[0], names = [];
+      out.forEach(c => { if (c && c.act === 'abroad' && c.arg && c.arg.lg === 'MLB' && !names.includes(nm(c))) names.push(nm(c)); });
+      let res = out; if (names.length > maxT) { const keep = names.slice(0, maxT); res = out.filter(c => !(c && c.act === 'abroad' && c.arg && c.arg.lg === 'MLB' && !keep.includes(nm(c)))); }
+      /* 같은 구단은 기간 다른 안 최대 2개까지 (기본안 + 하나) */
+      const cnt = {}; return res.filter(c => { if (!(c && c.act === 'abroad' && c.arg && c.arg.lg === 'MLB')) return true; const k = nm(c).replace(/\s*🔥/, ''); cnt[k] = (cnt[k] || 0) + 1; return cnt[k] <= 2; });
+    } catch (e) {}
+    return out;
+  };
+}
 /* ===================== v872: 숫자 박힌 구체적인 댓글 (11/29 유저 "댓글은 구체적일수록 좋음")
    · 올 시즌 실제 기록(볼넷·삼진·도루·2루타·홈런 / 탈삼진·볼넷·피홈런·세이브)이 눈에 띌 때만, 그 숫자를 그대로 넣어서
    · 잘한 기사엔 좋은 쪽, 못한 기사엔 아쉬운 쪽 · 기사 셋 중 하나꼴 · 같은 종류는 한동안 다시 X */
