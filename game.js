@@ -20258,8 +20258,12 @@ const SCAN868R = ['이건 쉴드 못 친다', '쉴드 치는 사람들 다 똑�
     const F = [], g = gv869(), y = S.y, B = S._gsBuy || {}, P = (typeof isP === 'function') && isP();
     try {
       const v = S.inv858; if (v && typeof stkPV858 === 'function' && stkPV858(v) >= 2000) {
-        if (good && v.lastR >= .06) F.push(['stock', ['요즘 왜 이렇게 잘하지', ['소문으로는 주식이 많이 올랐대 ㅋㅋ', '마음이 편하니까 야구도 잘되는 거지', '계좌가 빨가니까 얼굴도 밝아 보임']], [`${g} 요즘 표정이 너무 밝은데`, ['주식 대박 났다는 썰 있음 ㅋㅋ', '수익률 인증 좀 해 줘라']]]);
-        if (!good && v.lastR <= -.06) F.push(['stock', [`요즘 ${g} 왜 이래`, ['주식 물렸다는 소문 있던데', '파란불 보면서 야구가 되겠냐 ㅋㅋ', '야구나 해라 제발']], ['경기 중에 주식 앱 보는 거 아니냐 ㅋㅋ', ['요즘 장이 안 좋긴 함', '농담인데 뼈 있네']]]);
+        /* 11/30 유저: 주식 댓글은 실제 손익 기준 — 많이 넣은 종목이 크게 빠져 전체가 손실이면 '주식 잘된다' X (최근 변동 + 매수가 대비 전체 손익 둘 다 봄) */
+        const cst = Object.values(v.cost || {}).reduce((a, c) => a + (+c || 0), 0), pv = stkPV858(v), tot = cst > 0 ? pv / cst - 1 : 0;
+        if (good && v.lastR >= .03 && tot < -.05) F.push(['stock', ['요즘 표정은 밝은데 주식은 아직 물려 있다던데', ['반등은 했는데 본전까진 멀었다는 썰', '그래도 야구는 잘하니까 됐다']]]);
+        if (!good && tot >= .15 && v.lastR > -.06) F.push(['stock', ['주식은 잘 된다던데 야구가 왜 이래', ['계좌만 빨갛고 성적은 파랗네', '야구에 신경 좀 써라 ㅋㅋ']]]);
+        if (good && v.lastR >= .06 && tot >= 0) F.push(['stock', ['요즘 왜 이렇게 잘하지', ['소문으로는 주식이 많이 올랐대 ㅋㅋ', '마음이 편하니까 야구도 잘되는 거지', '계좌가 빨가니까 얼굴도 밝아 보임']], [`${g} 요즘 표정이 너무 밝은데`, ['주식 대박 났다는 썰 있음 ㅋㅋ', '수익률 인증 좀 해 줘라']]]);
+        if (!good && (v.lastR <= -.06 || tot <= -.12) && tot < .05) F.push(['stock', [`요즘 ${g} 왜 이래`, ['주식 물렸다는 소문 있던데', '파란불 보면서 야구가 되겠냐 ㅋㅋ', '야구나 해라 제발']], ['경기 중에 주식 앱 보는 거 아니냐 ㅋㅋ', ['요즘 장이 안 좋긴 함', '농담인데 뼈 있네']]]);
       }
     } catch (e) {}
     try {
@@ -21011,6 +21015,30 @@ function cmDedupe874(a, again) {
         const M = S._meme875 = S._meme875 || {}; const k = R() < .5 ? 'bus' : 'cafe';
         if ((M[k] || 0) < 2 && (S.turn || 0) - (M[k + 't'] || -99) >= 25) { M[k] = (M[k] || 0) + 1; M[k + 't'] = S.turn || 0; a.cm.splice(Math.min(a.cm.length, ri(1, 3)), 0, mkC(k === 'bus' ? bus(g) : cafe(g), [{ nk: pick(NICKS), t: pick(['ㅋㅋㅋㅋ 이 밈 또 나왔네', '이 선수한텐 이 밈이 딱이다', '요즘 팬들 제정신 아님 ㅋㅋ (칭찬)']), up: ri(40, 700) }], { up: ri(1200, 5000) })); }
       }
+    } catch (e) {}
+    return r;
+  };
+}
+
+/* ===================== v875c: 계약 기사에 '숫자 근거' 댓글 (실제 계약 조건 · 최근 WAR · 계약 끝날 때 나이로)
+   · "WAR 1당 몇 억" 가성비 · 계약 종료 나이 · 장기 계약 · 단년 계약 — 실제 수치가 맞을 때만, 기사 셋 중 하나꼴 */
+{
+  const _ar875c = article;
+  article = function (head, body, tone, x) {
+    const r = _ar875c.apply(this, arguments);
+    try {
+      const a = S && S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm) || S.stage !== 'pro' || Array.isArray(a.faT)) return r;
+      const h = String(head || ''); const m = h.match(/(\d+)년 (?:최대 )?(\d[\d,.]*)억/); if (!m || !/계약|이적|잔류|복귀|FA/.test(h) || R() > .4) return r;
+      const yrs = +m[1], tot = parseFloat(m[2].replace(/,/g, '')), per = tot / Math.max(1, yrs), ag = age(), endA = ag + yrs;
+      let w = 0; try { w = lastWAR(); } catch (e) {}
+      const L = [];
+      if (w >= 1 && per >= 3) { const pw = per / w; if (pw <= 4) L.push([`작년 WAR ${w.toFixed(1)}에 연평균 ${per.toFixed(1)}억이면 WAR 1당 ${pw.toFixed(1)}억 가성비 괜찮다`, ['계산기 두드리는 사람 꼭 있음 ㅋㅋ', '이 정도면 남는 장사']]); else if (pw >= 9) L.push([`WAR 1당 ${pw.toFixed(0)}억이면 솔직히 비싸다`, ['FA 시장가가 원래 이럼', '우승하면 아무도 말 안 함']]); }
+      if (yrs >= 3 && endA >= 37) L.push([`계약 끝나면 ${endA}살인데 마지막 1~2년은 보험이라고 봐야지`, ['그때까지 건강만 해라', '에이징 커브 무섭다']]);
+      if (yrs >= 5 && ag <= 29) L.push([`${ag}살에 ${yrs}년이면 사실상 전성기를 통째로 산 거임`, ['구단 입장에선 최고의 투자', '이 기간 동안 우승 못 하면 프런트 책임']]);
+      if (yrs === 1 && tot >= 5) L.push(['1년 계약이면 다시 증명하고 내년에 제대로 받겠다는 거지', ['베팅하는 거네', '자신감 좋다']]);
+      if (!L.length) return r;
+      const z = pick(L); if (a.cm.some(c => c && c.t === z[0])) return r;
+      a.cm.splice(Math.min(a.cm.length, ri(1, 3)), 0, mkC(z[0], shuffle(z[1].slice()).slice(0, ri(1, 2)).map(t => ({ nk: pick(NICKS), t, up: ri(20, 600) })), { up: ri(500, 3000) }));
     } catch (e) {}
     return r;
   };
