@@ -9586,7 +9586,7 @@ function myBrk(){try{const pp=S.plan&&S.plan.pitch;if(pp&&pp!=='FB'&&PITCHES.inc
 function provenP(){try{const t=careerTot(['KBO','MLB']).p;const pw=S.rows.filter(x=>x.y===S.y-1&&['KBO','MLB'].includes(x.lv)).reduce((q,x)=>q+rowWAR(x),0);return pw>=3||t.GS>=60||(t.SV+t.HLD)>=80}catch(e){return false}}
 function spOKy(){try{const pv=provenP(),ng=pitchInfo().nGood;if(age()<33&&spOKNow())return true;if(age()>=33&&spStaOK()&&ng>=2)return true;return E('sta')>=(pv?36:42)&&ng>=1}catch(e){return false}}
 {const _msY=monthStep;monthStep=function(rep){_msY(rep);try{if(!isP()||S.stage!=='pro'||!S.pro||S.pro.dev||S.m!==2||ME.inj)return;if(S.proRoleQY===S.y||S.yrRoleQY===S.y||S.devQY===S.y||!S.proRoleQ||S.pro.debut>=S.y)return;/* v661: 투수 진로 면담을 한 해엔 보직 면담 생략 (1년에 한 번) */
-  /* v873: 작년에 면담했고 작년 성적이 괜찮았으면(WAR 1+) 올해는 건너뜀 — 고른 보직은 그대로 이어짐 (매년 뜨던 것 → 피로감) */if(S._yrAskY===S.y-1){let pw=0;try{pw=S.rows.filter(x=>x.y===S.y-1&&['KBO','MLB'].includes(x.lv)).reduce((q,x)=>q+rowWAR(x),0)}catch(e){}if(pw>=1)return}S._yrAskY=S.y;S.yrRoleQY=S.y;const cur=ME.pos==='SP'?'선발':S.rpPref==='CL'?'마무리':'불펜',pv=provenP();
+  /* v873: 작년에 면담했고 작년 성적이 괜찮았으면(WAR 1+) 올해는 건너뜀 — 고른 보직은 그대로 이어짐 (매년 뜨던 것 → 피로감) */if(S._yrAskY===S.y-1){let pw=0;try{pw=S.rows.filter(x=>x.y===S.y-1&&['KBO','MLB'].includes(x.lv)).reduce((q,x)=>q+rowWAR(x),0)}catch(e){}if(pw>=-.5)return}/* v874: 작년에 면담했으면 올해는 건너뜀 (아주 부진(WAR −0.5 미만)할 때만 연속) */S._yrAskY=S.y;S.yrRoleQY=S.y;const cur=ME.pos==='SP'?'선발':S.rpPref==='CL'?'마무리':'불펜',pv=provenP();
   S.queue.push({title:'⚾ 올 시즌 보직 면담',text:`스프링캠프. 감독이 따로 불렀다.\n"지난 시즌엔 ${jo(cur,'이었지','였지')}. 올해는 어디서 던지고 싶나?"${pv?'\n"그동안 해준 게 있으니까 네 의견을 최대한 들어주마."':''}\n\n여기서 고른 보직은 다음 시즌에도 그대로 이어진다.`,
     ch:[{t:'선발 로테이션',s:'이닝·승수·큰 계약 · 체력 부담 · 체력·구종이 모자라면 불펜에서 시작',act:'yrRole',arg:{k:'SP'}},{t:'필승조 (셋업)',s:'홀드·꾸준함 · 화려함은 덜함',act:'yrRole',arg:{k:'SU'}},{t:'마무리',s:'세이브·클러치 · 블론 한 번에 욕먹음',act:'yrRole',arg:{k:'CL'}},{t:'감독에게 맡긴다',s:'감독이 내 능력에 맞는 보직을 정함 · 감독 신뢰↑',act:'yrRole',arg:{k:'any'}}]})}catch(e){}}}
 ACT.yrRole=function(a){let k=a.k,tx='';const ok=spOKy(),pv=provenP();
@@ -20836,10 +20836,10 @@ function cmDedupe874(a, again) {
     if (!a || !Array.isArray(a.cm) || !S) return;
     const H = S._cmH874 = S._cmH874 || { n: 0, k: {} }; if (!again) H.n++;
     const keep = [], drop = [];
-    for (const c of a.cm) { if (!c || typeof c.t !== 'string') { keep.push(c); continue; } const k = cmKey874(c.t); const last = H.k[k]; if (!c.must && last != null && (again ? last < H.n : true) && H.n - last < 45 && !(again && last === H.n)) drop.push(c); else keep.push(c); }
+    for (const c of a.cm) { if (!c || typeof c.t !== 'string') { keep.push(c); continue; } const k = cmKey874(c.t); const last = H.k[k]; if (!c.must && last != null && (again ? last < H.n : true) && H.n - last < 70 && !(again && last === H.n)) drop.push(c); else keep.push(c); }
     while (keep.length < 3 && drop.length) keep.push(drop.shift());
     a.cm = keep; for (const c of a.cm) if (c && typeof c.t === 'string') H.k[cmKey874(c.t)] = H.n;
-    if (H.n % 50 === 0) for (const k in H.k) if (H.n - H.k[k] > 60) delete H.k[k];
+    if (H.n % 50 === 0) for (const k in H.k) if (H.n - H.k[k] > 90) delete H.k[k];
   } catch (e) {}
 }
 {
@@ -20895,6 +20895,8 @@ function cmDedupe874(a, again) {
       const T = String(tone || ''), moveArt = /^(move|franMove|kmove|faBig|trade|mlbBig|abroad)$/.test(T) || /이적|트레이드|유니폼 입는다|복귀|계약/.test(String(head || '')) && S._mv874 && S.turn - S._mv874.turn <= 1;
       const fresh = S._mv874 && (S.y - S._mv874.y <= 1) && /^(hype|feat|record|award|psHero|walkoff)$/.test(T);
       if (!moveArt && !fresh) return r;
+      /* 합류 효과 댓글은 실제로 잘하는 선수일 때만 (부진한 1년 계약 투수한테 '리그 최강 불펜 완성' X) */
+      try { const lw = lastWAR() / WARK(S.pro.league); if (moveArt && lw < 2 && (S.rel.fame || 0) < 50) return r; } catch (e) {}
       const CD = S._join874 = S._join874 || {}; if (CD.t != null && S.turn - CD.t < 6) return r;
       if (R() > (moveArt ? .5 : .2)) return r;
       const g = (() => { try { return giv(ME.name); } catch (e) { return ME.name; } })(), L = JOIN874[role874()];
@@ -20929,4 +20931,17 @@ function cmDedupe874(a, again) {
 {
   const _ar874z = article;
   article = function () { const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _ar874z.apply(this, arguments); try { const a = S.arts && S.arts[0]; if (a && a.id !== id0) cmDedupe874(a, true); } catch (e) {} return r; };
+}
+
+/* v874: 피로 경고 팝업 연속으로 뜨는 것 줄이기 — 바로 전 턴에 떴으면 피로 80 미만일 땐 이번 턴은 생략 (이도류 포수 같은 선수한테 매 턴 뜨던 것) */
+{
+  const _advFW = advance;
+  advance = function () {
+    const r = _advFW.apply(this, arguments);
+    try {
+      const has = S.queue.some(q => q && q.title === '⚠️ 피로 경고');
+      if (has) { if (S._fatWarnT === S.turn - 1 && ME.fat < 80) S.queue = S.queue.filter(q => !(q && q.title === '⚠️ 피로 경고')); else S._fatWarnT = S.turn; }
+    } catch (e) {}
+    return r;
+  };
 }
