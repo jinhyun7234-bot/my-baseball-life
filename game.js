@@ -6649,7 +6649,7 @@ function pitLine(p){const rel=(p.GS||0)<(p.G||0)/2;return`${p.G}경기 ${p.W}승
   if(S.m>=7&&!(x&&(x.intl||x.ps))&&cmX('pitev'+S.y)){const p=ev.p,ln=pitLine(p),e=ev.e.toFixed(2),rel=ev.rel,L=[];
     if(t===5)L.push(`올해 ${ln}… 이건 그냥 리그 최정상급이다`,`ERA ${e} 실화냐 ${gn} 올해 ${rel?'불펜':'선발'} 원탑임`,`${gn} 올해 ${rel?'뒷문은':'마운드는'} 진짜 반칙 수준`);
     else if(t===4)L.push(`ERA ${e}면 ${rel?'불펜':'선발'} 기준 에이스급이지`,`올해 ${ln} 이 정도면 에이스 대우 해줘야 함`,`${gn} 올해 ${rel?'제일 믿을 수 있는 불펜':'확실한 에이스'}이다`);
-    else if(t===3)L.push(`올해 ERA ${e} 잘하고 있다`,`${gn} ${ln} 이 정도면 ${rel?'필승조 자격 충분':'선발 한 자리 확실'}`,...(+e>=3&&+e<4?[`ERA 3점대면 ${rel?'불펜':'선발'}으로 잘하는 거임`]:[]));
+    else if(t===3)L.push(`올해 ERA ${e} 잘하고 있다`,`${gn} ${ln} 이 정도면 ${rel?'필승조 자격 충분':'선발 한 자리 확실'}`,...(+e>=3&&+e<4?[`ERA 3점대면 ${rel?'불펜으로':'선발로'} 잘하는 거임`]:[]));
     else if(t===2)L.push(`ERA ${e}… 그냥 평범한 수준`,`${gn} 올해는 딱 쓸만한 정도? 확 믿음이 가진 않음`,...(+e>=4&&+e<5?[`4점대면 못하는 건 아닌데 잘한다고 하기도 애매함`]:[]),`${ln} 무난하긴 한데 더 올라와야 한다`);
     else if(t===1)L.push(`ERA ${e}면 솔직히 못하는 거지`,`${gn} 올해 ${rel?'불펜에서':'선발로'} 너무 흔들린다`,...(+e>=5&&+e<6?[`5점대 ERA는 ${rel?'필승조에 두기 어렵다':'로테이션 지키기 어렵다'}`]:[]),`올해 ${ln}… 반등이 필요하다`);
     else L.push(`ERA ${e}… 올해는 진짜 안 된다`,`${gn} 올해 ${rel?'올라오면':'선발 나오면'} 불안해서 못 보겠음`,(ev.e<10?`${Math.floor(ev.e)}점대 ERA면 2군 가서 다시 만들어 와야 함`:'ERA 두 자릿수면 2군 가서 다시 만들어 와야 함'),`${ln} 이건 변명 불가다`);
@@ -20711,11 +20711,11 @@ try { if (typeof DRA836 === 'object' && DRA836.DH == null) DRA836.DH = -2.0; } c
         const PA = b.PA || 0; if (PA < 120) return L;
         const AB = Math.max(1, b.AB || 0), av = (b.H || 0) / AB, avS = avg(b), K = b.K || 0, BB = b.BB || 0, HR = b.HR || 0, SB = b.SB || 0, D = b.D || 0;
         if (good) {
-          if (BB / PA >= .14) L.push(['bb', `올 시즌 볼넷 ${BB}개 실화냐 투수들이 피해 가네`, ['선구안이 이 정도면 무기다', '거르는 게 답이라 거르는 거임 ㅋㅋ', '볼 골라내는 거 보면 답답할 정도로 침착함']]);
+          if (BB / PA >= .14) L.push(['bb', pick([`올 시즌 볼넷 ${BB}개 실화냐 투수들이 피해 가네`, `볼넷 ${BB}개 공 보는 눈이 다르다`, `${PA}타석에 볼넷 ${BB}개 투수들이 승부를 못 하네`]), ['선구안이 이 정도면 무기다', '거르는 게 답이라 거르는 거임 ㅋㅋ', '볼 골라내는 거 보면 답답할 정도로 침착함']]);
           if (K / PA <= .1) L.push(['k', `${PA}타석에 삼진 ${K}개밖에 없음 공을 다 맞힌다`, ['컨택 장인 인정', '헛스윙 하는 걸 본 적이 없다', '투수들 결정구가 안 통함']]);
           if (K / PA >= .27 && HR >= 12) L.push(['k', `삼진 ${K}개인데 홈런 ${HR}개면 남는 장사다`, ['삼진은 홈런세임', '모 아니면 도 근데 자꾸 모가 나옴 ㅋㅋ']]);
-          if (SB >= 18) L.push(['sb', `도루 ${SB}개 발로도 먹고 산다`, ['1루 나가면 2루는 기본 옵션', '투수들 견제하다 지치겠다 ㅋㅋ', '포수들 송구 연습 더 해야 함']]);
-          if (D >= 22) L.push(['d', `2루타 ${D}개 갭 공략 미쳤다`, ['외야수들 펜스까지 뛰다 지침 ㅋㅋ', '이게 진짜 타격 기술이다']]);
+          if (SB >= 18) L.push(['sb', pick([`도루 ${SB}개 발로도 먹고 산다`, `벌써 도루 ${SB}개 투수들이 1루 주자 신경 쓰다 맞는다`, `도루 ${SB}개면 출루가 곧 2루타다`]), ['1루 나가면 2루는 기본 옵션', '투수들 견제하다 지치겠다 ㅋㅋ', '포수들 송구 연습 더 해야 함']]);
+          if (D >= 22) L.push(['d', pick([`2루타 ${D}개 갭 공략 미쳤다`, `2루타만 ${D}개 외야수들 펜스 앞에서 한숨`, `${D}개 2루타면 장타율 올라가는 이유가 있지`]), ['외야수들 펜스까지 뛰다 지침 ㅋㅋ', '이게 진짜 타격 기술이다']]);
           if (HR >= 18 && av < .27) L.push(['hr', `타율은 ${avS}인데 홈런 ${HR}개 이게 거포지`, ['타율 따지는 사람 아직도 있냐', '맞으면 넘어간다 그게 다임']]);
           if (av >= .34) L.push(['avg', `타율 ${avS} 이 정도면 타격왕 레이스 독주다`, ['안타 기계 ㄷㄷ', '공이 수박만 하게 보이나 봄']]);
         } else {
@@ -20728,7 +20728,7 @@ try { if (typeof DRA836 === 'object' && DRA836.DH == null) DRA836.DH = -2.0; } c
         const outs = p.outs || 0; if (outs < 90) return L;
         const ip = outs / 3, K = p.K || 0, BB = p.BB || 0, HR = p.HR || 0, SV = p.SV || 0, k9 = (K * 9 / ip).toFixed(1), bb9 = BB * 9 / ip, hr9 = HR * 9 / ip, ipS = Math.floor(ip);
         if (good) {
-          if (K * 9 / ip >= 10) L.push(['k', `9이닝당 삼진 ${k9}개 ㄷㄷ 타자들 공이 안 보이나 봄`, ['헛스윙 하는 거 보면 웃김 ㅋㅋ', '삼진 머신 등판', '포수 손바닥 남아나질 않겠다']]);
+          if (K * 9 / ip >= 10) L.push(['k', pick([`9이닝당 삼진 ${k9}개 ㄷㄷ 타자들 공이 안 보이나 봄`, `K/9 ${k9} 이게 실화냐`, `삼진 ${K}개 타자들 배트가 헛돈다`]), ['헛스윙 하는 거 보면 웃김 ㅋㅋ', '삼진 머신 등판', '포수 손바닥 남아나질 않겠다']]);
           if (bb9 <= 2 && ip >= 50) L.push(['bb', `${ipS}이닝 동안 볼넷 ${BB}개 제구 미쳤다`, ['포수 미트가 안 움직임', '스트라이크존 구석구석 다 씀', '볼넷 주는 법을 모르는 투수']]);
           if (hr9 <= .5 && ip >= 50) L.push(['hr', `${ipS}이닝 던지고 홈런 ${HR}개만 맞았네`, ['장타 억제 장인', '타자들 띄우질 못함']]);
           if (SV >= 15) L.push(['sv', `세이브 ${SV}개 뒷문 잠갔다`, ['9회 문 잠그고 열쇠 버림 ㅋㅋ', '등판하면 경기 끝', '마무리 걱정 없는 팀 부럽다']]);
@@ -20748,7 +20748,7 @@ try { if (typeof DRA836 === 'object' && DRA836.DH == null) DRA836.DH = -2.0; } c
       const a = S && S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm) || S.stage !== 'pro' || (ME && ME.tw)) return r;
       const T = String(tone || ''), good = /^(hype|feat|record|award)$/.test(T), bad = /^(bad)$/.test(T);
       if (!good && !bad) return r; if (R() > .33) return r;
-      const CD = S._s872 = S._s872 || {}, L = stat872(good).filter(([k]) => !(CD[k + good] != null && S.turn - CD[k + good] < 8));
+      const CD = S._s872 = S._s872 || {}, L = stat872(good).filter(([k]) => !(CD[k + good] != null && S.turn - CD[k + good] < 18));
       if (!L.length) return r;
       const ex = a.cm.map(c => String(c && c.t || '')).join(' ');
       const [k, t, re] = pick(L); if (ex.includes(t.slice(0, 8))) return r; CD[k + good] = S.turn;
@@ -20790,6 +20790,53 @@ try { if (typeof DRA836 === 'object' && DRA836.DH == null) DRA836.DH = -2.0; } c
       const [q, re] = pick(L); TS[q] = S.turn;
       const rr = shuffle(re.slice()).slice(0, R() < .6 ? 2 : 1);
       a.cm.splice(Math.min(a.cm.length, ri(0, 3)), 0, mkC(josaFix(q), rr.map(z => ({ nk: nk(), t: josaFix(z), up: ri(40, 1500) })), { up: ri(600, 4500), dn: ri(20, 300) }));
+    } catch (e) {}
+    return r;
+  };
+}
+/* v874: 같은 댓글 반복 줄이기 (11/29 유저 "같은 댓글 반복되면 피로, 가끔 비슷한 유형은 OK")
+   · 숫자·이름만 다른 같은 문장은 같은 말로 봄 · 최근 기사 45개 안에 나온 본문 댓글은 다시 안 씀 (꼭 필요한 줄은 예외)
+   · 너무 많이 빠지면 최소 3개는 남김 */
+function cmKey874(t) { try { const n = ME && ME.name ? ME.name : '@@', g = (() => { try { return giv(ME.name); } catch (e) { return '@@'; } })(); return String(t || '').split(n).join('N').split(g).join('N').replace(/\d+(\.\d+)?/g, '#').replace(/[\s~!?.,ㅋㅎㅠㄷ]+/g, '').slice(0, 40); } catch (e) { return String(t || ''); } }
+function cmDedupe874(a, again) {
+  try {
+    if (!a || !Array.isArray(a.cm) || !S) return;
+    const H = S._cmH874 = S._cmH874 || { n: 0, k: {} }; if (!again) H.n++;
+    const keep = [], drop = [];
+    for (const c of a.cm) { if (!c || typeof c.t !== 'string') { keep.push(c); continue; } const k = cmKey874(c.t); const last = H.k[k]; if (!c.must && last != null && (again ? last < H.n : true) && H.n - last < 45 && !(again && last === H.n)) drop.push(c); else keep.push(c); }
+    while (keep.length < 3 && drop.length) keep.push(drop.shift());
+    a.cm = keep; for (const c of a.cm) if (c && typeof c.t === 'string') H.k[cmKey874(c.t)] = H.n;
+    if (H.n % 50 === 0) for (const k in H.k) if (H.n - H.k[k] > 60) delete H.k[k];
+  } catch (e) {}
+}
+{
+  const _ar874d = article;
+  article = function () { const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _ar874d.apply(this, arguments); try { const a = S.arts && S.arts[0]; if (a && a.id !== id0) cmDedupe874(a); } catch (e) {} return r; };
+}
+/* v874: '사이버 렉카' 댓글 (11/29 유저 "가끔 XXX로 야구 렉카들만 신났네 류") — 논란·연애·이적·큰 계약·부상·부진 같은 '화제성' 기사에서만 가끔, 종류별 쿨타임 */
+{
+  const REK874 = {
+    scandal: [['이번 일로 야구 렉카들만 신났네', ['썸네일 벌써 빨간 글씨 ㅋㅋ', '렉카들 조회수 파티 열렸다', '확인 안 된 얘기 퍼 나르지 마라']], ['렉카 영상 제목 예상: [충격] 결국 터졌다', ['소름 돋게 정확할 듯 ㅋㅋ', '그런 영상 클릭하지 말자']]],
+    love: [['열애설 하나로 렉카들 오늘 영상 세 개씩 뽑겠다', ['[충격] 썸네일 각 ㅋㅋ', '연애는 사생활인데 렉카들이 문제', '여친 SNS까지 파는 거 선 넘었다']]],
+    move: [['이적 소식에 야구 렉카들만 신났네', ['"배신인가 기회인가" 제목 벌써 보인다 ㅋㅋ', '렉카 영상 보지 마라 다 소설임', '전 팀 팬 반응 모음 영상 각']], ['렉카들 "이적의 진실" 영상 벌써 올라옴', ['진실은 무슨 다 추측이지', '조회수 장사 오지네']]],
+    money: [['몸값 기사로 렉카들 또 한 건 했다', ['"먹튀 될까?" 제목 예약 ㅋㅋ', '숫자만 보고 떠드는 사람들 많다', '연봉 계산 영상 벌써 나옴']]],
+    injury: [['부상 소식에 렉카들 "시즌 아웃?" 썸네일 올라옴', ['물음표 붙이면 다 되는 줄 앎', '선수 아픈 걸로 장사하지 마라', '빨리 낫기나 해라 제발']]],
+    slump: [['부진하니까 렉카들 "에이징커브?" 영상 올리기 시작함', ['한 달 부진으로 끝났다고 하는 게 렉카', '조회수 뽑으려고 별소리 다 한다', '반등하면 또 "부활" 영상 올리겠지 ㅋㅋ']]]
+  };
+  const KIND874 = t => /^(scandal)$/.test(t) ? 'scandal' : /^(love|wedding)$/.test(t) ? 'love' : /^(move|franMove|kmove|trade|abroad)$/.test(t) ? 'move' : /^(faBig|mlbBig|salary)$/.test(t) ? 'money' : /^(injury)$/.test(t) ? 'injury' : null;
+  const _ar874r = article;
+  article = function (head, body, tone, x) {
+    const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _ar874r.apply(this, arguments);
+    try {
+      const a = S.arts && S.arts[0]; if (!a || a.id === id0 || !Array.isArray(a.cm) || S.stage !== 'pro') return r;
+      const T = String(tone || ''); let k = KIND874(T);
+      if (!k && T === 'bad' && age() >= 30 && (S.rel.fame || 0) >= 40) k = 'slump';
+      if (!k) return r;
+      if ((k === 'money' || k === 'move') && (S.rel.fame || 0) < 35) return r;
+      const CD = S._rek874 = S._rek874 || {}; if (CD[k] != null && S.turn - CD[k] < 10) return r;
+      if (R() > (k === 'slump' ? .1 : .22)) return r;
+      const [t, re] = pick(REK874[k]); CD[k] = S.turn;
+      a.cm.splice(Math.min(a.cm.length, ri(1, 4)), 0, mkC(josaFix(t), shuffle(re.slice()).slice(0, ri(1, 3)).map(q => ({ nk: pick(NICKS), t: josaFix(q), up: ri(30, 1200) })), { up: ri(300, 3600) }));
     } catch (e) {}
     return r;
   };
