@@ -12439,7 +12439,7 @@ careerPerf=function(lv){const b=blankB(),p=blankP();S.rows.filter(r=>r.lv===lv).
     const raw=rp?(.3*cE+.25*cW+.2*cR+.1*cI+.15*cS):(.35*cE+.25*cW+.25*cR+.15*cI);return 6*Math.tanh(raw/6)}const base=.85+pb.ops+({C:-.06,SS:-.05,CF:-.03,'2B':-.03,'3B':0,LF:.03,RF:.03,'1B':.05,DH:.06}[ME.pos]||0); /* v796: 포지션별 기준 */if(b.PA<40)return 0;let war=0;try{const x=bWARsplit(b,lv);war=x.o+x.d}catch(e){}const raw=.6*(opsN(b)-base)*20+.4*(war-1.6-pb.war)*2; /* v798: 타자는 OPS 60% + WAR 40% (WAR에 수비·포지션 포함) */return 6*Math.tanh(raw/6)};
 /* v786: 발 아주 빠른 타자(주력 표시 85 근처부터 곡선) — 배달 드립 댓글 (돌아가며 골고루) */
 function spdJoke786(){const gn=giv(ME.name);return[`1루 밟았다 싶으면 이미 2루에 배달 완료`,`오늘도 베이스 배달 3건 완료 ㅋㅋ`,`내야 땅볼 쳤는데 안타 됨 ㅋㅋ 딸배 속도 실화냐`,`야구 헬멧 말고 오토바이 헬멧 씌워야 됨 ㅋㅋ`,`${gn} 뛰는 거 보면 콜 잡으러 가는 줄`,`홈까지 퀵 배송 ㄷㄷ`,`도루 사인 필요 없음 그냥 알아서 배달 감`,`포수 송구보다 배달이 빠름 ㅋㅋㅋ`,`1루 주자 ${gn} = 득점권 주자`,`번트 대고 1루 세이프 ㅋㅋ 이게 딸배지`,`딸배 모드 켜졌다 ㅋㅋ`,`3루타가 이 선수한테는 그냥 2루타임`,`상대 투수 ${gn} 견제하다가 하루 다 감 ㅋㅋ`,`오늘도 무사고 배달 완료 ✓`,`저 속도면 배달 앱 이달의 라이더 1등`]}
-{const _cmS786=comments;comments=function(tone,x){let out=_cmS786.apply(this,arguments);try{if(!Array.isArray(out)||!S||S.stage!=='pro'||isP()||(x&&x.intl))return out;if(/^(injury|inj|retire|hof|love|wed|baby|kid|mil|scandal|draft)/i.test(String(tone||'')))return out;
+{const _cmS786=comments;comments=function(tone,x){let out=_cmS786.apply(this,arguments);try{if(!Array.isArray(out)||!S||S.stage!=='pro'||isP()||(x&&x.intl))return out;if(/^(injury|inj|retire|hof|love|wed|baby|kid|mil|scandal|draft)/i.test(String(tone||''))||!/^(hype|feat|record|award|walkoff|psHero|psWin|mix|win|good)/i.test(String(tone||'')))return out; /* 11/30: 배달(발) 드립은 경기력 기사에만 — 계약·FA·루머 기사엔 X */
   const spd=DV(E('spd')),p=.35*s01((spd-82)/10);if(p<=0||R()>=p)return out;const L=spdJoke786();
   if(!S._spBag786||!S._spBag786.length)S._spBag786=shuffle(L.map((_,i)=>i));const t=L[S._spBag786.shift()];if(out.some(c=>c&&c.t===t))return out;
   out.splice(Math.min(ri(1,3),out.length),0,mkC(t,R()<.6?[pick(['ㄹㅇ 발은 리그 원톱','배달비는 안 받나요 ㅋㅋ','이 맛에 이 선수 봄','상대 포수 오늘 퇴근 못 함','타격만 붙으면 MVP각'])]:[]))}catch(e){}return out}}
@@ -20944,4 +20944,33 @@ function cmDedupe874(a, again) {
     } catch (e) {}
     return r;
   };
+}
+/* ===================== v875: 계약·이적·FA 기사엔 '한 경기용' 댓글 X (11/30 유저 "계약기사에 경기력 댓글유형 애바")
+   · 툴·기록·우승 프리미엄 같은 평가형 댓글은 그대로 둠
+   · 특정 경기 장면(배달 드립, 번트 세이프, 실점 지운 수비, 오늘 경기 얘기 등)만 걸러냄
+   · 다 걸러져서 너무 비면 계약 기사용 댓글로 2~3개 채움 */
+{
+  const HEAD875 = /계약|이적|트레이드|복귀|재계약|연봉|FA|영입|잔류|포스팅|사인|유니폼 입는다|돌아간다|돌아왔다|입단|방출/;
+  const GAMEH875 = /경기|홈런|안타|승리|세이브|완봉|맹타|MVP|타율|ERA|이닝|끝내기|탈삼진|무실점|결승/;
+  const GAME875 = /배달|딸배|라이더|퇴근 못|세이프|번트|무사고|안타 하나를 지운|실점을 지운|홈런 치고 웃|중계진도 감탄|여친이랑 직관|직관 승률|오늘 경기|어제 경기|오늘도 [가-힣]{2,4}$|방금 (그|저)|이번 타석|그 타석|저 타석|그 공 |저 공 |끝내기|역전승|결승타|멀티히트|볼넷 골라|도루 성공|오늘 [0-9]|오늘 홈런|오늘 안타|이 경기|오늘 공|오늘 구위|오늘 직구|오늘 수비|헛스윙 하는 거 보면|상대 투수 멘탈|상대 타자 멘탈/;
+  const FILL875 = ['계약 조건 괜찮네', '이 금액이면 납득 가능', '먹튀만 되지 마라 진짜', '구단 일 잘했다', '연봉 값 해라 ㅋㅋ', '이제 성적으로 보여 주면 됨', '기간이 좀 긴 거 아닌가', '총액보다 옵션 조건이 궁금하다', '에이전트 일 잘했네', '계약 끝날 때까지 건강만 해라'];
+  const clean875 = a => {
+    try {
+      if (!a || !Array.isArray(a.cm) || Array.isArray(a.faT)) return;
+      const h = String(a.head || ''); if (!HEAD875.test(h) || GAMEH875.test(h)) return;
+      a.cm = a.cm.filter(c => c && !GAME875.test(String(c.t || '')));
+      a.cm.forEach(c => { if (Array.isArray(c.re)) c.re = c.re.filter(r => !GAME875.test(String((r && r.t) || r || ''))); });
+      if (a.cm.length < 2) { const have = a.cm.map(c => c.t), L = shuffle(FILL875.filter(t => !have.includes(t))).slice(0, ri(2, 3) - a.cm.length); L.forEach(t => a.cm.push(mkC(t, R() < .4 ? [{ nk: pick(NICKS), t: pick(['ㄹㅇ', '인정', '두고 보자', '그건 맞지']), up: ri(10, 300) }] : []))); }
+    } catch (e) {}
+  };
+  const _ar875 = article;
+  article = function (head, body, tone, x) {
+    const r = _ar875.apply(this, arguments);
+    try { clean875(S && S.arts && S.arts[0]); } catch (e) {}
+    return r;
+  };
+  /* 기사 만든 뒤에 댓글을 덧붙이는 로직도 있어서 매 턴 최근 기사 한 번 더 정리 */
+  const _adv875 = advance;
+  advance = function () { const r = _adv875.apply(this, arguments); try { (S.arts || []).slice(0, 6).forEach(clean875); } catch (e) {} return r; };
+  window.__clean875 = clean875;
 }
