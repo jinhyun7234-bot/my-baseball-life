@@ -2862,7 +2862,7 @@ function cmCats(tone,x){const pg=cmPGood(x),c=[],pos=['hype','psHero','feat','aw
   if(B&&pos&&(E('spd')>=66&&R()<.5||/도루/.test(hd)))c.push(18);
   if(B&&ME.body==='거구'&&pos&&(x&&x.gHR>=1||E('pow')>=65)&&R()<.5)c.push(5);
   if(pos&&S.rel.fame>=50&&R()<.12)c.push(6);
-  if(ps&&pos&&R()<.24)c.push(16);
+  if(ps&&pos&&tone!=='award'&&R()<.24)c.push(16);/* v869: 해설자 저주 댓글은 경기 기사에서만 (MVP 수상 기사 X) */
   if(S.rel.fame>=20&&R()<.36)c.push(12);
   {const T=String(tone||''); /* v841e: 세이버 논쟁(10)은 성적 기사에서만 · 시비·분탕(11)은 성적·경기·계약·지명 기사에서만 (연애·결혼·출산·부상·은퇴 기사엔 X) */
    if(/^(mix|hype|bad|srecap|award|feat|gold)$/.test(T)&&R()<.16)c.push(10);
@@ -20226,6 +20226,144 @@ const SCAN868R = ['이건 쉴드 못 친다', '쉴드 치는 사람들 다 똑�
       const add = [...hard, ...soft].slice(0, Math.max(0, ri(6, 8) - a.cm.length));
       add.forEach(t => { seenAdd(t); a.cm.push(mkC(josaFix(t), R() < .45 ? [{ nk: pick(NICKS), t: pick(SCAN868R), up: ri(10, 600) }] : [], { up: ri(200, 5000) })); });
       a.cm = shuffle(a.cm).sort((p, q) => (q.up || 0) - (p.up || 0));
+    } catch (e) {}
+    return r;
+  };
+}
+
+/* ===================== v869: 댓글 정리 + 게임이랑 이어지는 소문 댓글 + 투닥 댓글 (11/29 유저 "왤케 잘하지 요새 → 소문으로는 주식이 많이 올랐대 같은 거, 적재적소 골고루") =====================
+   ① 기사랑 안 맞는 줄 빼기: 부상 기사에 '사인회 경쟁률·몸값·무관기운' 같은 성적 얘기 X · 진 경기 기사에 '감탄사 연발·골글 각' X
+   ② 소문 댓글: 실제 게임 상태가 맞을 때만 (주식 수익/손실 · 집 · 새 차 · 새 배트 · 결혼 · 연애 · 해외 캠프 · 이적 · 광고(인기) · 피로)
+      잘한 기사엔 좋은 쪽, 못한 기사엔 아쉬운 쪽 · 같은 소문은 한동안 다시 안 나옴 · 기사 넷 중 하나꼴
+   ③ 투닥 댓글: 성적 기사에 가끔 (원래 싸움 댓글이 없을 때만) */
+{
+  const INJ_BAD869 = /사인회|몸값은 하|무관|반지|골글|MVP|명전|커리어하이|기록이 말해|레전드는 레전드|레전드네|레전드 될|감탄사|클래스가 다름|폼 미쳤|쇼츠 조회수|도파민|원맨쇼|햇빛|선크림|직관 와서|치맥/;
+  const AMA_BAD869 = /연봉 협상|연봉 올|몸값|FA로이드|FA 대박|예비 FA|광고 모델/;
+  const LOSS_BAD869 = /감탄사 연발|골글 각|오늘 MVP|원맨쇼|도파민 공급/;
+  /* 같은 얘기가 기사 댓글에 이미 있으면 그 소문은 건너뜀 (예: '결혼하고 안정감' 있는데 결혼 소문 또 X) */
+  const THEME869 = { wed: /결혼|신혼|와이프|가장의/, baby: /분유|아빠|애기/, fa: /FA/, mil: /군대|전역/, rank: /1위|꼴찌|선두|5강/, draft: /라운드|순위 출신|스카우트/, alma: /고교 때|시절부터|모교/, vet: /에이징|노장|나이|세월|은퇴/, stock: /주식/, ad: /광고|CF/, gf: /연애|여친/, move: /이적|전 팀/ };
+  /* 팀 승패만 말하는 가을 기사(psWin·psLose)는 본인이 못했을 수도 있어서 소문·투닥 X */
+  const GOOD869 = /^(hype|feat|psHero|award|record|walkoff)$/, BAD869 = /^(bad|psGoat)$/;
+  const gv869 = () => { try { return giv(ME.name); } catch (e) { return ME.name; } };
+  function buyTrack869() {
+    try {
+      if (!S || !ME || !ME.items) return;
+      const B = S._gsBuy = S._gsBuy || {}; const first = !S._gsInit; S._gsInit = 1;
+      for (const id in ME.items) if (owned(id) && !(id in B)) B[id] = first ? S.y - 5 : S.y;
+      if (S.pro && S.pro.team != null) { const k = (S.pro.league || '') + ':' + S.pro.team + ':' + (S.pro.tname || ''); if (S._gsTeamK && S._gsTeamK !== k) S._gsMove = S.y; S._gsTeamK = k; }
+    } catch (e) {}
+  }
+  function itN869(id) { try { const it = ITEMS.find(x => x.id === id); return it ? it.n : ''; } catch (e) { return ''; } }
+  function facts869(good) {
+    const F = [], g = gv869(), y = S.y, B = S._gsBuy || {}, P = (typeof isP === 'function') && isP();
+    try {
+      const v = S.inv858; if (v && typeof stkPV858 === 'function' && stkPV858(v) >= 2000) {
+        if (good && v.lastR >= .06) F.push(['stock', ['요즘 왜 이렇게 잘하지', ['소문으로는 주식이 많이 올랐대 ㅋㅋ', '마음이 편하니까 야구도 잘되는 거지', '계좌가 빨가니까 얼굴도 밝아 보임']], [`${g} 요즘 표정이 너무 밝은데`, ['주식 대박 났다는 썰 있음 ㅋㅋ', '수익률 인증 좀 해 줘라']]]);
+        if (!good && v.lastR <= -.06) F.push(['stock', [`요즘 ${g} 왜 이래`, ['주식 물렸다는 소문 있던데', '파란불 보면서 야구가 되겠냐 ㅋㅋ', '야구나 해라 제발']], ['경기 중에 주식 앱 보는 거 아니냐 ㅋㅋ', ['요즘 장이 안 좋긴 함', '농담인데 뼈 있네']]]);
+      }
+    } catch (e) {}
+    try {
+      const H = ['lx_island', 'lx_ny', 'lx_bh', 'lx_hw', 'home4', 'home3'].find(id => owned(id));
+      if (H) { const n = itN869(H); F.push(['home', good ? [`${n} 샀다는 소문 있던데 마음이 편한가 봄`, ['집이 편해야 야구도 잘됨', '부럽다 진짜']] : [`${n} 샀다더니 거기 신경 쓰느라 그런가`, ['집이 무슨 죄냐 ㅋㅋ', '그 돈이면 대출도 없을 듯']]]); }
+    } catch (e) {}
+    try {
+      const C = ['car', 'car4', 'car3', 'car2', 'car1'].find(id => owned(id) && (B[id] || 0) >= y - 1);
+      if (C) { const n = itN869(C); F.push(['car', good ? [`새로 뽑은 ${n} 타고 출근하니까 기분 좋은가 봐`, ['출근길이 즐거우면 야구도 잘되지', '차 구경 가고 싶다 ㅋㅋ']] : [`${n} 뽑았다더니 차에만 신경 쓰는 거 아님?`, ['차가 무슨 죄냐 ㅋㅋ', '주차장에서 세차만 하는 듯']]]); }
+    } catch (e) {}
+    try {
+      const T = !P && ['bat2', 'bat1'].find(id => owned(id) && (B[id] || 0) >= y - 1);
+      if (T) { const n = itN869(T); F.push(['bat', good ? ['방망이 바꿨다던데 그게 진짜 효과 있나 봄', [`${n}라던데`, '나도 그 배트 사야겠다 ㅋㅋ']] : ['방망이 바꾸고 더 안 맞는 듯', ['장비 탓하지 마라 ㅋㅋ', '손에 익는 데 시간 걸림']]]); }
+    } catch (e) {}
+    try { if (S.married && S.married.y >= y - 1) F.push(['wed', good ? ['결혼하더니 날아다니네', ['와이프가 밥을 잘 챙겨 준대', '결혼 버프 실화냐 ㅋㅋ']] : ['신혼이라 정신없나 보다', ['신혼 버프는 언제 오냐 ㅋㅋ', '그래도 결혼은 축하한다']]]); } catch (e) {}
+    try { if (S.gf && !S.married && (S.gf.since || 0) >= y - 1) F.push(['gf', good ? [`${g} 요즘 표정 왜 이렇게 밝냐`, ['연애한다는 소문 있음 ㅋㅋ', '봄이 왔네 봄이 와']] : ['요즘 집중을 못 하는 것 같은데', ['연애한다는 썰 있던데 설마', '연애랑 야구는 별개임 ㅋㅋ']]]); } catch (e) {}
+    try { if (S.campY === y && S.stage === 'pro') F.push(['camp', good ? ['겨울에 해외 캠프 다녀왔다더니 효과 직빵이네', ['자비로 다녀왔다던데 투자한 보람 있다', '몸이 달라진 게 보임']] : ['해외 캠프 다녀왔다더니 뭐가 달라진 거냐', ['아직 몸에 안 붙었나 보다', '시즌 길다 기다려 보자']]]); } catch (e) {}
+    try { if (S._gsMove && S._gsMove >= y - 1 && S.stage === 'pro') F.push(['move', good ? ['팀 옮기고 나서 날아다닌다', ['전 팀 팬들 배 아프겠다 ㅋㅋ', '역시 환경이 중요함']] : ['이적하고 나서 영 적응을 못 하네', ['새 팀 적응 시간은 줘야지', '전 팀에선 잘했는데']]]); } catch (e) {}
+    try { if (S.rel.fame >= 70 && S.stage === 'pro') F.push(['ad', ...(good ? [['광고 모델 값 제대로 하네', ['CF 또 들어오겠다 ㅋㅋ', '요즘 TV 틀면 나옴']], ['광고 찍은 거 봤는데 연기는 좀 ㅋㅋ', ['야구만 잘하면 됨', '어색해서 더 귀여움']]] : [['요즘 광고 찍느라 바쁜가', ['TV 틀면 나오더라 ㅋㅋ', '광고는 잘 찍던데']]])]); } catch (e) {}
+    try { if (!good && ME.fat >= 70) F.push(['tired', ['요즘 너무 지쳐 보인다', ['쉬게 좀 해 줘라', '트레이너 일 좀 하자', '몸 관리 신경 써라 시즌 길다']]]); } catch (e) {}
+    /* 예비 FA (기존 FA 댓글이랑 같은 조건) */
+    try { const p = S.pro; if (S.stage === 'pro' && p && p.years === 1 && !p.dev && p.service + 1 >= (p.lastFA ? (p.lastFA + 4) : p.faReq)) F.push(['fa', good ? ['요즘 눈빛이 다르던데', ['올해 끝나면 FA잖아 ㅋㅋ', '돈 냄새 맡았다', '계약서 도장 소리 들린다']] : ['요즘 왜 이렇게 안 풀리냐', ['FA 앞두고 부담 되나 보다', '이러면 몸값 떨어진다 진짜', '마음 비우면 될 텐데']]]); } catch (e) {}
+    /* 아기 태어난 지 1년 안 */
+    try { if ((S.children || []).some(k => k && typeof k.by === 'number' && k.by >= y - 1)) F.push(['baby', good ? ['요즘 왜 이렇게 잘함', ['애기 태어났대 분유값 벌어야지 ㅋㅋ', '아빠 힘이 이렇게 무섭다', '애기 사진 보고 나가는 듯']] : ['요즘 좀 피곤해 보이던데', ['애기 보느라 밤에 잠을 못 잔대', '육아는 시즌보다 길다 ㅋㅋ', '그래도 애기는 축하한다']]]); } catch (e) {}
+    /* 전역 1년 안 */
+    try { if (S.mil && S.mil.status === 'done' && S.milBackY && y - S.milBackY <= 1 && S.stage === 'pro') F.push(['mil', good ? ['전역하고 사람이 달라졌네', ['군대에서 웨이트만 했다던데', '부대에서 야구 영상만 봤대', '전역 버프 진짜 있다']] : ['전역하고 아직 감이 안 돌아왔나', ['2년 쉬었으면 시간 좀 걸리지', '몸은 좋아졌던데', '조급해하지 말자']]]); } catch (e) {}
+    /* 팀 순위 (KBO 시즌 중, 30경기 넘었을 때) */
+    try { if (S.stage === 'pro' && S.pro && S.pro.league === 'KBO' && typeof inSeason === 'function' && inSeason()) { const st = standings(), rk = st.findIndex(x => x.i === S.pro.team) + 1; if (st[0].w + st[0].l >= 30) {
+      if (rk === 1) F.push(['rank', good ? ['요즘 덕아웃 분위기 장난 아니라던데', ['1위 팀이면 밥맛도 좋겠지', '이기니까 다 웃고 다님', '분위기가 성적을 만든다']] : ['팀은 잘 나가는데 혼자 왜 이래', ['팀이 잘하니까 티가 덜 나서 다행', '1위 팀이면 기다려 줄 여유는 있지']]]);
+      if (rk >= 9 && good) F.push(['rank', ['팀은 꼴찌인데 혼자 왜 이렇게 잘함', ['트레이드 시켜 달라는 시위 아니냐 ㅋㅋ', '혼자 야구하는 중', '팀 분위기가 안 좋아도 할 건 함']]]);
+    } } } catch (e) {}
+    /* 베테랑 36+ */
+    try { const a = age(); if (S.stage === 'pro' && a >= 36) F.push(['vet', ...(good ? [['나이를 거꾸로 먹나', ['요즘 필라테스 한다던데', '식단 관리 진짜 독하게 한대', '술 끊은 지 오래됐다더라']], [`${a}살에 이게 되는 비결이 뭐냐`, ['새벽 5시에 일어난다더라', '후배들보다 먼저 출근한대', '타고난 몸이 다름']]] : [ [`${a}살이면 이제 쉴 때 됐나`, ['아직 아니다 기다려 봐라', '세월은 못 이기지', '은퇴 얘기는 아직 이르다']]])]); } catch (e) {}
+    /* 연속 활약·부진 흐름 */
+    try { const sv = S.streak ? S.streak.v : 0; if (good && sv > 0) F.push(['hot', ['요즘 감 왜 이렇게 좋음', ['꿈에 조상님 나왔대 ㅋㅋ', '경기 전에 국밥 먹는 루틴 생겼대', '양말 안 빨고 신는다는 썰 있음 ㅋㅋ']], ['감 좋을 때 계속 몰아쳐라', ['요즘 덕아웃에서 제일 시끄럽다던데 ㅋㅋ', '라커룸 음악 바꾸고 나서부터래']]]); if (!good && sv < 0) F.push(['hot', ['요즘 왜 이렇게 꼬이냐', ['징크스 깨졌대 그 양말 버렸다던데 ㅋㅋ', '굿이라도 해야 하나', '슬럼프는 지나간다']]]); } catch (e) {}
+    /* 돈 많을 때 */
+    /* 출신 고교·대학 · 지명 순번 (실제 기록 그대로) */
+    try { const hs = (typeof SCHOOLS !== 'undefined' && S.school != null && SCHOOLS[S.school]) ? SCHOOLS[S.school].n : ''; if (good && hs && S.stage === 'pro') F.push(['alma', [`${hs} 시절부터 봤는데 이렇게 클 줄 알았다`, ['고교 때도 물건이었지', '그때 직관 간 사람 부럽다', '모교에 현수막 걸렸겠다 ㅋㅋ']], [`${hs} 후배들 이거 보고 꿈 키우겠다`, ['모교의 자랑', '교문에 사진 붙여야 됨 ㅋㅋ']], [`${hs} 동문회 오늘 단톡방 난리 났겠다`, ['동문회장이 회식 쏜다더라 ㅋㅋ', '모교 야구부 지원금 들어가겠네']]]); } catch (e) {}
+    try { if (good && S.univ && S.stage === 'pro') F.push(['univ', [`${S.univ} 출신 대졸 신화 쓰는 중`, ['대학 4년이 헛되지 않았다', '대학 거쳐서 와도 되는구나', '늦게 와도 클 놈은 큰다']]]); } catch (e) {}
+    try { const d = S.pro && S.pro.draft; if (d && S.stage === 'pro') {
+      if (good && d.rd >= 4) F.push(['draft', [`${d.rd}라운드 지명 선수가 이렇게 크네`, ['뽑은 스카우트 승진시켜라 ㅋㅋ', '그때 거른 팀들 배 아프겠다', '라운드는 숫자일 뿐']], [`지명 때 ${d.rd}라운드였던 거 아는 사람?`, ['그때 1라운드 애들 지금 뭐 하냐', '이래서 드래프트는 끝까지 봐야 됨']]]);
+      if (good && d.rd === 1 && d.pick <= 3) F.push(['draft', [`전체 ${d.pick}순위 이름값 한다`, ['괜히 앞에서 뽑힌 게 아니지', '그때 뽑은 스카우트 안목 인정']]]);
+      if (!good && d.rd === 1 && proYears() <= 4) F.push(['draft', ['1라운드 출신이 이게 맞냐', ['아직 시간 더 줘라', '기대가 크니까 실망도 큰 거지', '1라운드도 사람이다']]]);
+    } } catch (e) {}
+    try { if (good && S.stage === 'pro' && (S.money || 0) >= 1000000) F.push(['rich', ['돈도 많은데 야구도 잘하네', ['불공평하다 진짜 ㅋㅋ', '돈이 많으니까 여유가 있는 거지', '부럽다는 말밖에']], ['연봉 생각하면 이 정도는 해 줘야지', ['그 연봉 값 이상 하는 중', '이러면 아무도 뭐라 못 함']]]); } catch (e) {}
+    return F;
+  }
+  const FIGHT869 = {
+    good: [['솔직히 거품 아니냐', ['기록 보고 와라', '기록 보고 왔는데 거품 맞던데', '니 눈이 거품이다 ㅋㅋ', '둘 다 그만 싸워라']],
+      ['운빨이다 내년에 보자', ['작년에도 그 소리 했잖아 ㅋㅋ', '내년에도 할 거임', '그럼 내년에도 틀리겠네']],
+      ['이 정도로 호들갑 떨 일인가', ['니 팀에 이런 선수 있냐', '없어서 배 아프다 됐냐', '솔직해서 좋네 ㅋㅋ']],
+      ['한 시즌 반짝 아님?', ['반짝이 몇 년째냐 ㅋㅋ', '그 소리 3년째 듣는 중', '반짝이면 니 최애는 정전임']],
+      ['상대 팀이 약했던 거지', ['상대가 약하면 다 저렇게 치냐', '그럼 니가 쳐 봐라 ㅋㅋ', '약한 팀 상대로 잘하는 것도 실력']],
+      ['솔직히 우리 팀 애가 더 잘함', ['어디 팀인데', '말 못 하는 거 보니 답 나왔네 ㅋㅋ', '타팀 팬 출근 도장 찍었네']],
+      ['이 정도 가지고 국대 얘기는 오바', ['국대 감독이 니 의견 물어봄?', '오바 아닌데 기록 봐라', '둘 다 진정해라 ㅋㅋ']]],
+    bad: [['이 정도면 2군 가야지', ['니가 감독 해라 ㅋㅋ', '팩트 말한 건데 왜 화냄', '팩트가 아니라 감정이지', '오늘만 보고 판단하지 마라']],
+      ['우리 팀 아니었으면 진작 방출', ['그럼 니네 팀은 9명도 못 채움 ㅋㅋ', '선 넘네', '넘은 건 니 혈압이고']],
+      ['연봉 반납해라 진짜', ['니 월급이나 반납해라 ㅋㅋ', '그건 왜 나와', '말이 너무 세다 둘 다']],
+      ['이제 끝났다 얘는', ['작년에도 끝났다며 ㅋㅋ', '끝났다는 사람이 매번 기사엔 들어옴', '한 경기로 끝 내지 마라']],
+      ['감독은 왜 계속 내보내냐', ['그럼 대신 누구 내보낼 건데', '이름 대 봐 ㅋㅋ', '대안이 없으니까 쓰는 거지']],
+      ['응원하는 내가 바보지', ['그래도 내일 또 볼 거잖아 ㅋㅋ', '나도 그 말 백 번 함', '팬은 원래 바보임']]]
+  };
+  const _ar869 = article;
+  article = function (head, body, tone, x) {
+    const r = _ar869.apply(this, arguments);
+    try {
+      if (!S || !ME) return r;
+      const a = S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm)) return r;
+      const h = String(head || ''), T = String(tone || '');
+      /* ① 정리 */
+      if (T === 'injury') a.cm = a.cm.filter(c => !(c && !c.must && INJ_BAD869.test(String(c.t || ''))));
+      if (/패배|대패|석패|"다음엔 꼭"/.test(h)) a.cm = a.cm.filter(c => !(c && !c.must && LOSS_BAD869.test(String(c.t || ''))));
+      /* 이미 메이저리거인데 '해외 스카우트 왔다는 소문' X · 33살 넘은 선수한테 '이게 ○○의 미래다'·'지명될 때 별로라고 했던 거 반성' X */
+      try { if (S.stage === 'pro' && S.pro && S.pro.league === 'MLB') a.cm = a.cm.filter(c => !(c && !c.must && /해외 스카우트/.test(String(c.t || '')))); } catch (e) {}
+      try { if (S.stage === 'pro' && age() >= 33) a.cm = a.cm.filter(c => !(c && !c.must && /의 미래다|지명될 때 별로라고/.test(String(c.t || '')))); } catch (e) {}
+      try { if (S.stage === 'pro' && S.pro && S.pro.league === 'MLB') a.cm.forEach(c => { if (c && typeof c.t === 'string') c.t = c.t.replace('우리 팀 2군도 이 정도는 함', '마이너 애들도 이 정도는 함'); }); } catch (e) {}
+      /* 아마추어(고교·대학) 기사엔 연봉·몸값·FA 얘기 X */
+      if (S.stage === 'hs' || S.stage === 'univ') a.cm = a.cm.filter(c => !(c && !c.must && AMA_BAD869.test(String(c.t || ''))));
+      const good = GOOD869.test(T), bad = BAD869.test(T);
+      if (!good && !bad) return r;
+      if (S.stage === 'hs' || S.stage === 'univ') return r;
+      buyTrack869();
+      const nick = () => pick(NICKS), mk = (t, re, extra) => mkC(josaFix(t), re, extra);
+      /* ② 소문 */
+      if (R() < .26) {
+        const CD = S._gsCD = S._gsCD || {};
+        const ex = a.cm.map(c => String(c && c.t || '')).join(' / '); const F = facts869(good).filter(f => !(CD[f[0]] && S.turn - CD[f[0]] < 6) && !(THEME869[f[0]] && THEME869[f[0]].test(ex)));
+        if (F.length) {
+          const GS = S._gsSeen = S._gsSeen || {}, f = pick(F), L = f.slice(1).filter(([t]) => !(GS[josaFix(t)] != null && S.turn - GS[josaFix(t)] < 24));
+          if (L.length) {
+            const [t, re] = pick(L), rr = shuffle(re.slice()).slice(0, R() < .5 ? 2 : 1);
+            CD[f[0]] = S.turn; GS[josaFix(t)] = S.turn;
+            a.cm.splice(Math.min(a.cm.length, ri(1, 3)), 0, mk(t, rr.map(q => ({ nk: nick(), t: josaFix(q), up: ri(40, 900) })), { up: ri(600, 4200) }));
+          }
+        }
+      }
+      /* ③ 투닥 (원래 싸움 댓글 없을 때만) */
+      if (R() < .1 && !a.cm.some(c => c && c.fight864)) {
+        const L = (good ? FIGHT869.good : FIGHT869.bad).filter(([t]) => !seenHas(josaFix(t)));
+        if (L.length) {
+          let [t, re] = pick(L); seenAdd(josaFix(t)); if (S.pro && S.pro.league === 'MLB') t = t.replace('2군', '마이너');
+          a.cm.splice(Math.min(a.cm.length, ri(2, 4)), 0, mk(t, re.map(q => ({ nk: nick(), t: josaFix(q), up: ri(5, 300) })), { up: ri(80, 900), dn: ri(60, 600) }));
+        }
+      }
     } catch (e) {}
     return r;
   };
