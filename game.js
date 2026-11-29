@@ -20971,6 +20971,47 @@ function cmDedupe874(a, again) {
   };
   /* 기사 만든 뒤에 댓글을 덧붙이는 로직도 있어서 매 턴 최근 기사 한 번 더 정리 */
   const _adv875 = advance;
-  advance = function () { const r = _adv875.apply(this, arguments); try { (S.arts || []).slice(0, 6).forEach(clean875); } catch (e) {} return r; };
+  advance = function () { const r = _adv875.apply(this, arguments); try { (S.arts || []).slice(0, 6).forEach(clean875); } catch (e) {}
+    /* 부상 이력 기록 (FA 협상·댓글에서 '부상이 잦다'는 실제로 잦을 때만 쓰려고) */
+    try { const on = !!(ME && ME.inj); if (on && !S._injOn875) (S.injHist = S.injHist || []).push({ y: S.y, n: ME.inj.n, sev: ME.inj.sev || 1 }); S._injOn875 = on; if (S.injHist && S.injHist.length > 40) S.injHist = S.injHist.slice(-40); } catch (e) {}
+    return r; };
   window.__clean875 = clean875;
+}
+
+/* ===================== v875b: 레전드 귀환 · 팬 밈 댓글 (11/30 유저 레퍼런스: 메이저 레전드 복귀 영상 댓글, 버스·카페 밈)
+   · 메이저에서 3년 이상 뛰고 KBO로 돌아오는 기사에만 귀환 댓글
+   · 버스/카페 밈은 인기 많은 선수(인기 40↑)가 잘한 기사에 아주 가끔 (커리어 내내 각각 몇 번 안 나오게) */
+{
+  try { if (typeof document !== 'undefined' && !document.getElementById('cm875css')) { const st = document.createElement('style'); st.id = 'cm875css'; st.textContent = '.cmt{white-space:pre-line}'; document.head.appendChild(st); } } catch (e) {}
+  const gv = () => { try { return giv(ME.name); } catch (e) { return ME.name; } };
+  const myNick = () => { try { return S.pro && S.pro.league === 'KBO' ? TEAMS[S.pro.team].nick : ''; } catch (e) { return ''; } };
+  const bus = n => `버스를 탔을 때\n기사님이 의아한 표정으로 물었다\n"학생 1명인데 왜 2명 찍어?"\n"제 마음속에는 언제나 ${jo(n, '이', '가')} 살고 있기 때문이죠"\n기사님이 웃으며 말했다\n"학생, 우리들의 친절한 이웃 ${jo(n, '은', '는')} 요금을 안 받는단다"`;
+  const cafe = n => `어제 ${n} 카페 다녀왔습니다\n${n} 카페가 열린 건 아니고요\n그냥 카페에서 ${n} 생각했습니다\n카페에 간 건 아니고요\n그냥 집에서 커피를 마셨습니다\n사실 커피도 안 마셨습니다\n그냥 ${n}인 상태입니다`;
+  const _ar875b = article;
+  article = function (head, body, tone, x) {
+    const r = _ar875b.apply(this, arguments);
+    try {
+      const a = S && S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm) || S.stage !== 'pro') return r;
+      const h = String(head || ''), nk = myNick(), n = ME.name, g = gv();
+      const mlbY = new Set((S.rows || []).filter(z => z.lv === 'MLB').map(z => z.y)).size;
+      if (/레전드의 귀환|왕의 귀환|KBO 복귀|친정 복귀/.test(h) && mlbY >= 3 && nk) {
+        let bad = false; try { const pv = S.lg && S.lg.prev; bad = pv && pv.indexOf(S.pro.team) >= 6; } catch (e) {}
+        const L = [
+          [`"안녕하세요. ${nk} 팬 여러분, ${n}입니다"…… 이 한마디에 왈칵 눈물이 터지네요. 정말 잘 왔어요! 보고 싶었어요!`, ['나만 운 거 아니지?', '출근길에 이거 보고 울었음']],
+          ['KING IS BACK', ['진짜 이 말 하나면 끝이네', '왕의 귀환 인정']],
+          [`${jo(nk, '이', '가')} 모든 프로야구 팬들을 설레게 하네`, ['다른 팀 팬인데 인정한다', '이건 리그 전체 경사임']],
+          [`오늘은 ${nk} 팬이라 행복합니다`, ['응원가 틀어 놓고 출근함', '이 맛에 팬 하는 거지']],
+          bad ? [`가을야구는 어차피 글렀지만 ${isP() ? '투수진' : '타선'}은 확실히 ${g} 덕분에 시너지 날 듯`, ['가을야구 글렀다고 하지 마라 ㅋㅋ', '현실적인 댓글 인정']] : [`이제 우승만 하면 된다 ${g} 왔으니까`, ['김칫국은 아직 이르다', '근데 진짜 해볼 만함']],
+          [bus(g), ['ㅋㅋㅋㅋ 이거 볼 때마다 웃김', '요금 안 받는 이웃 ㅋㅋ']],
+          [cafe(g), ['그냥 상태입니다 ㅋㅋㅋ', '이 밈 또 나왔네 ㅋㅋ']]
+        ];
+        const pickN = shuffle(L).slice(0, R() < .5 ? 2 : 3);
+        pickN.forEach(z => a.cm.splice(Math.min(a.cm.length, ri(0, 2)), 0, mkC(z[0], shuffle(z[1].slice()).slice(0, ri(1, 2)).map(t => ({ nk: pick(NICKS), t, up: ri(30, 900) })), { up: ri(800, 4200) })));
+      } else if (/^(hype|feat|record|walkoff|psHero)$/.test(String(tone || '')) && (S.rel.fame || 0) >= 40 && R() < .05) {
+        const M = S._meme875 = S._meme875 || {}; const k = R() < .5 ? 'bus' : 'cafe';
+        if ((M[k] || 0) < 2 && (S.turn || 0) - (M[k + 't'] || -99) >= 25) { M[k] = (M[k] || 0) + 1; M[k + 't'] = S.turn || 0; a.cm.splice(Math.min(a.cm.length, ri(1, 3)), 0, mkC(k === 'bus' ? bus(g) : cafe(g), [{ nk: pick(NICKS), t: pick(['ㅋㅋㅋㅋ 이 밈 또 나왔네', '이 선수한텐 이 밈이 딱이다', '요즘 팬들 제정신 아님 ㅋㅋ (칭찬)']), up: ri(40, 700) }], { up: ri(1200, 5000) })); }
+      }
+    } catch (e) {}
+    return r;
+  };
 }
