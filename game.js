@@ -505,7 +505,7 @@ function phaseEnd(rep,tot0){
   // bold interview follow-up
   if(S.mood&&S.mood.bold&&main){if(ps<0){S.rel.fame-=6;news('"큰소리치더니…" 지난 인터뷰가 역풍을 맞았다.')}else S.rel.fame+=3;S.mood.bold=0}
   // one event per phase at most
-  if(S.stage!=='ret'&&!S.queue.some(q=>q&&q.title&&!q.type)&&R()<.36){/* v873: 경기 카드만 쌓여 있을 땐 이벤트 허용 (예전엔 경기 카드 때문에 랜덤 이벤트가 커리어 5번 정도밖에 안 떴음 → 연례 면담만 반복) *//* v871: 이벤트 빈도 42%→36% (유저 피로감) */
+  if(S.stage!=='ret'&&!S.queue.some(q=>q&&q.title&&!q.type)&&R()<.32){ /* 11/30: 이벤트 조금 더 줄임 (.36→.32) *//* v873: 경기 카드만 쌓여 있을 땐 이벤트 허용 (예전엔 경기 카드 때문에 랜덤 이벤트가 커리어 5번 정도밖에 안 떴음 → 연례 면담만 반복) *//* v871: 이벤트 빈도 42%→36% (유저 피로감) */
     if(main&&S.stage==='pro'&&S.pro.league!=='MLB'&&Math.abs(ps)>=(isP()&&ME.pos==='RP'?1.2+.6*(1-s01(((S.rel.fame||0)-35)/20)):1.2)&&R()<(isP()&&ME.pos==='RP'?.3:.5))S.queue.push(interview(ps,main));
     else{const ev=randEvent();if(ev)S.queue.push(ev)}}
   if(!ME.inj&&ME.fat>=65&&S.stage!=='ret')S.queue.push({title:'⚠️ 피로 경고',text:`피로도 ${Math.round(ME.fat)}. 이대로 쉬지 않고 훈련하거나 계속 출전하면 장기 부상 위험이 크게 올라간다.\n(내구성 ${Math.round(ME.hid.dur)} · 피로 75 이상이면 큰 부상 확률↑)`,ch:[{t:'서브 훈련을 휴식으로 (권장)',s:'피로↓ 부상 위험↓ · 이번 기간 성장↓',act:'restplan'},{t:'괜찮다, 그대로 간다',s:'부상 위험 감수',r:'무리하는 만큼 위험도 커진다.'}]});
@@ -1846,7 +1846,7 @@ function sjjLines(tone,x){if(isP()||R()>.14)return[];const big=['psGoat','psLose
 let fatMul=()=>Math.min(1.75,1.1*Math.pow(1.05,Math.max(0,proYears()-1)));
 /* 해외 개인 캠프: 매년 캠프 때 팝업 */
 function campCost(){return Math.max(5000,Math.round((S.pro?S.pro.salary:0)*.06/100)*100)}
-{const _nc5=newCard;newCard=function(){const q0=S.queue.length;_nc5();if(S.phase===0&&S.stage==='pro'&&S.campY!==S.y){const c=campCost();if(S.money>=c)S.queue.push({title:'✈️ 해외 개인 캠프',text:`올 겨울, 미국 드라이브라인 같은 해외 트레이닝 센터에서 개인 캠프를 할 수 있다.\n비용 ${money(c)} · 약 3주`,opt:2,ch:[{t:'다녀온다',s:`−${money(c)} · 성장 포인트 +10 · 워크에식↑ · 피로↑`,act:'campgo',arg:{c}},{t:'올해는 국내에서 준비한다',s:'피로↓',act:'campno'}]})}const pr=q=>q.opt||(/수상한 제안/.test(q.title)?1:/캠프 개인 훈련/.test(q.title)?2:/특별 훈련 제안/.test(q.title)?5:0),added=S.queue.slice(q0),keep=added.filter(q=>!pr(q)),opt=added.filter(q=>pr(q)).sort((a,b)=>pr(a)-pr(b)).slice(0,3);S.queue=S.queue.slice(0,q0).concat(keep,opt)}}
+{const _nc5=newCard;newCard=function(){const q0=S.queue.length;_nc5();if(S.phase===0&&S.stage==='pro'&&S.campY!==S.y&&S.campY!==S.y-1&&R()<.6){const c=campCost();if(S.money>=c)S.queue.push({title:'✈️ 해외 개인 캠프',text:`올 겨울, 미국 드라이브라인 같은 해외 트레이닝 센터에서 개인 캠프를 할 수 있다.\n비용 ${money(c)} · 약 3주`,opt:2,ch:[{t:'다녀온다',s:`−${money(c)} · 성장 포인트 +10 · 워크에식↑ · 피로↑`,act:'campgo',arg:{c}},{t:'올해는 국내에서 준비한다',s:'피로↓',act:'campno'}]})}const pr=q=>q.opt||(/수상한 제안/.test(q.title)?1:/캠프 개인 훈련/.test(q.title)?2:/특별 훈련 제안/.test(q.title)?5:0),added=S.queue.slice(q0),keep=added.filter(q=>!pr(q)),opt=added.filter(q=>pr(q)).sort((a,b)=>pr(a)-pr(b)).slice(0,3);S.queue=S.queue.slice(0,q0).concat(keep,opt)}}
 Object.assign(ACT,{campgo(a){if(S.money<a.c)return'돈이 부족하다.';S.money-=a.c;S.campY=S.y;ME.xp+=XPS(12);ME.hid.we=cl(ME.hid.we+2,20,80);ME.fat=cl(ME.fat+6,0,100);return`해외 캠프를 다녀왔다. 최신 장비로 몸을 분석하니 고칠 게 보인다. (성장 포인트 +10 · 워크에식 +2)`},
   campno(){S.campY=S.y;ME.fat=cl(ME.fat-5,0,100);return'국내에서 차분히 몸을 만들었다.'},
   negfix(a){S.plan.sub=a.id;ensurePlan();return`서브 훈련을 '${menus()[a.id].n}'로 바꿨다.`},
@@ -9586,7 +9586,7 @@ function myBrk(){try{const pp=S.plan&&S.plan.pitch;if(pp&&pp!=='FB'&&PITCHES.inc
 function provenP(){try{const t=careerTot(['KBO','MLB']).p;const pw=S.rows.filter(x=>x.y===S.y-1&&['KBO','MLB'].includes(x.lv)).reduce((q,x)=>q+rowWAR(x),0);return pw>=3||t.GS>=60||(t.SV+t.HLD)>=80}catch(e){return false}}
 function spOKy(){try{const pv=provenP(),ng=pitchInfo().nGood;if(age()<33&&spOKNow())return true;if(age()>=33&&spStaOK()&&ng>=2)return true;return E('sta')>=(pv?36:42)&&ng>=1}catch(e){return false}}
 {const _msY=monthStep;monthStep=function(rep){_msY(rep);try{if(!isP()||S.stage!=='pro'||!S.pro||S.pro.dev||S.m!==2||ME.inj)return;if(S.proRoleQY===S.y||S.yrRoleQY===S.y||S.devQY===S.y||!S.proRoleQ||S.pro.debut>=S.y)return;/* v661: 투수 진로 면담을 한 해엔 보직 면담 생략 (1년에 한 번) */
-  /* v873: 작년에 면담했고 작년 성적이 괜찮았으면(WAR 1+) 올해는 건너뜀 — 고른 보직은 그대로 이어짐 (매년 뜨던 것 → 피로감) */if(S._yrAskY===S.y-1){let pw=0;try{pw=S.rows.filter(x=>x.y===S.y-1&&['KBO','MLB'].includes(x.lv)).reduce((q,x)=>q+rowWAR(x),0)}catch(e){}if(pw>=-.5)return}/* v874: 작년에 면담했으면 올해는 건너뜀 (아주 부진(WAR −0.5 미만)할 때만 연속) */S._yrAskY=S.y;S.yrRoleQY=S.y;const cur=ME.pos==='SP'?'선발':S.rpPref==='CL'?'마무리':'불펜',pv=provenP();
+  /* v873: 작년에 면담했고 작년 성적이 괜찮았으면(WAR 1+) 올해는 건너뜀 — 고른 보직은 그대로 이어짐 (매년 뜨던 것 → 피로감) */if(S._yrAskY===S.y-1){let pw=0;try{pw=S.rows.filter(x=>x.y===S.y-1&&['KBO','MLB'].includes(x.lv)).reduce((q,x)=>q+rowWAR(x),0)}catch(e){}if(pw>=-.5)return}if(S._yrAskY===S.y-2&&R()<.5)return;/* 11/30: 2년 전에 했으면 반반 */ /* v874: 작년에 면담했으면 올해는 건너뜀 (아주 부진(WAR −0.5 미만)할 때만 연속) */S._yrAskY=S.y;S.yrRoleQY=S.y;const cur=ME.pos==='SP'?'선발':S.rpPref==='CL'?'마무리':'불펜',pv=provenP();
   S.queue.push({title:'⚾ 올 시즌 보직 면담',text:`스프링캠프. 감독이 따로 불렀다.\n"지난 시즌엔 ${jo(cur,'이었지','였지')}. 올해는 어디서 던지고 싶나?"${pv?'\n"그동안 해준 게 있으니까 네 의견을 최대한 들어주마."':''}\n\n여기서 고른 보직은 다음 시즌에도 그대로 이어진다.`,
     ch:[{t:'선발 로테이션',s:'이닝·승수·큰 계약 · 체력 부담 · 체력·구종이 모자라면 불펜에서 시작',act:'yrRole',arg:{k:'SP'}},{t:'필승조 (셋업)',s:'홀드·꾸준함 · 화려함은 덜함',act:'yrRole',arg:{k:'SU'}},{t:'마무리',s:'세이브·클러치 · 블론 한 번에 욕먹음',act:'yrRole',arg:{k:'CL'}},{t:'감독에게 맡긴다',s:'감독이 내 능력에 맞는 보직을 정함 · 감독 신뢰↑',act:'yrRole',arg:{k:'any'}}]})}catch(e){}}}
 ACT.yrRole=function(a){let k=a.k,tx='';const ok=spOKy(),pv=provenP();
@@ -21101,5 +21101,23 @@ function cmDedupe874(a, again) {
     const r = _ar875f.apply(this, arguments);
     try { const a = S && S.arts && S.arts[0], m = String(head || '').match(/(\d+)년/); if (a && Array.isArray(a.cm) && m && +m[1] >= 4) a.cm = a.cm.filter(c => !(c && /2년 안에 유턴/.test(String(c.t || '')))); } catch (e) {}
     return r;
+  };
+}
+
+/* ===================== v875g: 이벤트 골고루 (11/30 유저 "이벤트 줄이는 대신 골고루") ─ 후보 4개를 뽑아서 이번 커리어에 덜 나온 이벤트를 우선
+   · 후보 뽑을 때 바뀌는 최근 기록(evLog·evY·고교 중복 방지)은 되돌려 두고, 고른 이벤트 것만 남김 */
+{
+  const _reG875 = randEvent;
+  randEvent = function () {
+    try {
+      const snap = () => JSON.stringify({ l: S.evLog || [], y: S.evY || {}, a: S._amaEv || {} });
+      const restore = s => { const o = JSON.parse(s); S.evLog = o.l; S.evY = o.y; S._amaEv = o.a; };
+      const s0 = snap(), C = [];
+      for (let i = 0; i < 4; i++) { const e = _reG875.apply(this, arguments); if (!e) break; C.push([e, snap()]); restore(s0); }
+      if (!C.length) return null;
+      const cnt = S.evCnt = S.evCnt || {}; let best = null;
+      C.forEach(c => { const sc = (cnt[c[0].title] || 0) + R() * .6; if (!best || sc < best.sc) best = { c, sc }; });
+      restore(best.c[1]); cnt[best.c[0].title] = (cnt[best.c[0].title] || 0) + 1; return best.c[0];
+    } catch (e) { return _reG875.apply(this, arguments); }
   };
 }
