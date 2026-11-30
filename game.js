@@ -5515,7 +5515,7 @@ CM.franMove=['오피셜 떴다 ㄷㄷ','스토브리그 최대 이슈 터졌다'
 /* ===================== 가을야구 · 국가대표 결승 댓글 매트릭스 (팀 결과 × 내 활약 × 특수 상황 × 이력) ===================== */
 function loveNews(){try{return(S.arts||[]).some(a=>/열애/.test(a.head)&&a.y>=S.y-1)}catch(e){return false}}
 const PSNK={fan:['찐팬','평생응원','직관러','유니폼부자'],joke:['드립장인','ㅋㅋ요정','야갤드립러'],ana:['세이버덕후','기록실장','야잘알'],real:['냉정한팬','현실직시','중립기어'],hate:['불편러','억까장인','ㅇㅇ'],emo:['눈물버튼','감성야구','새벽감성'],pass:['야알못입문','패션팬','얼빠'],riv:['타팀팬','지나가던타팀'],ring:['반지수집가','유관무새'],money:['연봉계산기','가성비충'],def:['쉴드장인','선수옹호'],mgr:['감독나가','작전실패'],kor:['태극전사','국뽕충전']};
-function pmPick(arr,n){const y=S.y;S.pmY=S.pmY&&S.pmY.y===y?S.pmY:{y,u:{}};const C=arr.filter(c=>!S.pmY.u[c[1]]);const out=[];const pool=C.length>=n?C:arr;const sh=pool.slice().sort(()=>R()-.5);for(const c of sh){if(out.length>=n)break;if(out.some(o=>o[0]===c[0]&&R()<.6))continue;out.push(c)}out.forEach(c=>S.pmY.u[c[1]]=1);return out}
+function pmPick(arr,n){const y=S.y;S.pmY=S.pmY&&S.pmY.y===y?S.pmY:{y,u:{}};const C=arr.filter(c=>!S.pmY.u[c[1]]);const out=[];const pool=C.length>=n?C:arr;const PU=S.pmU=S.pmU||{};const sh=pool.map(c=>[c,(PU[c[1]]||0)+R()*.9]).sort((p,q)=>p[1]-q[1]).map(z=>z[0]); /* 11/30 시뮬: 해가 바뀌면 같은 줄이 다시 나와 커리어에 3번씩 → 커리어 내내 덜 나온 줄부터 */for(const c of sh){if(out.length>=n)break;if(out.some(o=>o[0]===c[0]&&R()<.6))continue;out.push(c)}out.forEach(c=>{S.pmY.u[c[1]]=1;PU[c[1]]=(PU[c[1]]||0)+1});return out}
 {const _c104=comments;comments=function(tone,x){let out=_c104(tone,x);try{if(!S||!ME||!x||x.ser||S.stage!=='pro')return out;/* v868: 시리즈 MVP 기사(x.ser, 경기 기록 대신 시리즈 합계)는 경기별 잘함·못함 분류 X (시뮬: 준PO MVP 투수에게 '투수는 털렸는데 이겼으니 됐다') */const fin=x.intl&&/결승전/.test(x.title||'');if(!(x.ps&&!x.intl)&&!fin)return out;
   const P=isP(),gn=giv(ME.name),nm=ME.name,t=x.title||'',sub=x.sub||'',win=!!x.win,mlb=S.pro.league==='MLB',tn=myTeamNick(),opp=x.opp||'';
   /* 활약 판정 */
@@ -7533,15 +7533,31 @@ function wrLetter(){const P=isP(),t=careerTot(PRO),b=t.b,p=t.p,e=S.ended||{},gn=
   const mlb=S.rows.some(r=>r.lv==='MLB'),rings=(S.hist&&S.hist.rings)||0,proTeams=[...new Set(S.rows.filter(r=>PRO.includes(r.lv)&&((r.b&&r.b.G)||(r.p&&r.p.G))).map(r=>String(r.team).replace(/\s*\(.*\)$/,'')))],one=proTeams.length===1,rn=S.retNo,rnT=rn?String(rn.team).replace(/\s*\(.*\)$/,''):'';
   /* 1줄: 선수의 색깔 */
   if(P){const sv=p.SV||0,hld=p.HLD||0,w=p.W||0;
-    if(sv>=120&&sv>=hld)L.push(pk([`9회, 당신이 마운드에 오르면 우리는 비로소 숨을 쉴 수 있었습니다.`,`경기의 마지막 아웃은 언제나 당신의 몫이었고, 우리는 그 순간을 믿고 기다렸습니다.`]),`${sv}번의 세이브, 그 하나하나가 누군가에겐 잊지 못할 밤이었습니다.`);
-    else if(hld>=100)L.push(`가장 뜨거운 순간마다 묵묵히 불을 끄고 내려가던 당신을 기억합니다.`,`${hld}개의 홀드, 화려한 조명은 없었어도 그 이닝들이 우리의 승리를 지켰습니다.`);
-    else if(w>=80)L.push(pk([`당신이 선발로 예고된 날이면, 그날은 이길 것 같은 하루였습니다.`,`마운드 위에서 긴 이닝을 홀로 버티던 당신의 뒷모습을 오래 기억하겠습니다.`]),`${w}승과 ${(p.K||0).toLocaleString()}개의 삼진, 숫자보다 더 큰 믿음을 주었습니다.`);
-    else L.push(`누군가는 기록을 보겠지만, 우리는 마운드에서 끝까지 버티던 당신의 눈빛을 기억합니다.`,`${p.G}경기, 공 하나에 담긴 진심이 언제나 전해졌습니다.`)}
+    if(sv>=120&&sv>=hld)L.push(pk([`9회, 당신이 마운드에 오르면 우리는 비로소 숨을 쉴 수 있었습니다.`,`경기의 마지막 아웃은 언제나 당신의 몫이었고, 우리는 그 순간을 믿고 기다렸습니다.`]),pk([`${sv}번의 세이브, 그 하나하나가 누군가에겐 잊지 못할 밤이었습니다.`,`${sv}번 마지막 아웃을 잡아낸 그 손을, 우리는 끝까지 믿었습니다.`,`${sv}세이브. 9회의 긴장은 언제나 당신 덕분에 안도로 바뀌었습니다.`,`당신이 지켜낸 ${sv}번의 승리, 그 마지막 장면엔 늘 당신이 서 있었습니다.`,`${sv}번의 경기 끝, 포수와 하이파이브하던 그 모습이 우리의 하루를 마무리했습니다.`]));
+    else if(hld>=100)L.push(`가장 뜨거운 순간마다 묵묵히 불을 끄고 내려가던 당신을 기억합니다.`,pk([`${hld}개의 홀드, 화려한 조명은 없었어도 그 이닝들이 우리의 승리를 지켰습니다.`,`${hld}번 다음 투수에게 리드를 넘겨주던 당신, 그 다리가 없었다면 승리도 없었습니다.`,`${hld}홀드. 기록지 구석에 적힌 숫자였지만 우리는 그 무게를 압니다.`,`가장 어려운 이닝을 ${hld}번이나 막아낸 당신에게, 오늘만큼은 가장 큰 박수를 보냅니다.`]));
+    else if(w>=80)L.push(pk([`당신이 선발로 예고된 날이면, 그날은 이길 것 같은 하루였습니다.`,`마운드 위에서 긴 이닝을 홀로 버티던 당신의 뒷모습을 오래 기억하겠습니다.`]),pk([`${w}승과 ${(p.K||0).toLocaleString()}개의 삼진, 숫자보다 더 큰 믿음을 주었습니다.`,`${w}번 이긴 날의 기억, ${(p.K||0).toLocaleString()}번 헛스윙을 끌어낸 순간들까지 모두 기억합니다.`,`${w}승. 당신이 선발이던 날엔 늘 이길 것 같았고, 정말 그렇게 됐습니다.`,`${(p.K||0).toLocaleString()}개의 삼진, 그때마다 터진 함성을 당신도 들었을 겁니다.`,`통산 ${w}승, 그 승리마다 마운드를 내려오며 모자를 고쳐 쓰던 당신이 떠오릅니다.`]));
+    else L.push(`누군가는 기록을 보겠지만, 우리는 마운드에서 끝까지 버티던 당신의 눈빛을 기억합니다.`,pk([`${p.G}경기, 공 하나에 담긴 진심이 언제나 전해졌습니다.`,`${p.G}번 마운드에 오를 때마다, 우리는 같은 마음으로 당신의 이름을 불렀습니다.`,`${p.G}경기. 화려하진 않아도 당신이 던진 모든 공이 팀을 위한 공이었습니다.`]))}
   else{const hr=b.HR||0,h=b.H||0,sb=b.SB||0,av=b.AB?b.H/b.AB:0;
-    if(hr>=250)L.push(pk([`당신의 타구가 밤하늘을 가를 때마다, 우리는 자리에서 일어나 함성을 질렀습니다.`,`담장 너머로 사라지던 그 공들처럼, 당신은 우리 마음속 가장 먼 곳까지 날아왔습니다.`]),`${hr}개의 홈런, 그중 단 하나도 그냥 지나간 적이 없었습니다.`);
-    else if(h>=1800||av>=.300)L.push(`어떤 공이 와도 기어이 안타를 만들어내던 당신의 방망이를 잊지 못할 겁니다.`,`${h.toLocaleString()}개의 안타, 그 하나하나가 우리에게는 희망이었습니다.`);
-    else if(sb>=250)L.push(`당신이 1루에 서면 경기장의 공기가 달라졌습니다.`,`${sb}번의 질주, 흙먼지 속에서 일어나던 당신이 우리 팀의 심장이었습니다.`);
-    else L.push(`화려한 숫자보다 늘 팀을 먼저 생각하던 당신의 플레이를 우리는 알고 있습니다.`,`${b.G}경기, 그라운드 위의 모든 순간이 진심이었습니다.`)}
+    if(hr>=250)L.push(pk([`당신의 타구가 밤하늘을 가를 때마다, 우리는 자리에서 일어나 함성을 질렀습니다.`,`담장 너머로 사라지던 그 공들처럼, 당신은 우리 마음속 가장 먼 곳까지 날아왔습니다.`]),pk([`${hr}개의 홈런, 그중 단 하나도 그냥 지나간 적이 없었습니다.`,`${hr}번 담장을 넘길 때마다, 우리는 같은 자리에서 같은 함성을 질렀습니다.`,`${hr}개의 홈런, 그 공들이 떨어진 자리마다 누군가의 추억이 남았습니다.`,`${hr}번의 아치, 우리는 그 궤적을 하나도 잊지 않았습니다.`,`홈런 ${hr}개. 당신이 타석에 서면 우리는 언제나 일어날 준비를 하고 있었습니다.`,`${hr}번 배트를 던지고 천천히 돌던 그 다이아몬드, 이제 추억 속에서만 돌겠네요.`]));
+    else if(h>=1800||av>=.300)L.push(`어떤 공이 와도 기어이 안타를 만들어내던 당신의 방망이를 잊지 못할 겁니다.`,pk([`${h.toLocaleString()}개의 안타, 그 하나하나가 우리에게는 희망이었습니다.`,`${h.toLocaleString()}번 1루를 밟을 때마다, 우리 팀의 경기는 다시 시작됐습니다.`,`${h.toLocaleString()}개의 안타, 그 모든 타구의 소리를 우리는 기억합니다.`,`통산 ${h.toLocaleString()}안타. 당신의 방망이는 언제나 우리의 기대에 답했습니다.`,`${h.toLocaleString()}번, 투수가 어떤 공을 던져도 당신은 결국 답을 찾아냈습니다.`]));
+    else if(sb>=250)L.push(`당신이 1루에 서면 경기장의 공기가 달라졌습니다.`,pk([`${sb}번의 질주, 흙먼지 속에서 일어나던 당신이 우리 팀의 심장이었습니다.`,`${sb}개의 도루, 당신이 뛰는 순간 구장 전체가 함께 숨을 멈췄습니다.`,`${sb}번 베이스를 훔칠 때마다, 우리는 당신의 발을 믿었습니다.`]));
+    else L.push(`화려한 숫자보다 늘 팀을 먼저 생각하던 당신의 플레이를 우리는 알고 있습니다.`,pk([`${b.G}경기, 그라운드 위의 모든 순간이 진심이었습니다.`,`${b.G}경기. 기록보다 오래 남는 건, 늘 전력으로 뛰던 당신의 모습입니다.`,`${b.G}번 라인업에 이름이 올라갈 때마다, 우리는 오늘도 당신을 응원했습니다.`]))}
+  /* 11/30 유저: 대기록이 있으면 한 줄 더 (200안타·200탈삼진·50홈런·40-40·4할·20승·40세이브·1점대 · 통산 3000안타·500홈런·200승·300세이브) · 이도류는 투타 한 줄 */
+  try{const yr={};S.rows.filter(r=>PRO.includes(r.lv)).forEach(r=>{const z=yr[r.y]=yr[r.y]||{b:blankB(),p:blankP()};addTo(z.b,r.b);addTo(z.p,r.p)});const Y=Object.entries(yr),BR=[];
+    const f1=(fn)=>{const q=Y.filter(([y,z])=>fn(z));return q.length?q.map(x=>x[0]):null};
+    let q;const tw=ME.tw||ME.twEnd!=null;
+    if(!P||tw){if(q=f1(z=>(z.b.H||0)>=200))BR.push(pk([`${q[0]}년 시즌 200안타, 그 여름을 우리는 아직도 이야기합니다.`,`${q.length>1?`200안타만 ${q.length}번`:`${q[0]}년 200안타`}, 그 기록은 오래도록 회자될 겁니다.`]));
+      if(q=f1(z=>(z.b.HR||0)>=50))BR.push(pk([`${q[0]}년 한 시즌 ${yr[q[0]].b.HR}홈런, 그해 당신은 리그의 주인이었습니다.`,`${q[0]}년 ${yr[q[0]].b.HR}홈런. 매일 밤 하이라이트가 당신으로 시작했습니다.`]));
+      if(q=f1(z=>(z.b.HR||0)>=40&&(z.b.SB||0)>=40))BR.push(`${q[0]}년의 40홈런-40도루, 그 시즌은 전설로 남았습니다.`);
+      if(q=f1(z=>(z.b.PA||0)>=400&&z.b.AB&&z.b.H/z.b.AB>=.4))BR.push(`${q[0]}년 4할 타율. 다시 볼 수 없을지도 모를 시즌을 당신이 보여줬습니다.`);
+      if((b.H||0)>=3000)BR.push(`통산 3000안타, 그 마지막 한 개를 친 날의 함성을 잊지 못합니다.`);if((b.HR||0)>=500)BR.push(`통산 500홈런, 그 숫자 앞에서 우리는 그저 박수를 칠 뿐입니다.`)}
+    if(P||tw){if(q=f1(z=>(z.p.K||0)>=200))BR.push(pk([`${q[0]}년 200탈삼진, 그해 당신은 리그에서 가장 무서운 투수였습니다.`,`${q.length>1?`200탈삼진만 ${q.length}번`:`${q[0]}년 ${yr[q[0]].p.K}탈삼진`}, 타자들이 당신을 피하고 싶어 했던 시절이었습니다.`]));
+      if(q=f1(z=>(z.p.W||0)>=20))BR.push(`${q[0]}년 시즌 ${yr[q[0]].p.W}승, 그 여름 당신이 나오는 날은 늘 축제였습니다.`);
+      if(q=f1(z=>(z.p.SV||0)>=40))BR.push(`${q[0]}년 ${yr[q[0]].p.SV}세이브, 그해 9회는 당신의 시간이었습니다.`);
+      if(q=f1(z=>(z.p.outs||0)>=420&&z.p.R*27/z.p.outs<2))BR.push(`${q[0]}년 1점대 평균자책, 그 시즌 당신의 공은 누구도 건드리지 못했습니다.`);
+      if((p.W||0)>=200)BR.push(`통산 200승, 그 긴 시간 동안 마운드를 지켜 준 당신에게 감사합니다.`);if((p.SV||0)>=300)BR.push(`통산 300세이브, 그 숫자만큼 우리는 안심하고 경기를 끝까지 봤습니다.`)}
+    if(tw&&(p.outs||0)>=300&&(b.PA||0)>=1000)L.splice(0,2,pk([`마운드와 타석, 두 곳 모두에서 당신의 이름이 울려 퍼졌습니다.`,`던지는 날도 치는 날도, 우리는 매일 당신을 기다렸습니다.`]),pk([`${p.W||0}승과 ${b.HR||0}홈런, 한 사람이 남긴 두 개의 커리어를 우리는 모두 기억합니다.`,`${(p.K||0).toLocaleString()}개의 삼진과 ${(b.H||0).toLocaleString()}개의 안타, 기록지 두 장을 채운 선수는 당신뿐이었습니다.`,`투수로 ${p.W||0}승, 타자로 ${b.HR||0}홈런. 그 둘이 한 사람이었다는 게 아직도 믿기지 않습니다.`]));
+    if(BR.length)L.push(pk(BR))}catch(x){}
   /* 3줄: 함께한 시간 */
   const kT=(()=>{const m={};S.rows.filter(r=>r.lv==='KBO'&&r.b&&((r.b.G||0)+((r.p&&r.p.G)||0))>0).forEach(r=>{const n=String(r.team).replace(/\s*\(.*\)$/,'').split(' ').pop();m[n]=(m[n]||0)+((r.b.G||0)+((r.p&&r.p.G)||0))});return Object.entries(m).filter(([n,g])=>g>=60).sort((a,b)=>b[1]-a[1]).map(x=>x[0])})();
   const kList=kT.length===2?`${jo(kT[0],'과','와')} ${kT[1]}`:kT.length>2?`${kT.slice(0,-1).join(', ')} 그리고 ${kT[kT.length-1]}`:'';
@@ -7556,9 +7572,9 @@ function wrLetter(){const P=isP(),t=careerTot(PRO),b=t.b,p=t.p,e=S.ended||{},gn=
   else if(rings)L.push(`${rings>1?`${rings}번의 우승`:'그해 가을의 우승'}, 마지막 아웃 순간 함께 울던 그 밤을 평생 간직하겠습니다.`);
   else L.push(`우승 반지가 없어도 괜찮습니다. 당신과 함께한 모든 시즌이 우리에겐 우승이었습니다.`);
   /* 4줄: 작별 */
-  const cwL=(()=>{try{return careerTot(PRO).w}catch(x){return 0}})();if(cwL>=20){L.push(pk([`그라운드를 떠나도 야구팬들은 당신의 두 번째 인생을 응원합니다. 고마웠어요, ${gn}.`,`이제 유니폼 대신 어떤 옷을 입든, 우리는 당신의 두 번째 인생을 응원하겠습니다. 정말 고마웠습니다, ${gn}.`,`수고 많았습니다, ${gn}. 이제는 당신이 받은 함성만큼 행복하기를.`]));return L.slice(0,4).join('\n')}
+  const cwL=(()=>{try{return careerTot(PRO).w}catch(x){return 0}})();if(cwL>=20){L.push(pk([`그라운드를 떠나도 야구팬들은 당신의 두 번째 인생을 응원합니다. 고마웠어요, ${gn}.`,`이제 유니폼 대신 어떤 옷을 입든, 우리는 당신의 두 번째 인생을 응원하겠습니다. 정말 고마웠습니다, ${gn}.`,`수고 많았습니다, ${gn}. 이제는 당신이 받은 함성만큼 행복하기를.`]));return L.slice(0,5).join('\n')}
   L.push(pk([`이제 그라운드 대신 관중석에서 같은 이름을 부르겠습니다. 고마웠어요, ${gn}.`,`당신의 야구는 끝났지만, 우리의 기억 속 ${nm}은(는) 영원히 현역입니다. 고마웠어요.`.replace(`${nm}은(는)`,jo(nm,'은','는')),`수고 많았습니다, ${gn}. 이제는 당신이 받은 함성만큼 행복하기를.`]));
-  return L.slice(0,4).join('\n')}
+  return L.slice(0,5).join('\n')} /* 11/30: 대기록 한 줄이 들어가면 작별 인사까지 5줄 */
 {const _rs=recapSlides;recapSlides=function(){const sl=_rs();try{const s=sl.find(x=>x.last);if(s){const e=S.ended||{};if(!S._letter||S._letter.y!==(e.y||S.y))S._letter={y:e.y||S.y,t:wrLetter()};
   s.sub=S._letter.t;s.sig=`— ${ME.name}을(를) 사랑한 팬들이 · ${e.age||age()}세 은퇴 · 커리어 점수 ${e.score??'-'}`.replace(`${ME.name}을(를)`,jo(ME.name,'을','를'))}}catch(e){}return sl}}
 {const _ws=wrSlide;wrSlide=function(s,i,n,o){let h=_ws(s,i,n,o);try{if(s&&s.last&&s.sig){h=h.replace('<div class="wr-sub">','<div class="wr-sub wr-letter">');const k=h.indexOf('<button class="wr-end"');const sig=`<div class="wr-sig">${esc(String(s.sig))}</div>`;h=k>=0?h.slice(0,k)+sig+h.slice(k):h.replace('</div>\n  <button class="rcp-l"',sig+'</div>\n  <button class="rcp-l"')}}catch(e){}return h}}
@@ -7709,7 +7725,8 @@ function tradeComments(from,to,star,rich,big){const gn=giv(ME.name),cln=v=>Strin
   if(star){A(`아니 잘하는데 왜 보내냐 프런트 제정신이냐`,['단장 나와라','이건 진짜 이해 안 됨']);A(`${gn} 보낸 ${fn} 두고두고 후회할 듯`,['ㄹㅇ 2~3년 뒤에 땅을 치지','이 트레이드 역대급 손해로 남는다']);A(`${tn} 이번 트레이드 개이득이네`,['우승 각 잡았다 ㅋㅋ','상대 팀 팬인데 부럽다']);
     if(rich)A(`결국 연봉 정리였네 씁쓸하다`,['돈 앞에 의리 없다','프랜차이즈도 이렇게 가는구나']);if(big)A(`이 정도면 리그 판도가 바뀐다`,['역대급 블록버스터','이제 순위 싸움 재밌어지겠네'])}
   else{A(`오히려 좋을 수도 거기선 기회 더 받을 듯`,['ㄹㅇ 여기선 자리가 없었음','출전만 꾸준하면 터질 선수']);A(`잘 풀렸으면 좋겠다 꾸준히 나가면 터질 선수임`,[]);A(`솔직히 여기선 자리가 없었지`,['서로 윈윈일 듯'])}
-  return C.sort(()=>R()-.5).slice(0,ri(5,7)).map(([t,re])=>mkC(josaFix(t),re.slice(0,re.length?ri(1,re.length):0).map(r=>({nk:pick(NICKS),t:josaFix(r),up:ri(30,600)})),{up:ri(300,4000)}))}
+  const C1=C.filter(z=>!seenHas(josaFix(z[0])));const CC=C1.length>=5?C1:C; /* 11/30 시뮬: 트레이드·방출 여러 번이면 같은 작별 댓글 반복 */
+  return CC.sort(()=>R()-.5).slice(0,ri(5,7)).map(([t,re])=>{seenAdd(josaFix(t));return mkC(josaFix(t),re.slice(0,re.length?ri(1,re.length):0).map(r=>({nk:pick(NICKS),t:josaFix(r),up:ri(30,600)})),{up:ri(300,4000)})})}
 {const _tg=ACT.tradeGo;ACT.tradeGo=function(a){let from='';try{from=teamLabel()}catch(e){}const n0=S.artId||0;const r=_tg(a);try{const ar=S.arts.find(x=>x.id>n0&&/트레이드|유니폼 입는다/.test(x.head));if(ar){const to=(()=>{try{return teamLabel()}catch(e){return''}})();
   const cw=(()=>{try{return careerTot(PRO).w}catch(e){return 0}})(),star=!!a.big||lastWAR()>=3||cw>=20*WARF842,rich=(S.pro.salary||0)>=(S.pro.league==='MLB'?200000:100000);
   const cl2=v=>String(v||'').replace(/\s*\([^)]*\)/g,'').trim();if(star&&!a.big)ar.body=`${jo(cl2(from),'을','를')} 떠나 ${cl2(to)} 유니폼을 입는다. 리그 정상급 ${isP()?'투수':'타자'}의 이적에 팬들의 반응이 뜨겁다.`;ar.cm=tradeComments(from,to,star,rich,!!a.big)}}catch(e){}return r}}
