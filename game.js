@@ -21326,6 +21326,8 @@ function pkg880(big, bench, ace, P, mlb, tn) {
   const hi=S.ach.t5050?4:S.ach.t4040?3:S.ach.t3030?2:S.ach.t2020?1:0,U=S._clubCm=S._clubCm||{};
   const ok=t=>{if(typeof t!=='string')return true;const m=t.match(/(20-20|30-30|40-40|50-50)/);if(!m)return true;const n=TIER[m[1]];if(n<hi)return false;if(U[n]&&U[n]!==S.y)return false;return true};
   out=out.filter(c=>!(c&&!ok(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&!ok(r.t)));const m=c&&typeof c.t==='string'&&c.t.match(/(20-20|30-30|40-40|50-50)/);if(m&&!U[TIER[m[1]]])U[TIER[m[1]]]=S.y})}catch(e){}return out}}
+/* v883: 유저 11/30 — 투수(이도류 포함)는 시작할 때 변화구 하나를 공짜로 더 (보통 1개로 시작하던 것 → 2개) · 새로 받은 구종은 기존 변화구보다 살짝 낮게 */
+{const _nc883b=newCareer;newCareer=function(){const r=_nc883b.apply(this,arguments);try{if(ME&&ME.pt&&(ME.type==='P'||ME.tw)){const own=BRK_P().filter(k=>ME.pt[k]>0);if(own.length&&own.length<3){const cand=['SL','CB','CH','CT','SPL','FK','SW','TS','SK'].filter(k=>!(ME.pt[k]>0)&&PITCHES.includes(k));if(cand.length){const k=pick(cand),lo=Math.min(...own.map(x=>ME.pt[x]));ME.pt[k]=cl(lo-ri(2,5),25,50);news(`고교 시절 익혀 둔 ${LBL[k]||k}도 실전에서 던질 수 있다.`)}}}}catch(e){}return r}}
 /* v877: ① 기립박수·챈트·커튼콜 (홈/원정 구분, MLB 응원 문화) ② "어차피 우승은 ○○" · "못 참겠어서 왕조 선언합니다" ③ 옛날·최근 댓글 골고루 (덜 나온 댓글 우선) */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
   if(!x||!Array.isArray(out)||x.intl||(x.gPA==null&&x.ipO==null)||!(Array.isArray(x.lsc)||x.opp)||!S.pro||S.stage!=='pro')return out; /* 경기 기사만 (월간·반기 결산 X) */
