@@ -1974,7 +1974,7 @@ CM.mlbBig=['메이저에서 이 금액이면 진짜 인정받은 거다','한국
   return r}}
 /* 레전드 대우: 원소속팀 거액 재계약 */
 {const _fa2=ACT.fa;ACT.fa=function(a){const p=S.pro,stay=p&&p.league==='KBO'&&p.team===a.team&&!a.ret&&!a.cheap,yrsTeam=S.rows.filter(r=>r.lv==='KBO'&&r.team===`${TEAMS[a.team].city} ${TEAMS[a.team].nick}`).map(r=>r.y),ny=new Set(yrsTeam).size;const r=_fa2(a);
-  if(stay&&a.tot>=800000&&ny>=7){S.legendDeal=S.y+1;article(`'레전드 대우' ${ME.name}, ${jo(TEAMS[a.team].nick,"과","와")} ${a.yrs}년 ${money(a.tot)} 재계약`,`${ny}년을 함께한 프랜차이즈 스타에게 구단이 최고의 예우를 했다.`,'legend',{tot:money(a.tot),yrs:a.yrs})}return r}}
+  if(stay&&a.tot>=800000&&ny>=7){S.legendDeal=S.y+1;const a0=S.arts&&S.arts[0];if(a0&&a0.y===S.y&&/잔류|재계약/.test(a0.head||'')&&String(a0.head).includes(ME.name)){/* 11/30: 잔류 기사 + '레전드 대우' 기사가 같은 계약으로 2개 나오던 것 → 하나로 */a0.head=`'레전드 대우' ${ME.name}, ${jo(TEAMS[a.team].nick,'과','와')} ${a.yrs}년 ${money(a.tot)} 재계약`;a0.body=`${a0.body||''} ${ny}년을 함께한 프랜차이즈 스타에게 구단이 최고의 예우를 했다.`.trim();if(Array.isArray(a0.cm)){const L=CM.legend.filter(t=>!a0.cm.some(c=>c&&c.t===t)).sort(()=>R()-.5).slice(0,2);a0.cm=L.map(t=>mkC(t,[],{up:ri(800,3000)})).concat(a0.cm)}}else article(`'레전드 대우' ${ME.name}, ${jo(TEAMS[a.team].nick,"과","와")} ${a.yrs}년 ${money(a.tot)} 재계약`,`${ny}년을 함께한 프랜차이즈 스타에게 구단이 최고의 예우를 했다.`,'legend',{tot:money(a.tot),yrs:a.yrs})}return r}}
 CM.legend=['레전드 대우 제대로 해줬네','프랜차이즈 스타 대접 ㄷㄷ','구단이 의리 지켰다','이 팀에서 은퇴까지 가자','영구결번 예약','원클럽맨의 품격','이 금액이면 평생 이 팀 사람이다','팬들이 원하던 그림','돈보다 의리 감동이다','종신 계약 가즈아'];
 /* 영구결번: KBO 한 팀에서만 뛰고 그 팀 WAR 90 이상 */
 function retireNo(){const kr=S.rows.filter(r=>r.lv==='KBO'),teams=new Set(kr.map(r=>r.team));if(teams.size!==1)return null;const w=kr.reduce((a,r)=>a+rowWAR(r),0);if(w<90)return null;return{team:[...teams][0],w}}
@@ -12430,7 +12430,7 @@ function benchSpec782(){try{if(isP())return{b:0,k:''};const spd=DV(E('spd')),df=
  ph:['대타 요원으로 쏠쏠하게 쓰는 중','주전은 아직이고 대타로 기회 받는 중','타석 수 보니까 경기 후반에만 나오네','찬스에 대타로 나와서 해결해 주면 바로 주전각','대타 한 방은 있는 선수','벤치에 이런 방망이 하나 있으면 든든하다','대타로 나오면 초구부터 휘두르는 스타일 ㅋㅋ','선발로 한 번 써 봤으면 좋겠다','하루 한 타석으로 감 유지하는 게 쉽지 않을 텐데','대타 타율 보면 의외로 괜찮음']},
  RE782=['이것도 엄연한 역할이다','이러다 주전 꿰찬다','방망이만 터지면 됨','감독이 쓰임새를 아네','백업이 강해야 우승한다','이런 선수가 팀에 꼭 필요함','출전 시간 좀 더 줘라','쓰임새 확실한 게 어디냐','팬들은 다 알아본다','언젠간 주인공 된다'];
   const L=P782[k||'ph'];
-  {const sh=L.slice().sort(()=>R()-.5),n=R()<.5?2:1;for(let q=0;q<n;q++)a.cm.splice(Math.min(1+q,a.cm.length),0,mkC(sh[q],[pick(RE782)]))}}}catch(e){}return r}}
+  {const L0=L.filter(t=>!seenHas(t)),sh=(L0.length?L0:[]).slice().sort(()=>R()-.5),n=Math.min(sh.length,R()<.5?2:1);for(let q=0;q<n;q++){seenAdd(sh[q]);a.cm.splice(Math.min(1+q,a.cm.length),0,mkC(sh[q],[pick(RE782)]))} /* 11/30: 같은 역할 댓글이 시즌마다 반복되던 것 → 안 나온 것만 */}}}catch(e){}return r}}
 /* v783: 아마추어 성적 점수(드래프트 평가 등) — 직선+잘림 대신 부드러운 곡선 (±6에 점점 가까워짐) */
 careerPerf=function(lv){const b=blankB(),p=blankP();S.rows.filter(r=>r.lv===lv).forEach(r=>{addTo(b,r.b);addTo(p,r.p)});
   /* v840: 고교·대학 경기력을 현실처럼 올린 만큼 평가 기준선도 같이 올림 (지명 확률은 그대로 유지) */const pb=(typeof PB840==='object'&&PB840[lv])||{ops:0,war:0,era:0,whip:0,pwar:0};
@@ -19225,10 +19225,10 @@ const REC867 = {
   rpw: ['불펜 마당쇠 역할인데 성적까지 좋다 이런 선수가 제일 고맙다', '나오라면 나오고 막으라면 막는다 마당쇠 인정', '등판 수 보면 혹사 걱정되는데 성적은 또 좋네'],
   faG: ['이 정도면 FA 돈 잘 썼다 부상 없이 해 줄 거 해 줬다', 'FA 첫해 몸값은 했다 혜자까진 아니어도 남는 장사', '계약하고 나서 더 잘하네 FA 모범생이다'],
   faB: ['FA 첫해부터 이러면 남은 계약 기간이 걱정이다', '이 성적이면 쌀먹 소리 들어도 할 말 없다', '계약하자마자 성적이 반토막이네 몸값 좀 하자'],
-  feel: ['체감은 레전드였는데 기록 보니까 생각보다 평범하네 ㅋㅋ', '하이라이트만 보면 MVP인데 숫자는 평범하다 ㅋㅋ'],
-  pre: ['이제 진짜 시즌은 가을부터다', '가을에 못하면 연봉 자진 반납하자 ㅋㅋ', '정규시즌은 잊고 가을에 미쳐 보자'],
-  psF: ['올해는 가을 선봉장 좀 해 주라 작년처럼 말고', '작년 가을 생각하면 아직도 아프다 올해는 다르게 가자'],
-  pickMe: ['가을야구 탈락 팀에서 한 명 데려올 수 있으면 다들 {n} 찍는다', '팀은 가을 못 갔어도 {n} 하나는 남는 시즌이었다'],
+  feel: ['체감은 레전드였는데 기록 보니까 생각보다 평범하네 ㅋㅋ', '하이라이트만 보면 MVP인데 숫자는 평범하다 ㅋㅋ', '임팩트는 있었는데 시즌 끝나고 숫자 보니까 의외네', '결정적일 때 잘해서 기억이 미화된 듯 ㅋㅋ', '기억 속 {n}은 3할 30홈런인데 실제론 아니었네'],
+  pre: ['이제 진짜 시즌은 가을부터다', '가을에 못하면 연봉 자진 반납하자 ㅋㅋ', '정규시즌은 잊고 가을에 미쳐 보자', '정규시즌 성적은 이제 의미 없다 가을에 보여 줘라', '가을야구 직관 티켓 벌써 알아보는 중', '{n} 가을 모드 들어갈 시간', '가을에 이 폼 그대로만 가져가자'],
+  psF: ['올해는 가을 선봉장 좀 해 주라 작년처럼 말고', '작년 가을 생각하면 아직도 아프다 올해는 다르게 가자', '작년 가을 부진 올해 갚자', '가을에 약하다는 소리 올해로 끝내자'],
+  pickMe: ['가을야구 탈락 팀에서 한 명 데려올 수 있으면 다들 {n} 찍는다', '팀은 가을 못 갔어도 {n} 하나는 남는 시즌이었다', '팀 성적만 아니면 {n} 시즌은 박수받아야 됨', '가을 못 가서 {n}만 아깝다 진짜', '{n} 혼자 고군분투한 시즌이었다', '다른 팀 팬들도 {n}은 탐내더라', '이 성적 내고 가을 구경만 하는 게 말이 되냐', '내년엔 {n} 가을에서 보고 싶다 프런트 일해라'],
   late: ['적응할 만하니까 시즌 끝나네 ㅋㅋ 내년엔 4월부터 이렇게 해라', '후반기 {n}만 보면 딴 사람이다 슬로스타터 인증'],
   fade: ['전반기의 그 {n} 어디 갔냐 후반기에 체력 방전됐다', '여름 지나고 확 떨어졌다 풀타임 체력이 숙제다'],
 };
@@ -21184,7 +21184,7 @@ function cmDedupe874(a, again) {
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
   if(!x||!Array.isArray(out)||isP()||S.stage==='hs'&&!x.opp||!(Array.isArray(x.lsc)||x.opp)||x.gPA==null)return out;
   const pl=x.pl||[],AB=pl.length?pl.filter(p=>p.t!=='BB').length:Math.max(0,(x.gPA||0)-(x.gBB||0)),H=x.gH||0,BB=x.gBB||0,Kc=x.K!=null?x.K:pl.filter(p=>p.t==='K').length;
-  if(AB<4||H>0)return out;const pr=AB>=5?.75:.5;if(R()>pr)return out;
+  if(AB<4||H>0||!(x.ps||x.intl)||(x.clinch&&x.win))return out; /* 우승·시리즈 확정 경기엔 X */ /* 11/30 유저: N빵은 주요 경기(가을야구·국제대회)에서만 */const KB=S.k879=S.k879&&S.k879.y===S.y?S.k879:{y:S.y,n:0};if(KB.n>=3)return out;const pr=AB>=5?.45:.25;if(R()>pr)return out; /* 11/30: 가끔만 (시즌 3번까지) */
   const gn=giv(ME.name),win=x.win!==false,n=AB,clean=!BB;let avg=0;try{const yt=yearTot(S.y,[S.pro?S.pro.league:'KBO']).b;avg=yt.AB>=100?yt.H/yt.AB:0}catch(e){}
   const L=clean?[`오늘 ${n}빵 ㅋㅋ`,`${gn} 오늘 ${n}빵 치고 퇴근`,`출루 하나 없이 ${n}빵… 오늘은 그냥 쉬는 날인 걸로`,`빵집 차렸냐 ${n}빵 ㅋㅋ`,`${n}타수 무안타면 ${n}빵이지 뭐`,`오늘 ${gn} 빵 ${n}개 구움 ㅋㅋ`,`${n}빵 실화냐 타석 들어설 때마다 한숨 나옴`]
     :[`볼넷 하나 빼면 ${n}빵이네`,`${n}타수 무안타… 볼넷 없었으면 완벽한 ${n}빵이었다`,`출루는 볼넷 하나뿐 사실상 ${n}빵`];
@@ -21193,7 +21193,7 @@ function cmDedupe874(a, again) {
   if(win)L.push(`팀이 이겼으니까 ${n}빵은 봐준다`);else L.push(`${n}빵 치고 팀도 지고 최악의 하루`);
   if(avg>=.3)L.push(`시즌 타율 ${avg.toFixed(3).slice(1)} 타자도 ${n}빵 치는 날이 있다 쉬어 가는 날`);
   const RE=['내일 치면 됨','빵 맛있었냐 ㅋㅋ','야구는 원래 10번 중에 7번 실패하는 스포츠다','이런 날도 있어야지','타격감 바닥이네','빵 그만 먹어라 살찐다 ㅋㅋ','다음 경기 멀티히트로 갚아라'];
-  const C=L.filter(t=>!seenHas(t));if(!C.length)return out;const t=pick(C);seenAdd(t);
+  const C=L.filter(t=>!seenHas(t));if(!C.length)return out;const t=pick(C);seenAdd(t);KB.n++;S.k879=KB;
   out=[mkC(josaFix(t),shuffle(RE.slice()).slice(0,ri(1,2)).map(q=>({nk:pick(NICKS),t:q,up:ri(20,700)})),{up:ri(600,3200),must:1})].concat(out)}catch(e){}return out}}
 /* v877: ① 기립박수·챈트·커튼콜 (홈/원정 구분, MLB 응원 문화) ② "어차피 우승은 ○○" · "못 참겠어서 왕조 선언합니다" ③ 옛날·최근 댓글 골고루 (덜 나온 댓글 우선) */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
