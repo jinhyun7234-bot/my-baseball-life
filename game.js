@@ -5245,7 +5245,7 @@ function fillN(s,gn){return String(s).replace(/\{n\}(이|가)(?=[\s,.!?ㅋㅠ]|$
       if((H.men||50)<=45)L.push(`${jo(gn,'이','가')} ㄹㅇ 마운드에서 부담감 장난 아니었을 텐데 잘 버텼다`);
       one(L,['ㄹㅇ 내년이 진짜 기대됨','이번엔 진짜 믿어본다','어깨만 안 아프면 된다','제발 내년에도 이대로만'],R()<.5?1:2);one(L,[],0)}}}
   /* 2) 멘탈 약함 */
-  if((H.men||50)<=40&&R()<.35&&cmX('wkmen'+S.y+half)){const L=P?[`${jo(gn,'은','는')} 멘탈이 문제임. 팬들 극성이 그를 힘들게 함.`,`공은 좋은데 맞기 시작하면 표정부터 무너짐`,`${gn} 위기 때 얼굴 보면 내가 다 불안함`,`구위는 리그 상위권인데 멘탈이 발목 잡는 듯`,`한 번 흔들리면 그 이닝 끝까지 못 잡네 멘탈 코칭 좀`]
+  if((H.men||50)<=40&&!(x&&(x.gPA!=null||x.ipO!=null)&&cmPGood(x))&&R()<.35&&cmX('wkmen'+S.y+half)){/* 11/30: 잘한 경기(멀티히트·홈런·호투) 기사엔 '멘탈 나간 게 보인다' X */const L=P?[`${jo(gn,'은','는')} 멘탈이 문제임. 팬들 극성이 그를 힘들게 함.`,`공은 좋은데 맞기 시작하면 표정부터 무너짐`,`${gn} 위기 때 얼굴 보면 내가 다 불안함`,`구위는 리그 상위권인데 멘탈이 발목 잡는 듯`,`한 번 흔들리면 그 이닝 끝까지 못 잡네 멘탈 코칭 좀`]
     :[`${jo(gn,'은','는')} 멘탈이 문제임. 팬들 극성이 그를 힘들게 함.`,`재능은 진짜 확실한데 멘탈이 아쉽다`,`삼진 하나 먹으면 다음 타석까지 끌고 가는 게 보임`,`${gn} 찬스만 오면 어깨에 힘 들어가는 거 보여서 안쓰러움`,`부담감 내려놓기만 하면 터질 선수인데`,`댓글 좀 그만 보라고 해라 멘탈 나간 게 보인다`];
     one(L,['멘탈 상담이라도 받았으면','ㄹㅇ 재능이 아까움','악플러들이 문제지','그래도 이겨낼 거라 믿는다','멘탈은 경험으로 커짐 기다려보자'],R()<.6?2:1)}
   /* 3) 워크에식 약함 */
@@ -14103,7 +14103,7 @@ const ST849={WC:'와카',SPO:'준플',PO:'플옵',KS:'코시',DS:'디비전 시�
   const gn=g849(),P=isP(),nx=(s.kbo?{WC:'준플',SPO:'플옵',PO:'코시'}:{WC:'디비전 시리즈',DS:'챔피언십 시리즈',CS:'월드시리즈'})[s.st]||'다음 라운드',S2=ST849[s.st]||'가을',mlb=!s.kbo;let n=0;
   const rg=(S.hist&&S.hist.rings)||0,score=x.lsc&&Array.isArray(x.lsc)?null:null,diff=(()=>{try{const L=x.lsc,me=x.mySide;if(!Array.isArray(L))return null;const sum=r=>(r||[]).reduce((q,v)=>q+(+v||0),0);return sum(L[me])-sum(L[1-me])}catch(e){return null}})();
   const add=(L,RE,o)=>{if(n>=(o&&o.max||1))return;if(put849(out,L,RE,o))n++};
-  if(s.win&&x.clinch){/* 시리즈 통과 */
+  if(s.win&&x.clinch&&s.st!=='KS'&&s.st!=='WS'){/* 시리즈 통과 (우승 확정은 제외: '다음 라운드 간다' X) */
     const L=[`${S2} 통과!! ${nx} 간다 ㅅㅅㅅ`,`다음 무대 간다 올해 가을은 아직 안 끝났다`,`${nx}에서도 이대로만 하자 오늘은 기분 좋게 잔다`];
     if(s.st==='PO')L.push('코시 간다!!! 코시!!! 이게 꿈이냐','한국시리즈 표 구하러 간다 피켓팅 지옥 시작이다 ㅋㅋ');
     if(s.st==='CS')L.push('월드시리즈 간다 이게 진짜 실화냐','새벽에 일어나서 보는 월드시리즈 각이다 회사 연차 낸다');
@@ -21121,3 +21121,45 @@ function cmDedupe874(a, again) {
     } catch (e) { return _reG875.apply(this, arguments); }
   };
 }
+/* v876: 해외에서 활약할 때 중계 멘트 인용 댓글 (유저 레퍼런스: 해외파 레전드 중계 멘트 → 야구 버전)
+   ① 중요 경기(가을·국제대회·9월 이후 메이저) 멀티홈런 / 큰 경기 무실점 호투 → "그는 월드클래스입니다!"
+   ② 메이저·국제대회 홈런 → "이 선수의 국적은 대한민국입니다!" (드물게, 시즌 1번)
+   ③ 메이저 1~2년차에 확실히 통하면 → 한국인 메이저리거 계보 멘트 (커리어 1번)
+   ④ 메이저 통산 WAR이 쌓이면 → "누가 최고냐" 논쟁 (커리어 1번)
+   ⑤ 메이저 정상급 시즌 → "라이브로 함께하는 행운아" · "○○의 시대에 살고 있습니다" (시즌 1번)
+   ⑥ 첫 월드시리즈 우승 → 우승 콜 · "꿈에 그리던 헌신이 완성되는 순간" */
+{const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
+  if(!x||!Array.isArray(out)||x.gPA==null&&x.ipO==null)return out;
+  const M=S.pro&&S.pro.league==='MLB'&&!x.intl,I=!!x.intl;if(!M&&!I)return out;
+  const P=isP(),nm=ME.name,gn=giv(nm),y=S.y,K=S.k876=S.k876||{},add=[];
+  const put=(s,re,up)=>{s=josaFix(s);if(seenHas(s)||out.some(c=>c.t===s))return false;seenAdd(s);add.push(mkC(s,(re||[]).map(t=>({nk:pick(NICKS),t:josaFix(t),up:ri(40,1400)})),{up:up||ri(2500,8000),must:1}));return true};
+  const lost=x.win===false,big=x.ps||I||(M&&S.m>=9);
+  const mRows=S.rows.filter(r=>r.lv==='MLB'),mYrs=[...new Set(mRows.filter(r=>(r.b&&r.b.G)||(r.p&&r.p.G)).map(r=>r.y))],mN=mYrs.length,cur=mRows.find(r=>r.y===y),wNow=cur?rowWAR(cur):0,wTot=mRows.reduce((a,r)=>a+rowWAR(r),0);
+  const good=P?((x.ipO||0)>=18&&(x.ra||0)<=1)||((x.ipO||0)>=21&&(x.ra||0)<=2):(x.gHR||0)>=1||(x.gH||0)>=3;
+  /* ① 큰 경기 멀티홈런 · 큰 경기 호투 */
+  if(big&&!lost&&(K.wc!==y||(K.wcN||0)<2)){
+    const HRs=(x.pl||[]).filter(p=>p.t==='HR');
+    if(!P&&(x.gHR||0)>=2){const sh=M?(yearTot(y,['MLB']).b.HR||0):0,gap=HRs.length>=2?HRs[1].i-HRs[0].i:-1,gp=gap===0?'같은 이닝에만 두 번':gap>0?`홈런 친 지 ${gap}이닝 만에`:'또 넘어갑니다';
+      const L=[x.ps?`가을 무대, 오늘 경기 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`:M&&sh>=10?`시즌 ${sh}호, 오늘 경기 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`:`오늘 경기 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`];
+      if(put(`캐스터 "${L[0]}" 이거 듣고 소름 돋음`,[pick(['캐스터 목 쉬었겠다 ㅋㅋ','이 멘트 평생 간다','새벽에 소리 질러서 집에서 혼남 ㅋㅋ']),pick(['월클 맞다 인정','하이라이트 10번 돌려 봄','현지 해설도 난리 났더라'])])){K.wcN=K.wc===y?(K.wcN||0)+1:1;K.wc=y}}
+    else if(P&&good&&R()<.7){const ip=Math.floor((x.ipO||0)/3);
+      if(put(`캐스터 "${ip}이닝 ${x.ra?x.ra+'실점':'무실점'}! 이 큰 경기에서 이런 투구를 합니다, 그는 월드클래스입니다!" 소름`,[pick(['캐스터도 흥분함 ㅋㅋ','이 멘트 나올 만했다','새벽에 일어난 보람 있다'])])){K.wcN=K.wc===y?(K.wcN||0)+1:1;K.wc=y}}}
+  /* ② 국적 멘트 */
+  if(!P&&(x.gHR||0)>=1&&K.nat!==y&&R()<(I?.35:.06)){if(put(`캐스터 "환상적인 홈런! 이 선수의 국적은 대한민국입니다!" 국뽕 차오른다`,[pick(['이 멘트 들을 때마다 울컥함','현지 중계 보다가 이거 들으려고 한국 중계로 바꿈 ㅋㅋ','국적 멘트 또 나왔다 ㅋㅋ 근데 들을 때마다 좋음'])]))K.nat=y}
+  /* ③ 메이저 1~2년차 계보 멘트 (확실히 통할 때만: 시즌 중반 이후 WAR 3+ 페이스) */
+  if(M&&!K.hist&&mN<=2&&S.m>=6&&wNow>=(S.m>=8?3.5:2.6)&&good){const L=`박찬호부터 시작해서 추신수가 꽃피우고 류현진이 만개시킨 한국인 메이저리그 역사, ${nm} 역시도 이름을 남깁니다!!`;
+    if(put(`해설 "${L}" 이 멘트 나올 때 진짜 소름`,[pick(['해설위원 이 멘트 준비해 온 듯 ㅋㅋ','계보에 이름 올라가는 거 실시간으로 봄','ㄹㅇ 역사의 현장']),pick(['1~2년차에 이 정도면 진짜 된다','이제 시작이다'])],ri(5000,12000)))K.hist=y}
+  /* ④ 누가 최고냐 논쟁 */
+  if(M&&!K.goat&&wTot>=24&&good&&R()<.5){const L=`이제는 박찬호, 추신수, 류현진, ${nm} 중 누가 최고냐는 질문이 나옵니다`;
+    if(put(`해설 "${L}" 이게 현실이 됐네`,[`누적은 아직 몰라도 임팩트는 ${gn}임`,'아직은 선배들 커리어가 더 길다 은퇴하고 따지자','이런 논쟁 할 수 있다는 게 행복한 거다 ㅋㅋ'],ri(5000,12000)))K.goat=y}
+  /* ⑤ 정상급 시즌 */
+  if(M&&mN>=2&&K.live!==y&&good&&S.m>=7&&wNow>=5&&R()<.35){const L=pick([`우리는 어쩌면 대한민국 역대 최고의 ${P?'투수':'타자'}를 라이브로 함께하는 행운아인 것 같습니다`,`오랫동안 참아왔던 말을 외쳐 드립니다. 우리는 월드클래스 ${nm}의 시대에 살고 있습니다!`]);
+    if(put(`캐스터 "${L}" 이건 인정`,[pick(['ㄹㅇ 나중에 손주한테 자랑할 거다','이 시대에 태어나서 다행이다 ㅋㅋ','중계진 멘트 장인이네'])]))K.live=y}
+  out=add.concat(out)}catch(e){}return out}}
+/* ⑥ 첫 월드시리즈 우승 콜 */
+{const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!x||!x.ps||!x.win||!x.clinch||!/월드시리즈/.test(String(x.title||''))||!Array.isArray(out))return out;const K=S.k876=S.k876||{};if(K.ws)return out;K.ws=S.y;
+  const nm=ME.name,city=(()=>{try{return String(S.pro.tname||teamLabel()).replace(/\s*\(.*\)$/,'')}catch(e){return'우리 팀'}})(),y0=Math.min(...S.rows.filter(r=>PRO.includes(r.lv)).map(r=>r.y).concat([S.y])),Y=S.y-y0+1,add=[];
+  const put=(s,re)=>{s=josaFix(s);if(seenHas(s))return;seenAdd(s);add.push(mkC(s,re.map(t=>({nk:pick(NICKS),t,up:ri(80,1500)})),{up:ri(4000,11000),must:1}))};
+  put(`캐스터 "경기 끝납니다! 월드시리즈 트로피를 들어 올리는 ${city}! ${jo(nm,'도','도')} 이제 월드시리즈 챔피언입니다!" 울었다`,[pick(['이 콜 평생 소장','중계진 목소리 떨리더라','한국인 월드시리즈 챔피언 ㄷㄷ'])]);
+  if(Y>=5)put(`"드디어~ 당신이 꿈에 그리던 그 ${Y}년의 헌신이 완성되는 순간입니다!" 이 멘트에서 눈물 터짐`,[pick(['프로 와서 '+Y+'년 진짜 고생 많았다','이 순간 보려고 새벽마다 일어났다'])]);
+  out=add.concat(out)}catch(e){}return out}}
