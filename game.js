@@ -21281,14 +21281,16 @@ function pkg880(big, bench, ace, P, mlb, tn) {
    (시뮬: 메이저 ERA 7~10점대 30대 중반 투수가 KBO↔MLB 격년으로 계속 메이저 계약)
    최근 메이저 2시즌 WAR(곡선) · 직전 KBO 시즌이 압도적이면 다시 관심 · 나이(33세부터 곡선 감소)로 제안마다 확률 */
 {const sg=v=>1/(1+Math.exp(-v));
- const _ao883=abroadOffers;abroadOffers=function(o){let out=_ao883.apply(this,arguments);try{
-  if(!Array.isArray(out)||!S||S.stage!=='pro'||!S.rows.some(r=>r.lv==='MLB'))return out;
-  const ys=[...new Set(S.rows.filter(r=>r.lv==='MLB').map(r=>r.y))].sort((a,b)=>b-a).slice(0,2);
+ const pInt=()=>{const ys=[...new Set(S.rows.filter(r=>r.lv==='MLB').map(r=>r.y))].sort((a,b)=>b-a).slice(0,2);
   const mw=ys.map(y=>S.rows.filter(r=>r.y===y&&r.lv==='MLB').reduce((s,r)=>s+rowWAR(r),0)).reduce((a,b)=>a+b,0)/Math.max(1,ys.length);
   const kw=S.pro&&S.pro.league==='KBO'?(lastLgWAR('KBO')||0):-9;
-  const p=Math.max(sg((mw+.4)/.6),sg((kw-4.5)/1))*knot(age(),[32,35,38,40],[1,.7,.35,.15]);
+  return Math.max(sg((mw+.1)/.5),sg((kw-4.5)/1))*knot(age(),[32,35,38,40],[1,.6,.3,.12])};
+ const _ao883=abroadOffers;abroadOffers=function(o){let out=_ao883.apply(this,arguments);try{
+  if(!Array.isArray(out)||!S||S.stage!=='pro'||!S.rows.some(r=>r.lv==='MLB'))return out;const p=pInt();
   out=out.filter(c=>!(c&&c.arg&&c.arg.lg==='MLB'&&!c.arg.stay)||R()<p);
- }catch(e){}return out}}
+ }catch(e){}return out};
+ /* 메이저 소속팀 재계약도 같은 기준 (메이저 ERA 10점대에도 1년씩 재계약하던 것) */
+ const _ax883=abroadExpire;abroadExpire=function(o,w){const q=_ax883.apply(this,arguments);try{if(q&&Array.isArray(q.ch)&&S.pro&&S.pro.league==='MLB'){const p=Math.min(1,pInt()*1.15);q.ch=q.ch.filter(c=>!(c&&c.arg&&c.arg.lg==='MLB'&&c.arg.stay)||R()<p)}}catch(e){}return q}}
 /* v883: 고교·대학 대회 최우수선수가 지명 평가에 반영 안 되던 것 (v840에서 careerPerf를 통째로 새로 쓰면서 예전 MVP 가산이 사라짐)
    시뮬: 대학 선수권 MVP 2회인데 미지명 → 대회 MVP 1회당 +0.8 (최대 +1.6, 성적 점수 ±6 기준) */
 {const _cp883=careerPerf;careerPerf=function(lv){let v=_cp883.apply(this,arguments);try{if(lv==='hs'||lv==='univ'){const re=lv==='hs'?/고교.*최우수선수/:/대학.*최우수선수/;const n=(S.awards||[]).filter(a=>re.test(a.n)&&a.y<=S.y).length;if(n)v+=Math.min(1.6,n*.8)}}catch(e){}return v}}
