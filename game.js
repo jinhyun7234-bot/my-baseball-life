@@ -5745,7 +5745,7 @@ function cvStreak(fn){let s=0;for(let y=S.y;y>=S.y-15;y--){const rs=S.rows.filte
 /* ===================== 커리어 평가 2차: 드래프트·구단 팬 영입 희망 · MLB 진출/결정적 활약/대기록 · 조합형 상황 · 별명 · 작성자 유형 보강 ===================== */
 Object.assign(CV,{
  hsWish:[["제발 우리 팀 와라",["다들 똑같은 생각 ㅋㅋ"]],["우리 팀에 딱 필요한 유형임",[]],["이 선수만 뽑으면 드래프트 성공이다",[]],["구단아 돈 아끼지 말고 계약금 제대로 줘라",[]],["다른 팀 팬인데 얘는 우리 팀 왔으면 좋겠다",["다른 팀 팬은 빠져라 ㅋㅋ"]],["벌써부터 마킹할 이름 정했다",[]],["이 선수 놓치면 스카우트팀 해체해라",[]]],
- war1:[["WAR 보면 그냥 평균 정도",[]]],war2:[["WAR 2점대면 준수한 주전이지",[]]],war3:[["WAR 3 넘으면 좋은 주전이다",["이런 선수가 팀에 꼭 있어야 함"]]],war4:[["WAR 4점대면 올스타급 활약이다",[]]],
+ war1:[["WAR 보면 그냥 평균 정도",[]],["숫자로 보면 딱 리그 평균이다",[]],["WAR로는 1인분은 한 시즌",["더 할 수 있는 선수"]]],war2:[["WAR 2점대면 준수한 주전이지",[]],["WAR 2 넘었으면 주전 자격은 증명했다",[]],["이 정도 WAR면 어느 팀 가도 주전",["꾸준함이 무기"]]],war3:[["WAR 3 넘으면 좋은 주전이다",["이런 선수가 팀에 꼭 있어야 함"]],["WAR 3점대 이 정도면 팀 핵심이지",[]],["숫자 보니까 체감보다 더 잘했네",[]]],war4:[["WAR 4점대면 올스타급 활약이다",[]],["WAR 4 넘으면 리그 상위권 선수다",[]],["이 WAR면 연봉 협상 때 할 말 많겠다",[]]],
  avgOnly:[["타율은 리그 최상위권인데 OPS는 생각보다 평범하네",["타율도르라는 말은 조심해야 하지만 장타가 아쉽긴 함"]]],
  halfHero:[["절반만 뛰고도 이 정도면 풀시즌이면 어땠을까",["부상만 없으면 진짜 무서운 선수"]]],
  lateBloom:[["지명 당시엔 몰랐는데 지금 보니 신의 한 수였네",["그때 얘 안 뽑은 팀들은 뭐 했냐"]],["고교 때 조용했던 선수가 이렇게 클 줄이야",[]]],
@@ -19524,7 +19524,7 @@ function allstarArt868(n) {
     const L = [];
     if (n === 1) L.push(['생애 첫 올스타 축하한다 이제 진짜 스타다', ['팬 투표 열심히 한 보람 있다', '올스타 유니폼 잘 어울리겠다']]);
     else if (n >= 5) L.push([`올스타 ${n}번째면 이제 올스타 단골손님이다`, ['투표 안 해도 뽑힐 듯 ㅋㅋ', '올스타 하면 이 선수지']]);
-    L.push(['올스타 퍼포먼스 뭐 준비해 올지가 더 궁금하다 ㅋㅋ', ['분장 하나 기대한다', '올스타는 퍼포먼스가 본편이다']], ['투표 기간 내내 매일 눌렀다 보람 있다', ['나도 출석 체크처럼 했다', '아이디 세 개로 눌렀다 ㅋㅋ']], ['퍼포먼스상은 무조건 노려라 ㅋㅋ', ['진지하게 기대 중', '굿즈로 나올 만한 거 하나 하자']]);
+    L.push(['올스타 브레이크 때 푹 쉬고 후반기도 이대로만 가자', ['쉬는 것도 중요하다', '후반기가 진짜다']], ['올스타 덕아웃에서 다른 팀 선수들이랑 노는 거 보는 재미가 있다', ['비하인드 영상 기다린다', '타팀 선수랑 케미 좋더라']], ['올스타전 유니폼 디자인 이번엔 잘 뽑혔더라', ['굿즈로 사야겠다', '작년 거보다 낫다']], ['올스타전 직관 티켓 구한 사람 부럽다', ['피켓팅 실패함 ㅠ', '중계로라도 본다']], ['올스타 출전은 연봉 협상 때도 은근 플러스다', ['인기도 실력', '구단도 무시 못 함']], ['올스타 퍼포먼스 뭐 준비해 올지가 더 궁금하다 ㅋㅋ', ['분장 하나 기대한다', '올스타는 퍼포먼스가 본편이다']], ['투표 기간 내내 매일 눌렀다 보람 있다', ['나도 출석 체크처럼 했다', '아이디 세 개로 눌렀다 ㅋㅋ']], ['퍼포먼스상은 무조건 노려라 ㅋㅋ', ['진지하게 기대 중', '굿즈로 나올 만한 거 하나 하자']]);
     if (P) L.push(['올스타전에서 1이닝 전력투구 보고 싶다', ['구속 몇 찍을지 궁금하다', '올스타는 직구만 던져라 ㅋㅋ']]);
     else L.push(['올스타전 첫 타석 초구는 무조건 휘둘러라 ㅋㅋ', ['올스타는 원래 초구 공략', '홈런 하나 치면 MVP 각']]);
     { let g = 'none'; try { g = perfGrade(); } catch (e) {} if (g === 'avg' || g === 'bad') L.push(['올스타가 원래 인기 투표긴 한데 그래도 뽑힌 게 어디냐', ['팬심도 실력이다', '후반기에 성적으로 보여 주면 된다']]); else L.push(['투표하고 유니폼까지 샀는데 뽑혀서 다행이다 ㅋㅋ', ['돈값 했다', '나도 마킹 유니폼 삼']], ['팬 투표는 인기고 기록은 실력인데 둘 다 되네', ['이게 진짜 스타', '인정']]); }/* v868r: 펨코 올스타 글('올스타 투표하고 유니폼까지 산'·'올스타전은 실력보다 팬 투표 비중이 크고') */
@@ -21292,11 +21292,14 @@ function tTitles877(upto){try{const tn=String(S.pro.tname||'').replace(/\s*\(.*\
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!x||!x.ps||!x.win||!x.clinch||!/한국시리즈|월드시리즈/.test(String(x.title||''))||!Array.isArray(out))return out;
   const n=tTitles877(S.y-1)+1;if(n<2)return out;const nick=myTeamNick(),s=n>=3?`3년에 우승 ${n}번… 못 참겠어서 왕조 선언합니다`:`이번 우승으로 못 참고 왕조 선언 들어갑니다 ${nick} 왕조 반박 안 받음`;
   if(!seenHas(s)){seenAdd(s);out=[mkC(josaFix(s),shuffle(['왕조는 3연패부터라는 사람 나와라 ㅋㅋ','이건 인정 반박 불가','내년에도 하면 그때 진짜 왕조','선언 늦었다 이미 왕조였음']).slice(0,2).map(t=>({nk:pick(NICKS),t,up:ri(100,1500)})),{up:ri(3000,9000),must:1})].concat(out)}}catch(e){}return out}}
+let _cmG877=null,_cmG877n=0;
+function cmG877(){if(_cmG877)return _cmG877;try{_cmG877=JSON.parse(localStorage.getItem('mbl_cmG')||'{}')||{}}catch(e){_cmG877={}}return _cmG877}
+function cmG877s(){try{if(++_cmG877n%25)return;const G=cmG877(),ks=Object.keys(G);if(ks.length>5000)ks.forEach(k=>{G[k]=Math.floor(G[k]/2);if(!G[k])delete G[k]});localStorage.setItem('mbl_cmG',JSON.stringify(G))}catch(e){}}
 /* ③ 옛날 댓글·최근 댓글 골고루: 지금까지 덜 나온 댓글이 앞쪽(보이는 자리)에 오도록 — 고정 댓글(must)은 그대로 맨 위 */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!Array.isArray(out)||out.length<4)return out;
   const U=S.cmUse=S.cmUse||{},key=c=>{try{return(typeof cmCore==='function'&&cmCore(String(c.t)))||String(c.t)}catch(e){return String(c.t)}};
   const rl=out.filter(c=>c&&c.rl),pin=out.filter(c=>c&&c.must&&!c.rl).slice(0,3),rest=out.filter(c=>c&&!pin.includes(c)&&!c.rl); /* 세로드립(릴레이) 조각은 순서 그대로 한 덩어리 */
-  const sc=rest.map((c,i)=>({c,s:(U[key(c)]||0)+R()*.9+i*.03})).sort((a,b)=>a.s-b.s);
+  const G=cmG877();const sc=rest.map((c,i)=>({c,s:(U[key(c)]||0)+.35*(G[key(c)]||0)+R()*.9+i*.03})).sort((a,b)=>a.s-b.s); /* 11/30: 커리어를 여러 번 해도 같은 댓글이 앞에 덜 오게 — 이 기기에서 그동안 많이 본 줄은 뒤로 */
   const head=sc.slice(0,5).map(z=>z.c).sort((a,b)=>(b.up||0)-(a.up||0)),tail=sc.slice(5).map(z=>z.c);
-  out=pin.concat(rl.length?head.slice(0,2):head,rl,rl.length?head.slice(2):[],tail); /* 세로드립은 앞쪽에 (뒤에 두면 나중에 개수 제한으로 잘림 — 시뮬: '대'만 남은 경우) */out.slice(0,8).forEach(c=>{const k=key(c);U[k]=(U[k]||0)+1});
+  out=pin.concat(rl.length?head.slice(0,2):head,rl,rl.length?head.slice(2):[],tail); /* 세로드립은 앞쪽에 (뒤에 두면 나중에 개수 제한으로 잘림 — 시뮬: '대'만 남은 경우) */out.slice(0,8).forEach(c=>{const k=key(c);U[k]=(U[k]||0)+1;G[k]=(G[k]||0)+1});cmG877s();
   const ks=Object.keys(U);if(ks.length>3000){ks.forEach(k=>{U[k]=Math.floor(U[k]/2);if(!U[k])delete U[k]})}}catch(e){}return out}}
