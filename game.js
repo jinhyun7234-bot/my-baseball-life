@@ -13238,7 +13238,7 @@ const SRX840={
 const SRDEF840={C:['포수 수비로 1년 내내 투수들 살렸다 안방마님 인정','도루 저지·블로킹 다 되는 포수 이런 포수 귀하다'],SS:['유격수 수비는 올해도 리그 최고 그물망이었다','수비만으로 WAR 몇 개를 벌어 온 거냐 유격수 수비 미쳤다'],'2B':['2루 수비는 올해도 철벽이었다 병살 플레이가 예술','키스톤 수비 1년 내내 깔끔했다 수비 MVP급'],'3B':['핫코너 수비는 리그 최고 강습 타구를 다 걷어 냈다','3루 수비 하이라이트만 모아도 영상 하나 나온다'],CF:['중견수 수비 범위가 미쳤다 외야가 좁아 보였던 1년','외야 한가운데는 {n} 영역이었다'],LF:['좌익수 수비도 리그 상위권 타구 판단이 좋다'],RF:['우익수 강견 올해도 보살 장인이었다'],'1B':['1루 수비 진짜 잘한다 내야수들이 마음 놓고 던졌다']};
 const SRDEFB840={C:['포수 수비가 불안한 1년이었다 블로킹 연습 좀 하자'],SS:['유격수 수비가 불안했다 내년엔 수비부터 잡자'],'2B':['2루 수비가 아쉬웠다 병살 연결이 계속 불안했다'],'3B':['3루 수비가 아쉬운 1년 강습 타구 처리가 불안하다'],CF:['중견수 수비가 아쉬웠다 첫 스텝이 늦다'],LF:['외야 수비가 불안했던 1년 타구 판단 연습 좀 하자'],RF:['우익수 수비가 아쉬운 1년이었다'],'1B':['1루 수비가 불안했다 바운드 처리 좀 연습하자']};
 function srCm840(q){const out=[];try{if(!S||!S.pro||!ME||S.stage!=='pro'||S.me!==ME)return out;const y=q.y||S.y,lg=S.pro.league,mlb=lg==='MLB',P=isP(),SPp=ME.pos==='SP',a=age(),yrs=proYears(),{b,p}=yearTot(y,[lg]);
-  const aw=S.awards.filter(z=>z.y===y).map(z=>String(z.n).replace(/^MLB /,'')),ttl=Object.keys(SRT840).filter(t=>aw.includes(t));
+  const aw=S.awards.filter(z=>z.y===y).map(z=>String(z.n).replace(/^MLB /,'')),ttl=Object.keys(SRT840).filter(t=>aw.includes(t)&&(/^(다승왕|평균자책점왕|탈삼진왕|세이브왕|홀드왕)$/.test(t)===P));/* 이도류: 타자 결산엔 타자 타이틀만 (ERA {era} 안 채워진 채 나오던 것) */
   const o={y,sn:String(ME.name).slice(0,1),age:a,yrs,pos:POS[ME.pos]};const add=L=>rcTake840(L,o,out,'sr:');
   const yW851=typeof ythW851==='function'?ythW851(lg):0,w=S.rows.filter(r=>r.y===y&&r.lv===lg).reduce((s,r)=>s+rowWAR(r),0),good=w>=(mlb?3:3.5)-yW851,bad=w<(mlb?.5:.8)-yW851*.4;/* v842s: 년차 보정 */
   if(!P){if(b.PA<250)return out;const ab=b.AB||1,avg=b.H/ab,obp=(b.H+b.BB)/b.PA,slg=(b.H+b.D+2*b.T+3*b.HR)/ab;Object.assign(o,{hr:b.HR,avg:f3_840(avg),obp:f3_840(obp),slg:f3_840(slg),rbi:b.RBI,sb:b.SB||0,h:b.H,r:b.R||0,bb:b.BB,k:b.K,gdp:b.GDP||0,e:b.E||0});
@@ -13254,7 +13254,7 @@ function srCm840(q){const out=[];try{if(!S||!S.pro||!ME||S.stage!=='pro'||S.me!=
     X.sort(()=>R()-.5).slice(0,1).forEach(k=>add(SRX840[k]))}
   if(out.length<2){if(good&&yrs<=1&&a<=24)add(SRX840.rookie);else if(good&&a>=40)add(SRX840.old);else if(good&&a>=36)add(SRX840.vetG)}
   if(out.length<2&&R()<.6){const sal=S.pro.salary||0,fa=rcFA840()&&yrs>=3;if(fa&&good)add(SRX840.faG);else if(fa&&bad)add(SRX840.faB);else if(good&&!mlb&&sal<=15000&&yrs>=2)add(SRX840.cheap)}}catch(e){}return out.slice(0,2)}
-{const _bsr840=buildSeasonRecap;buildSeasonRecap=function(){const q=_bsr840.apply(this,arguments);try{if(q&&Array.isArray(q.cm)){const L=srCm840(q);if(L.length){const have=new Set(q.cm.map(c=>c&&c.t));const add=L.filter(t=>!have.has(t)).map(t=>mkC(josaFix(t),R()<.5?[{nk:pick(NICKS),t:pick(['ㄹㅇ 인정','이건 박제해야 됨','숫자가 다 말해 준다','내년에도 부탁한다','ㅇㅈ']),up:ri(10,500)}]:[],{up:ri(1500,7000)}));
+{const _bsr840=buildSeasonRecap;buildSeasonRecap=function(){const q=_bsr840.apply(this,arguments);try{if(q&&Array.isArray(q.cm)){const L=srCm840(q).filter(t=>!/\{[a-z0-9]+\}/i.test(t));if(L.length){const have=new Set(q.cm.map(c=>c&&c.t));const add=L.filter(t=>!have.has(t)).map(t=>mkC(josaFix(t),R()<.5?[{nk:pick(NICKS),t:pick(['ㄹㅇ 인정','이건 박제해야 됨','숫자가 다 말해 준다','내년에도 부탁한다','ㅇㅈ']),up:ri(10,500)}]:[],{up:ri(1500,7000)}));
     q.cm=q.cm.slice(0,1).concat(add,q.cm.slice(1)).slice(0,5)}}}catch(e){}return q}}
 
 /* ---------- v840: 시즌 결산에 커리어하이·커리어로우 ---------- */
@@ -18884,7 +18884,7 @@ FIGHT864.end.push('이 싸움 내일 또 한다에 한 표', '둘 다 일리는 
       if (R() > pr || !once863('fight')) return out;
       const K = [];
       if (good) K.push('bun', 'yal', 'top'); if (badT) K.push('bun', 'yal'); if (badT && x && x.myR != null && x.win === false) K.push('mgr');   /* 감독 탓 싸움은 진 경기 기사만 (시뮬: 7승 ERA 3.30 결산에 '이 라인업 짠 사람 나와라') */
-      if (good && proYears() >= 2) K.push('cmp'); if (good && proYears() <= 3) K.push('fluke'); if (/^(bad|psGoat|psLose)$/.test(T)) K.push('koc'); /* 팬코·에이징 싸움은 진짜 못한 기사만 (mix 반기 결산 ERA 1.13에 '그만 써라' 나오던 것) */ /* v885b */ if (/^(bad|psGoat|psLose)$/.test(T) && age() >= 33) K.push('age'); if (badT && x && x.myR != null && x.win === false && !big) K.push('jjs'); try { if (isP() && (ME.pos === 'SP' || S.role === 'SP') && yearTot(S.y, [S.pro.league]).p.outs >= 510) K.push('hok'); /* 혹사 논쟁은 170이닝 이상부터 (유저: 140이닝은 정상) */ } catch (e) {} if (good || badT) K.push('meta'); /* v885 */ if (((S.rel && S.rel.fame) || 0) >= 45) K.push('fan'); if (((S.rel && S.rel.fame) || 0) >= 45 && !mlb && !(x && x.intl)) K.push('old');
+      if (good && proYears() >= 2) K.push('cmp'); if (good && proYears() <= 5) K.push('fluke'); /* 반짝 논쟁: 프로 5년차까지 (3년차까진 싸움 자체가 드물어서 한 번도 안 나왔음) */ if (/^(bad|psGoat|psLose)$/.test(T)) K.push('koc'); /* 팬코·에이징 싸움은 진짜 못한 기사만 (mix 반기 결산 ERA 1.13에 '그만 써라' 나오던 것) */ /* v885b */ if (/^(bad|psGoat|psLose)$/.test(T) && age() >= 33) K.push('age'); if (badT && x && x.myR != null && x.win === false && !big) K.push('jjs'); try { if (isP() && (ME.pos === 'SP' || S.role === 'SP') && yearTot(S.y, [S.pro.league]).p.outs >= 510) K.push('hok'); /* 혹사 논쟁은 170이닝 이상부터 (유저: 140이닝은 정상) */ } catch (e) {} if (good || badT) K.push('meta'); /* v885 */ if (((S.rel && S.rel.fame) || 0) >= 45) K.push('fan'); if (((S.rel && S.rel.fame) || 0) >= 45 && !mlb && !(x && x.intl)) K.push('old');
       if ((S.pro.salary || 0) >= (mlb ? 500000 : 50000)) K.push('pay');
       if (mlb) K.push('kor'); if (x && x.myR != null && x.win === false && !mlb) K.push('ump'); if (x && x.ps) K.push('rv'); if (!K.length) K.push('yal', 'old');
       const U = S.fg864 = S.fg864 || {}, mnK = Math.min(...K.map(k => U[k] || 0)), KC = K.filter(k => (U[k] || 0) === mnK), k = pick(KC); U[k] = mnK + 1;
@@ -18901,7 +18901,7 @@ FIGHT864.end.push('이 싸움 내일 또 한다에 한 표', '둘 다 일리는 
         if (/오늘 못한 건/.test(t)) return !!x && (P ? (x.ra || 0) >= 2 : (x.gPA || 0) >= 3 && (x.gH || 0) === 0);
         if (/메이저에서도 통한다/.test(t) && (S.rows || []).filter(r => r.lv === 'MLB' && ((r.b && r.b.PA >= 300) || (r.p && r.p.outs >= 300))).length >= 4) return false;/* v868n: 메이저 4년 넘게 주전이면 '메이저에서도 통한다'는 이미 지난 얘기 */
         if (/리그 씹어먹은 적/.test(t)) return !(S.awards || []).some(a => a && /^(정규시즌 MVP|MLB (AL|NL) MVP|MLB MVP)/.test(String(a.n || '')));
-        if (/반짝 아님|플루크인지/.test(t)) return proYears() <= 3;
+        if (/반짝 아님|플루크인지/.test(t)) return proYears() <= 5 && !(S.awards || []).some(a => a && /^(정규시즌 MVP|골든글러브)/.test(String(a.n || '')) && a.y < S.y);
         if (/수비는 과대평가/.test(t)) return !P && ME.pos !== 'DH' && !(typeof twDH === 'function' && twDH());
         if (/트레이드가 답|2군 애들 쓰는/.test(t)) return proYears() >= 2;
         if (/백업이 한계/.test(t)) return (S.rows || []).filter(r => r.lv === 'MLB' && ((r.b && r.b.PA >= 300) || (r.p && r.p.outs >= 300))).length <= 2;/* v868n: 메이저 주전 몇 년 한 선수한테 '백업이 한계' X */
