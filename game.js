@@ -21248,5 +21248,5 @@ function tTitles877(upto){try{const tn=String(S.pro.tname||'').replace(/\s*\(.*\
   const rl=out.filter(c=>c&&c.rl),pin=out.filter(c=>c&&c.must&&!c.rl).slice(0,3),rest=out.filter(c=>c&&!pin.includes(c)&&!c.rl); /* 세로드립(릴레이) 조각은 순서 그대로 한 덩어리 */
   const sc=rest.map((c,i)=>({c,s:(U[key(c)]||0)+R()*.9+i*.03})).sort((a,b)=>a.s-b.s);
   const head=sc.slice(0,5).map(z=>z.c).sort((a,b)=>(b.up||0)-(a.up||0)),tail=sc.slice(5).map(z=>z.c);
-  out=pin.concat(head,rl,tail);out.slice(0,8).forEach(c=>{const k=key(c);U[k]=(U[k]||0)+1});
+  out=pin.concat(rl.length?head.slice(0,2):head,rl,rl.length?head.slice(2):[],tail); /* 세로드립은 앞쪽에 (뒤에 두면 나중에 개수 제한으로 잘림 — 시뮬: '대'만 남은 경우) */out.slice(0,8).forEach(c=>{const k=key(c);U[k]=(U[k]||0)+1});
   const ks=Object.keys(U);if(ks.length>3000){ks.forEach(k=>{U[k]=Math.floor(U[k]/2);if(!U[k])delete U[k]})}}catch(e){}return out}}
