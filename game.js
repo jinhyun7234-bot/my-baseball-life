@@ -4868,12 +4868,12 @@ function tradeTargets(){if(S.pro.league==='MLB')return Object.keys(MLB_CITY).fil
   const mlb=S.pro.league==='MLB',lg=mlb||S.pro.league==='KBO';if(!lg)return;const lgk=S.pro.league,_t0=yearTot(S.y,[lgk]),ry=(_t0.b.PA<150&&_t0.p.outs<90)?S.y-1:S.y,{b,p:pp}=ry===S.y?_t0:yearTot(ry,[lgk]),ip=pp.outs/3,ryW=S.rows.filter(r=>r.y===ry&&PRO.includes(r.lv)).reduce((a,r)=>a+rowWAR(r)*WARK(r.lv),0),ryAw=S.awards.some(a=>a.y>=ry&&/MVP|골든글러브|왕|최다/.test(a.n)&&!/우승$/.test(a.n)),P=isP(),ops=b.PA?opsN(b):0,era=pp.outs?pp.R*27/pp.outs:9;
   const used=P?(ip>=100||(pp.SV+pp.HLD)>=15||pp.GS>=15):b.PA>=350,good=P?(ip>=50&&era<=3.8):(b.PA>=200&&ops>=.8),youngGood=proYears()<=2&&lastWAR()>=2;
   const bench=!used&&!['start','SP','CL','SU'].includes(S.role)&&!(lastWAR()>=2)&&ryW<2&&!ryAw&&(()=>{try{return careerTot(PRO).w<20}catch(e){return true}})(),star=DV(ovrE())>=85&&age()>=27&&proYears()>=4;
-  let p=(good||youngGood||ryAw||ryW>=3||(S.lastTradeY&&S.y-S.lastTradeY<3))?0:bench?(mlb?.06:.03):(mlb?.012:.004),big=false;const chemBad=(S.rel.chem||50)<30&&!(S.lastTradeY&&S.y-S.lastTradeY<2);if(chemBad)p=Math.max(p,mlb?.04:.03);const rkGood866=proYears()<=2&&(youngGood||good),vet866=proYears()>=3&&(star||good||ryW>=3||ryAw);if((vet866||rkGood866)&&!(S.lastTradeY&&S.y-S.lastTradeY<3)&&R()<(mlb?.02:.005)){big=true;p=1}/* v867e: 대상 넓힘 — 스타(85+) 말고도 그해 잘한 3년차+ (OPS .800+·ERA 3.80↓·WAR 3+·수상) *//* v866 (11/27 13:30 유저 "빅샤이닝 트레이드 확률 KBO 1% · MLB 4% 정도 · 반시즌 이상 잘한 신인도 대형 트레이드 주인공 가능"): 7월·12월 두 번 확인 × KBO 0.5%·MLB 2% = 시즌당 약 1%·4% · 대상 = 스타(85+·27살+·4년차+) 또는 잘하는 1~2년차 · 3년 안에 트레이드됐으면 X (예전: MLB 스타만 0.6%) */if(R()>=p)return;
-  const T=pick(tradeTargets()),tn=mlb?mlbFull857(T):`${TEAMS[T].city} ${TEAMS[T].nick}`,pkg=big?pick(['유망주 4명','유망주 3명 + 현금','주전급 2명 + 유망주 2명','1라운드 지명권 2장 + 유망주 2명']):(bench?pick(['유망주 1명','불펜 투수 1명','현금','하위 라운드 지명권']):(ryW>=4||lastWAR()>=4)?pick(P?['상대 주전 4번 타자','주전 외야수 + 1라운드 지명권','국가대표 마무리 투수']:['상대 에이스 선발','10승 선발 투수 + 유망주','국가대표 마무리 + 1라운드 지명권']):pick(P?['주전급 야수 1명','유망주 2명 + 현금','1라운드 지명권']:['선발 투수 1명','필승조 투수 + 유망주','1라운드 지명권']));
+  let p=(good||youngGood||ryAw||ryW>=3||(S.lastTradeY&&S.y-S.lastTradeY<3))?0:bench?(mlb?.06:.03):(mlb?.012:.004),big=false;const chemBad=(S.rel.chem||50)<30&&!(S.lastTradeY&&S.y-S.lastTradeY<2);if(chemBad)p=Math.max(p,mlb?.04:.03);const rkGood866=proYears()<=2&&(youngGood||good),vet866=proYears()>=3&&(star||good||ryW>=3||ryAw);if((vet866||rkGood866)&&!(S.lastTradeY&&S.y-S.lastTradeY<3)&&R()<(mlb?.02:.005)){big=true;p=1}/* v867e: 대상 넓힘 — 스타(85+) 말고도 그해 잘한 3년차+ (OPS .800+·ERA 3.80↓·WAR 3+·수상) *//* v866 (11/27 13:30 유저 "빅샤이닝 트레이드 확률 KBO 1% · MLB 4% 정도 · 반시즌 이상 잘한 신인도 대형 트레이드 주인공 가능"): 7월·12월 두 번 확인 × KBO 0.5%·MLB 2% = 시즌당 약 1%·4% · 대상 = 스타(85+·27살+·4년차+) 또는 잘하는 1~2년차 · 3년 안에 트레이드됐으면 X (예전: MLB 스타만 0.6%) */try{if(!big){const g0=S.rows.filter(r=>r.lv==='KBO'||r.lv==='MLB').reduce((q,r)=>q+((r.b&&r.b.G)||0)+((r.p&&r.p.G)||0),0);if(g0===0)p*=.12}}catch(e){} /* 11/30 유저: 1군 한 경기도 안 뛴 선수 트레이드는 희박하게 */if(R()>=p)return;
+  const T=pick(tradeTargets()),tn=mlb?mlbFull857(T):`${TEAMS[T].city} ${TEAMS[T].nick}`,pkg=(()=>{try{return pkg880(big,bench,(ryW>=4||lastWAR()>=4),P,mlb,tn)}catch(e){return '유망주 1명'}})(); /* 11/30 유저: 누구랑 몇 대 몇인지 · 트레이드 종류 다양하게 (현실 트레이드 유형) */
   const cw=(()=>{try{return careerTot(PRO).w}catch(e){return 0}})(),stP=lastWAR()>=4||ryW>=4||cw>=30*WARF842,rich=(S.pro.salary||0)>=(mlb?200000:100000);
   const why=chemBad&&!big?`라커룸 분위기가 많이 안 좋다는 거, 너도 알지? 구단이 분위기 쇄신이 필요하다고 판단했다.`:bench?'거기선 매일 뛸 수 있을 거다.':stP&&rich?`솔직히 말하마. 구단이 팀 연봉을 줄여야 한다. 네 연봉이 제일 크다.`:stP?`우승을 노리는 ${tn} 쪽에서 ${isP()?'마운드':'핵심 타선'}을 보강하려고 너를 콕 집었다.`:`우리 팀은 ${pkg}${jo(pkg,'이','가').slice(-1)} 필요하고, 그쪽은 주전급 선수가 필요하다.`;
-  const txt=big?`🔥 블록버스터 트레이드!\n${jo(tn,'이','가')} ${pkg}${jo(pkg,'을','를').slice(-1)} 내주고 ${stP?(isP()?'리그 최고 투수 중 한 명인 ':'리그 최고 타자 중 한 명인 '):proYears()<=2?'리그 최고 유망주로 꼽히는 ':''}당신을 데려간다. 리그 전체가 들썩인다.`:`${mlb?'트레이드 마감일':'비시즌'}, 단장실에 불려갔다.\n"${tn}에서 너를 원한다. ${jo(pkg,'과','와')} 맞트레이드다. ${why}"`;
-  const ch=[{t:'새 팀에서 새 출발',s:big?'인기↑↑ · 새 감독·동료':(bench?'새 감독·동료 · 출전 기회 기대':'새 감독·동료'),act:'tradeGo',arg:{T,big}}];if(mlb&&S.pro.noMinor)ch.push({t:'트레이드 거부권을 행사한다',s:'팀에 남는다 · 구단과 관계↓',act:'tradeNo'});
+  const txt=big?`🔥 블록버스터 트레이드!\n${jo(tn,'이','가')} ${pkg}${jo(pkg,'을','를').slice(-1)} 내주고 ${stP?(isP()?'리그 최고 투수 중 한 명인 ':'리그 최고 타자 중 한 명인 '):proYears()<=2?'리그 최고 유망주로 꼽히는 ':''}당신을 데려간다. 리그 전체가 들썩인다.`:`${mlb?'트레이드 마감일':'비시즌'}, 단장실에 불려갔다.\n"${tn}에서 너를 원한다. ${(S._pk880&&S._pk880.ratio)||''} 트레이드다. ${why}"${S._pk880?`\n\n트레이드 내용 (${S._pk880.ratio})\n· ${tn}로 가는 쪽: ${S._pk880.give}\n· 우리 팀이 받는 쪽: ${S._pk880.get}`:''}`;
+  const ch=[{t:'새 팀에서 새 출발',s:big?'인기↑↑ · 새 감독·동료':(bench?'새 감독·동료 · 출전 기회 기대':'새 감독·동료'),act:'tradeGo',arg:{T,big,pk:S._pk880||null}}];if(mlb&&S.pro.noMinor)ch.push({t:'트레이드 거부권을 행사한다',s:'팀에 남는다 · 구단과 관계↓',act:'tradeNo'});
   S.queue.push({title:big?'💥 블록버스터 트레이드':'📞 트레이드 통보',text:txt,ch})}catch(e){}}}
 ACT.tradeGo=function(a){S.lastTradeY=S.y;const mlb=S.pro.league==='MLB';if(mlb){S.pro.tname=a.T}else{S.pro.team=a.T}S.rel.coach=55;S.rel.chem=45;S.coach=mkName()+' 감독';if(a.big)S.rel.fame=cl(S.rel.fame+8,0,100);
   const tn=mlb?mlbFull857(a.T):`${TEAMS[a.T].city} ${TEAMS[a.T].nick}`;news(`트레이드 — ${tn} 이적.`);article(a.big?`[속보] 초대형 트레이드! ${ME.name}, ${tn} 유니폼 입는다`:`[오피셜] ${ME.name}, ${tn}로 트레이드`,a.big?'리그 판도를 흔들 블록버스터 트레이드가 성사됐다.':'새 팀에서 출전 기회를 늘릴 전망이다.','mix',{});
@@ -21212,6 +21212,56 @@ function cmDedupe874(a, again) {
   const RE=['내일 치면 됨','빵 맛있었냐 ㅋㅋ','야구는 원래 10번 중에 7번 실패하는 스포츠다','이런 날도 있어야지','타격감 바닥이네','빵 그만 먹어라 살찐다 ㅋㅋ','다음 경기 멀티히트로 갚아라'];
   const C=L.filter(t=>!seenHas(t));if(!C.length)return out;const t=pick(C);seenAdd(t);KB.n++;S.k879=KB;
   out=[mkC(josaFix(t),shuffle(RE.slice()).slice(0,ri(1,2)).map(q=>({nk:pick(NICKS),t:q,up:ri(20,700)})),{up:ri(600,3200),must:1})].concat(out)}catch(e){}return out}}
+/* v880: 트레이드 — 누구랑 몇 대 몇인지 · 현실 트레이드 유형 (1대1 맞트레이드 · 1대2 · 2대2 · 선수+지명권 · 지명권 트레이드 · 현금 트레이드 · 블록버스터)
+   상대 선수는 가상 이름 · 1군 경기 0이면 트레이드 자체가 드묾(본문 확률 ×0.12) · 됐으면 댓글이 그 점을 짚음 (1라운더면 그것도) */
+function pkg880(big, bench, ace, P, mlb, tn) {
+  const nm = () => { try { return mkName(); } catch (e) { return '김민수'; } }, ag = (a, b) => ri(a, b), y1 = S.y + 1;
+  const PP = ['선발 투수', '불펜 투수', '좌완 불펜', '사이드암 투수', '마무리 투수'], BP = ['외야수', '내야수', '포수', '1루수', '유격수', '2루수', '3루수'];
+  const pl = (kind, lvl) => { const pos = kind === 'P' ? pick(lvl === 'ace' ? ['선발 투수', '마무리 투수'] : PP) : pick(BP), a = lvl === 'pros' ? ag(19, 23) : lvl === 'ace' ? ag(27, 31) : ag(24, 31); return `${lvl === 'pros' ? '유망주 ' : ''}${pos} ${nm()}(${a})`; };
+  const pickT = rd => `${y1} 신인 드래프트 ${rd}라운드 지명권`;
+  let get = [], give = ['나'], kind = '', cash = 0;
+  const other = P ? 'B' : 'P'; /* 보통은 필요한 포지션을 맞바꿈 */
+  if (mlb) {
+    const L = big ? [['big1', () => { get = [`상위 유망주 ${ri(3, 4)}명 (마이너)`]; }], ['big2', () => { get = ['메이저 주전급 1명', '상위 유망주 2명']; }]]
+      : bench ? [['ptbnl', () => { get = ['추후 지명 선수(PTBNL)']; }], ['cash', () => { get = ['현금']; }], ['pros1', () => { get = ['싱글A 유망주 1명']; }]]
+      : [['1for2', () => { get = ['더블A 유망주 2명']; }], ['1for1', () => { get = [`메이저 ${P ? '야수' : '투수'} 1명`]; }], ['plus', () => { get = ['트리플A 유망주 1명', '국제 계약 보너스 슬롯']; }]];
+    const z = pick(L); kind = z[0]; z[1]();
+  } else if (big) {
+    const L = [['big4', () => { get = [pl(other, 'ace'), pl('B', 'pros'), pl('P', 'pros')]; }], ['bigPick', () => { get = [pl(other, 'ace'), pickT(1)]; }], ['big2x2', () => { give = ['나', pl(P ? 'P' : 'B', 'norm')]; get = [pl(other, 'ace'), pl(other, 'norm'), pl('P', 'pros')]; }], ['bigCash', () => { get = [pl(other, 'norm'), pl('B', 'pros')]; cash = ri(5, 15); }]];
+    const z = pick(L); kind = z[0]; z[1]();
+  } else if (bench) {
+    const L = [['1for1', () => { get = [pl(R() < .5 ? 'P' : 'B', 'norm')]; }], ['cash', () => { cash = ri(1, 4); }], ['pickOnly', () => { get = [pickT(ri(4, 7))]; }], ['1for1pros', () => { get = [pl(R() < .5 ? 'P' : 'B', 'pros')]; }]];
+    const z = pick(L); kind = z[0]; z[1]();
+  } else if (ace) {
+    const L = [['1for2', () => { get = [pl(other, 'ace'), pl('B', 'pros')]; }], ['1for1pick', () => { get = [pl(other, 'ace'), pickT(ri(1, 2))]; }], ['2for2', () => { give = ['나', pl(P ? 'P' : 'B', 'norm')]; get = [pl(other, 'ace'), pl(other, 'norm')]; }]];
+    const z = pick(L); kind = z[0]; z[1]();
+  } else {
+    const L = [['1for1', () => { get = [pl(other, 'norm')]; }], ['1for2', () => { get = [pl('P', 'pros'), pl('B', 'pros')]; }], ['1for1pick', () => { get = [pl(other, 'norm'), pickT(ri(2, 4))]; }], ['2for2', () => { give = ['나', pl(P ? 'P' : 'B', 'norm')]; get = [pl(other, 'norm'), pl(R() < .5 ? 'P' : 'B', 'norm')]; }], ['pickOnly', () => { get = [pickT(ri(2, 3))]; }]];
+    const z = pick(L); kind = z[0]; z[1]();
+  }
+  if (cash) get.push(`현금 ${cash}억`);
+  const nG = get.filter(t => !/지명권|현금|PTBNL|슬롯/.test(t)).reduce((a, t) => a + (+((t.match(/(\d)명/) || [])[1]) || 1), 0), nGv = give.length;
+  const ratio = nG === 0 ? (cash && !get.some(t => /지명권/.test(t)) ? '현금' : '지명권') : `${nGv}대${nG}${get.some(t => /지명권/.test(t)) ? '+지명권' : ''}${cash ? '+현금' : ''}`;
+  S._pk880 = { kind, ratio, get: get.join(' + ') || '현금', give: give.join(' + '), mlb: !!mlb, cash, pick: get.some(t => /지명권/.test(t)), y: S.y };
+  return S._pk880.get;
+}
+/* 기사 제목·본문에 트레이드 내용 · 댓글에 상황(한 경기도 안 뜀 · 1라운더 · 현금/지명권 트레이드 · 몇 대 몇) */
+{const _tg8=ACT.tradeGo;ACT.tradeGo=function(a){const g0=(()=>{try{return S.rows.filter(r=>r.lv==='KBO'||r.lv==='MLB').reduce((q,r)=>q+((r.b&&r.b.G)||0)+((r.p&&r.p.G)||0),0)}catch(e){return 1}})(),dr=S.pro&&S.pro.draft,yrs=(()=>{try{return proYears()}catch(e){return 3}})(),n0=S.artId||0;
+  const r=_tg8.apply(this,arguments);
+  try{const ar=S.arts.find(x=>x.id>n0&&/트레이드|유니폼 입는다/.test(x.head));const pk=(a&&a.pk)||(()=>{try{pkg880(false,true,false,isP(),S.pro&&S.pro.league==='MLB');return S._pk880}catch(e){return null}})(); /* 2군 정체·마이너 트레이드처럼 내용 없이 오는 경우도 채움 */if(!ar)return r;const gn=giv(ME.name);
+    if(pk){ar.head=ar.head.replace(/트레이드$/,`트레이드… ${pk.ratio==='현금'?'현금 트레이드':pk.ratio==='지명권'?'지명권 트레이드':pk.ratio+' 트레이드'}`);ar.body=`${ar.body} 반대급부: ${pk.get}.${pk.give!=='나'?` ${jo(ME.name,'과','와')} 함께 ${pk.give.replace(/^나 \+ /,'')}도 팀을 옮긴다.`:''}`}
+    const L=[];
+    if(g0===0)L.push([`1군에서 한 경기도 안 뛰었는데 벌써 트레이드?`,['보여 줄 기회도 못 받았네','상대 구단이 뭘 보고 데려간 거지','새 팀에선 기회라도 받아라']],[`데뷔도 못 하고 팀이 바뀌네 ${gn} 멘탈 괜찮냐`,['오히려 기회일 수도','어디서든 1군만 올라가면 된다']]);
+    if(dr&&dr.rd===1&&yrs<=3)L.push([`1라운더를 ${yrs<=1?'1년 만에':`${yrs}년 만에`} 보낸다고? 스카우트팀 뭐 하냐`,['지명할 땐 언제고','프런트가 육성 포기한 거지','받아 오는 선수가 그만큼 급했나 봄']],[`${dr.y} 드래프트 1라운드 ${dr.pick}순위를 이렇게 쓰네`,['아깝다 진짜','잘되면 두고두고 욕먹을 트레이드']]);
+    if(pk){if(pk.ratio==='현금')L.push([`현금 트레이드는 좀 서운하다 ${gn}이 돈으로 정리될 선수냐`,['샐캡 비우려는 거지','그래도 새 팀에서 뛰면 됨']]);
+      else if(pk.ratio==='지명권')L.push(['지명권 받고 보내네 리빌딩 시작인가',['미래 보는 거지','당장 전력은 손해']]);
+      else if(/^1대[2-4]/.test(pk.ratio))L.push([`${pk.ratio} 트레이드면 숫자로는 우리가 이득인데`,['숫자가 다가 아님','유망주는 복권이지']]);
+      else if(/^2대/.test(pk.ratio))L.push([`${pk.give.replace(/^나 \+ /,'')}까지 같이 보내네 패키지로 묶었구나`,['그쪽에서 둘 다 원했나 봄','불펜 하나 빠지면 우리도 타격 있음']]);
+      if(/지명권/.test(pk.get)&&pk.ratio!=='지명권')L.push(['지명권까지 얹어 받았으면 나쁘지 않은 장사',['드래프트 때 보자','그 지명권으로 누구 뽑을지가 관건']]);
+      const nm1=(pk.get.match(/[가-힣]{2,3}\((\d+)\)/)||[])[0];if(nm1)L.push([`받아 오는 ${nm1.replace(/\(\d+\)/,'')} 작년 기록 찾아봤는데 쏠쏠하던데`,['이 선수가 키 플레이어','반신반의 중']])}
+    const C=L.filter(z=>!seenHas(z[0])).slice(0,3);C.forEach(([t,re])=>{seenAdd(t)});
+    if(C.length)ar.cm=C.map(([t,re])=>mkC(josaFix(t),[{nk:pick(NICKS),t:pick(re),up:ri(30,800)}],{up:ri(1500,6000),must:1})).concat(ar.cm||[]);
+  }catch(e){}return r}}
 /* v877: ① 기립박수·챈트·커튼콜 (홈/원정 구분, MLB 응원 문화) ② "어차피 우승은 ○○" · "못 참겠어서 왕조 선언합니다" ③ 옛날·최근 댓글 골고루 (덜 나온 댓글 우선) */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
   if(!x||!Array.isArray(out)||x.intl||(x.gPA==null&&x.ipO==null)||!(Array.isArray(x.lsc)||x.opp)||!S.pro||S.stage!=='pro')return out; /* 경기 기사만 (월간·반기 결산 X) */
