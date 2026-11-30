@@ -2873,7 +2873,7 @@ function cmCats(tone,x){const pg=cmPGood(x),c=[],pos=['hype','psHero','feat','aw
   for(const id of cats){if(use.length>=2)break;if(recent.includes(id)&&!(id===2||id===7||id===14))continue;use.push(id)}
   const neg=['bad','psGoat','psLose','injury','faBig'].includes(tone),add=[];
   use.forEach(id=>{let pool=(CMLIB[id]||[]).filter(l=>{const t=l[0];if(isP()&&BATW.test(t))return false;if(!isP()&&PITW.test(t))return false;if(id===9){const dl=deal867();if(!dl)return false;if(/계약 첫해/.test(t)&&dl.y!==S.y)return false;if(/계약하고 귀신같이/.test(t)&&S.y-dl.y>1)return false;if(/FA 전에는|FA 계약은/.test(t)&&!dl.fa)return false;if(/부상 있었으면/.test(t)&&!(S.injLast&&S.injLast.y===S.y))return false}if(id===12&&((neg&&cmPGood(x))||(neg!==NICK_NEG.test(t))))return false;if(/유격수 수비는/.test(t)&&ME.pos!=='SS')return false;{/* v868q: 시뮬(ah) — 한국시리즈에 '다음 시리즈까지 봐야', 투수 기사에 '변화구에 너무 쉽게 속는다', 무너진 날에 '중요한 순간에 너무 잘함·인터뷰까지 잘하면 팬덤 완성' X */const xx=x||{},fin=/한국시리즈|월드시리즈/.test(String(xx.title||'')+String(S._hd||'')),bdG=isP()?(((xx.ra||0)>=2&&xx.ipO!=null&&xx.ipO<=6)||(xx.ra||0)>=4):((xx.gPA||0)>=3&&(xx.gH||0)===0);if(fin&&/다음 시리즈까지/.test(t))return false;if(isP()&&/변화구에 (너무 )?쉽게 속/.test(t))return false;if(id===1&&!(tone==='award'&&/MVP/.test(String(S._hd||'')))){let g1='none';try{g1=perfGrade()}catch(e){}if(g1!=='elite'&&g1!=='good')return false}if(bdG&&/중요한 순간에 너무 잘|팬덤 완성|인터뷰까지 잘하면/.test(t))return false}if(id===19){const me=x||{},rg=/^(ring|ws)$/.test(String(tone)),N19=/어디 두고|덜 됐|대신해주진|집에 있나|침묵|실수를|차갑다|재단하진/,gd=rg||(isP()?cmPGood(x):((me.gH||0)>=2||(me.gHR||0)>=1||((me.gH||0)>=1&&(me.gRBI||0)>=1))),bd=!rg&&(isP()?((me.ra||0)>=3||(me.ipO!=null&&me.ipO<9&&(me.ra||0)>=2)):((me.gPA||0)>=3&&(me.gH||0)===0));if(/무관기운|출루 한 번도/.test(t))return false;if(/베테랑/.test(t)&&age()<30)return false;if(gd&&N19.test(t))return false;if(bd&&!N19.test(t))return false;if(!gd&&!bd)return false}if(/타율 \.250이어도|타율 \.300이면 무조건/.test(t)){try{const b=yearTot(S.y,[S.pro&&S.pro.league]).b,av=b&&b.AB>=60?b.H/b.AB:0,op=b&&b.PA?opsN(b):0;/* v868n: 실제 타율이랑 상관없는 세이버 훈수 X */if(/\.250이어도/.test(t)?!(av&&av<.275&&op>=.78):!(av>=.3&&op<.82))return false}catch(e){return false}}if(/지명타자로만 쓰기/.test(t)&&ME.pos!=='DH')return false;if(id===18&&/주루사|오배송|사고 났|아웃됐|주루 판단/.test(t)&&!(x&&(x.gCS||0)>0))return false;if(/도르 수상/.test(t)&&!(tone==='award'||(S.awards||[]).some(a=>a.y===S.y&&!/월간|주간/.test(a.n))))return false;return!seenHas(cmFillLib(t))});
-    const n=id===2||id===1?3:2;for(let i=0;i<n&&pool.length;i++){const l=pool.splice(ri(0,pool.length-1),1)[0],t=cmFillLib(l[0]);seenAdd(t);
+    const n=id===2||id===1?3:2;for(let i=0;i<n&&pool.length;i++){const LU=S.lbU885=S.lbU885||{},mnU=Math.min(...pool.map(q=>LU[q[0]]||0)),cand=pool.filter(q=>(LU[q[0]]||0)===mnU),pk=cand[ri(0,cand.length-1)],l=pool.splice(pool.indexOf(pk),1)[0];LU[l[0]]=mnU+1;const t=cmFillLib(l[0]); /* v885 유저 '처음 넣은 댓글부터 지금 것까지 골고루': 덜 나온 줄부터 */seenAdd(t);
       add.push({lib:1,nk:pick(NICKS),fl:S.pro&&S.pro.team!=null&&R()<.5?TEAMS[S.pro.team].nick:null,t,up:Math.round(ri(60,600)*(1+S.rel.fame/25)),dn:ri(1,40),ago:pick(AGO),re:l.slice(1).map(r=>({nk:pick(NICKS),t:cmFillLib(r),up:ri(20,300)}))})}});
   if(add.length){S.cmRecent=use.concat(recent).slice(0,3);add.forEach(c=>out.splice(Math.min(out.length,ri(1,5)),0,c))}}catch(e){}return out}}
 
@@ -4240,7 +4240,7 @@ function mlbBatLines(){const nm=ME.name,gn=giv(nm),{b}=yearTot(S.y,['MLB']),yrs=
   if(b.AB&&b.H/b.AB>=.3&&b.PA<420)o.push('플래툰으로 3할이면 값어치 충분히 했다고 보는데');
   if(E('arm')>=64||E('fld')>=64)o.push('캐치도 캐친데 송구 정확도가 또라이급이네 ㄷㄷ');
   if(yrs<=1)o.push(`원래 여유 있고 즐기는 사람이 잘하는 건데,,, 저게 어케 첫 시즌인 사람 표정이냐,,, 재능은 한국 야수 중에 제일이다`);return o}
-{const _c31=comments;comments=function(tone,x){if(tone==='walkoff'){const out=[];try{const L=walkLines().filter(t=>!seenHas(t)),n=Math.min(L.length,ri(5,7));for(let i=0;i<n;i++){const t=L.splice(ri(0,L.length-1),1)[0];seenAdd(t);out.push({nk:pick(NICKS),fl:null,t,up:Math.round(ri(60,900)*(1+S.rel.fame/25)),dn:ri(0,6),ago:pick(AGO),re:/공갈포/.test(t)?[{nk:pick(NICKS),t:'ㄹㅇ 해결사',up:ri(30,80)}]:[]})}out.sort((a,b)=>b.up-a.up)}catch(e){}return out}
+{const _c31=comments;comments=function(tone,x){if(tone==='walkoff'){const out=[];try{const L=walkLines().filter(t=>!seenHas(t)),n=Math.min(L.length,ri(5,7)),WU=S.wkU885=S.wkU885||{};for(let i=0;i<n;i++){const mU=Math.min(...L.map(q=>WU[q]||0)),cd=L.filter(q=>(WU[q]||0)===mU),t=L.splice(L.indexOf(cd[ri(0,cd.length-1)]),1)[0];WU[t]=mU+1;/* v885 골고루 */seenAdd(t);out.push({nk:pick(NICKS),fl:null,t,up:Math.round(ri(60,900)*(1+S.rel.fame/25)),dn:ri(0,6),ago:pick(AGO),re:/공갈포/.test(t)?[{nk:pick(NICKS),t:'ㄹㅇ 해결사',up:ri(30,80)}]:[]})}out.sort((a,b)=>b.up-a.up)}catch(e){}return out}
   let out=_c31(tone,x);try{if(isP()||!S.pro||S.pro.league!=='MLB'||!['hype','feat','record','award','psHero','mlbBig'].includes(tone)||S.mlbBatY===S.y+':'+S.phase||R()>.6)return out;const g=perfGrade();if(g!=='elite'&&g!=='good')return out;
   const L=mlbBatLines().filter(t=>!seenHas(t));if(!L.length)return out;const t=pick(L);seenAdd(t);S.mlbBatY=S.y+':'+S.phase;out.splice(Math.min(out.length,ri(0,2)),0,{nk:pick(NICKS),fl:null,t,up:Math.round(ri(150,1000)*(1+S.rel.fame/25)),dn:ri(0,8),ago:pick(AGO),re:/한국계 미국인/.test(t)?[{nk:pick(NICKS),t:'껌 씹는 막짤 ㅆ간지임 ㄷㄷ',up:ri(5,60)}]:[]})}catch(e){}return out}}
 
@@ -11722,7 +11722,7 @@ function cm686(a,x,tone){if(!a||!Array.isArray(a.cm)||!ME||!S||!S.pro)return;x=x
     const money=tone==='mlbBig'||!big,prof=tone==='abroad';
     if(money&&first&&S._ab686!==S.y+':m'){S._ab686=S.y+':m';
       if(C.usdT>=100){const hi=Math.floor(C.usdT/100),rem=Math.round((C.usdT-hi*100)*100);put(`${hi}억 달러! ${hi}억 달러! ${rem?`${hi}억하고도 ${rem}만 달러!`:''}`.trim(),[rr(pick(['목 터지게 외쳐라 ㅋㅋㅋ','이 구호 평생 간다','현지 중계 캐스터도 이렇게 외쳐 줬으면 ㅋㅋ']))],ri(6000,15000),0)}
-      if(big)put(take(['메이저 공 한 번도 안 쳐 본 선수한테 이 돈이면 오버페이 소리 나오긴 하겠다','오버페이 논란은 벌써 나오는데 결국 성적으로 말하면 된다',P?'메이저 마운드 한 번도 안 밟아 본 투수한테 이 돈이면 구단도 진심이다':'메이저 공 한 번도 안 쳐 본 타자한테 이 돈이면 구단도 진심이다']),[rr('가서 증명하면 되지',R()<.6?'증명 못 하면 그때부터 먹튀 소리 각오해야지 ㅋㅋ':null),rr(`한화로 ${C.eokT.toLocaleString()}억… 숫자가 실감이 안 난다`)],ri(4000,12000));
+      if(big)put(take(['메이저 공 한 번도 안 쳐 본 선수한테 이 돈이면 오버페이 소리 나오긴 하겠다','오버페이 논란은 벌써 나오는데 결국 성적으로 말하면 된다',P?'메이저 마운드 한 번도 안 밟아 본 투수한테 이 돈이면 구단도 진심이다':'메이저 공 한 번도 안 쳐 본 타자한테 이 돈이면 구단도 진심이다']),[rr('가서 증명하면 되지',R()<.6?'증명 못 하면 그때부터 먹튀 소리 각오해야지 ㅋㅋ':null),rr(`우리 돈으로 ${C.eokT.toLocaleString()}억… 숫자가 실감이 안 난다`)],ri(4000,12000));
       else if(S._spl686)put(take(['스플릿 계약이면 일단 트리플A부터 증명해야 된다','스플릿이라도 메이저 도전 자체가 멋있다 가서 부딪혀 봐라']),[rr('콜업만 되면 그때부터 진짜 시작','마이너 생활 쉽지 않을 텐데 버텨라')],ri(2000,6000));
       else if(C.usdT<15)put(take(['로스터에만 붙어 있어도 성공이다 일단 버텨라','보장 계약이면 일단 성공이다 기회는 온다',P?'불펜 한 자리라도 잡으면 대박이다':'백업이라도 메이저에 붙어 있으면 된다']),[rr(pick(['처음엔 다들 그렇게 시작함','기회 한 번 잡으면 인생 바뀐다']))],ri(2000,6000));
       else put(take([`${C.yrs}년 보장이면 구단이 진심으로 원한 거다`,`연평균 ${usdTxt686(C.usdP)}면 ${P?(SP?'선발 로테이션에 넣겠다는':'필승조로 쓰겠다는'):'주전으로 쓰겠다는'} 거다`]),[rr(pick(['적응만 하면 된다','첫 시즌만 잘 넘기자']))],ri(2000,7000));
@@ -18844,6 +18844,31 @@ const FIGHT864 = {
     re: ['타팀팬이 여기서 왜 훈수 둠', '인정은 개뿔 이긴 팀이 강한 거다', '쿨한 척하는 타팀팬 제일 무섭다 ㅋㅋ', '오 매너 좋은 타팀팬 처음 봄', '이 사람 어제는 우리 팀 욕하던데?', '내일 경기 끝나고 다시 얘기하자', '인정은 하는데 그걸 굳이 여기서 말해야 됨?', '졌으니 할 말 없다 맞는 말임'] },
   end: ['먹금이 답이다 다들 해산', '팩폭 한 방에 조용해졌네 ㅋㅋ', '이 싸움 도르마무냐 매번 똑같네 ㅋㅋ', '둘 다 그만 싸워라 팝콘 다 먹었다', '댓글창 전쟁 났네 ㅋㅋㅋ', '이 댓글 왜 이렇게 길어짐', '싸움 구경이 제일 재밌다 ㅋㅋ', '여기서 이러지 말고 경기나 보자', '둘 다 차단 박음 ㅋㅋ'],
 };
+/* v885 (11/30 유저 "분탕·싸움 댓글 공부해서 추가") — 펨코 야구 탭 실제 키배 스레드(고평가·거품·플루크·결과론·눈야구)·나무위키 '분탕'·'지능형 안티' 문서에서 본 말싸움 패턴
+   · cmp 고평가 논쟁: "그보다 못한 선수가 수두룩", "같은 포지션 규정타석 성적 보고 와", "근거가 말이 안 되니까", "저점 방어", "꾸준함에서 상대가 안 됨"
+   · fluke 반짝 논쟁: "평균회귀", "1년 잘한 걸로 플루크인지 판단도 안 됨", "리그 씹어먹은 적은 없잖아", "결과론"
+   · koc 팬코(지능형 안티): "팬인데 팀을 위해서 방출/트레이드" ↔ "작성글 봐라", "고도의 까"
+   · meta 소신발언 어그로: "소신발언)" 말머리 ↔ "어그로 잘 끌리네 댓글 수 봐라" */
+Object.assign(FIGHT864, {
+  cmp: { root: ['{n} 솔직히 고평가 받는 거 같은데', '{n} 커뮤에서 너무 띄워 주는 듯 냉정하게 A급까진 아님', '{n} 기록만 좋지 체감은 별로임'],
+    re: ['그보다 못한 선수가 리그에 수두룩한데?', '같은 포지션 규정타석 채운 선수들 성적 보고 와 봐', '같은 보직 규정이닝 채운 투수들 성적 보고 와 봐', '뭔 말인지 모름? 비교할 선수가 없다니까', '가져오는 근거가 말이 안 되니까 그러지', '타팀팬인데 이건 누적치가 다르다', '저점 방어 되는 선수가 얼마나 귀한데', '꾸준함에서 상대가 안 됨', '체감은 니 체감이고 숫자는 숫자지'] },
+  fluke: { root: ['{n} 이번 시즌 반짝 아님? 내년에 평균회귀 온다', '{n} 한 해 잘한 걸로는 플루크인지 판단도 안 됨', '{n} 리그 씹어먹은 적은 한 번도 없잖아'],
+    re: ['반짝으로 이 정도면 제대로 터지면 어쩌려고 ㅋㅋ', '초스몰샘플 타령 내년에도 할 거임?', '보여준 게 있으니까 기대하는 거지', '평균회귀 타령하는 사람 매년 꼭 있음', '그럼 이 성적 낼 선수 데려와 봐', '내년에도 이러면 그땐 뭐라 할지 궁금하네', '결과론 말고 지금 성적을 봐라'] },
+  koc: { root: ['우리 팀 팬인데 {n} 이제 그만 써라 다 팀을 위해서다', '찐팬이라서 하는 말인데 {n}보다 2군 애들 쓰는 게 낫다', '팬으로서 말하는데 {n} 트레이드가 답임'],
+    re: ['팬코 냄새 난다 작성글 한번 봐라', '진짜 팬이면 이런 말 안 함', '고도의 까 등장 ㅋㅋ', '다 팀을 위해서래 ㅋㅋ 단골 멘트 나왔다', '이런 사람이 제일 무서운 지능형 안티임', '작성글에 타팀 응원글 수두룩하던데?', '우리 팀 팬 이미지 깎지 마라'] },
+  meta: { root: ['소신발언) {n} 이번 시즌 운이 반이다', '소신발언) {n} 수비는 과대평가임', '소신발언) {n} 없어도 팀 성적 비슷했을 듯'],
+    re: ['소신발언 붙이면 다 되는 줄 아네 ㅋㅋ', '어그로 잘 끌리네 댓글 수 봐라', '이건 확실히 어그로 각 잘 잡았다', '{n}빠 아닌데 이건 아니지', '소신이 아니라 그냥 뇌절임', '소신발언 말머리 = 욕먹을 준비 됐다는 뜻', '반박하기도 귀찮다 ㅋㅋ'] },
+});
+/* v885b 펨코 '에이징커브'·'유리몸'·'졌잘싸'·'혹사' 스레드 패턴 */
+Object.assign(FIGHT864, {
+  age: { root: ['{n} 에이징커브 씨게 왔네 은퇴 보인다', '{n} 이제 내려올 때 됐다 냉정하게', '{n} 한 해만 더 보고 안 되면 정리하자'],
+    re: ['배트 스피드 아직 살아있는데 무슨 에이징이냐', '구속 아직 살아있는데 무슨 에이징이냐', '중간중간 쉬게 해 주면 아직 된다', '저점은 아직 방어되는 선수임', '한 해 부진하면 에이징 타령 꼭 나옴', '바람직한 에이징 거부 하던 선수인데 이번엔 좀 걱정되긴 함', '레전드 대우는 해 주자 말 좀 가려 하고'] },
+  jjs: { root: ['졌잘싸 기준이 너무 너그러워졌다 오늘은 그냥 진 거다', '이걸 졌잘싸라고 하는 사람들 이해 안 됨', '오늘 경기 줘도 못 먹었다'],
+    re: ['이 정도면 잘 싸웠지 뭘 더 바람', '졌잘싸급도 안 됨 냉정하게 보자', '끝까지 붙은 건 인정해야지', '질 때마다 이런 글 꼭 올라옴', '찬스 몇 번 날렸는지 세 봐라', '내일 이기면 다 잊는다 ㅋㅋ'] },
+  hok: { root: ['{n} 이렇게 굴리다 팔 나간다 혹사 그만해라', '{n} 투구 수 보고도 또 올리냐 감독 OUT'],
+    re: ['에이스면 이닝 먹는 게 일이지', '혹사 타령은 다쳐야 그친다', '중간중간 쉬게 해 줘라 진짜', '이 정도로 혹사면 옛날 에이스들은 뭐냐', '팔은 소모품이다 관리해라', '본인이 던지겠다고 했다던데?'] },
+});
+FIGHT864.end.push('이 싸움 내일 또 한다에 한 표', '둘 다 일리는 있다 이제 그만', '결국 다 팀 잘되라고 하는 말 아님? 진정들 해');
 {
   const _c864 = comments;
   comments = function (tone, x) {
@@ -18859,7 +18884,7 @@ const FIGHT864 = {
       if (R() > pr || !once863('fight')) return out;
       const K = [];
       if (good) K.push('bun', 'yal', 'top'); if (badT) K.push('bun', 'yal'); if (badT && x && x.myR != null && x.win === false) K.push('mgr');   /* 감독 탓 싸움은 진 경기 기사만 (시뮬: 7승 ERA 3.30 결산에 '이 라인업 짠 사람 나와라') */
-      if (((S.rel && S.rel.fame) || 0) >= 45) K.push('fan'); if (((S.rel && S.rel.fame) || 0) >= 45 && !mlb && !(x && x.intl)) K.push('old');
+      if (good && proYears() >= 2) K.push('cmp'); if (good && proYears() <= 3) K.push('fluke'); if (/^(bad|psGoat|psLose)$/.test(T)) K.push('koc'); /* 팬코·에이징 싸움은 진짜 못한 기사만 (mix 반기 결산 ERA 1.13에 '그만 써라' 나오던 것) */ /* v885b */ if (/^(bad|psGoat|psLose)$/.test(T) && age() >= 33) K.push('age'); if (badT && x && x.myR != null && x.win === false && !big) K.push('jjs'); try { if (isP() && (ME.pos === 'SP' || S.role === 'SP') && yearTot(S.y, [S.pro.league]).p.outs >= 510) K.push('hok'); /* 혹사 논쟁은 170이닝 이상부터 (유저: 140이닝은 정상) */ } catch (e) {} if (good || badT) K.push('meta'); /* v885 */ if (((S.rel && S.rel.fame) || 0) >= 45) K.push('fan'); if (((S.rel && S.rel.fame) || 0) >= 45 && !mlb && !(x && x.intl)) K.push('old');
       if ((S.pro.salary || 0) >= (mlb ? 500000 : 50000)) K.push('pay');
       if (mlb) K.push('kor'); if (x && x.myR != null && x.win === false && !mlb) K.push('ump'); if (x && x.ps) K.push('rv'); if (!K.length) K.push('yal', 'old');
       const U = S.fg864 = S.fg864 || {}, mnK = Math.min(...K.map(k => U[k] || 0)), KC = K.filter(k => (U[k] || 0) === mnK), k = pick(KC); U[k] = mnK + 1;
@@ -18875,6 +18900,10 @@ const FIGHT864 = {
         if (/레전드 반열|이 페이스면 역대급/.test(t)) return proYears() >= 3;
         if (/오늘 못한 건/.test(t)) return !!x && (P ? (x.ra || 0) >= 2 : (x.gPA || 0) >= 3 && (x.gH || 0) === 0);
         if (/메이저에서도 통한다/.test(t) && (S.rows || []).filter(r => r.lv === 'MLB' && ((r.b && r.b.PA >= 300) || (r.p && r.p.outs >= 300))).length >= 4) return false;/* v868n: 메이저 4년 넘게 주전이면 '메이저에서도 통한다'는 이미 지난 얘기 */
+        if (/리그 씹어먹은 적/.test(t)) return !(S.awards || []).some(a => a && /^(정규시즌 MVP|MLB (AL|NL) MVP|MLB MVP)/.test(String(a.n || '')));
+        if (/반짝 아님|플루크인지/.test(t)) return proYears() <= 3;
+        if (/수비는 과대평가/.test(t)) return !P && ME.pos !== 'DH' && !(typeof twDH === 'function' && twDH());
+        if (/트레이드가 답|2군 애들 쓰는/.test(t)) return proYears() >= 2;
         if (/백업이 한계/.test(t)) return (S.rows || []).filter(r => r.lv === 'MLB' && ((r.b && r.b.PA >= 300) || (r.p && r.p.outs >= 300))).length <= 2;/* v868n: 메이저 주전 몇 년 한 선수한테 '백업이 한계' X */
         if (/현지에서도 난리|메이저에서도 통한다/.test(t)) { const sg = (() => { try { return stdSeason(); } catch (e) { return 'na'; } })(); return sg === 'elite' || sg === 'good'; }/* v868: ERA 5점대 반기에 '현지에서도 난리 났다는데?' X */
         return true; } catch (e) { return true; } };
@@ -18893,7 +18922,7 @@ const FIGHT864 = {
         if (/내일 경기 끝나고/.test(t) && x && (x.elim || x.clinch)) return false;
         if (/타율로 야구 보던/.test(t) && (isP() || !/타율|홈런|안타|볼넷/.test(root))) return false;
         if (/평자책 하나로/.test(t) && (!isP() || !/평균자책|승리|에이스/.test(root))) return false;
-        if (/한 시즌 반짝으로/.test(t) && proYears() >= 4) return false;
+        if (/한 시즌 반짝으로/.test(t) && proYears() >= 4) return false; if (/규정타석/.test(t) && isP()) return false; if (/배트 스피드/.test(t) && isP()) return false; if (/구속 아직/.test(t) && !isP()) return false; if (/규정이닝/.test(t) && !isP()) return false;
         if (/국뽕/.test(t) && /백업이 한계/.test(root)) return false;
         return true; };
       const FR864a = F.re.filter(okRe864), FR864 = FR864a.length >= 3 ? FR864a : FR864a.concat(FIGHT864.end.filter(t => !/경기나 보자/.test(t) || (x && (x.gPA != null || x.ipO != null))));
