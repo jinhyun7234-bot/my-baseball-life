@@ -379,7 +379,7 @@ function trainMonth(rep){
   let effM=(.55+ME.hid.we/80*.75)*(1+itemSum('eff'));if(S.stage==='mil'&&S.mil.type==='현역')effM*=.3;
   const rest=al.rest||0;
   if(ME.inj){rep.rehab=1;return-8}
-  const G=.784*intM*effM*ageM*(S.phase===0?1.15:.8);
+  const G=.80*intM/* v882: 훈련 효율 아주 살짝 (.784→.80, +2%) */*effM*ageM*(S.phase===0?1.15:.8);
   for(const k in al){if(k==='rest'||!al[k])continue;const p=al[k]/100;TRN853=k;/* v853: 지금 성장이 훈련 배분에서 온 건지 표시 (메인·서브 메뉴는 그릇 감소 없음) */
     if(k==='brk'){const f=S.plan.pitch;if(!ME.pt[f]){ME.pt[f]=Math.max(35,cl(20+(ri(40,44)-20)*.75,20,capOf(f)));rep.lines.push(`새 구종 ${LBL[f]} 습득을 시작했다!`)}else grow(f,G*p*(S.plan.main==='brk'?2.1:1.6)*((S.plan.mul||{}).brk||1))}
     else grow(k,G*p*((S.plan.mul||{})[k]||1)*(k==='pow'||k==='velo'?1+itemSum('pw'):1)*(k==='velo'?.85:1))}
@@ -21273,6 +21273,10 @@ function pkg880(big, bench, ace, P, mlb, tn) {
  const scrub=a=>{try{if(!a)return;a.head=fixHead(a.head);a.body=fixBody(a.body);a.cm=fixCm(a.cm)}catch(e){}};
  const _pa=phaseArticle;phaseArticle=function(){const id0=S&&S.artId||0,end=S&&S.phase===2;const r=_pa.apply(this,arguments);try{if(end&&Array.isArray(S.arts))S.arts.filter(a=>a&&a.id>id0).forEach(scrub)}catch(e){}return r};
  const _bsr=buildSeasonRecap;buildSeasonRecap=function(){const q=_bsr.apply(this,arguments);try{if(q){if(Array.isArray(q.cm))q.cm=fixCm(q.cm)}}catch(e){}return q}}
+/* v882: 유저 11/30 — 이벤트 선택지로 얻는 능력치·성장 포인트 살짝 더 (×1.08, 이도류 보너스와 별개) */
+{const _af882=applyFx;applyFx=function(fx){try{if(fx&&(fx.stat||(typeof fx.xp==='number'&&fx.xp>0))){const f2=Object.assign({},fx);
+  if(fx.stat){f2.stat={};for(const k in fx.stat){const v=fx.stat[k];f2.stat[k]=v>0?Math.round(v*1.08*100)/100:v}}
+  if(typeof fx.xp==='number'&&fx.xp>0)f2.xp=fx.xp*1.08;return _af882.call(this,f2)}}catch(e){}return _af882.apply(this,arguments)}}
 /* v877: ① 기립박수·챈트·커튼콜 (홈/원정 구분, MLB 응원 문화) ② "어차피 우승은 ○○" · "못 참겠어서 왕조 선언합니다" ③ 옛날·최근 댓글 골고루 (덜 나온 댓글 우선) */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
   if(!x||!Array.isArray(out)||x.intl||(x.gPA==null&&x.ipO==null)||!(Array.isArray(x.lsc)||x.opp)||!S.pro||S.stage!=='pro')return out; /* 경기 기사만 (월간·반기 결산 X) */
