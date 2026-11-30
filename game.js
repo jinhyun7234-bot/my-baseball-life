@@ -21139,7 +21139,7 @@ function cmDedupe874(a, again) {
   /* ① 큰 경기 멀티홈런 · 큰 경기 호투 */
   if(big&&!lost&&(K.wc!==y||(K.wcN||0)<2)){
     const HRs=(x.pl||[]).filter(p=>p.t==='HR');
-    if(!P&&(x.gHR||0)>=2){const sh=M?(yearTot(y,['MLB']).b.HR||0):0,gap=HRs.length>=2?HRs[1].i-HRs[0].i:-1,gp=gap===0?'같은 이닝에만 두 번':gap>0?`홈런 친 지 ${gap}이닝 만에`:'또 넘어갑니다';
+    if(!P&&(x.gHR||0)>=2){const sh=M?(yearTot(y,['MLB']).b.HR||0):0,gap=HRs.length>=2?HRs[1].i-HRs[0].i:-1,gp=gap===0?'한 이닝에 두 번이나':gap>0?`홈런 친 지 ${gap}이닝 만에`:'또 넘어갑니다';
       const L=[x.ps?`가을 무대, 오늘 경기 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`:M&&sh>=10?`시즌 ${sh}호, 오늘 경기 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`:`오늘 경기 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`];
       if(put(`캐스터 "${L[0]}" 이거 듣고 소름 돋음`,[pick(['캐스터 목 쉬었겠다 ㅋㅋ','이 멘트 평생 간다','새벽에 소리 질러서 집에서 혼남 ㅋㅋ']),pick(['월클 맞다 인정','하이라이트 10번 돌려 봄','현지 해설도 난리 났더라'])])){K.wcN=K.wc===y?(K.wcN||0)+1:1;K.wc=y}}
     else if(P&&good&&R()<.7){const ip=Math.floor((x.ipO||0)/3);
