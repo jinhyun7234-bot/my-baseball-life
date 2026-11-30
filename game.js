@@ -21303,3 +21303,6 @@ function cmG877s(){try{if(++_cmG877n%25)return;const G=cmG877(),ks=Object.keys(G
   const head=sc.slice(0,5).map(z=>z.c).sort((a,b)=>(b.up||0)-(a.up||0)),tail=sc.slice(5).map(z=>z.c);
   out=pin.concat(rl.length?head.slice(0,2):head,rl,rl.length?head.slice(2):[],tail); /* 세로드립은 앞쪽에 (뒤에 두면 나중에 개수 제한으로 잘림 — 시뮬: '대'만 남은 경우) */out.slice(0,8).forEach(c=>{const k=key(c);U[k]=(U[k]||0)+1;G[k]=(G[k]||0)+1});cmG877s();
   const ks=Object.keys(U);if(ks.length>3000){ks.forEach(k=>{U[k]=Math.floor(U[k]/2);if(!U[k])delete U[k]})}}catch(e){}return out}}
+/* 세로드립 조각이 중간 필터(중복 제거 등)에 하나라도 빠지면 통째로 지움 — 시뮬: '대'만 / '대','준'만 남던 것 */
+{const _arRl=article;article=function(head,body,tone,x){const id0=S&&S.artId;const r=_arRl.apply(this,arguments);try{const a=S.arts&&S.arts[0];if(!a||a.id===id0||!Array.isArray(a.cm))return r;const rl=a.cm.filter(c=>c&&c.rl);if(!rl.length)return r;const need=1+String(giv(ME.name)).length;
+  const ok=rl.length===need&&rl[0].t==='대'&&rl.slice(1).map(c=>c.t).join('')===giv(ME.name);if(!ok)a.cm=a.cm.filter(c=>!(c&&c.rl));else{const i0=a.cm.indexOf(rl[0]);a.cm=a.cm.filter(c=>!(c&&c.rl));a.cm.splice(Math.min(i0,a.cm.length),0,...rl)}}catch(e){}return r}}
