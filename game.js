@@ -21270,7 +21270,7 @@ function pkg880(big, bench, ace, P, mlb, tn) {
  const fixHead=h=>{if(typeof h!=='string'||!PACE.test(h))return h;let s=h.replace(/[…·,]\s*[^…·,]*페이스[^…·,]*$/,m=>'… '+endP());if(PACE.test(s))s=s.replace(/\s*[^\s…·,]*\s*[^\s…·,]*페이스\S*/,'').trim();return s.replace(/…\s*…/,'…')};
  const fixBody=b=>{if(typeof b!=='string'||!PACE.test(b))return b;b=b.replace(/(며|고)\s*시즌 [\d,.]+\S*\s*페이스를 이어 갔다/g,'$1 시즌을 화끈하게 마무리했다');if(!PACE.test(b))return b;const ss=b.split(/(?<=[.!?])\s+/).filter(x=>!PACE.test(x));if(ss.length)return ss.join(' ');return b.replace(/[^.]*페이스[^.]*\.?/g,'').trim()||'시즌을 마무리했다.'};
  const fixCm=cm=>{if(!Array.isArray(cm))return cm;const out=cm.filter(c=>!(c&&typeof c.t==='string'&&PACE.test(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&typeof r.t==='string'&&PACE.test(r.t)))});return out};
- const scrub=a=>{try{if(!a)return;a.head=fixHead(a.head);a.body=fixBody(a.body);a.cm=fixCm(a.cm)}catch(e){}};
+ const scrub=a=>{try{if(!a)return;a.head=fixHead(a.head);a.body=fixBody(a.body);a.cm=fixCm(a.cm)}catch(e){}};try{window.scrub881=scrub}catch(e){}
  const _pa=phaseArticle;phaseArticle=function(){const id0=S&&S.artId||0,end=S&&S.phase===2;const r=_pa.apply(this,arguments);try{if(end&&Array.isArray(S.arts))S.arts.filter(a=>a&&a.id>id0).forEach(scrub)}catch(e){}return r};
  const _bsr=buildSeasonRecap;buildSeasonRecap=function(){const q=_bsr.apply(this,arguments);try{if(q){if(Array.isArray(q.cm))q.cm=fixCm(q.cm)}}catch(e){}return q}}
 /* v882: 유저 11/30 — 이벤트 선택지로 얻는 능력치·성장 포인트 살짝 더 (×1.08, 이도류 보너스와 별개) */
@@ -21294,6 +21294,8 @@ function pkg880(big, bench, ace, P, mlb, tn) {
 /* v883: 고교·대학 대회 최우수선수가 지명 평가에 반영 안 되던 것 (v840에서 careerPerf를 통째로 새로 쓰면서 예전 MVP 가산이 사라짐)
    시뮬: 대학 선수권 MVP 2회인데 미지명 → 대회 MVP 1회당 +0.8 (최대 +1.6, 성적 점수 ±6 기준) */
 {const _cp883=careerPerf;careerPerf=function(lv){let v=_cp883.apply(this,arguments);try{if(lv==='hs'||lv==='univ'){const re=lv==='hs'?/고교.*최우수선수/:/대학.*최우수선수/;const n=(S.awards||[]).filter(a=>re.test(a.n)&&a.y<=S.y).length;if(n)v+=Math.min(1.6,n*.8)}}catch(e){}return v}}
+/* v883: 고교·대학 기사에 '올해 연봉 협상 볼만하겠네' 같은 프로 전용 댓글이 섞이던 것 (이도류 고교 기사에서 발견) — 드래프트 기사는 제외 */
+{const PROONLY=/연봉|FA |FA$|FA로|재계약|포스팅|트레이드/;const _cm883=comments;comments=function(tone,x){let out=_cm883.apply(this,arguments);try{if(Array.isArray(out)&&S&&(S.stage==='hs'||S.stage==='univ')&&!/draft|드래프트|지명/i.test(String(tone||''))){out=out.filter(c=>!(c&&typeof c.t==='string'&&PROONLY.test(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&typeof r.t==='string'&&PROONLY.test(r.t)))})}}catch(e){}return out}}
 /* v877: ① 기립박수·챈트·커튼콜 (홈/원정 구분, MLB 응원 문화) ② "어차피 우승은 ○○" · "못 참겠어서 왕조 선언합니다" ③ 옛날·최근 댓글 골고루 (덜 나온 댓글 우선) */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
   if(!x||!Array.isArray(out)||x.intl||(x.gPA==null&&x.ipO==null)||!(Array.isArray(x.lsc)||x.opp)||!S.pro||S.stage!=='pro')return out; /* 경기 기사만 (월간·반기 결산 X) */
