@@ -6467,8 +6467,8 @@ function onClick(e){
     case'rcpo':ui.recap=0;break;
     case'budg':S.budget=d.v;save();break;
     case'autot':S.auto=S.auto||{};S.auto[d.k]=!S.auto[d.k];save();break;
-    case'tset':{const p=S.plan,v=d.v;if(d.s==='main'){if(p.sub===v)p.sub=p.main===v?null:p.main;p.main=v}else{if(p.main===v){if(p.sub&&p.sub!==v){const o=p.sub;p.sub=v;p.main=o;toast('메인·서브 훈련을 맞바꿨어요')}else{toast('메인으로 할 다른 훈련을 먼저 골라 주세요');break}}else p.sub=p.sub===v?null:v}ensurePlan();save();break}
-    case'tmenu':{const p=S.plan,v=d.v,slot=ui.tpick||'main';if(slot==='main'){if(p.main!==v){if(p.sub===v)p.sub=p.main;p.main=v}ui.tpick='sub'}else{if(p.main===v){if(p.sub&&p.sub!==v){const o=p.sub;p.sub=v;p.main=o;toast('메인·서브 훈련을 맞바꿨어요')}else{toast('메인으로 할 다른 훈련을 먼저 골라 주세요');break}}else p.sub=p.sub===v?null:v}ensurePlan();save();break}
+    case'tset':{const p=S.plan,v=d.v;if(d.s==='main'){if(p.sub===v)p.sub=p.main===v?null:p.main;p.main=v}else{if(p.main===v){if(p.sub&&p.sub!==v){const o=p.sub;p.sub=v;p.main=o;toast('메인·서브 훈련을 맞바꿨어요')}else{toast('메인으로 할 다른 훈련을 먼저 골라 주세요');break}}else if(p.sub!==v)p.sub=v/* 11/30: 서브 다시 눌러도 비지 않게 — 메인 1·서브 1 유지 */}ensurePlan();save();break}
+    case'tmenu':{const p=S.plan,v=d.v,slot=ui.tpick||'main';if(slot==='main'){if(p.main!==v){if(p.sub===v)p.sub=p.main;p.main=v}ui.tpick='sub'}else{if(p.main===v){if(p.sub&&p.sub!==v){const o=p.sub;p.sub=v;p.main=o;toast('메인·서브 훈련을 맞바꿨어요')}else{toast('메인으로 할 다른 훈련을 먼저 골라 주세요');break}}else if(p.sub!==v)p.sub=v/* 11/30: 서브 다시 눌러도 비지 않게 — 메인 1·서브 1 유지 */}ensurePlan();save();break}
     case'tcard':S.plan.useCard=!S.plan.useCard;ensurePlan();save();break;
     case'rseg':ui.rseg=d.v;ui.anim=true;break;
     case'lseg':ui.lseg=d.v;break;
@@ -21296,6 +21296,27 @@ function pkg880(big, bench, ace, P, mlb, tn) {
 {const _cp883=careerPerf;careerPerf=function(lv){let v=_cp883.apply(this,arguments);try{if(lv==='hs'||lv==='univ'){const re=lv==='hs'?/고교.*최우수선수/:/대학.*최우수선수/;const n=(S.awards||[]).filter(a=>re.test(a.n)&&a.y<=S.y).length;if(n)v+=Math.min(1.6,n*.8)}}catch(e){}return v}}
 /* v883: 고교·대학 기사에 '올해 연봉 협상 볼만하겠네' 같은 프로 전용 댓글이 섞이던 것 (이도류 고교 기사에서 발견) — 드래프트 기사는 제외 */
 {const PROONLY=/연봉|FA |FA$|FA로|재계약|포스팅|트레이드/;const _cm883=comments;comments=function(tone,x){let out=_cm883.apply(this,arguments);try{if(Array.isArray(out)&&S&&(S.stage==='hs'||S.stage==='univ')&&!/draft|드래프트|지명/i.test(String(tone||''))){out=out.filter(c=>!(c&&typeof c.t==='string'&&PROONLY.test(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&typeof r.t==='string'&&PROONLY.test(r.t)))})}}catch(e){}return out}}
+/* v883: 유저 11/30 — 변화구 훈련 구종은 처음부터 이미 가진 변화구로 (기본값 슬라이더 고정이던 것) */
+{const _nc883=newCareer;newCareer=function(){const r=_nc883.apply(this,arguments);try{if(S&&S.plan&&ME&&ME.pt&&!(ME.pt[S.plan.pitch]>0)){const own=BRK_P().filter(k=>ME.pt[k]>0).sort((a,b)=>ME.pt[a]-ME.pt[b]);if(own.length)S.plan.pitch=own[0]}}catch(e){}return r}}
+/* v883: 유저 11/30 — 드래프트 지명 버튼을 누르니 고교 시즌 '인사이드 더 파크 홈런' 축하 화면이 뜨던 것
+   (시즌 축하가 큐 맨 뒤에 붙어서 드래프트 연출 다음에 나옴) → 시즌 축하는 드래프트 연출·지명 카드 앞으로 */
+{const isDr=q=>q&&(q.type==='draftshow'||q._show||/드래프트|지명/.test(String(q.title||'')));
+ const _cel883=celebrate;celebrate=function(kind){const n0=S&&S.queue?S.queue.length:0;const r=_cel883.apply(this,arguments);try{
+  if(S&&Array.isArray(S.queue)&&S.queue.length===n0+1&&!/^(draft|debut)$/.test(String(kind||''))){const i=S.queue.findIndex(isDr);if(i>=0&&i<n0){const it=S.queue.pop();S.queue.splice(i,0,it)}}}catch(e){}return r}}
+/* v883: 유저 11/30 — 아시안게임 결승 기사에 '가을의 주인공' 제목·'우승 퍼레이드'·'4번 박아라' 같은 가을야구·소속팀 댓글이 붙던 것
+   (중계 경기는 국제대회도 가을야구 틀을 같이 써서) → 국제대회 기사는 제목을 대표팀용으로, 가을·소속팀 전용 댓글은 뺌 */
+{const PSONLY=/가을|퍼레이드|시즌권|4번 박아라|선발 로테|연봉|FA|프런트|구단|한국시리즈|월드시리즈|포스트시즌|정규시즌|직관/;
+ const _ar883=article;article=function(head,body,tone,x){const id0=S&&S.artId;const r=_ar883.apply(this,arguments);try{if(x&&x.intl){const a=S.arts&&S.arts[0];if(a&&a.id!==id0){
+  if(typeof a.head==='string'&&/가을/.test(a.head))a.head=a.head.replace(/가을의 주인공/,pick(['태극마크의 주인공','대표팀을 구한','국가대표 에이스'])).replace(/가을 사나이/,'국대 사나이').replace(/가을/g,'국제무대');
+  if(Array.isArray(a.cm)){a.cm=a.cm.filter(c=>!(c&&typeof c.t==='string'&&PSONLY.test(c.t)));a.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&typeof q.t==='string'&&PSONLY.test(q.t)))})}}}}catch(e){}return r}}
+/* v883: 유저 11/30 — 후반기 결산(OPS .768)에 '올해 OPS .700이면 못하는 거임'처럼 기사 숫자와 다른 OPS를 말하는 댓글
+   ① 기사에 OPS가 있으면 그 숫자와 .025 넘게 다른 OPS를 말하는 댓글은 뺌 ② 메이저는 리그 평균 OPS가 낮아서 평가 기준 .04 낮춤 */
+{const _ot883=opsTier;opsTier=function(o,pos){try{if(S&&S.pro&&S.pro.league==='MLB')return _ot883.call(this,o+.04,pos)}catch(e){}return _ot883.apply(this,arguments)};
+ const _cmO883=comments;comments=function(tone,x){let out=_cmO883.apply(this,arguments);try{const xo=x&&x.ops!=null?parseFloat(String(x.ops)):NaN;if(Array.isArray(out)&&isFinite(xo)&&xo>0){const bad=t=>{if(typeof t!=='string')return false;const m=t.match(/OPS\s*(\d?\.\d{3})/);return !!m&&Math.abs(parseFloat(m[1])-xo)>.025};out=out.filter(c=>!(c&&bad(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&bad(r.t)))})}}catch(e){}return out}}
+/* v883: 유저 11/30 — 지명타자인데 시즌 결산 댓글에 '수비가 아쉽다'가 붙던 것 → 지명타자 시즌은 결산 댓글에서 수비 얘기 뺌 (이도류 지명타자 포함) */
+{const DEF=/수비|송구|포구|실책|글러브|타구 ?처리|dWAR|알까기|레이저|강견|보살/,OK=/지명타자|수비 부담|수비는 안 하|수비(를)? 안 하|팀 수비|수비진|야수들/;
+ const dhNow=()=>{try{return !isP()&&S.dhConv&&S.y>=S.dhConv}catch(e){return false}};
+ const _bsr883=buildSeasonRecap;buildSeasonRecap=function(){const q=_bsr883.apply(this,arguments);try{if(q&&Array.isArray(q.cm)&&dhNow()){const bad=t=>typeof t==='string'&&DEF.test(t)&&!OK.test(t);q.cm=q.cm.filter(c=>!(c&&bad(c.t)));q.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&bad(r.t)))})}}catch(e){}return q}}
 /* v877: ① 기립박수·챈트·커튼콜 (홈/원정 구분, MLB 응원 문화) ② "어차피 우승은 ○○" · "못 참겠어서 왕조 선언합니다" ③ 옛날·최근 댓글 골고루 (덜 나온 댓글 우선) */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
   if(!x||!Array.isArray(out)||x.intl||(x.gPA==null&&x.ipO==null)||!(Array.isArray(x.lsc)||x.opp)||!S.pro||S.stage!=='pro')return out; /* 경기 기사만 (월간·반기 결산 X) */
