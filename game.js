@@ -18518,7 +18518,7 @@ const TEAMRE861 = { 트윈스: '무적 트윈스', 베어스: '허슬두!', 히�
         if (nick === '위즈' && rk >= 6 && m <= 6) L.push('위즈는 원래 초반에 죽고 후반에 마법 부린다', '아직 마법 시작 안 했다');
         if (nick === '다이노스' && rk && rk <= 2) L.push('집행검 미리 닦아 놔라 ㅋㅋ', '공룡군단 올해 심상치 않다');
         if (nick === '타이거스' && rk && rk <= 2) L.push('한국시리즈만 가면 된다 가면 이긴다', '불패신화 이어 가자');
-        const TS = TEAMSEA861[nick]; if (TS) { if (rk && rk <= 2) L.push(...TS.g); if (rk >= 8) L.push(...TS.b); }
+        const TS = TEAMSEA861[nick]; if (TS) { if (rk && rk <= 2) L.push(...TS.g); if (rk >= 8) L.push(...TS.b); } if (rk && rk <= 2) L.push('이 페이스면 가을은 확정이다 방심만 하지 말자', '순위표 볼 맛 난다 요즘', '1위 자리 지키자 여름이 고비다'); if (rk >= 8) L.push('순위표 거꾸로 보는 게 습관 됐다 ㅠ', '탈꼴찌부터 하자 진짜', '리빌딩 소리 나오기 전에 반등하자', '이 순위는 내 눈을 의심하게 만든다'); /* 11/30 시뮬: 팀별 2줄뿐이라 같은 말 3번씩 반복 */
         if (L.length) { S._tm861 = S.y + ':' + S.phase; put(L, null, 3); }
       }
     } catch (e) {}
