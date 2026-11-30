@@ -1246,7 +1246,7 @@ function initLP(){const L=[];LPN.forEach((T,t)=>{T.b.forEach((n,i)=>L.push(mkLP(
 function ensureLP(){if(!S.lp)S.lp=initLP();if(!S.lg.d)S.lg.d=TEAMS.map(()=>0);if(!S.lg.rec)S.lg.rec=TEAMS.map(()=>[])}
 function lpYear(){ensureLP();S.lp.forEach(p=>{p.a++;const d=p.a<=27?rn(1,1.5):p.a<=31?rn(0,1.5):rn(-1.6,1.5);
   if(p.k==='B'){p.con=cl(p.con+d,30,80);p.pow=cl(p.pow+d,25,82);p.spd=cl(p.spd-s01((p.a-28)/3)+rn(0,1),20,80);p.eye=cl(p.eye+d*.6,30,80)}else p.r=cl(p.r+d,38,80);
-  if(p.a>=36&&R()<(p.a-35)*.2){const nm=legendName(p.t,p.k),np=mkLP(p.t,nm||mkName(),p.k,nm?2:0);np.a=ri(20,23);np.o=p.o;if(nm)news(`${TEAMS[p.t].nick} 신인 ${nm} 1군 합류 — "어디서 많이 본 이름인데?"`);Object.assign(p,np)}
+  if(p.a>=36&&R()<(p.a-35)*.2){const nm=legendName(p.t,p.k),np=mkLP(p.t,nm||mkName(),p.k,nm?2:0);np.a=ri(20,23);np.o=p.o;if(nm&&S.lgn885!==S.y){S.lgn885=S.y;news(`${TEAMS[p.t].nick} 신인 ${nm} 1군 합류 — "어디서 많이 본 이름인데?"`)}/* v885: 시즌당 1개만 (뉴스 80개 중 20개가 이 소식이던 것) */Object.assign(p,np)}
   p.s=p.k==='B'?blankB():blankP()})}
 const pois=l=>{let L=Math.exp(-l),k=0,p=1;do{k++;p*=R()}while(p>L&&k<40);return k-1};
 function lpSimB(p,n){const m=p.s,str=S.lg.str[p.t],om=[.75,.85,1.15,1.3,1.2,1,.95,.9,.85][(p.o||5)-1];
