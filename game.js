@@ -515,7 +515,7 @@ function decideRoleAt(m){const k=S.m;S.m=m;const r=decideRole();S.m=k;return r}
 function seasonFeats(rep){
   const {b,p}=yearTot(S.y),y=S.y,kbo=S.pro.league==='KBO',qual=b.PA>=(S.pro.league==='MLB'?502:446),aw=S.awards.filter(a=>a.y===y).map(a=>a.n);
   if(!isP()){
-    if(b.HR>=50&&b.SB>=50){feat(`${y}시즌 50-50 클럽 가입!`,1);S.ach.t5050=S.ach.t5050||y}else if(b.HR>=40&&b.SB>=40){feat(`${y}시즌 40-40 클럽 가입!`,1);S.ach.t4040=S.ach.t4040||y}else if(b.HR>=30&&b.SB>=30){feat(`${y}시즌 30-30 클럽 가입`,1);S.ach.t3030=S.ach.t3030||y}else if(b.HR>=20&&b.SB>=20){feat(`${y}시즌 20-20 클럽 가입`,1);S.ach.t2020=S.ach.t2020||y}
+    const cm883=S.ach.t5050&&S.ach.t5050<y?4:S.ach.t4040&&S.ach.t4040<y?3:S.ach.t3030&&S.ach.t3030<y?2:S.ach.t2020&&S.ach.t2020<y?1:0;/* 11/30 유저: N-N 클럽은 커리어에서 처음 넘은 구간만 (매 시즌 20-20 축하 X · 50-50 했으면 40-40 X) */if(b.HR>=50&&b.SB>=50){if(cm883<4)feat(`${y}시즌 50-50 클럽 가입!`,1);S.ach.t5050=S.ach.t5050||y}else if(b.HR>=40&&b.SB>=40){if(cm883<3)feat(`${y}시즌 40-40 클럽 가입!`,1);S.ach.t4040=S.ach.t4040||y}else if(b.HR>=30&&b.SB>=30){if(cm883<2)feat(`${y}시즌 30-30 클럽 가입`,1);S.ach.t3030=S.ach.t3030||y}else if(b.HR>=20&&b.SB>=20){if(cm883<1)feat(`${y}시즌 20-20 클럽 가입`,1);S.ach.t2020=S.ach.t2020||y}
     if(qual&&b.H/b.AB>=.3&&b.HR>=30&&b.RBI>=100){feat(`3할·30홈런·100타점 달성`,1);S.ach.triple=S.ach.triple||y}
     if(b.H>=200){feat(`시즌 ${b.H}안타`,1);S.ach.h200=S.ach.h200||y}
     if(b.HR>=50){feat(`시즌 ${b.HR}홈런 고지`,1);S.ach.hr50=S.ach.hr50||y}
@@ -21016,7 +21016,8 @@ function cmDedupe874(a, again) {
       const a = S && S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm) || S.stage !== 'pro') return r;
       const h = String(head || ''), nk = myNick(), n = ME.name, g = gv();
       const mlbY = new Set((S.rows || []).filter(z => z.lv === 'MLB').map(z => z.y)).size;
-      if (/레전드의 귀환|왕의 귀환|KBO 복귀|친정 복귀/.test(h) && mlbY >= 3 && nk) {
+      const m0 = Math.min(...(S.rows || []).filter(z => z.lv === 'MLB').map(z => z.y).concat([9999])), wasK = (S.rows || []).some(z => (z.lv === 'KBO' || z.lv === 'fut') && z.y < m0); /* 11/30 유저: KBO에서 뛴 적 없는데 'KING IS BACK' — 메이저 가기 전에 KBO에서 뛰었을 때만 복귀 댓글 */
+      if (/레전드의 귀환|왕의 귀환|KBO 복귀|친정 복귀/.test(h) && mlbY >= 3 && nk && wasK) {
         let bad = false; try { const pv = S.lg && S.lg.prev; bad = pv && pv.indexOf(S.pro.team) >= 6; } catch (e) {}
         const L = [
           [`"안녕하세요. ${nk} 팬 여러분, ${n}입니다"…… 이 한마디에 왈칵 눈물이 터지네요. 정말 잘 왔어요! 보고 싶었어요!`, ['나만 운 거 아니지?', '출근길에 이거 보고 울었음']],
@@ -21317,6 +21318,14 @@ function pkg880(big, bench, ace, P, mlb, tn) {
 {const DEF=/수비|송구|포구|실책|글러브|타구 ?처리|dWAR|알까기|레이저|강견|보살/,OK=/지명타자|수비 부담|수비는 안 하|수비(를)? 안 하|팀 수비|수비진|야수들/;
  const dhNow=()=>{try{return !isP()&&S.dhConv&&S.y>=S.dhConv}catch(e){return false}};
  const _bsr883=buildSeasonRecap;buildSeasonRecap=function(){const q=_bsr883.apply(this,arguments);try{if(q&&Array.isArray(q.cm)&&dhNow()){const bad=t=>typeof t==='string'&&DEF.test(t)&&!OK.test(t);q.cm=q.cm.filter(c=>!(c&&bad(c.t)));q.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&bad(r.t)))})}}catch(e){}return q}}
+/* v883: 유저 11/30 — KBO에서 뛴 적이 없는데(고교·대학 → 메이저 직행) 해외 FA 때 'KBO 복귀'가 뜨던 것 → 'KBO 입단'으로, 기사도 '복귀' 대신 '입단' */
+{const _ae883b=abroadExpire;abroadExpire=function(o,w){const q=_ae883b.apply(this,arguments);try{if(q&&Array.isArray(q.ch)&&!S.rows.some(r=>r.lv==='KBO'||r.lv==='fut')){q.ch.forEach(c=>{if(c&&typeof c.t==='string'&&/^KBO 복귀/.test(c.t)){c.t=c.t.replace(/^KBO 복귀/,'KBO 입단');if(c.arg){c.arg.ret=0;c.arg.kboNew=1}}})}}catch(e){}return q};
+ const _fa883=ACT.fa;ACT.fa=function(a){const id0=S&&S.artId;const r=_fa883.apply(this,arguments);try{if(a&&a.kboNew&&S.arts&&S.arts[0]&&S.arts[0].id!==id0){const A=S.arts[0];A.head=String(A.head).replace(/ 이적$/,' 입단').replace(/이적/,'입단');A.body=String(A.body||'').replace(/새 유니폼을 입은 그는/,'처음으로 KBO 유니폼을 입은 그는')}}catch(e){}return r}}
+/* v883: 유저 11/30 — '20-20' 같은 클럽 댓글이 매 시즌 나오던 것 → 구간별로 커리어 한 번만, 더 높은 구간을 이미 했으면 낮은 구간 언급 X */
+{const TIER={'20-20':1,'30-30':2,'40-40':3,'50-50':4};const _cmC883=comments;comments=function(tone,x){let out=_cmC883.apply(this,arguments);try{if(!Array.isArray(out)||!S||!S.ach)return out;
+  const hi=S.ach.t5050?4:S.ach.t4040?3:S.ach.t3030?2:S.ach.t2020?1:0,U=S._clubCm=S._clubCm||{};
+  const ok=t=>{if(typeof t!=='string')return true;const m=t.match(/(20-20|30-30|40-40|50-50)/);if(!m)return true;const n=TIER[m[1]];if(n<hi)return false;if(U[n]&&U[n]!==S.y)return false;return true};
+  out=out.filter(c=>!(c&&!ok(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&!ok(r.t)));const m=c&&typeof c.t==='string'&&c.t.match(/(20-20|30-30|40-40|50-50)/);if(m&&!U[TIER[m[1]]])U[TIER[m[1]]]=S.y})}catch(e){}return out}}
 /* v877: ① 기립박수·챈트·커튼콜 (홈/원정 구분, MLB 응원 문화) ② "어차피 우승은 ○○" · "못 참겠어서 왕조 선언합니다" ③ 옛날·최근 댓글 골고루 (덜 나온 댓글 우선) */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
   if(!x||!Array.isArray(out)||x.intl||(x.gPA==null&&x.ipO==null)||!(Array.isArray(x.lsc)||x.opp)||!S.pro||S.stage!=='pro')return out; /* 경기 기사만 (월간·반기 결산 X) */
