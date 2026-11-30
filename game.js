@@ -5552,7 +5552,7 @@ function pmPick(arr,n){const y=S.y;S.pmY=S.pmY&&S.pmY.y===y?S.pmY:{y,u:{}};const
       else if(W&&perf==='avg')A('real',['엄청 잘한 건 아니지만 제 몫은 했다','오늘도 승리에 보탬이 됐네','조용히 한 자리 지키고 우승까지 가자','오늘은 다른 선수들이 더 눈에 띄었네','이기는 날은 다 잘한 거다','조금만 더 해줬으면 완벽했는데','팀이 이겨서 다행이다 다음 경기도 잘하자']);
       else if(W)A('joke',P?['오늘은 타선이 살렸다','불펜이 다 막아줬다 밥 사라 {n}','투수는 털렸는데 이겼으니 됐다','포스트시즌에 이런 투구 반복되면 곤란하다']:['우승 버스 탑승 준비 완료 ㅋㅋ','오늘도 팀원들이 멱살 잡고 살려줬네','오늘 못 쳐도 괜찮다 다음 경기에 해주면 됨','이겼으면 됐다 오늘은 무죄','타석에선 휴식하고 승리할 때만 출근하네 ㅋㅋ','포스트시즌에 부진 길어지면 곤란하다']);
       else if(perf==='good')A('def',P?((x.myR||0)<=2?['던질 만큼 던졌다 타선이 문제','이렇게 던지고 패전이면 억울하다','완벽했는데 타선이 못 도와주네','{n} 오늘만큼은 너무 불쌍하다']:['{n}는 할 만큼 했다 다른 데서 무너졌다','{n} 오늘만큼은 너무 불쌍하다','{n} 공은 좋았는데 경기가 넘어갔다']):['{n}가 뭘 더 해야 이기는 거냐','혼자 야구하고 혼자 퇴근하네','이런 선수 데리고 지면 감독이 문제 아니냐','개인은 훌륭했는데 팀 득점력이 부족했다','나머지 타자들은 대체 뭘 한 거냐','그래도 마지막에 한 번 더 해결했어야지','이 경기 보고 {n} 욕하는 사람은 야구 보지 마라','다른 타자들 득점권 부진이 패인이다']);
-      else if(perf==='avg')A('real',['전체적으로 아쉬운 경기였다','결정적인 한 방이 부족했다','이런 경기에서 존재감이 너무 없다','{n} 하나만의 문제는 아니지','선수 기용부터 다시 생각해야 한다','다 같이 못하면 그건 팀워크냐 ㅋㅋ','다음 경기엔 꼭 만회하자']);
+      else if(perf==='avg')A('real',['전체적으로 아쉬운 경기였다','결정적인 한 방이 부족했다','이런 경기에서 존재감이 너무 없다','{n} 하나만의 문제는 아니지','선수 기용부터 다시 생각해야 한다','다 같이 못하면 그건 팀워크냐 ㅋㅋ','다음 경기엔 꼭 만회하자','찬스 때마다 한 끗이 모자랐다','잔루만 몇 개냐 오늘 ㅠ','{n}만 탓할 경기는 아니다 다 같이 반성하자','큰 경기에서 평범하면 그게 제일 아쉽다','오늘은 그냥 상대가 더 잘했다 인정','이 경기 다시 보기는 못 하겠다']);
       else A('hate',P&&rp?['불 끄러 올라와서 불을 질렀다','제구가 흔들리니까 답이 없다','이 상황에 왜 올렸는지 모르겠다','결정적인 순간에 맞은 한 방이 치명적이다','상대 타선도 만만치 않았다 너무 몰지 말자']:P?['에이스 맞냐 오늘','초반부터 제구가 흔들렸다','불펜을 너무 빨리 출근시켰네','이닝을 못 먹어준 게 치명적이다','상대 타선도 만만치 않았다 너무 몰지 말자']:['오늘은 그냥 아무것도 안 했으면 나았다','이런 선수를 계속 쓰는 이유가 뭐냐','중요한 경기에서 이러면 비판받을 수밖에','오늘 배트 대신 우산 들고 나왔냐','덕분에 오늘 편하게 봤습니다 (타팀팬)','못한 건 맞는데 한 경기로 커리어 부정하진 말자','타이밍이 계속 늦고 변화구 대처가 안 됐다','다음 경기도 이러면 타순 조정 필요하다'])}}
   /* 특수 상황 */
   const S2=[];const B=(k,arr)=>arr.forEach(s=>S2.push([k,s.replace(/\{n\}(이|가|은|는|을|를|과|와)?(?=[\s,.!?ㅋㅠ]|$)/g,(m,j)=>j?jo(gn,{이:'이',가:'이',은:'은',는:'은',을:'을',를:'을',과:'과',와:'과'}[j],{이:'가',가:'가',은:'는',는:'는',을:'를',를:'를',과:'와',와:'와'}[j]):gn).replace(/\{n\}/g,gn)]));
@@ -21277,6 +21277,21 @@ function pkg880(big, bench, ace, P, mlb, tn) {
 {const _af882=applyFx;applyFx=function(fx){try{if(fx&&(fx.stat||(typeof fx.xp==='number'&&fx.xp>0))){const f2=Object.assign({},fx);
   if(fx.stat){f2.stat={};for(const k in fx.stat){const v=fx.stat[k];f2.stat[k]=v>0?Math.round(v*1.08*100)/100:v}}
   if(typeof fx.xp==='number'&&fx.xp>0)f2.xp=fx.xp*1.08;return _af882.call(this,f2)}}catch(e){}return _af882.apply(this,arguments)}}
+/* v883: 메이저 경력 있는 선수 → 메이저 제안은 능력치만 넘으면 무조건 오던 것 수정
+   (시뮬: 메이저 ERA 7~10점대 30대 중반 투수가 KBO↔MLB 격년으로 계속 메이저 계약)
+   최근 메이저 2시즌 WAR(곡선) · 직전 KBO 시즌이 압도적이면 다시 관심 · 나이(33세부터 곡선 감소)로 제안마다 확률 */
+{const sg=v=>1/(1+Math.exp(-v));
+ const _ao883=abroadOffers;abroadOffers=function(o){let out=_ao883.apply(this,arguments);try{
+  if(!Array.isArray(out)||!S||S.stage!=='pro'||!S.rows.some(r=>r.lv==='MLB'))return out;
+  const ys=[...new Set(S.rows.filter(r=>r.lv==='MLB').map(r=>r.y))].sort((a,b)=>b-a).slice(0,2);
+  const mw=ys.map(y=>S.rows.filter(r=>r.y===y&&r.lv==='MLB').reduce((s,r)=>s+rowWAR(r),0)).reduce((a,b)=>a+b,0)/Math.max(1,ys.length);
+  const kw=S.pro&&S.pro.league==='KBO'?(lastLgWAR('KBO')||0):-9;
+  const p=Math.max(sg((mw+.4)/.6),sg((kw-4.5)/1))*knot(age(),[32,35,38,40],[1,.7,.35,.15]);
+  out=out.filter(c=>!(c&&c.arg&&c.arg.lg==='MLB'&&!c.arg.stay)||R()<p);
+ }catch(e){}return out}}
+/* v883: 고교·대학 대회 최우수선수가 지명 평가에 반영 안 되던 것 (v840에서 careerPerf를 통째로 새로 쓰면서 예전 MVP 가산이 사라짐)
+   시뮬: 대학 선수권 MVP 2회인데 미지명 → 대회 MVP 1회당 +0.8 (최대 +1.6, 성적 점수 ±6 기준) */
+{const _cp883=careerPerf;careerPerf=function(lv){let v=_cp883.apply(this,arguments);try{if(lv==='hs'||lv==='univ'){const re=lv==='hs'?/고교.*최우수선수/:/대학.*최우수선수/;const n=(S.awards||[]).filter(a=>re.test(a.n)&&a.y<=S.y).length;if(n)v+=Math.min(1.6,n*.8)}}catch(e){}return v}}
 /* v877: ① 기립박수·챈트·커튼콜 (홈/원정 구분, MLB 응원 문화) ② "어차피 우승은 ○○" · "못 참겠어서 왕조 선언합니다" ③ 옛날·최근 댓글 골고루 (덜 나온 댓글 우선) */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
   if(!x||!Array.isArray(out)||x.intl||(x.gPA==null&&x.ipO==null)||!(Array.isArray(x.lsc)||x.opp)||!S.pro||S.stage!=='pro')return out; /* 경기 기사만 (월간·반기 결산 X) */
