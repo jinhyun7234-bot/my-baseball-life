@@ -4344,7 +4344,7 @@ const fieldPos=()=>!isP()&&ME.pos!=='DH';
   if(G&&!x.intl){const H=x.gH||0,bad=P?(x.ra||0)>=4:(x.gPA>=3&&H===0),great=P?((x.ra||0)===0&&(x.ipO||0)>=21):((x.gHR||0)>=2||H>=4);
     if(bad&&x.win&&fame>=35&&R()<.6&&cmX('goatI'))add.push(mkC(pick(['숭배합니다, GOAT','대단합니다, GOAT','감사합니다, GOAT','수고하셨습니다, GOAT'])+`\n당신의 헌신과 열정이 또다시 팀을 승리로 이끌었습니다.`,[pick([P?`${x.ra}실점으로 승리를 이끄심 ㅋㅋㅋ`:`${x.gPA}타수 무안타로 승리를 이끄심 ㅋㅋㅋ`,'아 그저..GOAT','팀이 이긴 거지 니가 이끈 건 아님 ㅋㅋ']),'유일무이, 언터처블, GOAT'],{up:ri(800,3000)}));
     else if(bad&&x.win===false&&R()<.5&&cmX('joat'))add.push(mkC(pick(['역사상 최악, JOAT','꺼지십시오, JOAT','나가 뒤지십시오, JOAT']),[pick(['ㅋㅋㅋㅋ 오늘은 할 말이 없다','J로 바뀌는 데 한 경기면 충분하네','어제까진 GOAT였는데'])],{troll:1,dn:ri(30,200)}));
-    else if(great&&R()<.6&&cmX('goatS'))add.push(mkC(pick(['역사상 가장 큰, JOAT','유일무이, 언터처블, GOAT']),[pick(['이건 진짜 칭찬임 ㅋㅋ','오늘은 반어법 아님 진심임','크기도 세계 최고일 것'])],{up:ri(1200,4200)}))}
+    else if(great&&R()<.6&&cmX('goatS'))add.push(mkC(pick(['역사상 가장 큰, JOAT','유일무이, 언터처블, GOAT']),[pick(['이건 진짜 칭찬임 ㅋㅋ','오늘은 반어법 아님 진심임','진짜 역대급 경기였다'])],{up:ri(1200,4200)}))}
 
   /* 2) 자욱 라이온즈: 약팀 혼자 끌고 가거나 커리어하이 */
   if(seasonEnd&&nick&&tone!=='bad'){const ws=seasonWARs(),cur=ws[S.y]||0,prev=Object.keys(ws).filter(y=>+y<S.y).map(y=>ws[y]),rk=myTeamRank(),weak=lg==='KBO'?rk>=6:rk>=10,ch=cur>=3&&prev.length>=2&&cur>Math.max(...prev);
@@ -21129,7 +21129,7 @@ function cmDedupe874(a, again) {
    ⑤ 메이저 정상급 시즌 → "라이브로 함께하는 행운아" · "○○의 시대에 살고 있습니다" (시즌 1번)
    ⑥ 첫 월드시리즈 우승 → 우승 콜 · "꿈에 그리던 헌신이 완성되는 순간" */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
-  if(!x||!Array.isArray(out)||x.gPA==null&&x.ipO==null)return out;
+  if(!x||!Array.isArray(out)||x.gPA==null&&x.ipO==null||!(Array.isArray(x.lsc)||x.opp))return out; /* 경기 기사만 */
   const M=S.pro&&S.pro.league==='MLB'&&!x.intl,I=!!x.intl;if(!M&&!I)return out;
   const P=isP(),nm=ME.name,gn=giv(nm),y=S.y,K=S.k876=S.k876||{},add=[];
   const put=(s,re,up)=>{s=josaFix(s);if(seenHas(s)||out.some(c=>c.t===s))return false;seenAdd(s);add.push(mkC(s,(re||[]).map(t=>({nk:pick(NICKS),t:josaFix(t),up:ri(40,1400)})),{up:up||ri(2500,8000),must:1}));return true};
@@ -21140,8 +21140,11 @@ function cmDedupe874(a, again) {
   if(big&&!lost&&(K.wc!==y||(K.wcN||0)<2)){
     const HRs=(x.pl||[]).filter(p=>p.t==='HR');
     if(!P&&(x.gHR||0)>=2){const sh=M?(yearTot(y,['MLB']).b.HR||0):0,gap=HRs.length>=2?HRs[1].i-HRs[0].i:-1,gp=gap===0?'한 이닝에 두 번이나':gap>0?`홈런 친 지 ${gap}이닝 만에`:'또 넘어갑니다';
-      const L=[x.ps?`가을 무대, 오늘 경기 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`:M&&sh>=10?`시즌 ${sh}호, 오늘 경기 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`:`오늘 경기 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`];
+      /* 11/30 유저: '벌써 멀티홈런'은 초반(6회 안에 두 방)에만 · 가을은 '이번 가을에만 벌써 N번째 홈런' · 후반 두 방은 '오늘만 두 방' */
+      const h2=HRs.length>=2?HRs[1].i:9,early=h2<=6,psHR=S.psMe&&S.psMe.y===y&&S.psMe.b?(S.psMe.b.HR||0):0;
+      const L=[x.ps&&psHR>=3&&psHR>(x.gHR||0)&&(!early||R()<.5)?`이번 가을에만 벌써 ${psHR}번째 홈런!! 그는 월드클래스입니다!`:early?(x.ps?`가을 무대, ${h2}회 만에 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`:M&&sh>=10?`시즌 ${sh}호, 오늘 경기 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`:`${h2}회 만에 벌써 멀티홈런! ${gp}, 그는 월드클래스입니다!`):(x.ps?`가을에 또 터집니다, 오늘만 두 방! 그는 월드클래스입니다!`:M&&sh>=10?`시즌 ${sh}호! 오늘만 두 방째, 그는 월드클래스입니다!`:`오늘만 두 방째! 그는 월드클래스입니다!`)];
       if(put(`캐스터 "${L[0]}" 이거 듣고 소름 돋음`,[pick(['캐스터 목 쉬었겠다 ㅋㅋ','이 멘트 평생 간다','새벽에 소리 질러서 집에서 혼남 ㅋㅋ']),pick(['월클 맞다 인정','하이라이트 10번 돌려 봄','현지 해설도 난리 났더라'])])){K.wcN=K.wc===y?(K.wcN||0)+1:1;K.wc=y}}
+    else if(!P&&x.ps&&(x.gHR||0)===1){const psHR=S.psMe&&S.psMe.y===y&&S.psMe.b?(S.psMe.b.HR||0):0;if(psHR>=3&&psHR>1&&K.psh!==y&&R()<.6&&put(`캐스터 "이번 가을에만 벌써 ${psHR}번째 홈런!! 그는 월드클래스입니다!" 이 멘트 소름`,[pick(['가을 사나이 맞네','10월의 남자 ㄷㄷ','가을만 되면 다른 사람 됨 ㅋㅋ'])]))K.psh=y}
     else if(P&&good&&R()<.7){const ip=Math.floor((x.ipO||0)/3);
       if(put(`캐스터 "${ip}이닝 ${x.ra?x.ra+'실점':'무실점'}! 이 큰 경기에서 이런 투구를 합니다, 그는 월드클래스입니다!" 소름`,[pick(['캐스터도 흥분함 ㅋㅋ','이 멘트 나올 만했다','새벽에 일어난 보람 있다'])])){K.wcN=K.wc===y?(K.wcN||0)+1:1;K.wc=y}}}
   /* ② 국적 멘트 */
@@ -21163,3 +21166,70 @@ function cmDedupe874(a, again) {
   put(`캐스터 "경기 끝납니다! 월드시리즈 트로피를 들어 올리는 ${city}! ${jo(nm,'도','도')} 이제 월드시리즈 챔피언입니다!" 울었다`,[pick(['이 콜 평생 소장','중계진 목소리 떨리더라','한국인 월드시리즈 챔피언 ㄷㄷ'])]);
   if(Y>=5)put(`"드디어~ 당신이 꿈에 그리던 그 ${Y}년의 헌신이 완성되는 순간입니다!" 이 멘트에서 눈물 터짐`,[pick(['프로 와서 '+Y+'년 진짜 고생 많았다','이 순간 보려고 새벽마다 일어났다'])]);
   out=add.concat(out)}catch(e){}return out}}
+/* v878: 단일 타자·투수가 '말이 안 되는' 경기를 했을 때 (유저 레퍼런스: 투타겸업 레전드 경기 댓글 중 단일 선수에도 맞는 것)
+   타자: 한 경기 3홈런+ / 투수: 완봉 10K+ · 8이닝+ 무실점 13K+ · 노히트 — 시즌 2번까지, 같은 문장 반복 X */
+{const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
+  if(!x||!Array.isArray(out)||x.tw===1||S.stage!=='pro'||(x.gPA==null&&x.ipO==null)||!(Array.isArray(x.lsc)||x.opp))return out;
+  const P=isP(),gn=giv(ME.name),K=S.k878=S.k878&&S.k878.y===S.y?S.k878:{y:S.y,n:0};if(K.n>=2)return out;
+  const ip=x.ipO||0,ra=x.ra||0,k=x.gK||0,hr=x.gHR||0,nh=P&&ip>=27&&!(x.pH||0);
+  const crazy=P?(nh||(ip>=27&&!ra&&k>=10)||(ip>=24&&!ra&&k>=13)):hr>=3;if(!crazy)return out;
+  const L=[['이제 야구 만화 작가들 뭔 짓을 해도 욕 안 먹음',['만화보다 더 만화 같음','작가들 아이디어 고갈 ㅋㅋ']],['아니 이게 말이 되나… 같은 팀 선수들도 응원을 넘어 경악을 하네',['덕아웃 리액션이 제일 웃김 ㅋㅋ','동료들 표정 박제해야 됨']],['일반인도 느끼지만 야구 선수들 입장에선 진짜 경외심 들 것 같다',['같은 프로가 봐도 이건 다른 레벨','상대 팀 선수들 멘탈 나갔을 듯']]];
+  if(P)L.push([nh?`노히트 ㅋㅋㅋ 이거 만화로 그려도 개연성 없다고 욕먹음`:`${Math.floor(ip/3)}이닝 ${k}K 무실점 ㅋㅋㅋ 진짜 만화로 만들어도 개욕먹을 시나리오임`,['상대 타자들 오늘 퇴근하고 싶었을 듯','이게 실화냐']]);
+  else L.push([`한 경기 ${hr}홈런 ㅋㅋㅋ 진짜 만화로 만들어도 개욕먹을 시나리오임`,['상대 투수들 오늘 밤 잠 못 잔다','이게 실화냐']]);
+  if(x.ps)L.push(['이걸 가을야구에서 한다고? 광기의 절정이다',['큰 경기 체질 인정','포스트시즌 미친 선수']]);
+  const C=shuffle(L.filter(z=>!seenHas(z[0]))).slice(0,ri(1,2));if(!C.length)return out;K.n++;S.k878=K;
+  out=C.map(([t,re])=>{seenAdd(t);return mkC(josaFix(t),shuffle(re.slice()).slice(0,ri(1,2)).map(q=>({nk:pick(NICKS),t:josaFix(q),up:ri(60,1500)})),{up:ri(2500,9000),must:1})}).concat(out)}catch(e){}return out}}
+/* v879: "N빵" — 무안타 경기 (4타수 무안타 = 4빵 · 5타수 무안타 = 5빵 · 출루 없이 아웃만 N개 = 진짜 N빵)
+   타자 경기 기사에서만 · 볼넷 있으면 "볼넷 하나 빼면" 변형 · 팀 승패·시즌 성적·삼진 수에 맞게 · 같은 문장 반복 X */
+{const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
+  if(!x||!Array.isArray(out)||isP()||S.stage==='hs'&&!x.opp||!(Array.isArray(x.lsc)||x.opp)||x.gPA==null)return out;
+  const pl=x.pl||[],AB=pl.length?pl.filter(p=>p.t!=='BB').length:Math.max(0,(x.gPA||0)-(x.gBB||0)),H=x.gH||0,BB=x.gBB||0,Kc=x.K!=null?x.K:pl.filter(p=>p.t==='K').length;
+  if(AB<4||H>0)return out;const pr=AB>=5?.75:.5;if(R()>pr)return out;
+  const gn=giv(ME.name),win=x.win!==false,n=AB,clean=!BB;let avg=0;try{const yt=yearTot(S.y,[S.pro?S.pro.league:'KBO']).b;avg=yt.AB>=100?yt.H/yt.AB:0}catch(e){}
+  const L=clean?[`오늘 ${n}빵 ㅋㅋ`,`${gn} 오늘 ${n}빵 치고 퇴근`,`출루 하나 없이 ${n}빵… 오늘은 그냥 쉬는 날인 걸로`,`빵집 차렸냐 ${n}빵 ㅋㅋ`,`${n}타수 무안타면 ${n}빵이지 뭐`,`오늘 ${gn} 빵 ${n}개 구움 ㅋㅋ`,`${n}빵 실화냐 타석 들어설 때마다 한숨 나옴`]
+    :[`볼넷 하나 빼면 ${n}빵이네`,`${n}타수 무안타… 볼넷 없었으면 완벽한 ${n}빵이었다`,`출루는 볼넷 하나뿐 사실상 ${n}빵`];
+  if(clean&&Kc>=2)L.push(`${n}빵에 삼진 ${Kc}개면 할 말이 없다`);
+  if(n>=5)L.push(`${n}빵은 좀 심했다 ㅋㅋ 오늘 방망이 집에 두고 옴?`);
+  if(win)L.push(`팀이 이겼으니까 ${n}빵은 봐준다`);else L.push(`${n}빵 치고 팀도 지고 최악의 하루`);
+  if(avg>=.3)L.push(`시즌 타율 ${avg.toFixed(3).slice(1)} 타자도 ${n}빵 치는 날이 있다 쉬어 가는 날`);
+  const RE=['내일 치면 됨','빵 맛있었냐 ㅋㅋ','야구는 원래 10번 중에 7번 실패하는 스포츠다','이런 날도 있어야지','타격감 바닥이네','빵 그만 먹어라 살찐다 ㅋㅋ','다음 경기 멀티히트로 갚아라'];
+  const C=L.filter(t=>!seenHas(t));if(!C.length)return out;const t=pick(C);seenAdd(t);
+  out=[mkC(josaFix(t),shuffle(RE.slice()).slice(0,ri(1,2)).map(q=>({nk:pick(NICKS),t:q,up:ri(20,700)})),{up:ri(600,3200),must:1})].concat(out)}catch(e){}return out}}
+/* v877: ① 기립박수·챈트·커튼콜 (홈/원정 구분, MLB 응원 문화) ② "어차피 우승은 ○○" · "못 참겠어서 왕조 선언합니다" ③ 옛날·최근 댓글 골고루 (덜 나온 댓글 우선) */
+{const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
+  if(!x||!Array.isArray(out)||x.intl||(x.gPA==null&&x.ipO==null)||!(Array.isArray(x.lsc)||x.opp)||!S.pro||S.stage!=='pro')return out; /* 경기 기사만 (월간·반기 결산 X) */
+  const P=isP(),M=S.pro.league==='MLB',gn=giv(ME.name),nm=ME.name,y=S.y,K=S.k877=S.k877&&S.k877.y===y?S.k877:{y},add=[],home=!!x.home;
+  const put=(s,re,up)=>{s=josaFix(s);if(seenHas(s)||out.some(c=>c.t===s))return false;seenAdd(s);add.push(mkC(s,(re||[]).map(t=>({nk:pick(NICKS),t:josaFix(t),up:ri(30,1200)})),{up:up||ri(1500,6000),must:1}));return true};
+  const ip=x.ipO||0,ra=x.ra||0,cg=ip>=27,lab=cg?'9회까지 다 던지고':Math.floor(ip/3)+'회 마치고';
+  /* ① 투수: 덕아웃 들어갈 때 기립박수 · 챈트 (홈은 자주, 원정은 정말 압도적일 때만) */
+  if(P&&!x.ps&&((ip>=21&&ra<=1)||(ip>=24&&ra<=2)||(ip>=18&&!ra))){
+    if(home&&(K.ovH||0)<3&&R()<.45){const L=M?[`${lab} 덕아웃 들어갈 때 홈 관중 전부 일어났다 기립박수 소름`,`내려갈 때 구장 전체에서 "${gn}! ${gn}!" 챈트 나옴 ㄷㄷ 현지 팬들이 이름 부르는 게 말이 되냐`,`현지 중계 카메라가 기립박수 치는 관중석이랑 ${gn} 계속 번갈아 잡더라 ㅋㅋ`,`덕아웃 앞에서 모자 살짝 들어 인사하는데 관중들 더 크게 박수 침 이게 메이저지`,`"Let's go ${gn}!" 챈트를 현지 팬들이 해 준다고? 미쳤다`,`스탠딩 오베이션 받으면서 들어가는 장면 하이라이트로 박제`]
+        :[`${lab} 내려갈 때 홈 팬들 기립박수 소름`,`마운드 내려올 때 1루 쪽 전부 일어나서 이름 연호함 ㄷㄷ`,`${gn} 응원가 떼창 나오는데 소름 돋았다`,`교체될 때 홈 관중석 다 일어난 거 봤냐 이게 에이스 대우지`,`내려갈 때 응원단장이 이름 선창하니까 구장 전체가 따라 부름 소름`,`덕아웃 들어가기 전에 관중석 보고 인사하는 거 보고 울컥함`];
+      if(put(pick(L),[pick(['직관 간 사람 부럽다','이 맛에 야구장 간다','소리 진짜 컸음 중계로도 들림']),pick(['다음 홈 경기 예매한다','에이스 대우 제대로네'])]))K.ovH=(K.ovH||0)+1}
+    else if(!home&&!K.ovA&&(cg||(ip>=24&&!ra))&&R()<.5){const L=M?[`원정인데 상대 팬들까지 일어나서 박수 쳐 줬다 이건 인정받은 거다`,`원정 구장에서 기립박수 받는 한국인 투수 ㄷㄷ 리스펙`]:[`원정 팬들까지 박수 쳐 주더라 오늘은 상대도 인정`,`상대 팬들도 박수 친 거 보면 오늘 투구는 진짜였다`];
+      if(put(pick(L),[pick(['이건 진짜 국뽕 차오른다','상대 팬들 매너 좋네','이런 장면 보려고 야구 본다'])]))K.ovA=1}}
+  /* 타자: 홈 멀티홈런 커튼콜(MLB) · MVP 챈트(MLB 정상급 시즌) · 국내 홈 응원가 떼창 */
+  if(!P&&home&&x.win!==false){
+    if(M&&(x.gHR||0)>=2&&!K.cc&&R()<.6&&put(`두 번째 홈런 치고 나서 관중들이 커튼콜 불러냄 ㄷㄷ 덕아웃에서 다시 나와서 인사하더라`,[pick(['현지에서 커튼콜 받는 한국인 타자 실화냐','이게 메이저 감성이지','소름 돋았다 진짜'])]))K.cc=1;
+    else if(M&&!K.mvp&&S.m>=8&&((x.gHR||0)>=1||(x.gH||0)>=3)){const cur=S.rows.find(r=>r.y===y&&r.lv==='MLB'),w=cur?rowWAR(cur):0;if(w>=6&&R()<.5&&put(`타석 들어올 때 "M-V-P! M-V-P!" 챈트 나왔다 ㄷㄷ`,[pick(['홈 팬들은 이미 MVP 투표 끝냄 ㅋㅋ','현지 팬들이 MVP 챈트를 한국 선수한테 해 준다','올해 MVP 진짜 가자'])]))K.mvp=1}
+    else if(!M&&!K.ch&&((x.gHR||0)>=2||(x.gH||0)>=4)&&R()<.3&&put(`${gn} 타석마다 응원가 떼창 오늘 홈구장 분위기 미쳤다`,[pick(['응원단장님 오늘 목 나갔을 듯','직관 간 사람 승리','이 맛에 홈경기 간다'])]))K.ch=1}
+  /* ② "어차피 우승은 ○○" · 시즌 중 왕조 선언 (국내: 순위표 기준 · 7월 이후 1위 + 승차) */
+  if(!M&&S.m>=7&&!x.ps&&typeof standings==='function'){const st=standings();if(st.length>1&&st[0].i===S.pro.team){const gb=((st[0].w-st[0].l)-(st[1].w-st[1].l))/2,nick=myTeamNick();
+    if(gb>=7&&!K.ach&&R()<.3&&put(`어차피 우승은 ${nick}`,shuffle([`이 말 나온 팀이 꼭 가을에 미끄러지더라 ㅋㅋ`,`2위랑 ${Math.floor(gb)}경기 차인데 뭐 반박할 게 없음`,'설레발 금지 가을야구는 따로다','작년에도 누가 그 소리 했던 것 같은데','타팀 팬인데 인정함 올해는 못 이김']).slice(0,ri(2,3)),ri(2000,7000)))K.ach=1;
+    const ttl=tTitles877(y-1);if(gb>=5&&ttl>=1&&!K.dyn&&R()<.25&&put(`못 참겠어서 왕조 선언합니다`,shuffle(['아직 이르다 진정해라','선언하는 순간 끝나는 거 모르냐 ㅋㅋ','인정합니다 왕조 맞습니다','우승 반지부터 끼고 말해라','이번엔 진짜 같다 전력이 다름']).slice(0,ri(2,3)),ri(2500,8000)))K.dyn=1}}
+  S.k877=K;out=add.concat(out)}catch(e){}return out}}
+/* 최근 3년 중 지금 팀으로 우승한 횟수 (팀 기준 왕조 판정) */
+function tTitles877(upto){try{const tn=String(S.pro.tname||'').replace(/\s*\(.*\)$/,''),rowT=yy=>{const r=S.rows.find(r=>r.y===yy&&PRO.includes(r.lv));return r?String(r.team||''):''};
+  return (S.awards||[]).filter(a=>/^(한국시리즈|월드시리즈) 우승$/.test(a.n)&&a.y<=upto&&a.y>=upto-2&&(!tn||rowT(a.y).includes(tn.split(' ').pop()))).length}catch(e){return 0}}
+/* 우승 확정 경기: 3년 안에 2번째 이상이면 "못 참겠어서 왕조 선언" */
+{const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!x||!x.ps||!x.win||!x.clinch||!/한국시리즈|월드시리즈/.test(String(x.title||''))||!Array.isArray(out))return out;
+  const n=tTitles877(S.y-1)+1;if(n<2)return out;const nick=myTeamNick(),s=n>=3?`3년에 우승 ${n}번… 못 참겠어서 왕조 선언합니다`:`이번 우승으로 못 참고 왕조 선언 들어갑니다 ${nick} 왕조 반박 안 받음`;
+  if(!seenHas(s)){seenAdd(s);out=[mkC(josaFix(s),shuffle(['왕조는 3연패부터라는 사람 나와라 ㅋㅋ','이건 인정 반박 불가','내년에도 하면 그때 진짜 왕조','선언 늦었다 이미 왕조였음']).slice(0,2).map(t=>({nk:pick(NICKS),t,up:ri(100,1500)})),{up:ri(3000,9000),must:1})].concat(out)}}catch(e){}return out}}
+/* ③ 옛날 댓글·최근 댓글 골고루: 지금까지 덜 나온 댓글이 앞쪽(보이는 자리)에 오도록 — 고정 댓글(must)은 그대로 맨 위 */
+{const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!Array.isArray(out)||out.length<4)return out;
+  const U=S.cmUse=S.cmUse||{},key=c=>{try{return(typeof cmCore==='function'&&cmCore(String(c.t)))||String(c.t)}catch(e){return String(c.t)}};
+  const rl=out.filter(c=>c&&c.rl),pin=out.filter(c=>c&&c.must&&!c.rl).slice(0,3),rest=out.filter(c=>c&&!pin.includes(c)&&!c.rl); /* 세로드립(릴레이) 조각은 순서 그대로 한 덩어리 */
+  const sc=rest.map((c,i)=>({c,s:(U[key(c)]||0)+R()*.9+i*.03})).sort((a,b)=>a.s-b.s);
+  const head=sc.slice(0,5).map(z=>z.c).sort((a,b)=>(b.up||0)-(a.up||0)),tail=sc.slice(5).map(z=>z.c);
+  out=pin.concat(head,rl,tail);out.slice(0,8).forEach(c=>{const k=key(c);U[k]=(U[k]||0)+1});
+  const ks=Object.keys(U);if(ks.length>3000){ks.forEach(k=>{U[k]=Math.floor(U[k]/2);if(!U[k])delete U[k]})}}catch(e){}return out}}
