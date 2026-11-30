@@ -543,7 +543,7 @@ function calendar(rep,g,ps){
     const p=S.pro;
     if(p.dev&&m>=5&&m<=9&&ovrE()>=LV.fut+1){p.dev=false;p.salary=Math.max(p.salary,3000);S.rel.coach+=5;rep.lines.push('정식 선수로 등록됐다! 이제 1군 엔트리에 들 수 있다.');news('육성선수에서 정식 선수로 전환.')}
     if(ONE.includes(S.role)&&!S.ach.debut&&p.league==='KBO'){S.ach.debut=y;news(`${y}년 ${m}월, 1군 데뷔!`);rep.lines.push('1군 데뷔전을 치렀다!');celebrate('debut','1군 데뷔',`${y}년 ${m}월 · ${teamLabel()}`);article(`${ME.name}, 1군 데뷔전`,`${shortTeam()}의 ${jo(ME.name,'이','가')} 드디어 1군 무대를 밟았다.`,'debut')}
-    if(m===7&&p.league==='KBO'&&ONE.includes(S.role)&&(S.rel.fame>=40||(ps>=1.5&&S.rel.fame>=25))){if(!S.hist.allstar)celebrate('star','올스타 선정',`${y} KBO 올스타전 · 팬 투표`);S.hist.allstar++;S.ach.allstar=S.ach.allstar||y;S.rel.fame+=3;rep.lines.push('올스타전에 선정됐다!');news(`${y} 올스타전 출전.`)}
+    if(m===7&&p.league==='KBO'&&ONE.includes(S.role)&&(()=>{/* v881: 올스타 — 인기만으로 매년 뽑히던 것(OPS .452에 15번째 선정) 수정: 인기 × 시즌 성적 곡선 */let g='none';try{g=perfGrade()}catch(e){}const f=S.rel.fame,sg=v=>1/(1+Math.exp(-v)),pf={elite:1,good:.88,avg:.5,bad:.1,none:.3}[g]||.3;return R()<Math.min(.97,sg((f-38)/5)*pf+(ps>=1.5?.25*sg((f-25)/4):0))})()){if(!S.hist.allstar)celebrate('star','올스타 선정',`${y} KBO 올스타전 · 팬 투표`);S.hist.allstar++;S.ach.allstar=S.ach.allstar||y;S.rel.fame+=3;rep.lines.push('올스타전에 선정됐다!');news(`${y} 올스타전 출전.`)}
     if(m===10){if(p.league==='KBO')postseason(rep);if((p.m1y||0)>=4){p.service++;if(p.league==='KBO')rep.lines.push(`1군 등록 일수를 채웠다 (FA까지 ${Math.max(0,p.faReq-p.service)}시즌).`)}
       awards(rep);contractDec(rep)}}
   intl(rep,cy);
@@ -14779,7 +14779,7 @@ function rec851(m,lv,P,scope){const out=[];try{if(!m||!(lv==='KBO'||lv==='MLB'))
       add('hr',W,hrMaj||(young&&hp>=36),half?`${young?Y+' ':''}${ME.name}, ${pn}에만 ${HR}홈런… 시즌 ${hp}홈런 페이스`:null,half?`${young?`프로 ${yr}년 차인 `:''}${jo(ME.name,'은','는')} ${pn}에만 ${HR}개의 홈런을 몰아치며 시즌 ${hp}홈런 페이스를 이어 갔다.`:null,L,['벌써 홈런왕 얘기 나온다 ㅋㅋ',young?`${jo(Y,'이','가')} 이러면 몇 년 뒤엔 대체 뭐가 되냐`:'담장이 낮아 보인다 진짜','거포는 이 맛에 본다'])}
     else if(half&&hp>=(mlb?35:32))add('hr2',5,false,null,null,[`이 페이스면 시즌 ${hp}홈런 30홈런은 그냥 넘긴다`,`${pn} ${HR}홈런 장타력은 리그 상위권이다`],['장타 하나는 확실하다']);
     /* 펨코 '중국식 계산': 적게 뛴 기간 숫자를 풀타임으로 늘려 보는 농담 ('카스트로 중국식 계산으로 30홈런 페이스', '풀타임 시 42~43개') — 반기 55경기 미만일 때 */
-    if(half&&G<55&&hp>=30){const r0=out.find(r=>r.k==='hr'||r.k==='hr2'),t=`${G}경기 ${HR}홈런 중국식 계산하면 풀타임 ${hp}홈런 페이스 ㅋㅋ`;if(r0)r0.cm.unshift(t);else add('hrCN',5,false,null,null,[t],['풀타임만 뛰어 주면 된다'])}
+    /* v881: 후반기는 원래 경기 수가 적어서 풀타임 뛰어도 매번 '중국식 계산'이 붙던 것 수정 — 그 반기 팀 경기 수 대비로 판단 */const tCN=pick([`${G}경기 ${HR}홈런 중국식 계산하면 풀타임 ${hp}홈런 페이스 ㅋㅋ`,`${G}경기만 뛰고 ${HR}홈런 중국식으로 늘리면 ${hp}개다 ㅋㅋ`,`중국식 계산 들어갑니다 ${G}경기 ${HR}개면 풀타임 ${hp}개 ㅋㅋ`,`빠진 경기만 아니었으면 ${hp}홈런 페이스 중국식 계산 ㅋㅋ`]);if(half&&G<Math.round(FG*(S.phase===1?.67:.33)*.72)&&hp>=30&&!seenHas(tCN)){const r0=out.find(r=>r.k==='hr'||r.k==='hr2'),t=tCN;if(r0)r0.cm.unshift(t);else add('hrCN',5,false,null,null,[t],['풀타임만 뛰어 주면 된다'])}
     const avMaj=half?((m.PA||0)>=200&&av>=(mlb?.34:.36)):(av>=(mlb?.33:.35)),avYng=yr<=2&&av>=.3&&(half?(m.PA||0)>=200:true);
     if(avMaj)add('avg',9,true,half?`'타율 ${A}' ${ME.name}, ${pn} 식지 않는 방망이`:null,half?`${jo(ME.name,'은','는')} ${pn} 타율 ${A}로 뜨거운 타격감을 뽐냈다.`:null,[`${pn} 타율 ${A} 타격왕은 그냥 맡아 놨다`,`타율 ${A} 이건 그냥 안타 기계다`],['방망이에 공이 빨려 들어간다','쉬는 날이 없다 진짜']);
     else if(avYng)add('avgY',7,yr===1||o>=.78,half?(yr===1?`'타율 ${A}' ${a>=27?(mlb?'빅리그 첫해':'이적 첫해'):'신인'} ${ME.name}, ${pn} 3할 타격`:`'타율 ${A}' ${Y} ${ME.name}, ${pn} 3할 타격`):null,half?(yr===1?`데뷔 시즌인 ${jo(ME.name,'은','는')} ${pn} 타율 ${A}로 3할을 넘겼다.`:`프로 ${yr}년 차인 ${jo(ME.name,'은','는')} ${pn} 타율 ${A}로 3할을 넘겼다.`):null,[yr===1?(a>=27?`${mlb?'메이저':'새 무대'} 첫 시즌부터 ${pn} 타율 ${A} 적응 기간도 없네`:`신인이 ${pn} 타율 ${A} 데뷔 시즌부터 3할이다`):`${Y}에 타율 ${A} 3할 타자면 벌써 완성형이다`,yr===2?`2년 차 ${g849()} 이거 히트다 소포모어 징크스는 남 얘기`:null,a<=20?`${a}살 3할 타자 이건 그냥 재능이다`:null],a>=27?['괜히 커리어 쌓은 게 아니다','어디 가도 치는 타자는 친다']:['컨택은 이미 완성됐다','이 나이에 이 정확도면 무섭다']); /* 11/30: 나이 든 '메이저 1년 차'한테 '이 나이에 무섭다' X */
@@ -19535,8 +19535,9 @@ function allstarArt868(n) {
     if (!P) L.push(['홈런 레이스 나가면 무조건 본다', ['나가면 우승 각', '배팅볼 투수 섭외부터 ㅋㅋ']]);
     if (n >= 3 && a >= 28) L.push(['올스타 단골인데도 매번 설레는 건 똑같다', ['그게 팬심이지', '매년 봐도 좋다']]);
     L.push([`${gn} 올스타 유니폼 사진 빨리 보고 싶다`, ['배경화면 예약', '사진 뜨면 바로 저장']], ['올스타 브레이크 때 푹 쉬고 후반기 가자', ['쉬는 것도 실력이다', '후반기가 진짜다']], ['올스타전 티켓팅 성공한 사람들 부럽다', ['광클했는데 실패함 ㅠ', '중계로 봐야지']]);
-    const must = L.slice(0, n === 1 || n >= 5 ? 1 : 0), fresh = L.slice(must.length).filter(z => !seenHas(z[0])).sort(() => R() - .5), old = L.slice(must.length).filter(z => !fresh.includes(z)).sort(() => R() - .5), C = must.concat(fresh, fresh.length < 4 ? old.slice(0, 4 - fresh.length) : []).slice(0, 5 + (R() < .5 ? 1 : 0));/* 본 댓글만 남아도 최소 4~5개는 (시뮬: 8번째 올스타 기사 댓글 0개) */
-    A.cm = C.map(z => { seenAdd(z[0]); return mkC(z[0], R() < .6 ? [pick(z[1])] : [], { up: ri(400, 3600) }); });/* v868: 일반 응원 댓글('아직 어리니까 기다려보자'·'트레이드 카드로 쓰지 마라' 등)이 올스타 단골 기사에 섞이지 않게 전용 댓글로만 */
+    L.push(['팬 투표 첫날부터 1위 달리더라 ㅋㅋ', ['인기 실화냐', '중간 집계부터 압도적']], ['올스타전 등장 퍼포먼스 뭐 준비했을지 궁금하다', ['작년보다 더 세게 가자', '분장 기대한다 ㅋㅋ']], ['베스트 명단에 이름 박혀 있는 거 보니까 뿌듯하다', ['팬으로서 자부심', '캡처해 둠']], ['올스타전 직관 티켓팅 실패함 ㅠ', ['취소표 노려라', '중계로 같이 보자']], ['사인회 줄 엄청 길겠다 ㅋㅋ', ['새벽부터 줄 선다', '이번엔 꼭 받는다']], ['투표 독려 글 올린 보람 있다 ㅋㅋ', ['단톡방 총동원했다', '가족 계정까지 다 썼다 ㅋㅋ']], [P ? '올스타전에서 다른 팀 강타자랑 붙는 거 보고 싶다' : '올스타전에서 다른 팀 에이스 공 쳐 보는 거 보고 싶다', ['이런 매치업이 올스타 재미지', '진검승부 가자']], ['올스타 휴식기엔 야구 생각 말고 푹 쉬어라', ['몸 관리가 먼저', '후반기 체력 비축']]);
+    const must = L.slice(0, n === 1 || n >= 5 ? 1 : 0), uc881 = z => (((S.cmUse || {})[(typeof cmCore === 'function' && cmCore(z[0])) || z[0]]) || 0) + R() * .9, fresh = L.slice(must.length).filter(z => !seenHas(z[0])).map(z => [z, uc881(z)]).sort((p, q) => p[1] - q[1]).map(p => p[0]), old = L.slice(must.length).filter(z => !fresh.includes(z)).map(z => [z, uc881(z)]).sort((p, q) => p[1] - q[1]).map(p => p[0]),/* v881: 5년마다 오는 올스타 기사에 같은 댓글이 반복되던 것 — 커리어에서 덜 나온 댓글부터 */ C = must.concat(fresh, fresh.length < 4 ? old.slice(0, 4 - fresh.length) : []).slice(0, 5 + (R() < .5 ? 1 : 0));/* 본 댓글만 남아도 최소 4~5개는 (시뮬: 8번째 올스타 기사 댓글 0개) */
+    A.cm = C.map(z => { seenAdd(z[0]); try { S.cmUse = S.cmUse || {}; const k = (typeof cmCore === 'function' && cmCore(z[0])) || z[0]; S.cmUse[k] = (S.cmUse[k] || 0) + 1 } catch (e) {} return mkC(z[0], R() < .6 ? [pick(z[1])] : [], { up: ri(400, 3600) }); });/* v868: 일반 응원 댓글('아직 어리니까 기다려보자'·'트레이드 카드로 쓰지 마라' 등)이 올스타 단골 기사에 섞이지 않게 전용 댓글로만 */
   } catch (e) {}
 }
 {
@@ -21262,6 +21263,16 @@ function pkg880(big, bench, ace, P, mlb, tn) {
     const C=L.filter(z=>!seenHas(z[0])).slice(0,3);C.forEach(([t,re])=>{seenAdd(t)});
     if(C.length)ar.cm=C.map(([t,re])=>mkC(josaFix(t),[{nk:pick(NICKS),t:pick(re),up:ri(30,800)}],{up:ri(1500,6000),must:1})).concat(ar.cm||[]);
   }catch(e){}return r}}
+/* v881: 후반기 결산·시즌 결산은 시즌이 끝난 시점 → '○○ 페이스'(시즌 N홈런 페이스, 이 페이스 유지 등) 전부 제거 (유저 11/30)
+   전반기 결산의 '시즌 30홈런 페이스'는 그대로 둔다. 기사 제목은 결산형 문구로 바꾸고, 본문·댓글·답글의 페이스 문장은 뺀다 */
+{const PACE=/페이스(?!\s*조절)/;
+ const endP=()=>{try{return pick(isP()?['뜨겁게 마친 시즌','화끈한 시즌 마무리','끝까지 위력적이었던 후반기']:['뜨겁게 마친 시즌','끝까지 식지 않은 방망이','화끈한 시즌 마무리'])}catch(e){return'화끈한 시즌 마무리'}};
+ const fixHead=h=>{if(typeof h!=='string'||!PACE.test(h))return h;let s=h.replace(/[…·,]\s*[^…·,]*페이스[^…·,]*$/,m=>'… '+endP());if(PACE.test(s))s=s.replace(/\s*[^\s…·,]*\s*[^\s…·,]*페이스\S*/,'').trim();return s.replace(/…\s*…/,'…')};
+ const fixBody=b=>{if(typeof b!=='string'||!PACE.test(b))return b;b=b.replace(/(며|고)\s*시즌 [\d,.]+\S*\s*페이스를 이어 갔다/g,'$1 시즌을 화끈하게 마무리했다');if(!PACE.test(b))return b;const ss=b.split(/(?<=[.!?])\s+/).filter(x=>!PACE.test(x));if(ss.length)return ss.join(' ');return b.replace(/[^.]*페이스[^.]*\.?/g,'').trim()||'시즌을 마무리했다.'};
+ const fixCm=cm=>{if(!Array.isArray(cm))return cm;const out=cm.filter(c=>!(c&&typeof c.t==='string'&&PACE.test(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&typeof r.t==='string'&&PACE.test(r.t)))});return out};
+ const scrub=a=>{try{if(!a)return;a.head=fixHead(a.head);a.body=fixBody(a.body);a.cm=fixCm(a.cm)}catch(e){}};
+ const _pa=phaseArticle;phaseArticle=function(){const id0=S&&S.artId||0,end=S&&S.phase===2;const r=_pa.apply(this,arguments);try{if(end&&Array.isArray(S.arts))S.arts.filter(a=>a&&a.id>id0).forEach(scrub)}catch(e){}return r};
+ const _bsr=buildSeasonRecap;buildSeasonRecap=function(){const q=_bsr.apply(this,arguments);try{if(q){if(Array.isArray(q.cm))q.cm=fixCm(q.cm)}}catch(e){}return q}}
 /* v877: ① 기립박수·챈트·커튼콜 (홈/원정 구분, MLB 응원 문화) ② "어차피 우승은 ○○" · "못 참겠어서 왕조 선언합니다" ③ 옛날·최근 댓글 골고루 (덜 나온 댓글 우선) */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{
   if(!x||!Array.isArray(out)||x.intl||(x.gPA==null&&x.ipO==null)||!(Array.isArray(x.lsc)||x.opp)||!S.pro||S.stage!=='pro')return out; /* 경기 기사만 (월간·반기 결산 X) */
