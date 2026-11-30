@@ -5907,7 +5907,7 @@ function f3m(v){return v.toFixed(3).replace(/^0/,"")}
   /* 가을 최고 시즌 */
   const py=Object.entries(S.postY||{}).map(([y,v])=>({y:+y,b:v.b||{},p:v.p||{}})).filter(v=>P?v.p.outs>=15:v.b.AB>=8);
   if(py.length){const bp=P?py.sort((a,b)=>(a.p.R*27/a.p.outs)-(b.p.R*27/b.p.outs))[0]:py.sort((a,b)=>((b.b.HR||0)*3+(b.b.H||0)/Math.max(1,b.b.AB)*20)-((a.b.HR||0)*3+(a.b.H||0)/Math.max(1,a.b.AB)*20))[0];
-    if(P)A(`${bp.y}년 가을 ERA ${(bp.p.R*27/bp.p.outs).toFixed(2)} 그 가을의 ${gn}는 진짜 무적이었다`,[]);else A(`${bp.y}년 가을 ${bp.b.HR?bp.b.HR+'홈런 ':''}타율 ${(bp.b.H/Math.max(1,bp.b.AB)).toFixed(3).replace(/^0/,'')} 그 가을 잊을 수가 없다`,['가을의 남자였다'])}
+    {const er=(bp.p&&bp.p.outs?(bp.p.R*27/bp.p.outs).toFixed(2):'0.00'),av=(bp.b&&bp.b.AB?(bp.b.H/Math.max(1,bp.b.AB)).toFixed(3).replace(/^0/,''):'.000'),hr=bp.b&&bp.b.HR?bp.b.HR+'홈런 ':'';if(P)A(pick([`${bp.y}년 가을 ERA ${er} 그 가을의 ${gn}는 진짜 무적이었다`,`${bp.y}년 가을 마운드에 ${gn} 올라오면 그냥 이긴다고 생각했음`,`${bp.y}년 포스트시즌 ERA ${er} 그 가을은 평생 못 잊는다`,`가을만 되면 공이 달라지던 투수 ${bp.y}년이 정점이었다`]),[]);else A(pick([`${bp.y}년 가을 ${hr}타율 ${av} 그 가을 잊을 수가 없다`,`${bp.y}년 가을 ${gn} 타석마다 소리 지르던 기억 아직도 생생하다`,`가을에 강했던 타자 ${bp.y}년 포스트시즌 ${hr}타율 ${av}`,`${bp.y}년 가을야구 직관 갔던 사람들은 ${gn} 얘기만 한다`]),['가을의 남자였다'])}} /* 11/30 시뮬: 은퇴 기사마다 같은 틀 반복 → 문장 다양화 */
   /* 대기록 */
   const fts=featsClean(S.feats||[]).filter(f=>/사이클링|노히트|퍼펙트|40-40|30-30|50홈런|신기록|1점대|20승/.test(f.t));
   fts.slice(0,2).forEach(f=>A(`${f.y}년 ${f.t.replace(/^\d{4}(시즌)?\s*/,'').replace(/!+$/,'')} 그 경기 직관 갔었다 평생 자랑거리`,['나도 중계로 봤는데 소름이었다']));
@@ -5934,7 +5934,7 @@ function f3m(v){return v.toFixed(3).replace(/^0/,"")}
   if(S.ended&&S.ended.hof)A('명예의 전당 헌액 당연한 거 아니냐',['만장일치로 들어가야 함']);
   if(kw>=40&&!S.retNo)A(`KBO 통산 WAR ${kw.toFixed(1)} 숫자가 다 말해준다`,[]);
   /* 커리어 흐름 */
-  const d=S.pro&&S.pro.draft;if(d)A(d.rd>=4?`${d.rd}라운드 지명에서 여기까지 온 선수다 진짜 인간 승리`:`${d.y+1} 드래프트 ${d.rd}라운드 ${d.pick}순위 그때부터 떡잎이 달랐지`,[]);
+  const d=S.pro&&S.pro.draft;if(d&&R()<.6)A(d.rd>=4?pick([`${d.rd}라운드 지명에서 여기까지 온 선수다 진짜 인간 승리`,`하위 라운드 ${d.rd}라운드 출신이 이만큼 했다 스카우트 반성해라 ㅋㅋ`,`${d.rd}라운드에 뽑힌 선수가 은퇴 기사 메인에 걸리는 날이 오네`]):pick([`${d.y+1} 드래프트 ${d.rd}라운드 ${d.pick}순위 그때부터 떡잎이 달랐지`,`${d.rd}라운드 ${d.pick}순위 지명 날 기사 아직도 기억난다`,`지명 받을 때 앳된 얼굴이었는데 벌써 은퇴라니`,`그해 드래프트 최고의 선택이었다 이건 확실함`]),[]);
   A(`${gn} 덕분에 야구 보는 낙이 있었다 진짜 고마웠어요`,['제2의 인생도 응원합니다']);
   const add=L.filter(c=>!seenHas('rt:'+c[0])).slice(0,12).map(c=>{seenAdd('rt:'+c[0]);return mkC(c[0],c[1].length&&R()<.6?[c[1][0]]:[],{up:ri(1500,9000),must:1})});
   out=add.concat(out)}catch(e){}return out}}
@@ -11781,8 +11781,8 @@ function retire686(a,out,put,rr,take){try{const gn=giv(ME.name),P=isP(),num=ME.n
   if(tour){const g=TG?TG.list.map(z=>({nick:z.nick,gift:z.gift})):(S._tourStops||[]).filter(t=>TEAMS[t]).map(t=>({nick:TEAMS[t].nick,gift:tourGift(t)[0]}));if(g.length>=2){const A=g.splice(ri(0,g.length-1),1)[0],B=pick(g);
     put(josaFix(`은퇴 투어 선물 품평회 해 보면 ${A.nick}가 준 ${A.gift}가 1등이다`),[rr(`${B.nick}의 ${B.gift}도 센스 있었음`),rr('선물 하나하나 의미 담은 거 보고 울컥함')],ri(4000,10000));n++}}
   const kid=(S.children||[]).find(k=>k&&k.n&&!/^(첫째|둘째|셋째|막내)$/.test(k.n)&&(k.by==null||S.y-k.by>=4));if(kid&&n<4)put(josaFix(tour?`${jo(kid.n,'이','가')} 아빠 은퇴식에서 꽃다발 건네는 장면 보고 울었다`:`은퇴식 날 ${jo(kid.n,'이','가')} 꽃다발 건네는 장면 나오면 무조건 운다`),[rr('아빠 야구하는 거 보고 자란 아이')],ri(2000,7000)),n++;
-  if(num&&w>=15)put(josaFix(pick([`은퇴식 날 팬들 전부 ${num}번 유니폼 입고 온다더라`,`은퇴 기념 ${num}번 유니폼은 무조건 산다`])),[rr('나도 마킹 예약함')],ri(2000,7000)),n++;
-  if(w>=30||hof)put(pick(['타팀 팬인데 오늘만큼은 념글 보내 드린다','타팀 은퇴식은 원래 아무 감흥 없는데 이 선수는 다르다','상대 팀으로 만날 땐 제일 무서운 선수였다 수고 많았다']),[rr('라이벌 팬도 인정하는 레전드')],ri(3000,9000)),n++;
+  if(num&&w>=15)put(josaFix(pick([`은퇴식 날 팬들 전부 ${num}번 유니폼 입고 온다더라`,`은퇴 기념 ${num}번 유니폼은 무조건 산다`,`${num}번 유니폼 장롱에서 꺼내 놨다 은퇴식 때 입고 간다`,`이제 ${num}번 달 선수가 부담돼서 아무도 못 달 듯`,`${num}번 마킹 유니폼 품절 예약 각`])),[rr(pick(['나도 마킹 예약함','이미 샀음 ㅠ','그날 구장 다 같은 번호일 듯']))],ri(2000,7000)),n++;
+  if(w>=30||hof)put(pick(['타팀 팬인데 오늘만큼은 념글 보내 드린다','타팀 은퇴식은 원래 아무 감흥 없는데 이 선수는 다르다','상대 팀으로 만날 땐 제일 무서운 선수였다 수고 많았다','라이벌 팀 팬인데 이 선수 은퇴는 좀 서운하다','우리 팀 상대로 그렇게 잘 치더니 이제 안 봐도 되네 고생했다 ㅋㅋ','타팀이지만 이런 선수가 있어서 리그가 재밌었다']),[rr('라이벌 팬도 인정하는 레전드')],ri(3000,9000)),n++;
   if(ly&&lw>=(S.pro&&S.pro.league==='MLB'?2:2.5)&&age()<=39)put(pick(['아직 잘하는데 은퇴하는 게 제일 멋있다 박수 칠 때 떠나네','마지막 시즌까지 이렇게 잘하고 은퇴하는 게 말이 되냐']),[rr('1년만 더 해 주면 안 되냐 ㅠ','은퇴 번복은 언제든 환영입니다 ㅋㅋ')],ri(3000,9000)),n++;
   if(n<4&&S.rows.some(r=>r.lv==='KBO')){const c=pick([['은퇴하고 바로 코치로 들어와라 후배들 좀 키워 줘','지도자 하면 잘할 스타일'],['예능 나와서 현역 시절 썰 좀 풀어 줘 ㅋㅋ','썰 풀면 무조건 꿀잼일 듯'],['이제 우리 팀 프랜차이즈 스타 계보는 누가 잇냐','당분간은 허전할 듯']]);put(c[0],[rr(c[1])],ri(1500,6000))}}catch(e){}}
 {const _tg686=tgBuild;tgBuild=function(){const r=_tg686.apply(this,arguments);try{if(r&&r.list)S._tg686={y:S.y,list:r.list.map(z=>({nick:z.nick,gift:z.gift}))}}catch(e){}return r}}
