@@ -4015,9 +4015,9 @@ const BL_OFF=/타선|타자들|득점 지원|1점밖에|점수를 못/,BL_PEN=/�
 
 /* ===================== 투구폼(오버·스리쿼터·사이드암·언더) · 구종 칭찬 댓글 · 사이드암 힌트 ===================== */
 const SLOTS=['오버핸드','스리쿼터','사이드암','언더핸드'];
-{const _bm=buildMe;buildMe=function(cr){const me=_bm(cr);try{if(cr.type==='P'){me.slot=cr.slot||'오버핸드';const sd=me.slot==='사이드암',ud=me.slot==='언더핸드';if(me.slot==='오버핸드'){me.r.velo=cl(me.r.velo+2,20,60);me.r.stf=cl(me.r.stf+1,20,60);me.r.ctl=cl(me.r.ctl-1,20,60)}else if(me.slot==='스리쿼터'){me.r.ctl=cl(me.r.ctl+1,20,60);me.r.stf=cl(me.r.stf+1,20,60);if(me.pt.SL>0)me.pt.SL=cl(me.pt.SL+2,20,56)}
+{const _bm=buildMe;buildMe=function(cr){const me=_bm(cr);try{if(cr.type==='P'||cr.type==='T'){/* 12/1 유저: 이도류도 투구폼 */me.slot=cr.slot||'오버핸드';const sd=me.slot==='사이드암',ud=me.slot==='언더핸드';if(me.slot==='오버핸드'){me.r.velo=cl(me.r.velo+2,20,60);me.r.stf=cl(me.r.stf+1,20,60);me.r.ctl=cl(me.r.ctl-1,20,60)}else if(me.slot==='스리쿼터'){me.r.ctl=cl(me.r.ctl+1,20,60);me.r.stf=cl(me.r.stf+1,20,60);if(me.pt.SL>0)me.pt.SL=cl(me.pt.SL+2,20,56)}
   if(sd||ud){me.r.velo=cl(me.r.velo-(ud?6:4),22,60);me.r.ctl=cl(me.r.ctl+1,20,60);const up=(k,v)=>{me.pt[k]=cl((me.pt[k]||0)>0?me.pt[k]+v:26+v,20,54)};up('CH',ud?5:4);if(me.pt.FK>0||ud)up('FK',ud?5:3);up('TS',3);me.r.stf=cl(me.r.stf+1,20,60)}}}catch(e){}return me}}
-{const _vc2=vCreate;vCreate=function(){let h=_vc2();try{const cr=ui.cr;if(cr.type==='P'){const row=`<div class="tiny muted" style="margin-top:2px">투구폼</div><div class="seg">${SLOTS.map(s=>`<button class="${(cr.slot||'오버핸드')===s?'on':''}" data-slot="${s}">${s}</button>`).join('')}</div>`;
+{const _vc2=vCreate;vCreate=function(){let h=_vc2();try{const cr=ui.cr;if(cr.type==='P'||cr.type==='T'){const row=`<div class="tiny muted" style="margin-top:2px">투구폼</div><div class="seg">${SLOTS.map(s=>`<button class="${(cr.slot||'오버핸드')===s?'on':''}" data-slot="${s}">${s}</button>`).join('')}</div>`;
   const i=h.indexOf('<div class="seg">',h.indexOf('data-act="crhand"')-400);const j=h.indexOf('</div>',h.indexOf('data-act="crhand"'))+6;if(j>5)h=h.slice(0,j)+row+h.slice(j)}}catch(e){}return h}}
 if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-slot]');if(!b||!ui.cr)return;e.stopPropagation();try{keepName()}catch(x){}ui.cr.slot=b.dataset.slot;render()},true);
 /* 사이드암·언더: 떨어지는 공(체인지업·스플리터)과 투심이 더 잘 먹힘 (숨은 보정) */
@@ -4036,7 +4036,7 @@ function slotPitchLines(tone){if(!isP()||S.stage!=='pro')return[];const o=[],goo
 {const _c24=comments;comments=function(tone,x){let out=_c24(tone,x);try{if(!S||!ME||!isP()||S.stage!=='pro'||R()>.35)return out;if(x&&(x.ps||x.intl)&&!x.ser&&!((x.ipO||0)>0))return out;if(x&&x.ipO!=null&&(x.ra||0)>=3)return out;const kG55=x&&(x.gK||0)>=10;S.ppY=S.ppY||{};const L=slotPitchLines(tone).filter(([c,t])=>S.ppY[c]!==S.y&&!seenHas(t)&&!(kG55&&/땅볼 유도|맞혀 잡/.test(t)));if(!L.length)return out;
   const [c,t]=pick(L);S.ppY[c]=S.y;seenAdd(t);out.splice(Math.min(out.length,ri(0,3)),0,{nk:pick(NICKS),fl:null,t,up:Math.round(ri(150,900)*(1+S.rel.fame/30)),dn:ri(0,10),ago:pick(AGO),re:[]})}catch(e){}return out}}
 /* 프로필에 투구폼 표시 */
-{const _hd3=header;header=function(){let h=_hd3();try{if(isP()&&ME.slot&&ME.slot!=='오버핸드')h=h.replace(POS[ME.pos]+' · ',POS[ME.pos]+' · '+ME.slot+' · ')}catch(e){}return h}}
+{const _hd3=header;header=function(){let h=_hd3();try{if(isP()&&ME.slot&&ME.slot!=='오버핸드')h=h.replace(POS[ME.pos]+' · ',POS[ME.pos]+' · '+ME.slot+' · ');else if(ME&&ME.tw&&ME.slot&&ME.slot!=='오버핸드')h=h.replace(/(선발투수|불펜투수|마무리) 겸 ([^ ·<]+) · /,`$1 겸 $2 · ${ME.slot} · `)}catch(e){}return h}}/* 12/1: 이도류도 투구폼 표시 */
 
 /* ===================== 부상 복귀 기사 · 복귀 환영 댓글 ===================== */
 {const _ms5=monthStep;monthStep=function(rep){const inj0=ME&&ME.inj?{...ME.inj}:null;_ms5(rep);try{if(inj0&&!ME.inj&&S.stage==='pro'&&S.pro&&!S.pro.dev&&((inj0.sev||1)>=2||(inj0.wk||0)>=4)&&S.injRetY!==S.y+':'+S.m){S.injRetY=S.y+':'+S.m;
@@ -5273,7 +5273,7 @@ function fillN(s,gn){return String(s).replace(/\{n\}(이|가)(?=[\s,.!?ㅋㅠ]|$
   for(let i=0;i<n;i++){const t=C.splice(ri(0,C.length-1),1)[0];seenAdd(t);add.push(mkC(t,R()<.5?[pick(['ㄹㅇ','ㅋㅋㅋㅋㅋ','인정','투수: 형 사랑해','이게 수비 클라스','소리 질렀다'])]:[],{up:ri(150,1800)}))}
   out.splice(Math.min(out.length,1),0,...add)}catch(e){}return out}}
 
-{const _mg9=migrate;migrate=function(...a){const r=_mg9(...a);try{if(S&&S.me&&/양타/.test(S.me.hand||''))S.me.hand=S.me.hand.replace('양타','우타')}catch(e){}return r}}
+/* 12/1 유저: 스위치히터(양타) 다시 넣음 → 예전 '양타→우타' 저장 변환 끔 */
 
 /* ===================== 월드시리즈 우승 → 국뽕 댓글 (BTS 봉준호 그리고 OOO — v855: 실제 선수 이름 X) ===================== */
 {const _c96=comments;comments=function(tone,x){let out=_c96(tone,x);try{if(!S||!ME||!S.pro||S.pro.league!=='MLB')return out;const ws=tone==='ws'||(x&&!x.intl&&/월드시리즈/.test(x.title||'')&&x.win&&x.clinch);if(!ws||S.cmY&&S.cmY.wskp===S.y)return out;
@@ -6069,7 +6069,7 @@ function vCreate(){const cr=ui.cr;ME=buildMe(cr);const me=ME,o=ovrE();
     <div class="seg"><button class="${cr.type==='B'?'on':''}" data-act="crtype" data-v="B">타자</button><button class="${cr.type==='P'?'on':''}" data-act="crtype" data-v="P">투수</button></div>
     <div class="row wrap">${posList.map(p=>`<button class="chip ${cr.pos===p?'on':''}" style="cursor:pointer;padding:6px 10px;font-size:.8rem" data-act="crpos" data-v="${p}">${POS[p]}</button>`).join('')}</div>
     ${cr.type==='B'?`<div class="crprio"><div class="small">${POS[cr.pos]} 요구 툴 순위: <b>${prioTxt(cr.pos)}</b></div><div class="tiny muted">감독은 주전을 정할 때 이 순서를 가장 크게 봐요. 앞쪽 툴일수록 주전 기용에 큰 영향을 줘요.</div></div>`:''}
-    <div class="seg">${['우투우타','우투좌타','좌투좌타','좌투우타'].map(h=>`<button class="${cr.hand===h?'on':''}" data-act="crhand" data-v="${h}">${h}</button>`).join('')}</div>
+    <div class="seg">${['우투우타','우투좌타','우투양타','좌투좌타','좌투우타','좌투양타'].map(h=>`<button style="flex:1 1 30%" class="${cr.hand===h?'on':''}" data-act="crhand" data-v="${h}">${h}</button>`).join('')}</div>
     <div class="seg">${['마른','표준','거구'].map(h=>`<button class="${cr.body===h?'on':''}" data-act="crbody" data-v="${h}">${{마른:'마른형',표준:'보통형',거구:'근육형'}[h]}</button>`).join('')}</div>
 
     <label class="row small"><span class="muted" style="flex:none">고등학교</span><select id="crschool" class="sp">${SCHOOLS.map((s,i)=>`<option value="${i}" ${i===cr.school?'selected':''}>${s.n} (${SREG[i]||''})</option>`).join('')}</select></label></div>
@@ -22509,7 +22509,7 @@ if (typeof document !== 'undefined') document.addEventListener('pointerdown', e 
   try { const st = document.createElement('style'); st.textContent = '.toast{pointer-events:none}.kbf{outline:3px solid #3182f6!important;outline-offset:2px!important;border-radius:10px}html.kbm :focus-visible:not(.kbf){outline:none!important}'; document.head.appendChild(st); } catch (e) {}
 
   /* ---------- ③ 키보드 조작 ---------- */
-  const SEL = 'button:not([disabled]), [data-act], [data-hof], [data-hofx], [data-lk], [data-lk2], [data-c858], [data-g858], [data-iv858], [data-iv859], [data-iv860], [data-rw858], [data-fb], [data-sl], [data-lux], [data-slot], [data-rpf], [data-nh], [data-defb], [data-crhome], [data-cmv], [data-cc], [data-avb], [data-ava], a[href]';
+  const SEL = 'button:not([disabled]), [data-act], [data-hof], [data-hofx], [data-lk], [data-lk2], [data-c858], [data-g858], [data-iv858], [data-iv859], [data-iv860], [data-rw858], [data-fb], [data-sl], [data-lux], [data-slot], [data-rpf], [data-nh], [data-defb], [data-crhome], [data-cmv], [data-cc], [data-avb], [data-ava], [data-crsch], a[href]';
   const defEl = C => C.find(x => x.matches('[data-act="pick"]')) || C.find(x => x.matches('.lp-start, [data-sl="new"]')) || C.find(x => /\bpri\b/.test(x.className)) || C.find(x => x.getAttribute('data-act') === 'adv') || C[0];
   let kbMode = false;
   const vis = el => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.pointerEvents !== 'none'; };
@@ -22756,3 +22756,9 @@ function bloomInfo894(){try{if(!S||S.stage!=='pro'||!S.pro||!ME||ME.tw||ME.twEnd
     RE=['늦게 터진 만큼 몸 관리 잘해서 오래 하자','커리어 내내 이랬으면 지금 레전드였을 텐데 ㅋㅋ','늦게 핀 꽃 ㄹㅇ','이제부터가 전성기다','눈물 난다 진짜']}
   const C=L.map(josaFix).filter(t=>!seenHas(t));if(!C.length)return out;const t=pick(C);seenAdd(t);U.n++;
   out.splice(Math.min(out.length,ri(0,2)),0,mkC(t,RE.slice().sort(()=>R()-.5).slice(0,R()<.6?1:2).map(r=>({nk:pick(NICKS),t:r,up:ri(60,1400)})),{up:ri(2500,11000)}))}catch(e){}return out}}
+/* v895 (12/1 유저) ① 스위치히터(우투양타·좌투양타): 좌타처럼 1루까지 가까운 이점(안타 +0.4%p, 기존 좌타 로직) · 대신 양쪽 스윙을 나눠 연습해서 시작 파워 −1
+   ② 고등학교 고르기: 폰은 네이티브 휠, 컴퓨터는 드롭다운이라 모양이 달랐던 것 → 어디서나 같은 칩 버튼 목록 (지역 같이 표시) */
+{const _bm895=buildMe;buildMe=function(cr){const me=_bm895(cr);try{if(cr&&/양타/.test(cr.hand||'')&&me.r&&me.r.pow!=null)me.r.pow=cl(me.r.pow-1,20,60)}catch(e){}return me}}
+{const _vc895=vCreate;vCreate=function(){let h=_vc895();try{const cr=ui.cr;const a=h.indexOf('<label class="row small"><span class="muted" style="flex:none">고등학교</span>'),b=h.indexOf('</select></label>',a);
+  if(a>=0&&b>a){const chips=`<div class="tiny muted" style="margin-top:6px">고등학교</div><input type="hidden" id="crschool" value="${cr.school}"><div class="row wrap" style="gap:6px">${SCHOOLS.map((s,i)=>`<button class="chip ${i===cr.school?'on':''}" style="cursor:pointer;padding:6px 10px;font-size:.8rem" data-crsch="${i}">${s.n} <span class="tiny muted">${SREG[i]||''}</span></button>`).join('')}</div>`;h=h.slice(0,a)+chips+h.slice(b+'</select></label>'.length)}}catch(e){}return h}}
+if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-crsch]');if(!b||!ui.cr)return;e.stopPropagation();try{keepName()}catch(x){}ui.cr.school=+b.dataset.crsch;render()},true);
