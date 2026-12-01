@@ -21204,7 +21204,8 @@ function cmDedupe874(a, again) {
   const mRows=S.rows.filter(r=>r.lv==='MLB'),mYrs=[...new Set(mRows.filter(r=>(r.b&&r.b.G)||(r.p&&r.p.G)).map(r=>r.y))],mN=mYrs.length,cur=mRows.find(r=>r.y===y),wNow=cur?rowWAR(cur):0,wTot=mRows.reduce((a,r)=>a+rowWAR(r),0);
   const good=P?((x.ipO||0)>=18&&(x.ra||0)<=1)||((x.ipO||0)>=21&&(x.ra||0)<=2):(x.gHR||0)>=1||(x.gH||0)>=3;
   /* ① 큰 경기 멀티홈런 · 큰 경기 호투 */
-  if(big&&!lost&&(K.wc!==y||(K.wcN||0)<2)){
+  /* 12/1 유저: '그는 월드클래스입니다' 류는 메이저에서 뛰고 있을 때만 (KBO 선수로 나간 아시안게임 같은 국제대회에선 X) */
+  if(big&&!lost&&S.pro&&S.pro.league==='MLB'&&(K.wc!==y||(K.wcN||0)<2)){
     const HRs=(x.pl||[]).filter(p=>p.t==='HR');
     if(!P&&(x.gHR||0)>=2){const sh=M?(yearTot(y,['MLB']).b.HR||0):0,gap=HRs.length>=2?HRs[1].i-HRs[0].i:-1,gp=gap===0?'한 이닝에 두 번이나':gap>0?`홈런 친 지 ${gap}이닝 만에`:'또 넘어갑니다';
       /* 11/30 유저: '벌써 멀티홈런'은 초반(6회 안에 두 방)에만 · 가을은 '이번 가을에만 벌써 N번째 홈런' · 후반 두 방은 '오늘만 두 방' */
