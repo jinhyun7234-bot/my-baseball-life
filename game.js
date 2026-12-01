@@ -400,7 +400,7 @@ function advance(){
   if(MD){(MD.q||[]).forEach(q=>S.queue.push(q))}else{S.phFeats=[];S.phCel=null;S.phMax={hit:0,hr:0,ob:0,zero:0,win:0,sv:0}}
   const MS=PMON[S.phase];
   for(let i=MD?MD.i:0;i<MS.length;i++){S.m=MS[i];const q0=S.queue.length;monthStep(rep);if(S.stage==='ret')break;
-    if(i<MS.length-1&&midStop(q0)){const keep=[],stash=[];S.queue.forEach((q,j)=>{if(j<q0||q.type||midHit(q))keep.push(q);else stash.push(q)});S.queue=keep;
+    if(i<MS.length-1&&midStop(q0)){const keep=[],stash=[];S.queue.forEach((q,j)=>{if(j<q0||(q.type&&q.type!=='draftshow')||midHit(q))keep.push(q);else stash.push(q)});/* 12/2 유저 "고교 지명되고 부상 뜨고 후반기 진행" — 지명된 달에 부상 등으로 시즌이 잠깐 멈추면 드래프트 연출이 시즌 중간에 먼저 떠서, 지명 뒤에 고교 후반기가 이어지던 것 → 드래프트는 반기 끝난 뒤에 */S.queue=keep;
       S._mid={y:S.y,ph:S.phase,i:i+1,rep,rel0,before,tot0,q:stash};throw{__mid:1}}}
   if(S.stage==='ret'){S.report=rep;save();return}
   phaseEnd(rep,tot0);phaseXP(rep);neglect(rep);trainLevels(rep);limitBreak(rep);
@@ -577,7 +577,7 @@ function postseason(rep){
     while(wa<need&&wb<need){gn++;const qr=mine&&playing?psPick(myRole,gn,wa===need-1&&wb===need-1,need):'none';
       if(mine&&playing&&qr!=='none'){const meA=a===my,o=meA?b:a;
         const g=followGame({clinch:(meA?wa:wb)===need-1,title:`${name} ${gn}차전`,sub:`시리즈 ${meA?wa:wb}승 ${meA?wb:wa}패 · ${wa===need-1&&wb===need-1?'마지막 승부':(meA?wa:wb)===need-1?'이기면 시리즈 승리':(meA?wb:wa)===need-1?'지면 탈락':gn===1?'시리즈 개막전':'시리즈 진행 중'}`,me:{ab:TEAMS[my].nick,c:TEAMS[my].c,bR:kboTeamR(my)+psTeamAdj(meA),pR:kboTeamR(my)+psTeamAdj(meA)},op:{ab:TEAMS[o].nick,c:TEAMS[o].c,bR:kboTeamR(o),pR:kboTeamR(o)},home:R()<.5,role:qr,lvk:'KBO',L:LV.KBO});
-        S.queue.push({type:'game',g});addTo(psB,g.mb);addTo(psP,g.mp);addTo(sB,g.mb);addTo(sP,g.mp);{const tb=blankB(),tp=blankP();addTo(tb,S.post.b);addTo(tb,psB);addTo(tp,S.post.p);addTo(tp,psP);g.psLine=isP()?`올해 가을 ${psP.G}경기 ${psP.W}승 ${psP.L}패 ${psP.SV?psP.SV+'세이브 ':''}ERA ${era(psP)} · 통산 ${tp.G}경기 ERA ${era(tp)} ${tp.K}K`:`올해 가을 ${psB.G}경기 타율 ${avg(psB)} ${psB.HR}홈런 ${psB.RBI}타점 · 통산 ${tb.G}경기 타율 ${avg(tb)} ${tb.HR}홈런`}
+        S.queue.push({type:'game',g});addTo(psB,g.mb);addTo(psP,g.mp);addTo(sB,g.mb);addTo(sP,g.mp);{const tb=blankB(),tp=blankP();addTo(tb,S.post.b);addTo(tb,psB);addTo(tp,S.post.p);addTo(tp,psP);g.psD=psSnap(psB,psP),g.psLine=isP()?`올해 가을 ${psP.G}경기 ${psP.W}승 ${psP.L}패 ${psP.SV?psP.SV+'세이브 ':''}ERA ${era(psP)} · 통산 ${tp.G}경기 ERA ${era(tp)} ${tp.K}K`:`올해 가을 ${psB.G}경기 타율 ${avg(psB)} ${psB.HR}홈런 ${psB.RBI}타점 · 통산 ${tb.G}경기 타율 ${avg(tb)} ${tb.HR}홈런`}
         if(g.win===meA)wa++;else wb++;
         if(name==='한국시리즈'&&g.mvp&&g.win)ksMVP=true}
       else if(mine&&playing){const meA=a===my,o=meA?b:a;const g=followGame({quiet:true,title:`${name} ${gn}차전`,sub:'',me:{ab:TEAMS[my].nick,c:TEAMS[my].c,bR:kboTeamR(my)+psTeamAdj(meA),pR:kboTeamR(my)+psTeamAdj(meA)},op:{ab:TEAMS[o].nick,c:TEAMS[o].c,bR:kboTeamR(o),pR:kboTeamR(o)},home:R()<.5,role:qr,lvk:'KBO',L:LV.KBO});addTo(psB,g.mb);addTo(psP,g.mp);addTo(sB,g.mb);addTo(sP,g.mp);if(g.win===meA)wa++;else wb++}
@@ -703,7 +703,7 @@ function followGame(o){
   const pCr=(role==='CL'?.36:role==='SU'?.32:role==='MR'?.18:0)*(_tier>=4?1.3:_tier>=3?1.1:_tier<=1?.5:1)*(bigPS?1.15:1);const crisis=!isB&&role!=='SP'&&role!=='none'&&R()<pCr;
   const crIn=bigPS&&role!=='CL'?Math.max(role==='SU'?5:4,psEnt-1):role==='CL'?8:role==='SU'?7:5;
   const st={b:[0,0,0],outs:0,inn:1,half:0,last:null};
-  const snap=(t,cls)=>{G.ev.push({t,c:cls||'',line:G.line.map(l=>l.slice()),R:G.R.slice(),Hh:G.Hh.slice(),BBt:G.BBt.slice(),Et:G.Et.slice(),b:st.b.slice(),outs:st.outs,inn:st.inn,half:st.half,last:st.last,pc,mk:mp.K,mo:mp.outs});st.last=null};
+  const snap=(t,cls)=>{G.ev.push({t,c:cls||'',line:G.line.map(l=>l.slice()),R:G.R.slice(),Hh:G.Hh.slice(),BBt:G.BBt.slice(),Et:G.Et.slice(),b:st.b.slice(),outs:st.outs,inn:st.inn,half:st.half,last:st.last,pc,mk:mp.K,mo:mp.outs,mr:(mp.R||0)+(mp.UR||0)});st.last=null};
   snap(`플레이볼! ${o.sub}`+(role==='none'?` · ${name}는 벤치에서 지켜본다`:isB?(role==='bench'?` · ${name} 대타 대기`:role==='pr'?` · ${name} 대주자 대기`:` · ${name} ${spot+1}번 ${POS[ME.pos]}`):role==='SP'?` · 선발 투수 ${name}`:` · ${name} 불펜 대기`));
   let inn=1;
   for(;inn<=15;inn++){
@@ -737,7 +737,7 @@ function followGame(o){
         else t=genPA(T[bat].bR,T[fld].pR);
         G._myR=null;let errPA=false;if(!me&&t==='GO'&&outs<2&&R()<.05){t='1B';errPA=true}else if(me&&!isB&&fld===my&&t==='GO'&&R()<.03){t='1B';errPA=true;ueLeft++}
         S.big=false;idx[bat]++;
-        const pb=b.slice();const r=resolve(t,b,outs);if(r.t2)t=r.t2;if(half===1&&inn>=9&&t!=='HR'&&G.R[1]<=G.R[0]&&G.R[1]+r.runs>G.R[0]){const need=G.R[0]-G.R[1]+1;if(r.runs>need)r.runs=need}/* v854c: 9회말 이후 끝내기 안타·볼넷은 이기는 점수까지만 (실제 규칙: 끝내기 홈런만 전부 인정) */const dOuts=r.outs-outs;b=r.b;outs=r.outs;st.b=b.slice();st.outs=Math.min(3,outs);st.last={t,me,runs:r.runs,pb};if(me&&!isB&&fld===my&&pitching&&role==='SP'){if(['1B','2B','3B','HR'].includes(t))G._hs=(G._hs||0)+1;else if(t!=='BB')G._hs=0;const _df=Math.abs(G.R[0]-G.R[1]);if(outs<3&&pc>=90&&G._hs>=2&&_df<=2&&R()<(_ace0?.38:.72)*(_bigPS0?1.2:1)){pitching=false;G._hs=0;snap(`${it} — 연속 안타를 맞자 벤치가 움직인다. ${name} 강판 (${pc}구)`,'sub')}else if(outs<3&&((pc>lim+(_bigPS0?4:9)&&(b[0]||b[1]||b[2]))||pc>=(S.stage==='hs'?115:128))){pitching=false;G._hs=0;snap(`${it} — 투구수 ${pc}개, 한계에 다다랐다. ${name} 교체`,'sub')}}
+        const pb=b.slice();const r=resolve(t,b,outs);if(r.t2)t=r.t2;if(half===1&&inn>=9&&t!=='HR'&&G.R[1]<=G.R[0]&&G.R[1]+r.runs>G.R[0]){const need=G.R[0]-G.R[1]+1;if(r.runs>need)r.runs=need}/* v854c: 9회말 이후 끝내기 안타·볼넷은 이기는 점수까지만 (실제 규칙: 끝내기 홈런만 전부 인정) */const dOuts=r.outs-outs;b=r.b;outs=r.outs;st.b=b.slice();st.outs=Math.min(3,outs);st.last={t,me,runs:r.runs,pb,bt:bat===my};if(me&&!isB&&fld===my&&pitching&&role==='SP'){if(['1B','2B','3B','HR'].includes(t))G._hs=(G._hs||0)+1;else if(t!=='BB')G._hs=0;const _df=Math.abs(G.R[0]-G.R[1]);if(outs<3&&pc>=90&&G._hs>=2&&_df<=2&&R()<(_ace0?.38:.72)*(_bigPS0?1.2:1)){pitching=false;G._hs=0;snap(`${it} — 연속 안타를 맞자 벤치가 움직인다. ${name} 강판 (${pc}구)`,'sub')}else if(outs<3&&((pc>lim+(_bigPS0?4:9)&&(b[0]||b[1]||b[2]))||pc>=(S.stage==='hs'?115:128))){pitching=false;G._hs=0;snap(`${it} — 투구수 ${pc}개, 한계에 다다랐다. ${name} 교체`,'sub')}}
         if(errPA)G.Et[fld]++;else if(['1B','2B','3B','HR'].includes(t))G.Hh[bat]++;if(t==='BB')G.BBt[bat]++;if(t==='HR'){G.HRt=G.HRt||[0,0];G.HRt[bat]++}
         G.R[bat]+=r.runs;G.line[bat][inn-1]+=r.runs;ran+=r.runs;if(t==='HR')(G.hrLog=G.hrLog||[]).push({i:inn,me:bat===my,mine:!!(me&&isB&&bat===my),r:r.runs,my:G.R[my],op:G.R[1-my]});
         const sc=r.runs?` — ${r.runs}점!`:'';
@@ -2035,7 +2035,7 @@ function mlbPost(rep){const p=S.pro;S.mlbStr=S.mlbStr??rn(50,3);const playing=ON
   const rounds=[['와일드카드 시리즈',2],['디비전 시리즈',3],['챔피언십 시리즈',4],['월드시리즈',4]];
   for(const [name,need] of rounds){const o=pick(MLBT),oR=LV.MLB+rn(0,2.5),pw=cl(.5+(myR-oR)*.03+myW*.012,.3,.75);let wa=0,wb=0,gn=0;const sB=blankB(),sP=blankP();
     while(wa<need&&wb<need){gn++;const qr=playing?psPick(S.prevRole,gn,wa===need-1&&wb===need-1,need):'none';if(playing&&qr!=='none'){const g=followGame({clinch:wa===need-1,title:`${name} ${gn}차전`,sub:`시리즈 ${wa}승 ${wb}패 · ${wa===need-1&&wb===need-1?'마지막 승부':wa===need-1?'이기면 시리즈 승리':wb===need-1?'지면 탈락':gn===1?'시리즈 개막전':'시리즈 진행 중'}`,me:{ab:p.tname,c:'#13274f',bR:myR,pR:myR},op:{ab:o[0],c:o[1],bR:oR,pR:oR},home:R()<.5,role:qr,lvk:'MLB',L:LV.MLB});
-        S.queue.push({type:'game',g});addTo(psB,g.mb);addTo(psP,g.mp);addTo(sB,g.mb);addTo(sP,g.mp);if(g.win)wa++;else wb++;if(name==='월드시리즈'&&g.mvp&&g.win)wsMVP=true;g.psLine=isP()?`올해 가을 ${psP.G}경기 ERA ${era(psP)} ${psP.K}K`:`올해 가을 ${psB.G}경기 타율 ${avg(psB)} ${psB.HR}홈런 ${psB.RBI}타점`}
+        S.queue.push({type:'game',g});addTo(psB,g.mb);addTo(psP,g.mp);addTo(sB,g.mb);addTo(sP,g.mp);if(g.win)wa++;else wb++;if(name==='월드시리즈'&&g.mvp&&g.win)wsMVP=true;g.psD=psSnap(psB,psP),g.psLine=isP()?`올해 가을 ${psP.G}경기 ERA ${era(psP)} ${psP.K}K`:`올해 가을 ${psB.G}경기 타율 ${avg(psB)} ${psB.HR}홈런 ${psB.RBI}타점`}
       else if(playing){const g=followGame({quiet:true,title:`${name} ${gn}차전`,sub:'',me:{ab:p.tname,c:'#13274f',bR:myR,pR:myR},op:{ab:o[0],c:o[1],bR:oR,pR:oR},home:R()<.5,role:qr,lvk:'MLB',L:LV.MLB});addTo(psB,g.mb);addTo(psP,g.mp);addTo(sB,g.mb);addTo(sP,g.mp);if(g.win)wa++;else wb++}
       else R()<pw?wa++:wb++}
     if(playing)serEnd(rep,name,wa>=need,sB,sP);
@@ -2227,7 +2227,7 @@ function myAvatar(size,opt={}){const t=S.stage==='pro'&&S.pro&&S.pro.league==='K
 const reduce=()=>{try{return typeof document!=='undefined'&&document.documentElement.classList.contains('rm')}catch(e){return false}};
 const cu=(v,f='i')=>`<span data-cu="${v}" data-f="${f}">${fmtN(v,f)}</span>`;
 function fmtN(v,f){v=+v;return f==='3'?v.toFixed(3).replace(/^0/,''):f==='2'?v.toFixed(2):f==='1'?v.toFixed(1):Math.round(v).toLocaleString()}
-function countUps(){if(reduce())return;document.querySelectorAll('[data-cu]').forEach(el=>{const to=+el.dataset.cu,f=el.dataset.f,t0=performance.now(),d=900;
+function countUps(){if(reduce())return;document.querySelectorAll('[data-cu]').forEach(el=>{const to=+el.dataset.cu,f=el.dataset.f,t0=performance.now(),d=350;
   const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmtN(to*e,f);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 function confetti(){const cv=document.getElementById('confetti');if(!cv||reduce())return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
   const cols=['#3182f6','#f5c518','#ff5c6c','#22c37f','#a78bfa','#ffffff'],ps=[...Array(140)].map(()=>({x:W/2+rn(0,40),y:H*.35,vx:rn(0,4.5),vy:-Math.random()*9-3,r:Math.random()*6+3,c:pick(cols),a:Math.random()*6,va:rn(0,.3)}));
@@ -2881,13 +2881,21 @@ function cmCats(tone,x){const pg=cmPGood(x),c=[],pos=['hype','psHero','feat','aw
 const SEQN={'1B':'안타','2B':'2루타','3B':'3루타','HR':'홈런','K':'삼진','BB':'볼넷','GO':'땅볼','FO':'뜬공','LO':'직선타'};
 function seqLbl(t,dOuts,runs){let s=t==='GO'&&dOuts===2?'병살':SEQN[t]||t;if(runs&&t!=='BB')s+=`(${runs}타점)`;else if(runs&&t==='BB')s+=`(밀어내기)`;return s}
 const seqCls=s=>/홈런/.test(s)?'hr':/안타|루타|볼넷|밀어내기/.test(s)?'ok':/병살|삼진/.test(s)?'bad':'out';
+/* 12/2 유저: 문자중계 중 내 기록을 깔끔하게 — 타자는 '삼진 - 뜬공 - 안타 - 볼넷', 투수는 '2이닝 · 2실점 · 1삼진 · 34구' (단일 타자·단일 투수·투타겸업 모두)
+   예전엔 투수는 K·투구 수만, 투타겸업 선발 날은 상대한 타자 결과까지 내 타석처럼 칩으로 섞여 나왔음 */
+function myBatSeq(g,idx){const out=[];for(let i=0;i<=idx;i++){const e=g.ev[i],L=e&&e.last;if(!L||!L.me)continue;if(g.twg?L.bt!==true:L.bt===false)continue;out.push(seqLbl(L.t,/병살/.test(e.t)?2:1,L.runs))}return out}
+function myLive(g,e,P){try{P=P||!!g.twp;const tw=!!g.twg,bat=!P||tw,pit=P||tw,rows=[];
+  if(bat){const sq=myBatSeq(g,g.idx);rows.push(`<div class="gmy-r"><span class="gmy-k">타석</span><span class="gmy-v">${sq.length?sq.map(s=>`<b class="gq ${seqCls(s)}">${s}</b>`).join('<i>-</i>'):'<span class="gmy-n">아직 타석 전</span>'}</span></div>`)}
+  if(pit){const o=e.mo||0,pc=e.pc||0;rows.push(`<div class="gmy-r"><span class="gmy-k">투구</span><span class="gmy-v">${!o&&!pc?'<span class="gmy-n">아직 등판 전</span>':`<b>${ip(o).replace(/\.0$/,'')}</b>이닝<i>·</i><b>${e.mr||0}</b>실점<i>·</i><b>${e.mk||0}</b>삼진<i>·</i><b>${pc}</b>구`}</span></div>`)}
+  return rows.length?`<div class="gmy">${rows.join('')}</div>`:''}catch(x){return''}}
+try{const st=document.createElement('style');st.textContent='.gmy{display:grid;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);font-size:.82rem}.gmy-r{display:flex;align-items:baseline;gap:10px;min-width:0}.gmy-k{flex:0 0 auto;font-size:.72rem;font-weight:800;color:var(--board-dim,#8b95a7);width:2.4em}.gmy-v{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;color:#e8edf5;font-variant-numeric:tabular-nums}.gmy-v b{font-weight:800}.gmy-v i{font-style:normal;color:var(--board-dim,#8b95a7)}.gmy-v .gq.ok{color:var(--good,#2fd47a)}.gmy-v .gq.hr{color:var(--seam-t,#f4c430)}.gmy-v .gq.bad{color:var(--bad,#ff5b6b)}.gmy-v .gq.out{color:#c9d2e0}.gmy-n{color:var(--board-dim,#8b95a7);font-weight:600}';document.head.appendChild(st)}catch(x){}
 function mySeqTo(g,idx){const out=[];for(let i=0;i<=idx;i++){const e=g.ev[i],L=e.last;if(!L||!L.me)continue;if(!isP())out.push(seqLbl(L.t,/병살/.test(e.t)?2:1,L.runs));else out.push(L.t==='K'?'K':L.t==='HR'?'피홈런':/1B|2B|3B/.test(L.t)?'피안타':L.t==='BB'?'볼넷':'')}return out.filter(Boolean)}
 const PLAYN={'1B':'안타','2B':'2루타','3B':'3루타','HR':'홈런','K':'삼진','BB':'볼넷','GO':'땅볼','FO':'뜬공','LO':'직선타'};
 vFollow=function(g){const e=g.ev[Math.min(g.idx,g.ev.length-1)],n=Math.max(9,e.line[0].length,e.line[1].length),done=g.idx>=g.ev.length-1,P=isP();
   const row=i=>`<tr class="${i===g.my?'myrow':''}"><td class="tm">${crest(g.ab[i],18,g.c[i])}<span class="tmn">${g.ab[i]}</span><span class="tms">${String(g.ab[i]).slice(0,2)}</span>${i===g.my?' <span class="mytag">MY</span>':''}</td>${[...Array(n)].map((_,k)=>`<td>${e.line[i][k]??''}</td>`).join('')}<td class="rr">${e.R[i]}</td><td>${e.Hh[i]}</td><td>${(e.Et||[0,0])[i]}</td><td>${(e.BBt||[0,0])[i]}</td></tr>`;
   const seq=mySeqTo(g,g.idx);
   const sit=e.inn?`<div class="gsit"><span class="gs-inn">${e.inn}회${e.half?'말':'초'}</span><span class="gs-out">${[0,1,2].map(i=>`<i class="${i<e.outs?'on':''}"></i>`).join('')}</span><span class="gs-base"><i class="b2 ${e.b&&e.b[1]?'on':''}"></i><i class="b3 ${e.b&&e.b[2]?'on':''}"></i><i class="b1 ${e.b&&e.b[0]?'on':''}"></i></span>
-    ${P?`<span class="gs-k" key="k${e.mk}">K <b>${e.mk||0}</b></span><span class="gs-pc">${e.pc||0}구 · ${ip(e.mo||0)}이닝</span>`:`<span class="gs-me">${seq.length?seq.map(s=>`<em class="sq ${seqCls(s)}">${s}</em>`).join(''):'<span class="muted">아직 타석 전</span>'}</span>`}</div>`:'';
+    </div>${myLive(g,e,P)}`:'';
   const mine=/\bme\b|meup/.test(e.c),up=/meup/.test(e.c);
   const now=`<div class="gnow ${up?'up':mine?'mine':''} ${/sc/.test(e.c)?'score':''} ${/bad/.test(e.c)?'bad':''} ${/\bkk\b/.test(e.c)?'kk':''}" key="n${g.idx}">${up?'<span class="gn-tag">내 타석</span>':mine&&!P?'<span class="gn-tag">결과</span>':mine&&P?'<span class="gn-tag">마운드</span>':''}<span>${esc(e.t).replace(/\n/g,'<br>')}</span></div>`;
   const prev=g.ev.slice(0,g.idx).filter(x=>!/\binn\b/.test(x.c)).slice(-4).reverse().map(x=>`<div class="gp ${/\bme\b|meup/.test(x.c)?'mine':''}">${esc(x.t.split('\n')[0])}</div>`).join('');
@@ -4203,7 +4211,7 @@ mlbPost=function(rep){const p=S.pro;const playing=ONE.includes(S.prevRole||'')&&
   for(const [name,need,pool] of rounds){const ot=(typeof mlbRoundOpp==='function'&&mlbRoundOpp())||pick(pool)||{n:pick(MLB30[sd.lg]),w:81,l:81},op=ot.w/Math.max(1,ot.w+ot.l),oR=LV.MLB+(op-.5)*18,oc=crestData(ot.n).c1||'#333',sAd=mlbSeedAdj(sd,ot,name),pw=cl(.5+(myR-oR)*.03+myW*.009+sAd*.02,.3,.76);let wa=0,wb=0,gn=0;const sB=blankB(),sP=blankP();
     while(wa<need&&wb<need){gn++;const qr=playing?psPick(S.prevRole,gn,wa===need-1&&wb===need-1,need):'none';
       if(playing&&qr!=='none'){const g=followGame({clinch:wa===need-1,title:`${name} ${gn}차전`,sub:`시리즈 ${wa}승 ${wb}패 · ${wa===need-1&&wb===need-1?'마지막 승부':wa===need-1?'이기면 시리즈 승리':wb===need-1?'지면 탈락':gn===1?'시리즈 개막전':'시리즈 진행 중'}`,me:{ab:myMLBNick(),c:crestData(p.tname).c1||'#13274f',bR:myR+sAd*.5,pR:myR+sAd*.5},op:{ab:ot.n,c:oc,bR:oR,pR:oR},home:R()<.5,role:qr,lvk:'MLB',L:LV.MLB});
-        S.queue.push({type:'game',g});addTo(psB,g.mb);addTo(psP,g.mp);addTo(sB,g.mb);addTo(sP,g.mp);if(g.win)wa++;else wb++;g.psLine=isP()?`올해 가을 ${psP.G}경기 ERA ${era(psP)} ${psP.K}K`:`올해 가을 ${psB.G}경기 타율 ${avg(psB)} ${psB.HR}홈런 ${psB.RBI}타점`}
+        S.queue.push({type:'game',g});addTo(psB,g.mb);addTo(psP,g.mp);addTo(sB,g.mb);addTo(sP,g.mp);if(g.win)wa++;else wb++;g.psD=psSnap(psB,psP),g.psLine=isP()?`올해 가을 ${psP.G}경기 ERA ${era(psP)} ${psP.K}K`:`올해 가을 ${psB.G}경기 타율 ${avg(psB)} ${psB.HR}홈런 ${psB.RBI}타점`}
       else if(playing){const g=followGame({quiet:true,title:`${name} ${gn}차전`,sub:'',me:{ab:myMLBNick(),c:'#13274f',bR:myR+sAd*.5,pR:myR+sAd*.5},op:{ab:ot.n,c:oc,bR:oR,pR:oR},home:R()<.5,role:qr,lvk:'MLB',L:LV.MLB});addTo(psB,g.mb);addTo(psP,g.mp);addTo(sB,g.mb);addTo(sP,g.mp);if(g.win)wa++;else wb++}
       else{const _w=R()<pw;_w?wa++:wb++;if(typeof psLogOut==='function')psLogOut(name,gn,_w,wa,wb,ot.n)}}
     if(playing)serEnd(rep,name,wa>=need,sB,sP);
@@ -8060,15 +8068,19 @@ const phF=()=>{try{return S&&S.stage==='pro'?(S.phF||0):0}catch(e){return 0}};
   let tot=0,sp=0,sv=0,hld=0;Object.values(by).forEach(q=>{tot+=q.outs;if(q.G&&(q.GS||0)>=q.G/2)sp+=q.outs;sv+=q.SV||0;hld+=q.HLD||0});if(!tot)return _hp(p);
   if(sp>=tot*.5)return'SP';return sv>=hld*1.5&&sv>0?'CL':'RP'}catch(e){return _hp(p)}}}
 /* ===== 20대 스토브리그 보너스: 훈련 안 한 능력치도 아주 살짝씩 오름 (오른 만큼 상대 수준도 같이 올려 성적 인플레 방지) ===== */
+/* 12/2 유저: 투타겸업은 스토브리그 보너스가 타자 능력치에만 붙던 것 → 투타 둘 다 */function stoveKs(){const P=[...PIT,...PITCHES.filter(k=>ME.pt&&ME.pt[k]>0)];return ME&&ME.tw&&!ME.twEnd?[...BAT,...P]:isP()?P:[...BAT]}
 function stoveOn(){try{const a=age();return S&&S.stage==='pro'&&S.phase===0&&a>=20&&a<=29&&!ME.inj&&S.stage!=='mil'}catch(e){return false}}
-{const _tm=trainMonth;trainMonth=function(rep){const r=_tm(rep);try{if(stoveOn()){const ks=isP()?[...PIT,...PITCHES.filter(k=>ME.pt[k]>0)]:[...BAT];const a=age(),amt=knot(a,[24,27],[.08,.065]);let sum=0,n=0;
+{const _tm=trainMonth;trainMonth=function(rep){const r=_tm(rep);try{if(stoveOn()){const ks=stoveKs();const a=age(),amt=knot(a,[24,27],[.08,.065]);let sum=0,n=0;
   ks.forEach(k=>{const b=raw(k);grow(k,amt);const d=raw(k)-b;if(d>0){sum+=d;n++}});const avg=ks.length?sum/ks.length:0;S.stoveAdj=(S.stoveAdj||0)+avg*.85;if(rep){rep.stoveG=(rep.stoveG||0)+avg}}}catch(e){}return r}}
 const stA=()=>{try{return S&&S.stage==='pro'?(S.stoveAdj||0):0}catch(e){return 0}};
 {const _b=batPA;batPA=function(L,m,gl){return _b(isP()?L:L+stA(),m,gl)}}
 {const _p=pitchGame;pitchGame=function(L,type){return _p(isP()?L+stA():L,type)}}
 {const _mb=meBatPA;meBatPA=function(pR,risp){return _mb(isP()?pR:pR+stA(),risp)}}
 {const _mp=mePitPA;mePitPA=function(bR,risp,tired){return _mp(isP()?bR+stA():bR,risp,tired)}}
-{const _vt=vTrainPlan;vTrainPlan=function(){let h=_vt();try{if(stoveOn()){const tag=`<span class="chip up">🔥 스토브리그 보너스 · 훈련 안 한 능력치도 전부 소폭↑</span>`;h=h.replace('이번 기간 예상 성장</div><div class="row wrap">','이번 기간 예상 성장</div><div class="row wrap">'+tag)}}catch(e){}return h}}
+{const _vt=vTrainPlan;vTrainPlan=function(){let h=_vt();try{if(stoveOn()){/* 12/2 유저: 칩이 카드 밖으로 튀어나오고 실제로 얼마나 오르는지 안 보임 → 줄 하나로 감싸고, 이번 스토브리그(4달) 동안 다른 능력치가 평균 얼마나 오르는지 숫자로 */
+  let est=0;try{const r0={...ME.r},p0=ME.pt?{...ME.pt}:null,tb=S._tbU?{...S._tbU}:null,ks=stoveKs(),amt=knot(age(),[24,27],[.08,.065]),b0=ks.map(k=>DV(raw(k)));for(let m=0;m<4;m++)ks.forEach(k=>grow(k,amt));const d=ks.map((k,i)=>DV(raw(k))-b0[i]);est=d.reduce((a,x)=>a+x,0)/Math.max(1,d.length);ME.r=r0;if(p0)ME.pt=p0;if(tb)S._tbU=tb;else delete S._tbU}catch(x){}
+  const tag=`<div class="stv-b">스토브리그 보너스 · 훈련 안 한 능력치도 이번 겨울 평균 <b>▲${est>=.05?est.toFixed(1):'0.1 미만'}</b>씩 올라요</div>`;h=h.replace('이번 기간 예상 성장</div><div class="row wrap">','이번 기간 예상 성장</div>'+tag+'<div class="row wrap">')}}catch(e){}return h}}
+try{const st=document.createElement('style');st.textContent='.stv-b{margin:6px 0 8px;padding:8px 12px;border-radius:10px;background:rgba(47,212,122,.12);color:var(--good,#2fd47a);font-size:.82rem;font-weight:700;line-height:1.45;white-space:normal;word-break:keep-all;max-width:100%;box-sizing:border-box}.stv-b b{font-weight:900}';document.head.appendChild(st)}catch(e){}
 {const _vs=vStats;vStats=function(){let h=_vs();try{h=h.replace(/(최대치(?:<span class="qi">\?<\/span>)?<\/button>) 100/,'$1 100 (장비 효과로 최대 103)');if(!/장비 효과로 최대 103/.test(h)){const i=h.indexOf('<div class="card xpc">');if(i>=0){const j=h.indexOf('</div></div>',i);if(j>0)h=h.slice(0,j)+' · 능력치 최대 100 (장비 효과로 최대 103)'+h.slice(j)}}}catch(e){}return h}}
 /* ===== 주력·수비 약점 / 수비형 선수 댓글 ===== */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!S||!ME||isP()||S.stage!=='pro'||!S.pro||!Array.isArray(out))return out;if(/wedding|love|baby|famDay|gfbreak|marry|award|contract|trade|retire|draft/.test(String(tone||'')))return out;
@@ -12579,7 +12591,7 @@ function top4Tools803(){const P=POSPRIO[ME.pos]||POSPRIO.DH;return P.slice(0,4).
    KBO: 출전(경기·규정타석·이닝·등판) + 개인 성적(타율·홈런·타점·OPS·도루 / 승·평균자책·세이브·홀드) + 팀 성적(가을야구)·수상(골든글러브)
    MLB: 노사협약상 성적 보너스 불가 → 출전 에스컬레이터(타석·이닝·등판) 2단계 + 수상 보너스
    옵션 금액은 조건 3개로 나눠 지급(.4/.35/.25) ===================== */
-const OPTW804=[.4,.35,.25];
+const OPTW804=[.4,.35,.25];/* 12/2 유저: 옵션 조건은 1~3개 — 개수별 비중 (3개 40/35/25 · 2개 55/45 · 1개 100) */function optW804(n,i){return(n>=3?[.4,.35,.25]:n===2?[.55,.45]:[1])[i]||0}/* 지급 비중: FA 협상에서 직접 고른 조건은 고른 순서 비중(K.w) · 자동 조건은 균등 */function optKW(K,i){if(K&&Array.isArray(K.w))return K.w[i]||0;const n=K&&K.list?K.list.length:3;return n>=3?(OPTW804[i]||0):1/Math.max(1,n)}
 function genOpts804(lg){const P=isP(),dv=k=>DV(E(k)),a=age(),mlb=lg!=='KBO',RP=P&&ME.pos!=='SP',CL=ME.pos==='CL';const o=[];
   if(mlb){if(!P){o.push({k:'pa',v:500,t:'500타석 이상'},{k:'pa',v:600,t:'600타석 이상'})}
     else if(!RP)o.push({k:'ip',v:150,t:'150이닝 이상'},{k:'ip',v:180,t:'180이닝 이상'});
@@ -12601,7 +12613,7 @@ function optAttach804(q){try{if(!q||!q.ch)return;q.ch.forEach(c=>{if(!c||!c.d||!
   const lg=c.act==='abroad'?(c.arg.lg||'MLB'):'KBO';c.arg._opts=genOpts804(lg);c.d=c.d.replace(/\s*\(WAR 1\.5 이상(?: 시)?\s*(연 [^)]*)?\)/g,(m,y)=>y?` (${y})`:'')+` · 옵션 조건: ${optCond804(c.arg._opts)}`})}catch(e){}}
 /* 연봉 협상: 옵션 계약 선택지 + 시즌 지표 더 보여주기 */
 {const _cdS804=contractDec;contractDec=function(rep){const p=S.pro;let saved=null;if(p&&p.optK){saved=p.opt;p.opt=0}const n0=S.queue.length;let r;try{r=_cdS804.apply(this,arguments)}finally{if(saved!=null&&S.pro===p)p.opt=saved}
-  try{const K=p&&p.optK;if(K&&S.y>=K.from&&S.y<=K.until&&S.milBackY!==S.y&&rep){let pay=0;const res=K.list.map((x,i)=>{const ok=optHit804(x,S.y,K.lg||p.league);if(ok)pay+=K.amt*OPTW804[i];return`${ok?'✅':'❌'} ${x.t}`});pay=Math.round(pay/100)*100;
+  try{const K=p&&p.optK;if(K&&S.y>=K.from&&S.y<=K.until&&S.milBackY!==S.y&&rep){let pay=0;const res=K.list.map((x,i)=>{const ok=optHit804(x,S.y,K.lg||p.league);if(ok)pay+=K.amt*optKW(K,i);return`${ok?'✅':'❌'} ${x.t}`});pay=Math.round(pay/100)*100;
       if(pay>0)S.money+=pay;rep.lines.push(`계약 옵션 정산: ${res.join(' · ')}${pay>0?` → 보너스 ${moneyL(pay,K.lg||p.league)}`:' → 미달성'}`)}
     if(K&&S.y>=K.until)delete p.optK}catch(e){}
   try{S.queue.slice(n0).forEach(q=>{if(!q||q.type||!/연봉 협상$/.test(q.title||'')||!q.ch||q._opt804)return;q._opt804=1;const okC=q.ch.find(c=>c.act==='sal'&&c.arg&&c.arg.k==='ok');if(!okC)return;
@@ -20249,7 +20261,7 @@ if (typeof tradeComments === 'function') {
       const K = p.optK;
       if (K && S.y >= K.from && S.y <= K.until && Array.isArray(K.list)) {
         let pay = 0;
-        const res = K.list.map((x, i) => { const ok = optHit804(x, S.y, K.lg || p.league); if (ok) pay += K.amt * (OPTW804[i] || 0); return { t: x.t, ok }; });
+        const res = K.list.map((x, i) => { const ok = optHit804(x, S.y, K.lg || p.league); if (ok) pay += K.amt * optKW(K, i); return { t: x.t, ok }; });
         q.opt = { res, pay: Math.round(pay / 100) * 100, lg: K.lg || p.league };
       } else if (p.opt && p.years >= 1) {
         const ok = lastWAR() >= 1.5; q.opt = { res: [{ t: '시즌 WAR 1.5 이상', ok }], pay: ok ? p.opt : 0, lg: p.league };
@@ -20653,6 +20665,8 @@ const SCAN868R = ['이건 쉴드 못 친다', '쉴드 치는 사람들 다 똑�
       if (!k) return r;
       /* 잔류·재계약 기사엔 '오는 거 환영' 같은 이적 줄 X */
       if (k === 'sign' && /잔류|재계약|연장/.test(String(head || ''))) return r;
+      /* 12/2 시뮬: 퓨처스(2군)·마이너 기사에 '고척에서 잘하면 메이저'·'잠실 넓은 구장' 같은 1군 홈구장 댓글이 붙던 것 → 1군 기사에서만 */
+      if (/\[퓨처스|\[트리플A|\[더블A|\[마이너|\[2군/.test(String(head || ''))) return r;
       const mt = myTeam870(); if (!mt) return r;
       let pool = ((TF870[mt[0]] || {})[mt[1]] || {})[k]; if (!pool || !pool.length) return r;
       /* 투수한텐 타격 얘기(홈런·담장 넘기기·방망이) X, 타자한텐 투구 얘기 X */
@@ -21924,6 +21938,7 @@ try {
      · 구단 반응: 최근 두 시즌 기록 기준으로 쉬운 조건이면 옵션 총액 살짝↓, 빡빡하면 살짝↑ (곡선 · 최대 ±2.5%) */
   function ocLast874() { const L = []; try { for (const y of [S.y, S.y - 1]) { const T0 = yearTot(y, ['KBO']); if ((T0.b && T0.b.PA > 100) || (T0.p && T0.p.outs > 90)) L.push({ y, b: T0.b || {}, p: T0.p || {}, war: (S.rows || []).filter(r => r.y === y && r.lv === 'KBO').reduce((a, r) => a + rowWAR(r), 0) / WARK('KBO') }); } } catch (e) {} return L; }
   function ocCat874() {
+    if (ME && ME.tw && !ME.twEnd) return [{ k: 'war', v: 1.5, t: 'WAR 1.5 이상' }, { k: 'war', v: 3, t: 'WAR 3.0 이상' }, { k: 'war', v: 4.5, t: 'WAR 4.5 이상' }, { k: 'ps', t: '팀 가을야구 진출' }, { k: 'awS', rs: '한국시리즈 우승', t: '팀 한국시리즈 우승' }]; /* 12/2 유저: 이도류는 타격·투구 기준이 애매 → 투타 합계 WAR·팀 성적으로만 */
     const P = isP(), RP = P && ME.pos !== 'SP', CL = ME.pos === 'CL', C = [];
     C.push({ k: 'war', v: 1.5, t: 'WAR 1.5 이상' }, { k: 'war', v: 3, t: 'WAR 3.0 이상' });
     if (!P) C.push({ k: 'g', v: 120, t: '120경기 이상 출전' }, { k: 'pa', v: 446, t: '규정타석(446) 달성' }, { k: 'avg', v: .3, t: '타율 3할' }, { k: 'ops', v: .8, t: 'OPS .800 이상' }, { k: 'ops', v: .9, t: 'OPS .900 이상' }, { k: 'hr', v: 20, t: '20홈런' }, { k: 'hr', v: 30, t: '30홈런' }, { k: 'rbi', v: 80, t: '80타점' }, { k: 'sb', v: 25, t: '25도루' });
@@ -21950,11 +21965,11 @@ try {
   function optCCard874(t, msg) {
     const F = S.faN, x = F.tm[t], cur = x.optP || [], C = ocCat874(), ch = [];
     if (cur.length < 3) C.filter(c => !cur.some(z => z.t === c.t)).forEach(c => { const E = ocEase874(c); ch.push({ t: `➕ ${c.t}`, s: E.s || '', act: 'fa874', arg: { k: 'optAdd', t, c } }); });
-    if (cur.length === 3) ch.push({ t: '✅ 이 조건으로 제안한다', s: cur.map(z => z.t).join(' / '), act: 'fa874', arg: { k: 'optSet', t } });
+    if (cur.length >= 1) ch.push({ t: '✅ 이 조건으로 제안한다', s: cur.map(z => z.t).join(' / '), act: 'fa874', arg: { k: 'optSet', t } });
     if (cur.length) ch.push({ t: '🔄 다시 고른다', s: '', act: 'fa874', arg: { k: 'optClr', t } });
     ch.push({ t: '↩️ 테이블로 돌아간다', s: '', act: 'fa874', arg: { k: 'table', t } });
-    const W = ['40%', '35%', '25%'];
-    return { title: `🎯 옵션 조건 — ${T(t)}`, text: `${msg ? msg + '\n\n' : ''}옵션 조건 3개를 고른다. 고른 순서대로 옵션 금액의 40% / 35% / 25%가 걸린다.\n현재 옵션: 연 ${mN(Math.round(x.tot * (x.optR != null ? x.optR : .15) / x.yrs / 10000) * 10000)} · ${x.optL ? '조건: ' + x.optL.map(z => z.t).join(' / ') : '기본 조건 (WAR 1.5 이상)'}\n\n고른 조건 (${cur.length}/3)\n${cur.length ? cur.map((z, i) => `${i + 1}. ${z.t} — ${W[i]}`).join('\n') : '아직 없음'}`, ch, fa874: 1 };
+    const W = cur.length >= 3 ? ['40%', '35%', '25%'] : cur.length === 2 ? ['55%', '45%'] : ['100%'];
+    return { title: `🎯 옵션 조건 — ${T(t)}`, text: `${msg ? msg + '\n\n' : ''}옵션 조건을 1~3개 고른다. 3개면 고른 순서대로 옵션 금액의 40% / 35% / 25%, 2개면 55% / 45%, 1개면 전부 걸린다.\n현재 옵션: 연 ${mN(Math.round(x.tot * (x.optR != null ? x.optR : .15) / x.yrs / 10000) * 10000)} · ${x.optL ? '조건: ' + x.optL.map(z => z.t).join(' / ') : '기본 조건 (WAR 1.5 이상)'}\n\n고른 조건 (${cur.length}/3)\n${cur.length ? cur.map((z, i) => `${i + 1}. ${z.t} — ${W[i]}`).join('\n') : '아직 없음'}`, ch, fa874: 1 };
   }
 
   /* ---------- 11/30 유저: 비FA 다년계약 — FA 1년 전 겨울에 원소속이 먼저 다년계약 제안 ----------
@@ -22069,8 +22084,8 @@ try {
     if (k === 'optAdd') { x.optP = (x.optP || []).concat([a.c]).slice(0, 3); push874(optCCard874(a.t)); return ''; }
     if (k === 'optClr') { x.optP = []; push874(optCCard874(a.t)); return ''; }
     if (k === 'optSet') {
-      const L = (x.optP || []).slice(0, 3); if (L.length < 3) { push874(optCCard874(a.t)); return ''; }
-      const Wt = [.4, .35, .25], e = L.reduce((m, c, i) => m + Wt[i] * ocEase874(c).e, 0), f = 1 + Math.max(-.025, Math.min(.025, .025 * (.55 - e) / .45)), b0 = x.tot;
+      const L = (x.optP || []).slice(0, 3); if (L.length < 1) { push874(optCCard874(a.t)); return ''; }
+      const e = L.reduce((m, c, i) => m + optW804(L.length, i) * ocEase874(c).e, 0), f = 1 + Math.max(-.025, Math.min(.025, .025 * (.55 - e) / .45)), b0 = x.tot;
       const fPrev = x.optF || 1; x.tot = Math.round(x.tot / fPrev * f / 10000) * 10000; x.optF = f; x.optL = L; x.optP = []; x.met = F.day; setMax874();
       const say = f < .99 ? pick(['"그건 너무 쉬운 조건이라 옵션 금액은 조금 줄이겠습니다."', '"그 정도는 기본으로 하셔야죠. 옵션 금액은 낮추겠습니다."']) : f > 1.01 ? pick(['"조건이 빡빡하네요. 대신 옵션 금액은 조금 더 얹겠습니다."', '"그걸 다 하시면 저희도 기분 좋게 드려야죠."']) : pick(['"좋습니다. 그 조건으로 하죠."', '"합리적인 조건이네요. 그대로 가겠습니다."']);
       push874(tableCard(x.t, `${T(x.t)}: ${say}
@@ -22141,7 +22156,7 @@ try {
       const gt = gtd874(x); const r = x.kind === 'mlb' ? ACT.abroad(Object.assign({}, x.arg || {}, { lg: 'MLB', yrs: x.yrs, per: Math.round(gt / x.yrs / 1000) * 1000, tname: x.orig ? undefined : x.name, stay: !!x.orig, optY: x.optY || 0, opt: Math.round(gt * .14 / x.yrs / 1000) * 1000 })) : ACT.fa({ team: x.t, yrs: x.yrs, tot: gt, optY: x.optY || 0, ret: F.mode === 'MLB' ? 1 : undefined }); /* 선수 옵션 계약은 보장분만 총액으로 (옵션 해는 같은 연봉으로 연장) */
       if (fee) { S.money -= fee; news(`에이전트 수수료 ${money(fee)} 지급.`); }
       try { if (x.kind !== 'mlb' && x.optR != null && Math.abs(x.optR - .15) > .001) { const p = S.pro, r = x.optR, k = (1 - r) / .85, g = gt; S.money += Math.round(g * .4 * (k - 1)); p.salary = Math.round(g * .45 * k / x.yrs / 100) * 100; p.opt = Math.round(g * r / x.yrs / 100) * 100; const cq = S.queue.find(z => z && z.type === 'contract'); if (cq && cq.c) { cq.c.bonus = Math.round(g * .4 * k); cq.c.salary = p.salary; cq.c.note = `옵션 연 ${money(p.opt)} (WAR 1.5 이상 시 지급) · 최대 ${money(g)}`; } } } catch (e) {}
-      try { if (x.kind !== 'mlb' && x.optL && x.optL.length === 3 && S.pro && S.pro.opt > 0) { const p = S.pro, from = S.m >= 9 ? S.y + 1 : S.y; p.optK = { list: x.optL, amt: p.opt, lg: 'KBO', from, until: from + Math.max(1, x.yrs) - 1 }; const cq = S.queue.find(z => z && z.type === 'contract'); if (cq && cq.c) cq.c.note = `옵션 최대 연 ${money(p.opt)} (${optCond804(x.optL)})`; } } catch (e) {}
+      try { if (x.kind !== 'mlb' && x.optL && x.optL.length >= 1 && S.pro && S.pro.opt > 0) { const p = S.pro, from = S.m >= 9 ? S.y + 1 : S.y; p.optK = { list: x.optL, w: x.optL.map((z, i) => optW804(x.optL.length, i)), amt: p.opt, lg: 'KBO', from, until: from + Math.max(1, x.yrs) - 1 }; /* 12/2: 협상 화면에 보인 비중(40/35/25 등) 그대로 지급 — 예전엔 화면과 달리 균등 1/3 지급 */ const cq = S.queue.find(z => z && z.type === 'contract'); if (cq && cq.c) cq.c.note = `옵션 최대 연 ${money(p.opt)} (${optCond804(x.optL)})`; } } catch (e) {}
       try { behCm874(S._faBeh874); cleanFr874(S.arts && S.arts[0]); } catch (e) {}
       return r || `${T(x.t)}와 ${off874(x)}에 사인했다.${fee ? ` (에이전트 수수료 ${money(fee)})` : ''}`;
     }
@@ -23093,6 +23108,24 @@ async function sbAcctDel() {
   };
 }
 try { const st2 = document.createElement('style'); st2.textContent = 'html body button.btn.sm.sb-btn.sb-top[data-sb="google"]{background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;flex:0 0 auto!important;min-height:40px!important;padding:6px 14px!important}'; document.head.appendChild(st2); } catch (e) {}
+
+/* 12/2 유저: 경기 끝 화면 '🍂 올해 가을 4경기 타율 .222 1홈런 3타점 · 통산 …' 줄글 → 타격·투구 나눠서 표로 (올해 가을 / 가을 통산) · 칸 튀어나오지 않게 고정 폭
+   · 단일 타자는 타격 표, 단일 투수는 투구 표, 투타겸업은 해 본 쪽 둘 다 */
+function psSnap(b,p){const yb=blankB(),yp=blankP(),cb=blankB(),cp=blankP();try{addTo(yb,b);addTo(yp,p);if(S.post){addTo(cb,S.post.b);addTo(cp,S.post.p)}addTo(cb,b);addTo(cp,p)}catch(e){}return{yb,yp,cb,cp}}
+function psTbl(D){try{const tw=!!(ME&&ME.tw&&!ME.twEnd),P=isP(),bat=tw?((D.yb.G||0)>0||(D.yb.PA||0)>0):!P,pit=tw?((D.yp.G||0)>0):P;let h='';
+  /* 12/2 유저: 회색 글씨·통산 줄·OPS 잘림 → 올해 가을만, 흰 글씨, 칸 고르게 (위 '타격' 박스와 같은 모양) */
+  const row=(lab,cells)=>`<div class="gps-r"><span class="gps-chip">${lab}</span><div class="gps-g">${cells.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>`;
+  if(bat){const b=D.yb;h+=row('타격',[['경기',b.G||0],['타율',b.AB?avg(b):'-'],['홈런',b.HR||0],['타점',b.RBI||0],['OPS',b.PA?ops(b):'-']])}
+  if(pit){const p=D.yp;h+=row('투구',[['경기',p.G||0],['승-패',`${p.W||0}-${p.L||0}`],['ERA',p.outs?era(p):'-'],['이닝',ip(p.outs||0).replace(/\.0$/,'')],['삼진',p.K||0]])}
+  return h?`<div class="gps"><div class="gps-h">올해 가을</div>${h}</div>`:''}catch(e){return''}}
+{const _gdPS=gameDone;gameDone=function(g){let h=_gdPS.apply(this,arguments);try{if(g&&g.psD){const t=psTbl(g.psD);if(t)h=h.replace(/<div class="gd-ps">[\s\S]*?<\/div>/,t)}}catch(e){}return h}}
+try{const st=document.createElement('style');st.textContent='.gps{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.18);text-align:left;max-width:100%;box-sizing:border-box;display:grid;gap:10px}.gps-h{font-size:.95rem;font-weight:800;color:#fff}.gps-r{display:flex;align-items:center;gap:10px;min-width:0}.gps-chip{flex:0 0 auto;font-size:.78rem;font-weight:800;color:#fff;background:rgba(255,255,255,.18);border-radius:8px;padding:6px 9px}.gps-g{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.gps-g div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.gps-g span{font-size:.7rem;font-weight:600;color:rgba(255,255,255,.88);white-space:nowrap}.gps-g b{font-size:1.02rem;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}';document.head.appendChild(st)}catch(e){}
+
+/* v897 (12/2 유저 "버튼 누르면 반응이 살짝 느린 느낌 — 누르자마자 바로바로") 
+   · 화면·탭이 바뀔 때마다 카드들이 0.5초 동안 아래에서 떠오르고 순서대로 0.3초까지 늦게 나타나던 등장 연출 → 0.15초 짧게, 순서 지연 없음
+   · 막대·숫자 올라가는 연출도 짧게 (0.9초 → 0.35초)
+   · 폰에서 두 번 탭 확대 판정 때문에 생기는 탭 지연 없앰 (touch-action: manipulation) */
+try { const st = document.createElement('style'); st.textContent = '@keyframes rise{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}#app.enter>*,.enter>*{animation-duration:.15s!important;animation-delay:0s!important}#app.enter *{animation-delay:0s!important}#app.enter .bar>b,#app.enter .cbar{animation-duration:.3s!important}#app.enter .chip.up,#app.enter .chip.dn,#app.enter .feats div{animation-duration:.18s!important}button,a,[data-act],[data-tab],[data-sl],[data-sb],[data-fb],.chip,.choice{touch-action:manipulation;-webkit-tap-highlight-color:transparent}'; document.head.appendChild(st); } catch (e) {}
 
 /* 12/2 유저 "첫 화면이 깔끔하게 안 켜짐" — boot()가 파일 중간에서 render()를 불러서 예전 표지(픽셀 공·큰 제목)가 0.1초쯤 보였다가 새 표지로 바뀜 → 파일 맨 끝에서 같은 순간에 한 번 더 그려서 예전 표지는 화면에 안 나오게 */
 try { if (typeof document !== 'undefined' && document.getElementById('app')) render(); } catch (e) {}
