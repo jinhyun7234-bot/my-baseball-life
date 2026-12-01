@@ -22443,3 +22443,5 @@ function cmG877s(){try{if(++_cmG877n%25)return;const G=cmG877(),ks=Object.keys(G
   /* 새로고침 버튼 누르면 미리 받기도 다시 */
   if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-hof="refresh"]'); if (b && ui.hof) { Object.keys(ui.hof).filter(x => /^_pf/.test(x)).forEach(x => delete ui.hof[x]); } }, true);
 }
+/* 선수 상세(은퇴 카드): 손가락이 닿는 순간(pointerdown) 미리 받기 시작 → 손 떼고 열릴 때쯤엔 대부분 받아져 있음 */
+if (typeof document !== 'undefined') document.addEventListener('pointerdown', e => { try { const b = e.target && e.target.closest && e.target.closest('[data-hof="view"]'); if (b && hofCfg()) { const id = b.getAttribute('data-id'); if (id) hofViewLoad(id); } } catch (x) {} }, true);
