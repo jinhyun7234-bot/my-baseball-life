@@ -12434,7 +12434,7 @@ function vUnivShow(q){let line='';try{const P=isP(),b=blankB(),p=blankP();S.rows
 if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="univok"]');if(!b||!S)return;e.stopPropagation();const q=nextQ();if(q&&q.type==='univshow')S.queue.shift();try{save()}catch(e){}try{afterQueue()}catch(e){}try{render()}catch(e){}},true);
 /* v776: 대학 이름 (상위권 대학에서 한 글자씩) · 대학 훈련 효율 +5% · 대학/비주전 피로 덜 쌓임 */
 try{UNIVS.length=0;UNIVS.push('연서대','고리대','성균한대','한앙대','경휘대','동극대','단곡대','인화대','홍인대','건곡대')}catch(e){}
-{const _grU776=grow;grow=function(k,amt){try{if(amt>0&&S&&S.me===ME&&(S.stage==='univ'||(S.stage==='pro'&&S.pro&&S.pro.dev)))amt*=1.05 /* v777: 육성선수 신분일 때도 +5% */}catch(e){}return _grU776(k,amt)}}
+{const _grU776=grow;grow=function(k,amt){try{if(amt>0&&S&&S.me===ME&&(S.stage==='univ'||(S.stage==='pro'&&S.pro&&S.pro.dev)))amt*=1.07 /* v777: 육성선수 신분일 때도 · 12/1 유저 '살짝 더 높게' +5%→+7% */}catch(e){}return _grU776(k,amt)}}
 {const _fmU776=fatMul;fatMul=function(){let m=_fmU776();try{if(S&&S.me===ME){const r=S.role||'',bench=['bench','reserve'].includes(r)||(S.stage==='pro'&&S.pro&&S.pro.dev&&!['start','fB','SP','fP'].includes(r));if(S.stage==='univ'||bench)m*=.85}}catch(e){}return m}}
 /* v778: 고교에서 바로 MLB 간 선수가 마이너(AAA 등)에서 뛸 땐 피로 살짝 덜 (×0.9) */
 {const _fmA778=fatMul;fatMul=function(){let m=_fmA778();try{if(S&&S.me===ME&&S.stage==='pro'&&S.pro&&S.pro.league==='MLB'&&(S.pro.minor||/^f/.test(S.role||''))&&!S.rows.some(r=>r.lv==='KBO'))m*=.9}catch(e){}return m}}
@@ -21811,6 +21811,23 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
   const z=.5*cl(cp/3,-2,2)+.5*cl((pot-66)/5,-2,2.5);let m=Math.exp(.22*z+.15*gauss());if(isP()&&rank<=20)m*=1.08;
   if(rank<=2&&z>1.1)m*=1+.9*s01((z-1.1)/1.2);m=cl(m,.6,2.2);
   const v=base*m;return v>=10000?Math.round(v/1000)*1000:Math.round(v/100)*100}catch(e){return Math.round((3000+28270*Math.exp(-(rank-1)/8)+3730*Math.exp(-(rank-1)/60))/100)*100}}
+/* ④ 12/1 유저 "낮은 라운드·대학·2군에서 오래 있을 때 훈련 효율 — 곡선으로, 군대도 넣고, 살짝 더 높게 · 계약금 크게 받고 메이저 직행한 마이너는 조금만"
+   · 2군(퓨처스·마이너)·군 복무로 보낸 시즌이 쌓일수록 곡선으로 ↑ (1년 +1% · 2년 +2% · 3년 +4% · 4년 +6% · 5년+ 약 +7~8%에서 멈춤)
+   · 1군에 자리 잡으면(1군 주전급 시즌) 곡선으로 사라짐 · 하위 라운드(4R~) 지명은 프로 첫 3년 동안 +1~3% 따로
+   · 메이저 직행(계약금 크게 받고 KBO 없이 마이너부터)은 위 보너스의 절반만 */
+{const sg=z=>1/(1+Math.exp(-z));
+ const _adv896=advance;advance=function(){try{if(S&&S.stage==='mil'){S._milY=S._milY||{};S._milY[S.y]=1}}catch(e){}return _adv896.apply(this,arguments)};
+ window.longB896=function(){try{if(!S||S.me!==ME||!S.pro||(S.stage!=='pro'&&S.stage!=='mil'))return 0;const R=S.rows||[],by={};
+   R.forEach(r=>{if(!(r.y<=S.y))return;const v=((r.b&&r.b.PA)||0)+((r.p&&r.p.outs)||0)*1.4;if(!v)return;const o=by[r.y]=by[r.y]||{one:0,low:0};if(r.lv==='KBO'||r.lv==='MLB')o.one+=v;else if(r.lv==='fut'||/^A/.test(r.lv))o.low+=v});
+   const ys=new Set([...Object.keys(by).filter(y=>by[y].low>by[y].one).map(Number),...Object.keys(S._milY||{}).map(Number)]);
+   const n2=[...ys].filter(y=>y<=S.y).length+(S.stage==='mil'||/^f/.test(S.role||'')?0.5:0);
+   const est=Object.keys(by).filter(y=>by[y].one>=300).length;/* 1군 주전급 시즌 수 */
+   let b=.08*sg((n2-3.2)/.9)*sg((1.5-est)/.55);
+   const d=S.pro.draft,py=new Set(R.filter(r=>r.lv==='KBO'||r.lv==='MLB'||r.lv==='fut'||/^A/.test(r.lv)).map(r=>r.y)).size;
+   if(d&&d.rd>=4&&!S.pro.dev)b+=.03*sg((d.rd-6)/1.3)*sg((3.5-py)/.6);
+   if(S.pro.league==='MLB'&&!R.some(r=>r.lv==='KBO'))b*=.5;
+   return b}catch(e){return 0}};
+ const _gr896=grow;grow=function(k,amt){try{if(amt>0){const b=longB896();if(b>0)amt*=1+b}}catch(e){}return _gr896(k,amt)}}
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
    흐름: FA 자격 → 에이전트 선임 → 협상 허브(날짜가 며칠씩 흐름) ↔ 협상 테이블 / 언론 플레이 / 기다리기(새 제안·소식 알림) → 사인
    · 구단 제안·상한은 원래 게임 로직(faValue·faEvent 제안)에서 출발 — 임의 보정은 작게 (에이전트 ±3~6% · 경쟁 구단 수 · 언론 ±4%)
