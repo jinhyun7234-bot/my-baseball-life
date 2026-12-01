@@ -4343,7 +4343,7 @@ const fieldPos=()=>!isP()&&ME.pos!=='DH';
   /* 1) GOAT / JOAT 밈 */
   if(G&&!x.intl){const H=x.gH||0,bad=P?(x.ra||0)>=4:(x.gPA>=3&&H===0),great=P?((x.ra||0)===0&&(x.ipO||0)>=21):((x.gHR||0)>=2||H>=4);
     if(bad&&x.win&&fame>=35&&R()<.6&&cmX('goatI'))add.push(mkC(pick(['숭배합니다, GOAT','대단합니다, GOAT','감사합니다, GOAT','수고하셨습니다, GOAT'])+`\n당신의 헌신과 열정이 또다시 팀을 승리로 이끌었습니다.`,[pick([P?`${x.ra}실점으로 승리를 이끄심 ㅋㅋㅋ`:`${x.gPA}타수 무안타로 승리를 이끄심 ㅋㅋㅋ`,'아 그저..GOAT','팀이 이긴 거지 니가 이끈 건 아님 ㅋㅋ']),'유일무이, 언터처블, GOAT'],{up:ri(800,3000)}));
-    else if(bad&&x.win===false&&R()<.5&&cmX('joat'))add.push(mkC(pick(['역사상 최악, JOAT','꺼지십시오, JOAT','나가 뒤지십시오, JOAT']),[pick(['ㅋㅋㅋㅋ 오늘은 할 말이 없다','J로 바뀌는 데 한 경기면 충분하네','어제까진 GOAT였는데'])],{troll:1,dn:ri(30,200)}));
+    else if(bad&&x.win===false&&R()<.5&&cmX('joat'))add.push(mkC(pick(['역사상 최악, JOAT','꺼지십시오, JOAT','반성하십시오, JOAT']),[pick(['ㅋㅋㅋㅋ 오늘은 할 말이 없다','J로 바뀌는 데 한 경기면 충분하네','어제까진 GOAT였는데'])],{troll:1,dn:ri(30,200)}));
     else if(great&&R()<.6&&cmX('goatS'))add.push(mkC(pick(['역사상 가장 큰, JOAT','유일무이, 언터처블, GOAT']),[pick(['이건 진짜 칭찬임 ㅋㅋ','오늘은 반어법 아님 진심임','진짜 역대급 경기였다'])],{up:ri(1200,4200)}))}
 
   /* 2) 자욱 라이온즈: 약팀 혼자 끌고 가거나 커리어하이 */
@@ -21727,8 +21727,8 @@ if (typeof document !== 'undefined') document.addEventListener('pointerdown', e 
 /* 12/1 유저 "부상당했을 때 경기 뛰는 거 없는지" — 복귀까지 2주 안 남은 달은 그 달 경기를 통째로 다 뛰던 것 → 남은 재활 기간만큼 그 달 경기 수를 줄임 (1주 남음 → 약 3/4) */
 {const _pm893=playMonth;playMonth=function(role){let k=null,g0=null;try{if(ME&&ME.inj&&ME.inj.wk>0&&ME.inj.wk<2&&!['off','inj','army','pre'].includes(role)){k=lvOf(role);g0=(GM[k]||{})[S.m];if(g0!=null)GM[k][S.m]=Math.max(1,Math.round(g0*(4.3-ME.inj.wk)/4.3))}}catch(e){k=null}try{return _pm893.apply(this,arguments)}finally{try{if(k&&g0!=null)GM[k][S.m]=g0}catch(e){}}}}
 /* 12/1 시뮬: 종아리 파열로 재활 중인데 '라커룸 군기 — 야간 러닝' 같은 몸 쓰는 생활 이벤트가 뜨던 것 → 부상 중엔 러닝·특타·펑고·불펜 피칭 같은 몸 쓰는 이벤트 X */
-{const PHY893=/러닝|달리|뛴다|뛰자|특타|펑고|불펜 피칭|배팅볼|연습 경기|자체 청백전|야간 훈련|추가 훈련|웨이트|스윙 100|티배팅|캐치볼|훈련량|강훈련|지옥 훈련/;
- const _pf893=pickFev;pickFev=function(){if(!(ME&&ME.inj))return _pf893.apply(this,arguments);const keep=FEV.slice();try{const L=FEV.filter(e=>!(e&&PHY893.test(String(e.t||'')+' '+String(e.x||'')+' '+JSON.stringify(e.ok||'')+JSON.stringify(e.no||''))));FEV.length=0;L.forEach(e=>FEV.push(e));return L.length?_pf893.apply(this,arguments):null}finally{FEV.length=0;keep.forEach(e=>FEV.push(e))}}}
+{const PHY893=/러닝|달리|뛴다|뛰자|특타|펑고|불펜 피칭|배팅볼|연습 경기|자체 청백전|야간 훈련|추가 훈련|웨이트|스윙 100|티배팅|캐치볼|훈련량|강훈련|지옥 훈련|밀어치기|팀 배팅|라인업|타순|대타|선발 등판|등판|타석에|경기를 보러|직관|짐이 많아|짐 제가|변화구 사인|사인을 낸|직구로 밀어|다음 경기|첫 타석/;
+ const _pf893=pickFev;pickFev=function(){if(!(ME&&ME.inj&&(ME.inj.wk==null||ME.inj.wk>=2)))return _pf893.apply(this,arguments);const keep=FEV.slice();try{const L=FEV.filter(e=>!(e&&PHY893.test(String(e.t||'')+' '+String(e.x||'')+' '+JSON.stringify(e.ok||'')+JSON.stringify(e.no||''))));FEV.length=0;L.forEach(e=>FEV.push(e));return L.length?_pf893.apply(this,arguments):null}finally{FEV.length=0;keep.forEach(e=>FEV.push(e))}}}
 /* 12/1 시뮬: '손목 염좌으로 이탈'·'선발으로'·'역전 타점로'·'불펜로' 같은 (으)로 틀림 → 받침 없음·ㄹ받침은 '로', 그 외 받침은 '으로' (댓글·뉴스·기사 제목/본문·이벤트 글) */
 function roFix893(t){try{if(typeof t!=='string'||t.indexOf('로')<0)return t;return t.replace(/([가-힣])(으로|로)(?=[\s,.!?…~'"”’)\]ㅋㅎㅠㅜ·:;]|$)/g,(m,ch,p)=>{const c=ch.charCodeAt(0)-0xAC00,j=c%28;const want=(j===0||j===8)?'로':'으로';if(p===want)return m;/* '바로·서로·따로' 등은 앞 글자가 받침 없음이라 그대로 · 받침+로 한 단어는 거의 없음 */return ch+want})}catch(e){return t}}
 {const _jf893=josaFix;josaFix=function(t){return roFix893(_jf893.apply(this,arguments))};
@@ -21737,6 +21737,8 @@ function roFix893(t){try{if(typeof t!=='string'||t.indexOf('로')<0)return t;ret
  const _adv893=advance;advance=function(){const n0=S&&Array.isArray(S.queue)?S.queue.length:0;const r=_adv893.apply(this,arguments);try{if(Array.isArray(S.queue))S.queue.forEach((q,i)=>{if(i<n0-0&&q&&q._ro893)return;if(q&&!q._ro893){if(typeof q.text==='string')q.text=roFix893(q.text);if(typeof q.title==='string')q.title=roFix893(q.title);q._ro893=1}})}catch(e){}return r}}
 /* 12/1 시뮬: 반기 안에서 앞 달에 부진 면담이 잡히고 뒤 달에 큰 부상을 당하면 '남은 시즌은 마운드만' 면담이 부상 창이랑 같이 뜨던 것 → 이번 진행에서 잡힌 부진·보직 면담은 부상(2주+)이면 빼기 */
 {const RE893b=/감독 면담 — 부진|부진 면담|보직 변경 통보|투수 보직 면담/;const _adv893b=advance;advance=function(){const n0=S&&Array.isArray(S.queue)?S.queue.length:0;const r=_adv893b.apply(this,arguments);try{if(ME&&ME.inj&&(ME.inj.wk==null||ME.inj.wk>=2)&&Array.isArray(S.queue)&&S.queue.length>n0){const keep=S.queue.slice(n0).filter(q=>!(q&&!q.type&&RE893b.test(String(q.title||''))));S.queue=S.queue.slice(0,n0).concat(keep)}}catch(e){}return r}}
+/* 12/1 무작위 시뮬: 재활 중인데 '여자친구 부모님이 경기 보러 오신다'·'감독이 밀어치기 주문' 같은 출전 전제 이벤트가 뜨던 것 → 복귀까지 2주+ 남은 부상이면 경기·출전 얘기 이벤트 X */
+{const PLAY893=/경기를 보러|직관|라인업|타순|대타|선발로 나|선발 등판|등판하|타석에 서|밀어치기|팀 배팅|오늘 경기|내일 경기|이번 경기|마운드에 오르|1군 엔트리|올스타|다음 경기|첫 타석|사인을 낸/;const _re893=randEvent;randEvent=function(){if(!(ME&&ME.inj&&(ME.inj.wk==null||ME.inj.wk>=2)))return _re893.apply(this,arguments);for(let i=0;i<6;i++){const q=_re893.apply(this,arguments);if(!q)return q;const t=String(q.title||'')+' '+String(q.text||'');if(!PLAY893.test(t)||/부상|재활|복귀|쉬는|못 나가|빠진/.test(t))return q}return null}}
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
    흐름: FA 자격 → 에이전트 선임 → 협상 허브(날짜가 며칠씩 흐름) ↔ 협상 테이블 / 언론 플레이 / 기다리기(새 제안·소식 알림) → 사인
    · 구단 제안·상한은 원래 게임 로직(faValue·faEvent 제안)에서 출발 — 임의 보정은 작게 (에이전트 ±3~6% · 경쟁 구단 수 · 언론 ±4%)
