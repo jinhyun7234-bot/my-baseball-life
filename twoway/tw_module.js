@@ -523,7 +523,9 @@ const TWEV = [
     if (ME.inj && ['next', 'elbow', 'rival', 'derby', 'pen', 'cleanup', 'ice', 'overlap', 'lead', 'count', 'hsAce', 'hsCoach', 'trash', 'guard', 'pEye', 'bEye', 'twoCoach', 'bulk', 'sweeper', 'radar', 'mobility', 'senior', 'weighted', 'tieAB', 'natClose', 'staff', 'roadmap'].includes(id)) return false;
     if (['radar', 'dinner'].includes(id) && solo) return false;
     if (['pEye', 'guard', 'trash'].includes(id) && solo && S.twSolo.side === 'P') return false; /* 투수만 하는 해엔 타석 장면 X */
-    if (['next', 'cleanup', 'ice', 'lead', 'pen'].includes(id) && (ME.ppos !== 'SP' || solo || !one)) return false;
+    if (['next', 'cleanup', 'ice', 'lead', 'pen', 'tieAB'].includes(id) && (ME.ppos !== 'SP' || solo || !one)) return false;
+    /* 12/2 시뮬: 그해 선발 등판이 0인데 '어제 선발로 7이닝 던졌다' 류 장면이 뜨던 것 → 올해 1군 선발 3번 이상일 때만 */
+    if (['next', 'cleanup', 'ice', 'lead', 'tieAB'].includes(id)) { try { const yp = blankP(); (S.rows || []).filter(r => r.y === S.y && ONE_LV(r.lv)).forEach(r => addTo(yp, r.p)); if ((yp.GS || 0) < 3) return false; } catch (x) {} }
     if (['elbow', 'overlap', 'count', 'derby'].includes(id) && solo) return false;
     if (id === 'derby' && !one) return false;
     return true; } catch (x) { return true; } };
@@ -1667,7 +1669,7 @@ try {
         const Bo = { t: '이번 시즌은 타자만 하겠다', s: '타격에 집중 · 마운드는 내년에 다시', act: 'twSolo', arg: { side: 'B', k: 'plan' } }, Po = { t: '이번 시즌은 투수만 하겠다', s: '투구에 집중 · 타석은 내년에 다시', act: 'twSolo', arg: { side: 'P', k: 'plan' } };
         let tx, ch;
         if (pBad883 && bBad883) { tx = `${cN}이 불렀다. "솔직히 투타 둘 다 흔들렸다. 올해는 하나만 제대로 하자. 어느 쪽으로 갈래?"`; ch = [Bo, Po]; }
-        else if (pBad883) { tx = `${cN}이 불렀다. "방망이는 좋았는데 마운드가 계속 흔들렸다. 올해는 타석에 집중하는 게 어때? 던지고 싶으면 불펜에서 짧게 가 보자."`; ch = [Bo, RPo, { t: '선발에 다시 도전하겠다', s: '선발 기회 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }]; }
+        else if (pBad883) { tx = `${cN}이 불렀다. "${ops != null && ops >= .745 + twPoff() ? '방망이는 좋았는데 마운드가 계속 흔들렸다.' : '마운드가 계속 흔들렸다.'} 올해는 타석에 집중하는 게 어때? 던지고 싶으면 불펜에서 짧게 가 보자."`; ch = [Bo, RPo, { t: '선발에 다시 도전하겠다', s: '선발 기회 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }]; }
         else if (bBad883) { tx = `${cN}이 불렀다. "마운드는 좋았는데 타석이 안 풀렸다. 올해는 마운드에 집중하는 게 어때?"`; ch = [Po, { t: '그래도 타석에 서면서 선발로 던지겠다', s: '선발 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }, { t: '타석에 서면서 불펜으로 짧게 던지겠다', s: '피로↓ · 투구 이닝↓', act: 'twPlan', arg: { p: 'RP' } }]; }
         else { tx = `${cN}이 올 시즌 구상을 묻는다. "투타 둘 다 괜찮았다. 마운드는 어떻게 쓰고 싶어? 타석은 지금처럼 계속 선다."`; ch = [SPo, RPo]; }
         S.queue.push({ title: '시즌 보직 면담', text: `${last}${tx}`, ch });
@@ -2382,7 +2384,7 @@ function twPreseason(b, p, ops, era, bAb, pAb, L) {
     }
     if (bBad && !(era != null || twProven('P') >= .5)) { tx = `${cN}이 불렀다. "타석이 좀 안 풀렸다. 올해는 어떻게 갈래? 마운드는 아직 1군에서 보여 준 게 적으니까, 던지려면 불펜에서 짧게 시작하자."`; ch = [Bo, RPo, { t: '선발로도 던져 보겠다', s: '선발 기회 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }]; }
     else if (((pBad && bBad) || (pMid && bMid && (pBad || bBad))) && (era != null || twProven('P') >= .5)) { title = '보직 변경 통보'; /* 마운드가 1군에서 검증 안 됐으면 '둘 중 하나' 대신 아래 타석 쪽 면담으로 */ tx = era != null && ops != null ? `${cN}이 불렀다. "솔직히 투타 둘 다 흔들렸다. 올해는 하나만 제대로 하자. 어느 쪽으로 갈래?"` : `${cN}이 불렀다. "리포트를 보니 투타 둘 다 아직 1군에선 조금 모자라다. 올해는 하나만 제대로 다듬자. 어느 쪽으로 갈래?"`; /* 12/1: 1군 기록이 없으면 '흔들렸다' 대신 리포트 기준 말 */ ch = [Bo, Po]; }
-    else if (pBad) { tx = era == null ? `${cN}이 불렀다. "리포트상 방망이는 1군감인데 마운드는 아직 다듬을 게 많다.` + ` 올해는 타석에 집중하는 게 어때? 던지고 싶으면 불펜에서 짧게 가 보자."` : `${cN}이 불렀다. "방망이는 좋았는데 마운드가 계속 흔들렸다. 올해는 타석에 집중하는 게 어때? 던지고 싶으면 불펜에서 짧게 가 보자."`; ch = [Bo, RPo, { t: era == null ? '선발로도 던져 보겠다' : '선발에 다시 도전하겠다', s: era == null ? '선발 기회 · 감독 신뢰 조금↓ · 피로↑' : '선발 기회 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }]; }
+    else if (pBad) { tx = era == null ? `${cN}이 불렀다. "리포트상 방망이는 1군감인데 마운드는 아직 다듬을 게 많다.` + ` 올해는 타석에 집중하는 게 어때? 던지고 싶으면 불펜에서 짧게 가 보자."` : `${cN}이 불렀다. "${ops != null && ops >= .745 + twPoff() ? '방망이는 좋았는데 마운드가 계속 흔들렸다.' : '마운드가 계속 흔들렸다.'} 올해는 타석에 집중하는 게 어때? 던지고 싶으면 불펜에서 짧게 가 보자."`; ch = [Bo, RPo, { t: era == null ? '선발로도 던져 보겠다' : '선발에 다시 도전하겠다', s: era == null ? '선발 기회 · 감독 신뢰 조금↓ · 피로↑' : '선발 기회 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }]; }
     /* 12/2 유저: "지금까지 타자만 했고 타자 훈련 위주인데 '마운드는 좋았는데… 마운드에 집중' + 타자만 하겠다 선택지도 없음" → 마운드가 1군에서 검증 안 됐으면 마운드 집중을 권하지 않음 */
     else if (bBad) { tx = ops == null ? `${cN}이 불렀다. "리포트상 마운드는 1군감인데 타석은 아직 다듬을 게 많다. 올해는 마운드에 집중하는 게 어때?"` : era != null && era < 4.3 ? `${cN}이 불렀다. "마운드는 좋았는데 타석이 안 풀렸다. 올해는 마운드에 집중하는 게 어때?"` : `${cN}이 불렀다. "타석이 안 풀렸다. 마운드 쪽이 그래도 기대가 되니 올해는 마운드에 집중해 보는 게 어때?"`; ch = [Po, { t: '그래도 타석에 서면서 선발로 던지겠다', s: '선발 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }, { t: '타석에 서면서 불펜으로 짧게 던지겠다', s: '피로↓ · 타석 출전↑ · 투구 이닝↓', act: 'twPlan', arg: { p: 'RP' } }]; }
     else if (fat >= 60 + 8 * (1 - sg((fat - 70) / 4))) { title = '한 시즌만 쉬어 갈까'; tx = `몸이 무겁다. 트레이너가 피로 수치를 보여 줬다.\n"이 상태로 둘 다 하면 탈이 날 수 있어요. 올해는 한쪽을 조금 덜어 내는 건 어떨까요?"`; ch = [{ t: '이번 시즌은 타자만 한다', s: '피로↓ · 타격에 집중 · 투구 감각은 조금 무뎌짐', act: 'twSolo', arg: { side: 'B', k: 'fat' } }, { t: '이번 시즌은 투수만 한다', s: '피로↓ · 투구에 집중 · 타격 감각은 조금 무뎌짐', act: 'twSolo', arg: { side: 'P', k: 'fat' } }, { t: '그래도 둘 다 한다', s: '감독 신뢰↑ · 피로·부상 위험은 그대로', act: 'twSolo', arg: { side: null, k: 'fat' } }]; }
