@@ -22486,7 +22486,7 @@ if (typeof document !== 'undefined') document.addEventListener('pointerdown', e 
     return r;
   };
   /* ---------- ② 토스트 터치 통과 ---------- */
-  try { const st = document.createElement('style'); st.textContent = '.toast{pointer-events:none}.kbf{outline:3px solid #3182f6!important;outline-offset:2px!important;border-radius:10px}'; document.head.appendChild(st); } catch (e) {}
+  try { const st = document.createElement('style'); st.textContent = '.toast{pointer-events:none}.kbf{outline:3px solid #3182f6!important;outline-offset:2px!important;border-radius:10px}html.kbm :focus-visible:not(.kbf){outline:none!important}'; document.head.appendChild(st); } catch (e) {}
 
   /* ---------- ③ 키보드 조작 ---------- */
   const SEL = 'button:not([disabled]), [data-act], [data-hof], [data-hofx], [data-lk], [data-lk2], [data-c858], [data-g858], [data-iv858], [data-iv859], [data-iv860], [data-rw858], [data-fb], [data-sl], [data-lux], [data-slot], [data-rpf], [data-nh], [data-defb], [data-crhome], [data-cmv], [data-cc], [data-avb], [data-ava], a[href]';
@@ -22496,8 +22496,9 @@ if (typeof document !== 'undefined') document.addEventListener('pointerdown', e 
   const layer = () => { const ov = document.getElementById('ov'); const top = ov && ov.querySelector('.scrim, .sheet, .ivsheet, .fbm'); if (top) return [ov]; return [document.getElementById('app'), document.getElementById('abar'), document.getElementById('nav')].filter(Boolean); };
   const cands = () => { const L = layer(), out = []; L.forEach(root => root.querySelectorAll(SEL).forEach(el => { if (vis(el) && !el.closest('[data-stop="0"]')) out.push(el); })); return out.filter((el, i, a) => !a.some(o => o !== el && o.contains(el) && o.matches(SEL) && o.tagName === 'BUTTON')); };
   let cur = null, curKey = null;
-  const setCur = el => { try { if (cur) cur.classList.remove('kbf'); cur = el; curKey = el ? keyOf(el) + '#' + el.textContent.trim().slice(0, 20) : null; if (el) { el.classList.add('kbf'); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } } catch (e) {} };
-  const restore = () => { try { if (!curKey) return; const C = cands(); const el = C.find(x => keyOf(x) + '#' + x.textContent.trim().slice(0, 20) === curKey); if (el) { cur = el; el.classList.add('kbf'); } else { cur = null; } } catch (e) {} };
+  const one = el => { try { document.querySelectorAll('.kbf').forEach(x => { if (x !== el) x.classList.remove('kbf'); }); const ae = document.activeElement; if (ae && ae !== el && ae !== document.body && !/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur(); } catch (e) {} }; /* v891b: 파란 테두리 두 개 — 마우스로 눌렀던 버튼의 브라우저 기본 포커스 테두리 + 키보드 테두리가 같이 보이던 것 → 하나만 */
+  const setCur = el => { try { if (cur) cur.classList.remove('kbf'); cur = el; curKey = el ? keyOf(el) + '#' + el.textContent.trim().slice(0, 20) : null; one(el); if (el) { el.classList.add('kbf'); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } } catch (e) {} };
+  const restore = () => { try { if (!curKey) return; const C = cands(); const el = C.find(x => keyOf(x) + '#' + x.textContent.trim().slice(0, 20) === curKey); if (el) { cur = el; one(el); el.classList.add('kbf'); } else { cur = null; one(null); } } catch (e) {} };
   const _rd891k = render; render = function () { const r = _rd891k.apply(this, arguments); if (curKey) restore(); if (kbMode && (!cur || !document.contains(cur))) { const C = cands(); if (C.length) setCur(defEl(C)); } return r; };
   const move = dir => {
     const C = cands(); if (!C.length) return;
@@ -22518,14 +22519,14 @@ if (typeof document !== 'undefined') document.addEventListener('pointerdown', e 
       const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || (ae && ae.isContentEditable)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key;
-      if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); move(k.slice(5).toLowerCase()); return; }
+      if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); document.documentElement.classList.add('kbm'); move(k.slice(5).toLowerCase()); return; }
       if (k === 'Enter' || k === ' ') { kbMode = true; if (cur && document.contains(cur)) { e.preventDefault(); const el = cur; el.click(); setTimeout(() => { try { if (!cur || !document.contains(cur)) { const C = cands(); if (C.length) setCur(defEl(C)); } } catch (x) {} }, 60); } else { const C = cands(); if (C.length) { e.preventDefault(); setCur(defEl(C)); } } return; }
       if (k === 'Escape') { const ov = document.getElementById('ov'); const x = ov && (ov.querySelector('[data-hof="close"].btn, [data-hof="vback"], .gx[data-act="guideclose"], [data-act="closeq"], [data-act="resok"], [data-iv858="sx"]') || [...ov.querySelectorAll('button')].find(b => /닫기|나중에|✕/.test(b.textContent))); if (x) { e.preventDefault(); x.click(); } return; }
       if (/^[1-4]$/.test(k)) { const ov = document.getElementById('ov'); const chs = ov ? [...ov.querySelectorAll('[data-act="pick"]')].filter(vis) : []; const el = chs[+k - 1]; if (el) { e.preventDefault(); setCur(el); el.click(); } }
     } catch (x) {}
   });
   /* 마우스·터치로 누르면 키보드 표시는 숨김 */
-  if (typeof document !== 'undefined') document.addEventListener('pointerdown', () => { if (cur) { cur.classList.remove('kbf'); } cur = null; curKey = null; kbMode = false; }, true);
+  if (typeof document !== 'undefined') document.addEventListener('pointerdown', () => { if (cur) { cur.classList.remove('kbf'); } cur = null; curKey = null; kbMode = false; document.documentElement.classList.remove('kbm'); }, true);
 
   /* ---------- ④ 서순: 드래프트 먼저 ---------- */
   const isDr = q => q && (q.type === 'draftshow' || /드래프트 지명|지명받지 못했다/.test(String(q.title || '')));
