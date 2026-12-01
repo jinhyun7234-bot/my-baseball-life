@@ -22813,7 +22813,7 @@ async function sbAccess() {
   _sbRef = (async () => {
     try {
       const c = sbCfg(); const r = await fetch(c.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: t.rt }) });
-      if (!r.ok) { if (r.status === 400 || r.status === 401) sbLogoutLocal(); return null; }
+      if (!r.ok) { const t2 = sbTok(); if (t2 && t2.rt !== t.rt && Date.now() < t2.exp - 60000) return t2.at; /* 다른 탭이 먼저 갱신했으면 그 토큰을 씀 (둘 다 로그아웃되던 것) */ if (r.status === 400 || r.status === 401) sbLogoutLocal(); return null; }
       const j = await r.json(); sbSetTok({ at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 }); return j.access_token;
     } catch (e) { return null; } finally { setTimeout(() => { _sbRef = null; }, 0); }
   })();
@@ -22823,7 +22823,7 @@ async function sbFetch(path, opt) {
   const c = sbCfg(); if (!c) throw new Error('nocfg');
   const at = await sbAccess(); if (!at) { const e = new Error('noauth'); if (!sbTok()) e.code = 'invalid_argument'; throw e; } /* 토큰이 아예 없을 때만 '권한 없음' (잠깐 인터넷이 끊긴 건 다음 저장 때 다시 시도) */
   const r = await fetch(c.url + path, { ...(opt || {}), headers: { apikey: c.key, Authorization: 'Bearer ' + at, 'Content-Type': 'application/json', ...((opt && opt.headers) || {}) } });
-  if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; try { e.body = await r.text(); } catch (x) {} throw e; }
   const tx = await r.text(); return tx ? JSON.parse(tx) : null;
 }
 /* 기존 클라우드 저장 코드(cloudPush·cloudList·cloudLoad)가 쓰던 모양(doc/collection)에 맞춘 어댑터 — 커리어 저장 경로만 지원 */
@@ -22909,6 +22909,7 @@ async function sbLogout() {
       } else {
         const L = ui.cloudList;
         if (!L) { if (!ui.cloudLoading) { ui.cloudLoading = 1; cloudList().then(x => { ui.cloudList = x; ui.cloudLoading = 0; render(); }); } c = '<div class="sl-sum">불러오는 중…</div>'; }
+        else if (L.err) c = '<div class="sl-sum">계정 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요. (이 기기 저장은 그대로)</div><div class="sl-btn"><button class="btn sm" data-sb="cretry">다시 불러오기</button></div>';
         else c = L.length ? L.map(s => `<div class="slot"><div class="sl-top"><b>☁️ ${esc(s.name || '커리어')}</b><span class="sl-ago">${agoTxt(s.upd || Date.now())}</span></div><div class="sl-sum">${s.sum && s.sum.nm ? `${esc(s.sum.nm)} · ${esc(s.sum.team || '')} · ${s.sum.y || ''}년` : ''}</div><div class="sl-btn"><button class="btn sm pri" data-cl="load" data-id="${esc(s.id)}">계정에서 불러오기</button>${ui.sbDel === s.id ? `<button class="btn sm" data-sb="cdelok" data-id="${esc(s.id)}" style="color:#ff6b6b">정말 삭제</button><button class="btn sm" data-sb="cdelno">취소</button>` : `<button class="btn sm" data-sb="cdel" data-id="${esc(s.id)}">계정에서 삭제</button>`}</div></div>`).join('') : '<div class="sl-sum">아직 계정에 저장된 커리어가 없어요. 플레이하면 자동으로 올라가요.</div>';
         const pv = SBA.user.prov === 'google' ? '구글' : /naver/.test(SBA.user.prov) ? '네이버' : '';
         c = `<div class="sl-sum">${SBA.nick ? `<b>${esc(SBA.nick)}</b> · ` : ''}${pv ? pv + ' 계정' : '내 계정'} 로그인 중</div>` + c + `<div class="sl-btn">${SBA.nick ? '<button class="btn sm" data-sb="nick">닉네임 바꾸기</button>' : '<button class="btn sm pri" data-sb="nick">닉네임 정하기</button>'}<button class="btn sm" data-sb="logout">로그아웃</button></div>`;
@@ -22921,21 +22922,23 @@ async function sbLogout() {
 /* 웹사이트에선 건의 보내기는 계속 인스타 DM 안내만 (계정 저장 로그인이 claude.ai 건의함 쓰기로 이어지지 않게) */
 { const _fo896 = fbOpen; fbOpen = function () { if (!CL.sb) return _fo896.apply(this, arguments); const d = CL.db, u = CL.uid; CL.db = null; CL.uid = null; try { return _fo896.apply(this, arguments); } finally { CL.db = d; CL.uid = u; } }; }
 try { const st = document.createElement('style'); st.textContent = '.sb-btn{flex:1 1 140px!important;min-height:42px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;font-weight:800!important;border-radius:10px!important}html body .slots .sl-btn button.btn.sm.sb-btn[data-sb="google"]{background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important}html body .slots .sl-btn button.btn.sm.sb-btn[data-sb="naver"]{background:#03c75a!important;color:#fff!important;border:1px solid #03c75a!important}.sb-ic{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:.8rem;font-weight:900}.sb-g{color:#4285f4;background:#fff;border:1px solid #dadce0}.sb-n{color:#03c75a;background:#fff}'; document.head.appendChild(st); } catch (e) {}
-document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-sb]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const a = t.dataset.sb; if (a === 'google' || a === 'naver') sbLogin(a); else if (a === 'logout') sbLogout(); else if (a === 'nick') sbNickOpen(); else if (a === 'cdel') { ui.sbDel = t.dataset.id; render(); } else if (a === 'cdelno') { ui.sbDel = null; render(); } else if (a === 'cdelok') sbCloudDel(t.dataset.id); else if (a === 'nicksave') sbNickSave(); else if (a === 'nickclose') fbClose(); }, true);
+document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-sb]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const a = t.dataset.sb; if (a === 'google' || a === 'naver') sbLogin(a); else if (a === 'logout') sbLogout(); else if (a === 'nick') sbNickOpen(); else if (a === 'cdel') { ui.sbDel = t.dataset.id; render(); } else if (a === 'cdelno') { ui.sbDel = null; render(); } else if (a === 'cdelok') sbCloudDel(t.dataset.id); else if (a === 'nicksave') sbNickSave(); else if (a === 'cretry') { ui.cloudList = null; render(); } else if (a === 'nickclose') fbClose(); }, true);
 try { sbStart(); } catch (e) {}
 
 /* 12/2 유저: "네이버 or 구글로 하고 닉네임 정하면 그걸로 유지되게" — 계정마다 닉네임 하나 (profiles 표 · 겹치는 닉네임 X · 금지어 X)
    · 처음 로그인하면 닉네임 정하기 창이 뜸 · 다른 기기에서 로그인해도 같은 닉네임 · 명예의 전당에 올릴 때 이 닉네임으로 고정 */
 async function sbLoadNick() {
-  try { const r = await sbFetch('/rest/v1/profiles?select=nickname'); SBA.nick = r && r[0] ? r[0].nickname : ''; } catch (e) { SBA.nick = SBA.nick || ''; }
+  let ok = false; try { const r = await sbFetch('/rest/v1/profiles?select=nickname'); SBA.nick = r && r[0] ? r[0].nickname : ''; ok = true; } catch (e) { SBA.nick = SBA.nick || ''; }
   try { if (SBA.nick) ui.hofOwner = SBA.nick; } catch (e) {}
-  if (!SBA.nick && SBA.user) setTimeout(() => { try { if (!document.getElementById('sbnick')) sbNickOpen(true); } catch (e) {} }, 600);
+  /* 못 불러온 거(인터넷·서버 문제)랑 아직 안 정한 거를 구분 — 못 불러왔는데 '닉네임 정하기'가 떠서 기존 닉네임을 덮어쓰던 것 방지 */
+  if (ok && !SBA.nick && SBA.user) setTimeout(() => { try { if (!document.getElementById('sbnick')) sbNickOpen(true); } catch (e) {} }, 600);
 }
 function sbNickOK(n) {
   n = String(n || '').trim();
   if (n.length < 2 || n.length > 12) return '닉네임은 2~12자로 정해 주세요.';
   if (!/^[가-힣a-zA-Z0-9_]+$/.test(n)) return '한글·영어·숫자·밑줄(_)만 쓸 수 있어요.';
   try { if (typeof HG857 !== 'undefined' && HG857.name(n)) return '쓸 수 없는 말이 들어 있어요.'; } catch (e) {}
+  if (/운영자|관리자|개발자|제작자|공식|admin|official|^gm$|^gm_/i.test(n)) return '운영진으로 오해할 수 있는 닉네임은 쓸 수 없어요.';
   return '';
 }
 function sbNickOpen(first) {
@@ -22965,7 +22968,7 @@ async function sbNickSave() {
 /* 계정에 올라간 커리어 지우기 (이 기기 저장은 그대로) */
 async function sbCloudDel(id) {
   ui.sbDel = null;
-  try { await sbFetch('/rest/v1/cloud_saves?slot_id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); ui.cloudList = (ui.cloudList || []).filter(x => x.id !== id); toast('계정에서 지웠어요. 이 기기 저장은 그대로예요.'); }
+  try { await sbFetch('/rest/v1/cloud_saves?slot_id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); ui.cloudList = (ui.cloudList || []).filter(x => x.id !== id); try { const D = JSON.parse(localStorage.getItem('bb_sb_del') || '[]'); if (!D.includes(id)) D.push(id); localStorage.setItem('bb_sb_del', JSON.stringify(D.slice(-60))); } catch (x) {} toast('계정에서 지웠어요. 이 기기 저장은 그대로예요.'); }
   catch (e) { toast('지우지 못했어요. 잠시 후 다시 해 주세요'); }
   render();
 }
@@ -22983,7 +22986,7 @@ async function sbCloudDel(id) {
   const _sf896 = sbFetch;
   sbFetch = async function (path, opt) {
     try { return await _sf896(path, opt); }
-    catch (e) { if (e && e.status === 400 && /cloud_saves/.test(path) && opt && opt.method === 'POST' && !window._sbFull) { window._sbFull = 1; try { toast('계정 저장이 30개로 꽉 찼어요 · 안 쓰는 커리어를 계정에서 지워 주세요'); } catch (x) {} } throw e; }
+    catch (e) { if (e && e.status === 400 && /too many saves/.test(e.body || '') && /cloud_saves/.test(path) && opt && opt.method === 'POST' && !window._sbFull) { window._sbFull = 1; try { toast('계정 저장이 30개로 꽉 찼어요 · 안 쓰는 커리어를 계정에서 지워 주세요'); } catch (x) {} } throw e; }
   };
 }
 /* 계정에서 불러오기: 이 기기에 같은 커리어가 있고 그게 더 최신이면 덮어쓰지 않고 이 기기 것을 엶 (오프라인으로 더 한 진행이 날아가지 않게) */
@@ -22999,3 +23002,46 @@ async function sbCloudDel(id) {
     return _cl896.apply(this, arguments);
   };
 }
+
+/* 계정 목록: 실패를 '없음'으로 보여 주지 않게 (예전엔 인터넷 끊기면 '저장된 커리어가 없어요'로 보여서 날아간 줄 알 수 있었음) */
+{
+  const _cls896 = cloudList;
+  cloudList = async function () {
+    if (!CL.sb) return _cls896.apply(this, arguments);
+    try { const q = await SBDB896.collection('data/users/' + CL.uid + '/saves').get(); const L = (q.docs || []).map(d => ({ id: d.id, ...d.data() })); setTimeout(() => sbSyncAll(L), 300); return L; }
+    catch (e) { const L = []; L.err = 1; return L; }
+  };
+}
+/* 계정에서 불러오기 전에: 이 기기 슬롯이 꽉 찼으면 가장 오래된 커리어를 몰래 지우던 것 → 먼저 알려 주고 멈춤 */
+{
+  const _cl896b = cloudLoad;
+  cloudLoad = async function (id) {
+    try { if (CL.sb) { const m = slotsGet(); if (!m.list.find(x => x.id === id) && m.list.length >= SLOT_MAX) { toast(`이 기기 저장이 ${SLOT_MAX}개로 꽉 찼어요 · 하나 지우고 불러와 주세요`); return; } } } catch (e) {}
+    return _cl896b.apply(this, arguments);
+  };
+}
+/* 로그인하면 이 기기에 있던 커리어도 계정에 올림 (예전엔 로그인 뒤에 다시 플레이한 커리어만 올라감) — 계정에 없거나 이 기기 게 더 최신인 것만 · 하나씩 */
+let _sbSyncing = false; const _sbSynced = {}; /* 이번 접속에서 이미 올린 (슬롯·저장 시각)은 다시 안 올림 — 목록이 늦게 갱신돼도 무한 반복 X */
+async function sbSyncAll(cloud) {
+  if (_sbSyncing || !CL.sb || !SBA.user || !Array.isArray(cloud) || cloud.err) return; _sbSyncing = true;
+  let n = 0;
+  try {
+    const m = slotsGet(), have = new Map(cloud.map(x => [x.id, x.upd || 0])); let del = []; try { del = JSON.parse(localStorage.getItem('bb_sb_del') || '[]'); } catch (e) {}
+    for (const it of m.list.slice().sort((a, b) => (b.upd || 0) - (a.upd || 0))) {
+      if (!CL.sb) break;
+      if (have.has(it.id) && have.get(it.id) + 5000 >= (it.upd || 0)) continue;
+      if (!have.has(it.id) && del.includes(it.id)) continue;
+      if (_sbSynced[it.id] === (it.upd || 0)) continue; /* 계정에서 지운 건 다시 안 올림 (그 커리어를 다시 플레이하면 그때 올라감) */
+      if (have.size + n >= 30 && !have.has(it.id)) break;
+      const js = localStorage.getItem('bb_slot_' + it.id); if (!js) continue;
+      let pack = await gz(js); if ((pack.z || pack.raw || '').length > 240000) { try { const s2 = JSON.parse(js); s2.arts = (s2.arts || []).slice(0, 8); s2.cmSeen = {}; pack = await gz(JSON.stringify(s2)); } catch (e) {} }
+      try { await SBDB896.doc('data/users/' + CL.uid + '/saves/' + it.id).set({ ...pack, name: it.name || '', sum: it.sum || {}, upd: it.upd || Date.now() }); _sbSynced[it.id] = it.upd || 0; n++; } catch (e) { break; }
+    }
+  } catch (e) {}
+  _sbSyncing = false;
+  if (n) { try { ui.cloudList = null; toast(`이 기기 커리어 ${n}개를 계정에 올렸어요`); render(); } catch (e) {} }
+}
+/* 앱을 내리거나 다른 앱으로 넘어갈 때 바로 올림 (예전엔 마지막 저장 뒤 6초 안에 닫으면 그 진행이 계정에 안 올라감) */
+try { document.addEventListener('visibilitychange', () => { try { if (document.visibilityState === 'hidden' && CL.sb && S) { clearTimeout(_clT); cloudPush(); } } catch (e) {} }); } catch (e) {}
+/* 닉네임 창에서 엔터로 저장 */
+try { document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'sbnick') { e.preventDefault(); sbNickSave(); } }, true); } catch (e) {}
