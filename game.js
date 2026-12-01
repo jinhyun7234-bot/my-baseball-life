@@ -21797,6 +21797,7 @@ try {
     ch.push({ t: '💰 금액을 직접 제시한다', s: '원하는 총액을 부른다', act: 'fa874', arg: { k: 'askPick', t } });
     if (x.kind !== 'mlb' && F.mode !== 'MLB') ch.push({ t: '🎯 옵션 조건을 고른다', s: x.optL ? x.optL.map(z => z.t).join(' / ') : 'WAR·OPS·홈런·이닝·세이브·팀 가을야구·우승 등', act: 'fa874', arg: { k: 'optPick', t } });
     ch.push({ t: '📄 계약 구조를 바꿔 달라고 한다', s: '4+1·4+2 선수 옵션 · 2+2 옵트아웃 · 기간 조정', act: 'fa874', arg: { k: 'structPick', t } });
+    ch.push({ t: '✍️ 이 조건으로 바로 사인한다', s: `${off874(x)} · 협상 끝`, act: 'fa874', arg: { k: 'sign', t } }); /* 12/2 유저: 테이블에서 바로 계약 (예전엔 '오늘은 여기까지' → 허브 → 사인한다 → 구단 고르기를 거쳐야 했음) */
     ch.push({ t: '↩️ 오늘은 여기까지', s: '허브로 돌아간다', act: 'fa874', arg: { k: 'hub' } });
     /* 11/30 최종 제안: 더 이상 조정 X → 받아들이거나, 생각해 보거나 (오래 답 안 하면 철회될 수 있음) */
     if (x.pend && x.pend.d > F.day) { ch.length = 0; ch.push({ t: '⏳ 답을 기다린다', s: '구단이 검토 중 · 허브로 돌아간다', act: 'fa874', arg: { k: 'hub' } }); ch.push({ t: '✍️ 그냥 지금 조건으로 사인', s: off874(x), act: 'fa874', arg: { k: 'sign', t } }); }
