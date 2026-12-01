@@ -1630,7 +1630,7 @@ function recapSlides(){const e=S.ended||{},pit=isP(),t=careerTot(PRO),b=t.b,p=t.
   const art=S.arts.find(a=>a.tone==='retire')||S.arts.find(a=>/은퇴|명예의 전당/.test(a.head));
   const sl=[];
   sl.push({bg:'linear-gradient(160deg,#3182f6,#1b1f4a)',ey:'CAREER RECAP',big:esc(ME.name),sub:`${first}–${e.y||S.y} · ${yrs}년의 야구 인생`,foot:'화면을 눌러 넘겨보세요'});
-  sl.push({bg:'linear-gradient(160deg,#00b386,#0b3d2e)',ey:'시작',big:SCHOOLS[S.school]?SCHOOLS[S.school].n:'',sub:`${first}년, 16살 고교 1학년.\n${dr?`${dr.y+1} 드래프트 ${dr.rd}라운드 전체 ${dr.pick}순위로 프로의 문을 열었다.`:S.pro&&S.pro.dev?'아무도 부르지 않았지만, 육성선수로 다시 시작했다.':S.univ?`${S.univ}를 거쳐 프로에 왔다.`:'프로의 문은 끝내 열리지 않았다.'}`});
+  sl.push({bg:'linear-gradient(160deg,#00b386,#0b3d2e)',ey:'시작',big:SCHOOLS[S.school]?SCHOOLS[S.school].n:'',sub:`${first}년, 16살 고교 1학년.\n${dr?`${dr.y+1} 드래프트 ${dr.rd}라운드 전체 ${dr.pick}순위로 프로의 문을 열었다.`:S.pro&&S.pro.dev?'아무도 부르지 않았지만, 육성선수로 다시 시작했다.':S.univ&&S.pro?`${S.univ}를 거쳐 프로에 왔다.`:S.univ?`${S.univ}까지 뛰었지만, 프로의 문은 끝내 열리지 않았다.`:'프로의 문은 끝내 열리지 않았다.'}`});
   if(S.ach.debut)sl.push({bg:'linear-gradient(160deg,#ff7a45,#5a1a00)',ey:'데뷔',big:`${S.ach.debut}`,sub:`1군 무대를 처음 밟은 해.${S.ach.first_hr?`\n첫 홈런: ${S.ach.first_hr}년`:''}${S.ach.first_w?`\n첫 승: ${S.ach.first_w}년`:''}`});
   sl.push({bg:'linear-gradient(160deg,#1b1f4a,#000)',ey:'숫자로 보는 커리어',nums:pit?[[p.G,'경기'],[p.W,'승'],[p.K,'탈삼진'],[p.SV,'세이브'],[era(p),'평균자책'],[t.w.toFixed(1),'WAR']]:[[b.G,'경기'],[b.H,'안타'],[b.HR,'홈런'],[b.RBI,'타점'],[avg(b),'타율'],[t.w.toFixed(1),'WAR']]});
   if(best&&best.w>0)sl.push({bg:'linear-gradient(160deg,#f5c518,#7a4d00)',ey:'최고의 시즌',big:`${best.y}`,sub:`${lineFor(best.rs)}\n그해, 당신은 리그를 지배했다.`});
@@ -1723,9 +1723,9 @@ EV.push(
  {c:()=>S.stage==='pro'&&S.rel.fame>=40&&S.phase===0,f:()=>({title:'예능 출연 제의',text:'주말 예능 프로그램에서 출연 제의가 왔다. 촬영은 이틀.',ch:[
    {t:'출연한다',s:`인기 크게↑ · 출연료 · 워크에식 조금↓`,fx:{fame:8,money:Math.round(S.rel.fame*15),we:-1},r:'의외의 예능감이 화제가 됐다. 클립 조회수가 터졌다.'},
    {t:'비시즌엔 몸 만들기에 집중',s:'워크에식↑',fx:{we:2},r:'정중히 거절했다. 코치진이 고개를 끄덕였다.'}]})},
- {c:()=>S.stage==='pro',f:()=>({title:'구단 유튜브 촬영',text:'구단 유튜브 채널에서 "선수 하루 따라가기" 콘텐츠를 찍자고 한다.',ch:[
-   {t:'적극적으로 참여한다',s:'인기↑ · 팀 분위기↑ · 피로↑',fx:{fame:3,chem:2,fat:4},r:'라커룸 장난까지 다 찍혔다. 댓글창이 웃음바다.'},
-   {t:'짧게만 나간다',s:'훈련 시간 확보 (워크에식 조금↑)',fx:{we:1},r:'인사만 하고 훈련장으로 향했다.'}]})},
+ {c:()=>S.stage==='pro'&&S.phase===1&&S.m>=6&&S.rel.fame>=40,f:()=>({title:'올스타전 세리머니',text:'올스타 팬 투표 중간 집계 1위. 동료들이 "올스타전 가면 뭐라도 준비해라" 하고 부추긴다.',ch:[
+   {t:'분장까지 하고 등장한다',s:'인기↑ · 피로 조금↑',fx:{fame:3,fat:4},r:'더그아웃이 뒤집어졌다. 중계 화면에 몇 번이나 잡혔다.'},
+   {t:'조용히 경기에만 집중한다',s:'컨디션 조금↑ · 인기 조금↓',fx:{form:1,fame:-1},r:'"야구로 보여 드리겠습니다." 짧게 인사만 했다.'}]})},/* 12/2 유저: 올스타전 이벤트 */
  {c:()=>S.stage==='pro'&&age()>=28,f:()=>({title:'후배 멘토링',text:'코치가 "저 신인 좀 챙겨줄 수 있겠냐"고 부탁한다. 예전의 내가 보인다.',ch:[
    {t:'맡는다',s:'팀 분위기↑ · 성장 포인트 · 피로↑',fx:{chem:4,xp:3,fat:3},r:'가르치다 보니 나도 기본을 다시 배웠다.'},
    {t:'내 것 챙기기도 바쁘다',s:'워크에식 조금↑',fx:{we:1},r:'미안하지만 지금은 내 시즌이 우선이다.'}]})},
@@ -1738,9 +1738,9 @@ EV.push(
  {c:()=>S.stage==='pro'&&inSeason(),f:()=>({title:'애매한 판정',text:'결정적인 순간, 누가 봐도 볼인 공에 스트라이크 콜. 피가 거꾸로 솟는다.',ch:[
    {t:'강하게 항의한다',s:'인기↑ · 감독 신뢰↓ · 퇴장 위험',fx:R()<.3?{fame:3,coach:-5,form:-1}:{fame:2,coach:-2},r:'헬멧을 내던졌다. 커뮤에 짤이 돌기 시작했다.'},
    {t:'꾹 참는다',s:'멘탈↑',fx:{men:2},r:'숨을 한 번 고르고 다시 타석에 섰다.'}]})},
- {c:()=>S.stage!=='ret'&&inSeason(),f:()=>({title:'우천 취소',text:'하루 종일 비. 경기가 취소됐다. 갑자기 하루가 비었다.',ch:[
-   {t:'실내 훈련장에서 개인 훈련',s:'성장 포인트 · 피로↑',fx:{xp:3,fat:3},r:'빈 훈련장에서 혼자 배트를 휘둘렀다.'},
-   {t:'푹 쉰다',s:'피로↓',fx:{fat:-8},r:'오랜만에 늦잠을 잤다. 몸이 가볍다.'}]})},
+ {c:()=>S.stage==='pro'&&inSeason()&&!ME.inj&&(!isP()||(ME&&ME.tw)),f:()=>({title:'번트 사인',text:'8회 무사 1루, 한 점 차. 오늘 벌써 안타 두 개를 친 날이다.\n3루 코치가 번트 사인을 보낸다.',ch:[
+   {t:`"번트요? 저 ${ME.name}인데요?" 그냥 휘두른다`,s:'인기↑ · 감독 신뢰↓',fx:{fame:4,coach:-2},r:'초구를 받아쳤다. 결과와 상관없이 그 한마디는 하루 종일 짤로 돌았다.'},
+   {t:'사인대로 번트를 댄다',s:'감독 신뢰↑ · 인기 조금↓',fx:{coach:2,fame:-1},r:'깔끔하게 주자를 2루로 보냈다. 덕아웃에서 박수가 나왔다.'}]})},/* 12/2 유저: 밈 이벤트 — 강민호 "번트요? 저 강민호인데요?"(번저강) · 뻔한 \'우천 취소\' 대신 */
  {c:()=>S.stage==='pro'&&S.rel.fame>=25,f:()=>({title:'장비 스폰서 제안',text:'해외 브랜드에서 장비 스폰서 계약을 제안했다. 장비를 바꿔야 한다.',ch:[
    {t:'계약한다',s:`+${money(S.rel.fame*20)} · 적응 기간 컨디션 조금↓`,fx:{money:S.rel.fame*20,form:-1},r:'새 장비가 손에 익을 때까지 조금 걸릴 것 같다.'},
    {t:'손에 익은 장비를 쓴다',s:'컨디션 조금↑',fx:{form:1},r:'익숙한 게 최고다.'}]})},
@@ -1866,9 +1866,9 @@ EV.push(
  {c:()=>S.stage==='pro'&&inSeason()&&S.rel.fame>=20,f:()=>({title:'불면의 밤',text:`요즘 경기 생각에 새벽까지 잠이 안 온다. 눈을 감으면 지난 ${isP()?'등판':'타석'}이 떠오른다.`,ch:[
    {t:'수면 클리닉 상담',s:'−80만원 · 피로↓',fx:{money:-80,fat:-6},r:'수면 패턴을 바로잡았다.'},
    {t:'새벽에 영상 분석이나 하자',s:'성장 포인트 · 피로↑↑',fx:{xp:3,fat:9},r:'눈이 빨개진 채로 아침을 맞았다.'}]})},
- {c:()=>S.stage==='pro'&&S.rel.fame>=30&&inSeason(),f:()=>({title:'쏟아지는 인터뷰 요청',text:'방송, 유튜브, 신문… 하루에 인터뷰 요청만 다섯 건이다.',ch:[
-   {t:'다 응한다',s:'인기↑ · 피로↑↑',fx:{fame:4,fat:8},r:'말을 너무 많이 해서 목이 쉬었다.'},
-   {t:'구단을 통해 한 건만',s:'인기 조금↑ · 피로 조금↑',fx:{fame:1,fat:2},r:'꼭 필요한 인터뷰만 했다.'}]})},
+ {c:()=>S.stage==='pro'&&inSeason(),f:()=>({title:'벤치 클리어링',text:'상대 투수의 공이 우리 타자 머리 쪽으로 날아왔다. 양 팀 선수들이 그라운드로 쏟아져 나온다.',ch:[
+   {t:'앞장서서 나간다',s:'팀 분위기↑ · 벌금 (돈 조금↓)',fx:{chem:3,money:-300},r:'제일 먼저 뛰어나가 동료를 감쌌다. 다음 날 벌금 통지서가 왔다.'},
+   {t:'사이에서 말린다',s:'감독 신뢰↑ · 팀 분위기 조금↓',fx:{coach:2,chem:-1},r:'양 팀 사이를 가로막고 동료 허리를 붙잡았다. 몇몇은 서운한 눈치다.'}]})},/* 12/2 유저: 벤치 클리어링 — 말린다 / 나가서 싸운다 */
  {c:()=>S.stage!=='ret',f:()=>({title:'집안의 경조사',text:`친척 결혼식과 할머니 생신이 같은 주말에 겹쳤다. ${S.stage==='mil'?'휴가는 하루밖에 안 남았다.':(S.m>=10||S.m<=2)?'다음 날 아침 일찍 훈련이 있다.':'다음 날 경기가 있다.'}`,ch:[
    {t:'둘 다 챙긴다',s:'멘탈↑ · 피로↑↑',fx:{men:2,fat:8},r:'가족들이 무척 기뻐했다. 몸은 천근만근이다.'},
    {t:'영상통화로 인사드린다',s:'피로 변화 없음',fx:{},r:'마음이 조금 무겁다.'}]})},
@@ -1909,7 +1909,7 @@ abroadExpire=function(o,w){const p=S.pro,L=LV[p.league],ch=[],lw=lastLgWAR(p.lea
 /* abroad 계약: 옵션·마이너 거부권 저장 + 대형 계약 연출 */
 {const _ab=ACT.abroad;ACT.abroad=function(a){const r=_ab(a),p=S.pro;p.noMinor=!!a.noMinor;p.opt=a.opt||0;const tot=a.per*a.yrs;
   if(a.lg==='MLB'&&tot>=50*USDM){const usdT=tot/USDM;news(`${usd2(usdT)} 초대형 계약 — 한국인 역대급 대우.`);article(`[속보] ${ME.name}, ${jo(p.tname,"과","와")} ${a.yrs}년 ${usd2(usdT)} 천문학적 계약!`,`연평균 ${usd2(a.per/USDM)}. ${usdT>=100?pick(['"1억 달러 사나이"가 탄생했다.','1억 달러의 벽을 넘었다. 한국 야구의 새 역사다.']):pick(['메이저리그가 그의 가치를 인정했다.',a.yrs>=4?'구단은 "팀의 중심이 되어 달라"며 장기 계약을 안겼다.':'짧고 굵은 계약이다. 구단은 당장의 전력 보강을 택했다.','현지 언론은 "이번 스토브리그에서 손꼽히는 계약"이라고 평가했다.'])}${a.noMinor?' 마이너 거부권까지 포함됐다.':''}`,'mlbBig',{tot:usd2(usdT),yrs:a.yrs})}return r}}
-{const _fa=ACT.fa;ACT.fa=function(a){if(a.ret){S.retKBO=S.y+1}const id0b=S.artId||0;const r=_fa(a);const dropB=()=>{try{const i=(S.arts||[]).findIndex(z=>z&&z.id>id0b&&/(와|과) \d+년 .+ (이적|잔류)$/.test(String(z.head||'')));if(i>=0){S.arts.splice(i,1);if(S._mvBack)S._mvBack.done=0}}catch(e){}};/* v867q: 복귀·역대급 계약은 기사 하나로 (시뮬: '라이온스와 4년 132억 이적' + ''레전드의 귀환'… KBO 복귀' 두 개 → 복귀 댓글이 앞 기사에 다 쓰이고 복귀 기사엔 잡담만) */if(!a.cheap&&a.tot>=1500000){dropB();news(`KBO 역대급 계약: ${a.yrs}년 ${money(a.tot)}.`);article(`[단독] ${ME.name}, ${a.yrs}년 ${money(a.tot)} 천문학적 계약… ${a.ret?retTitle():'FA 시장 역사 새로 썼다'}`,`${a.ret?'메이저리그에서 증명한 그가 돌아왔다. ':''}총액 ${money(a.tot)}은 KBO 역사에 남을 숫자다.`,'faBig',{tot:money(a.tot),yrs:a.yrs,bonus:money(a.tot*.25),endAge:age()+a.yrs})}else if(a.ret&&(dropB(),1))article(`'${retTitle()}' ${ME.name}, ${a.yrs}년 ${money(a.tot)}에 KBO 복귀`,`해외 무대를 경험한 그가 다시 KBO ${isP()?'마운드':'타석'}에 선다. ${pick(['"한국 팬들 앞에서 다시 뛸 수 있어 행복하다"는 소감을 남겼다.','구단은 "경험이 팀에 큰 힘이 될 것"이라고 기대했다.','입단식에는 팬 수백 명이 몰렸다.','"미국에서 배운 걸 후배들과 나누겠다"고 했다.'])}`,'faBig',{tot:money(a.tot),yrs:a.yrs,bonus:money(a.tot*.25),endAge:age()+a.yrs});return r}}
+{const _fa=ACT.fa;ACT.fa=function(a){if(a.ret){S.retKBO=S.y+1}const id0b=S.artId||0;const r=_fa(a);const dropB=()=>{try{const i=(S.arts||[]).findIndex(z=>z&&z.id>id0b&&/(와|과) \d+년 .+ (이적|잔류|계약… KBO 복귀)$/.test(String(z.head||'')));if(i>=0){S.arts.splice(i,1);if(S._mvBack)S._mvBack.done=0}}catch(e){}};/* v867q: 복귀·역대급 계약은 기사 하나로 (시뮬: '라이온스와 4년 132억 이적' + ''레전드의 귀환'… KBO 복귀' 두 개 → 복귀 댓글이 앞 기사에 다 쓰이고 복귀 기사엔 잡담만) */if(!a.cheap&&a.tot>=1500000){dropB();news(`KBO 역대급 계약: ${a.yrs}년 ${money(a.tot)}.`);article(`[단독] ${ME.name}, ${a.yrs}년 ${money(a.tot)} 천문학적 계약… ${a.ret?retTitle():'FA 시장 역사 새로 썼다'}`,`${a.ret?'메이저리그에서 증명한 그가 돌아왔다. ':''}총액 ${money(a.tot)}은 KBO 역사에 남을 숫자다.`,'faBig',{tot:money(a.tot),yrs:a.yrs,bonus:money(a.tot*.25),endAge:age()+a.yrs})}else if(a.ret&&(dropB(),1))article(`'${retTitle()}' ${ME.name}, ${a.yrs}년 ${money(a.tot)}에 KBO 복귀`,`해외 무대를 경험한 그가 다시 KBO ${isP()?'마운드':'타석'}에 선다. ${pick(['"한국 팬들 앞에서 다시 뛸 수 있어 행복하다"는 소감을 남겼다.','구단은 "경험이 팀에 큰 힘이 될 것"이라고 기대했다.','입단식에는 팬 수백 명이 몰렸다.','"미국에서 배운 걸 후배들과 나누겠다"고 했다.'])}`,'faBig',{tot:money(a.tot),yrs:a.yrs,bonus:money(a.tot*.25),endAge:age()+a.yrs});return r}}
 /* MLB: 마이너 강등/콜업 (마이너 거부권이면 강등 없음) */
 {const _dr2=decideRole;decideRole=function(){let r=_dr2();if(S.stage==='pro'&&S.pro&&S.pro.league==='MLB'&&S.pro.noMinor&&(r==='fB'||r==='fP'))r=isP()?'MR':'bench';return r}}
 {const _lv=lvOf;lvOf=function(role){if(S.stage==='pro'&&S.pro&&S.pro.league==='MLB'&&(role==='fB'||role==='fP')){const now=S.y*12+S.m;if(S._aaM===now)return'AA';if(S._aaM===now-1||S._aaChk===now)return'AAA';S._aaChk=now;if(R()<.6*sg(((LV.MLB-9)-selScore())/1.2)){S._aaM=now;return'AA'}return'AAA'}return _lv(role)}}
@@ -2745,7 +2745,7 @@ const DEVP={fsp:['2군에서 선발 수업','퓨처스 로테이션을 돌며 �
   pen:['1군 불펜에서 경험 쌓기','짧게 던지며 1군 타자와 붙는다 · 성장 포인트↑ · 구속·구위·멘탈↑ · 선발 체력은 그대로'],
   stay:['선발 경쟁에 도전','지금 위치에서 감독 평가대로 간다']};
 {const _ny5=newYear;newYear=function(){const r=_ny5();try{if(isP()&&S.stage==='pro'&&S.pro&&!S.pro.dev&&proYears()<=5&&age()<=27&&S.pro.debut<=S.y&&!ME.inj){const L=LV[S.pro.league],o=selScore();
-    if(o<L+5&&R()<.75&&S.yrRoleQY!==S.y){S.devQY=S.y;S.queue.push({title:'⚾ 올 시즌 투수 진로',text:`투수코치와 면담했다. "${o<L?'아직 1군 선발로는 이르다.':'선발 한 자리를 노려볼 만하다.'} 올해 어떻게 키울지 정하자."`,ch:Object.entries(DEVP).map(([k,[t,s]])=>({t,s,act:'devp',arg:{k}}))})}}}catch(e){}return r}}
+    if(o<L+5&&R()<.75&&S.yrRoleQY!==S.y&&!(()=>{try{/* 12/2 시뮬: 지난해 1군 평균자책점왕(13승·KS 우승)한테 '2군에서 선발 수업' 진로 면담 → 지난해 1군에서 80이닝+ 던졌으면 X */return (S.rows||[]).filter(r=>r.y===S.y-1&&r.lv===S.pro.league).reduce((a,r)=>a+((r.p&&r.p.outs)||0),0)>=240}catch(e){return false}})()){S.devQY=S.y;S.queue.push({title:'⚾ 올 시즌 투수 진로',text:`투수코치와 면담했다. "${o<L?'아직 1군 선발로는 이르다.':'선발 한 자리를 노려볼 만하다.'} 올해 어떻게 키울지 정하자."`,ch:Object.entries(DEVP).map(([k,[t,s]])=>({t,s,act:'devp',arg:{k}}))})}}}catch(e){}return r}}
 ACT.devp=function(a){S.devPlan={y:S.y,k:a.k};if(a.k==='fsp'){ME.pos='SP';return'퓨처스에서 선발로 몸을 만든다. 1군은 내년을 노린다.'}if(a.k==='pen')return'불펜에서 1군 공기를 마셔보기로 했다.';return'정면 승부다. 캠프에서 보여주자.'};
 CRIT.add('devp');
 {const _dr=decideRole;decideRole=function(){const r=_dr();if(!isP()||S.stage!=='pro'||!S.devPlan||S.devPlan.y!==S.y||['inj','off','pre'].includes(r))return r;
@@ -3299,8 +3299,12 @@ function spURL(name,o={}){const key=name+'|'+(o.hair||'')+'|'+(o.team||'')+'|'+(
     while(st.length){const j=st.pop(),xx=j%W,y=(j/W)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=xx+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H||ny>H*.9)continue;const k=ny*W+nx;if(!mask[k]&&hs(k)){mask[k]=1;st.push(k)}}}
     for(let j=0;j<W*H;j++){if(!mask[j])continue;const q=j*4,[h,s,l]=rgb2hsl(p[q],p[q+1],p[q+2]);const c=o.gfHair==='blond'?hsl2rgb(42,.7,cl(l*1.85+.1,.12,.86)):hsl2rgb(255,.12,cl(l*.3,.02,.17));p[q]=c[0];p[q+1]=c[1];p[q+2]=c[2]}
     x.putImageData(d,0,0)}
-  return _spc[key]=cv.toDataURL('image/png')}
-function spImg(url,h,cls=''){return`<img class="spr ${cls}" src="${url}" style="height:${h}px;width:auto" alt="" aria-hidden="true" draggable="false">`}
+  const _du=cv.toDataURL('image/png');_spCv[_du]=cv;return _spc[key]=_du}
+/* 12/2 유저 "감독·코치 이미지 깨짐" — 작은 도트 그림(약 100px)을 화면에서 2~3배로 늘리며 부드럽게 보간해서 테두리가 번지고 뭉개져 보이던 것
+   → 크게 보일 그림은 도트 그대로 정수배로 미리 키운 그림을 쓰고, 화면은 그걸 살짝 줄여서 그림 (폰 화면 배율이 몇이든 선명) */
+const _spCv={},_spBig=new Map();
+function spBig(url,h){try{const cv=_spCv[url];if(!cv||!cv.height||h<=cv.height*1.15)return url;const k=Math.min(8,Math.ceil(h*3/cv.height)),m=_spBig.get(cv)||{};_spBig.set(cv,m);if(m[k])return m[k];const c2=document.createElement('canvas');c2.width=cv.width*k;c2.height=cv.height*k;const x=c2.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,c2.width,c2.height);return m[k]=c2.toDataURL('image/png')}catch(e){return url}}
+function spImg(url,h,cls=''){return`<img class="spr ${cls}" src="${spBig(url,h)}" style="height:${h}px;width:auto" alt="" aria-hidden="true" draggable="false">`}
 function spLook(me){const L=lookOf(me);if(L.shs==null){const h=_h32(me.name||'x');L.shs=(h>>>5)%12;L.shc=(h>>>7)%10<6?0:(h>>>9)%8}return L}
 function spTeam(){try{return crestData(myTeamKey(),teamColor()).c1}catch(e){return null}}
 function spBust(me,h,team){const L=spLook(me),hs=SP_HAIRS[L.shs%SP_HAIRS.length][0];return spImg(spURL(hs,{kind:'bust',hair:SP_HC[L.shc%SP_HC.length][1],team}),h)}
@@ -3313,7 +3317,7 @@ myAvatar=function(size,opt={}){return pxAvatar(ME,size,opt)};
 {const _pt=portrait;portrait=function(kind,seed,size=200){if(!SP_READY)return _pt(kind,seed,size);const h=_h32(seed),team=spTeam(),H=Math.round((size>=200?300:size>=130?200:size)*.91);
   if(kind==='gf'){const n=SP_GF[(h>>>11)%8];return spImg(spURL(n,{gfHair:n.startsWith('f_blond')?null:'black',kind:'gfx'}),H)}
   if(kind==='coach')return spImg(spURL('coach'+(1+h%3),{team,kind:'body'}),H);
-  if(kind==='coach2')return spImg(spURL('o_training',{team,kind:'body'}),H);
+  if(kind==='coach2')return spImg(spURL('coach'+(1+(h+1)%3),{team,kind:'body'}),H);/* 12/2: 코치가 정장 차림(사무직처럼) 보이던 것 → 코치도 팀 점퍼 차림 (감독과 다른 얼굴) */
   if(kind==='suit')return spImg(spURL('o_suit',{kind:'body'}),H);
   const sr=/선배|고참|주장|캡틴|룸메이트|베테랑/.test(seed),jr=/후배/.test(seed);return spImg(spURL((jr?'jr':sr?'sr':(h%2?'jr':'sr'))+(1+(h>>>3)%3),{team,kind:'body'}),H)}}
 /* VS 컷인: 스프라이트로 */
@@ -3364,9 +3368,9 @@ const PSTYLE=[['적극 육아','아이와 시간을 많이 보낸다 · 피로�
   if(ks.length&&S.phase===0&&S.y-(S.pstyleY||-99)>=3&&R()<.6){S.pstyleY=S.y;out.push({title:'🍼 올해 육아는 어떻게?',text:`${ks.map(k=>`${k.n}(${kidAge(k)}살)`).join(', ')}. ${S.stage==='mil'?'복무 중이라 휴가 때만 집에 간다. 그래도':'시즌을 앞두고'} ${S.married.n} 씨와 육아 분담을 이야기했다.`,ch:PSTYLE.map(([t,s],i)=>({t,s,act:'parent',arg:{i}}))});return out}
   /* 아이 말썽 */
   if(ks.length&&R()<.18){const k=pick(ks),a=kidAge(k),nm=jo(k.n,'이','가');let ev;
-    if(a<=3)ev={t:'😭 밤에 잠을 안 자요',x:`${nm} 밤새 울어서 집에 아무도 못 잤다. 내일은 경기가 있다.`,ch:[['내가 밤새 안고 달랜다',{fat:14,bond:8,sp:4},'새벽 4시에 겨우 잠들었다. 몸은 천근만근이지만 아이 얼굴을 보니 괜찮다.'],['배우자와 번갈아 본다',{fat:7,bond:3,sp:2},'둘이 번갈아 버텼다.'],['산후도우미를 부른다',{money:300,bond:-1,fat:-4,form:1},'푹 자고 컨디션 좋게 경기장에 나갔다.']]};
+    if(a<=3)ev={t:'😭 밤에 잠을 안 자요',x:`${nm} 밤새 울어서 집에 아무도 못 잤다. 내일은 경기가 있다.`,ch:[['내가 밤새 안고 달랜다',{fat:14,bond:8,sp:4},'새벽 4시에 겨우 잠들었다. 몸은 천근만근이지만 아이 얼굴을 보니 괜찮다.'],['배우자와 번갈아 본다',{fat:7,bond:3,sp:2},'둘이 번갈아 버텼다.'],['산후도우미를 부른다',{money:300,bond:-1,fat:-4},'푹 자고 컨디션 좋게 경기장에 나갔다.']]};
     else if(a<=7)ev={t:'🧸 유치원에서 연락',x:`${nm} 친구랑 장난감 때문에 다퉜다고 선생님한테 연락이 왔다.`,ch:[['직접 데리러 가서 이야기한다',{fat:6,bond:8},`${jo(k.n,'이랑','랑')} 손잡고 걸으며 이야기했다. 다음엔 양보하겠대.`],['따끔하게 혼낸다',{bond:-6,men:1},'울면서 잘못했다고 한다.'],['배우자에게 맡긴다',{sp:-4,fat:-3},'"또 나만 해?" 서운해한다.']]};
-    else if(a<=13)ev={t:'📚 학교 문제',x:`${nm} 학교에서 "아빠가 야구선수라 잘난 척한다"는 말을 듣고 친구와 싸웠다.`,ch:[['학교에 찾아가 아이들에게 사인해준다',{fat:5,bond:10,fame:3},'반 아이들이 환호했다. 오해도 풀렸다.'],['밤에 차분히 대화한다',{bond:6},'"아빠 자랑스러워" 한마디에 마음이 녹았다.'],['바빠서 넘어간다',{bond:-8,sp:-3,fat:-4,form:1},'아이가 방문을 닫았다.']]};
+    else if(a<=13)ev={t:'📚 학교 문제',x:`${nm} 학교에서 "아빠가 야구선수라 잘난 척한다"는 말을 듣고 친구와 싸웠다.`,ch:[['학교에 찾아가 아이들에게 사인해준다',{fat:5,bond:10,fame:3},'반 아이들이 환호했다. 오해도 풀렸다.'],['밤에 차분히 대화한다',{bond:6},'"아빠 자랑스러워" 한마디에 마음이 녹았다.'],['바빠서 넘어간다',{bond:-8,sp:-3,fat:-4},'아이가 방문을 닫았다.']]};
     else ev={t:'🎒 사춘기',x:`${nm} 요즘 말수가 줄었다. 오늘은 "아빠는 맨날 야구만 하잖아"라고 했다.`,ch:[['비시즌에 단둘이 여행 간다',{fat:-3,bond:14,money:200},'둘이서 처음으로 긴 이야기를 나눴다.'],['경기에 초대해 시구를 맡긴다',{bond:9,fame:5,form:1},'관중석이 떠나갈 듯 환호했다. 아이가 웃었다.'],['시간이 해결해줄 거다',{bond:-6,fat:-3},'거리가 조금 더 멀어졌다.']]};
     out.push({title:ev.t,text:ev.x,ch:ev.ch.map(([t,f,m])=>({t,s:famS(f),act:'kidT',arg:{f,m,i:ks.indexOf(k)}}))});return out}
   /* 가족 이벤트 (긍정) */
@@ -4730,7 +4734,7 @@ E2(()=>isVet()&&S.phase===0,()=>({title:'🧢 나만의 루틴',text:'몸이 예
   {t:'식단 관리 전문가 고용',s:'돈↓ · 컨디션↑ · 내구성↑',fx:{money:-salP(.02),form:1,dur:1},r:'닭가슴살과의 전쟁이 시작됐다.'}]})),
 E2(()=>isVet()&&S.rel.fame>=25,()=>({title:'🧢 10년 팬의 편지',text:'"데뷔 때부터 응원했어요. 아이도 이제 선수님 유니폼 입어요." 사진이 한 장 들어 있다.',ch:[
   {t:'구단 통해 사인 유니폼 답장',s:'인기↑ · 멘탈↑',fx:{fame:3,men:1},r:'답장 사진이 SNS에 올라와 훈훈하다는 반응이 쏟아졌다.'},
-  {t:'다음 홈경기에 가족 초대',s:'인기↑↑ · 멘탈↑ · 돈↓ · 피로↑',fx:{fame:4,men:2,money:-salP(.005),fat:3},r:'경기 후 그 가족과 사진을 찍었다. 아이가 울먹였다.'}]})),
+  {t:'다음 홈경기에 가족 초대',s:'인기↑↑ · 멘탈↑ · 돈↓',fx:{fame:4,men:2,money:-salP(.005)},r:'경기 후 그 가족과 사진을 찍었다. 아이가 울먹였다.'}]})),
 E2(()=>isVet(),()=>({title:'🧢 리빌딩 루머',text:'"구단이 리빌딩을 위해 고참 정리에 나선다"는 기사가 떴다.',ch:[
   {t:'"신경 안 씁니다, 실력으로"',s:'멘탈↑ · 대신 불안은 남음 (컨디션 조금↓)',fx:{men:2,form:-1},r:'오히려 독기가 생겼다.'},
   {t:'에이전트에게 상황 확인',s:'불안 해소 (컨디션↑)',fx:{form:1},r:'"아직 확정된 건 없다"는 답이 돌아왔다.'},
@@ -4876,7 +4880,7 @@ function tradeTargets(){if(S.pro.league==='MLB')return Object.keys(MLB_CITY).fil
   const mlb=S.pro.league==='MLB',lg=mlb||S.pro.league==='KBO';if(!lg)return;const lgk=S.pro.league,_t0=yearTot(S.y,[lgk]),ry=(_t0.b.PA<150&&_t0.p.outs<90)?S.y-1:S.y,{b,p:pp}=ry===S.y?_t0:yearTot(ry,[lgk]),ip=pp.outs/3,ryW=S.rows.filter(r=>r.y===ry&&PRO.includes(r.lv)).reduce((a,r)=>a+rowWAR(r)*WARK(r.lv),0),ryAw=S.awards.some(a=>a.y>=ry&&/MVP|골든글러브|왕|최다/.test(a.n)&&!/우승$/.test(a.n)),P=isP(),ops=b.PA?opsN(b):0,era=pp.outs?pp.R*27/pp.outs:9;
   const used=P?(ip>=100||(pp.SV+pp.HLD)>=15||pp.GS>=15):b.PA>=350,good=P?(ip>=50&&era<=3.8):(b.PA>=200&&ops>=.8),youngGood=proYears()<=2&&lastWAR()>=2;
   const bench=!used&&!['start','SP','CL','SU'].includes(S.role)&&!(lastWAR()>=2)&&ryW<2&&!ryAw&&(()=>{try{return careerTot(PRO).w<20}catch(e){return true}})(),star=DV(ovrE())>=85&&age()>=27&&proYears()>=4;
-  let p=(good||youngGood||ryAw||ryW>=3||(S.lastTradeY&&S.y-S.lastTradeY<3))?0:bench?(mlb?.06:.03):(mlb?.012:.004),big=false;const chemBad=(S.rel.chem||50)<30&&!(S.lastTradeY&&S.y-S.lastTradeY<2);if(chemBad)p=Math.max(p,mlb?.04:.03);const rkGood866=proYears()<=2&&(youngGood||good),vet866=proYears()>=3&&(star||good||ryW>=3||ryAw);if((vet866||rkGood866)&&!(S.lastTradeY&&S.y-S.lastTradeY<3)&&R()<(mlb?.02:.005)){big=true;p=1}/* v867e: 대상 넓힘 — 스타(85+) 말고도 그해 잘한 3년차+ (OPS .800+·ERA 3.80↓·WAR 3+·수상) *//* v866 (11/27 13:30 유저 "빅샤이닝 트레이드 확률 KBO 1% · MLB 4% 정도 · 반시즌 이상 잘한 신인도 대형 트레이드 주인공 가능"): 7월·12월 두 번 확인 × KBO 0.5%·MLB 2% = 시즌당 약 1%·4% · 대상 = 스타(85+·27살+·4년차+) 또는 잘하는 1~2년차 · 3년 안에 트레이드됐으면 X (예전: MLB 스타만 0.6%) */try{if(!big){const g0=S.rows.filter(r=>r.lv==='KBO'||r.lv==='MLB').reduce((q,r)=>q+((r.b&&r.b.G)||0)+((r.p&&r.p.G)||0),0);if(g0===0)p*=.12}}catch(e){} /* 11/30 유저: 1군 한 경기도 안 뛴 선수 트레이드는 희박하게 */if(R()>=p)return;
+  let p=(good||youngGood||ryAw||ryW>=3||(S.lastTradeY&&S.y-S.lastTradeY<3))?0:bench?(mlb?.06:.03):(mlb?.012:.004),big=false;const chemBad=(S.rel.chem||50)<30&&!(S.lastTradeY&&S.y-S.lastTradeY<2);if(chemBad)p=Math.max(p,mlb?.04:.03);const rkGood866=proYears()<=2&&(youngGood||good),vet866=proYears()>=3&&(star||good||ryW>=3||ryAw);if((vet866||rkGood866)&&!(S.lastTradeY&&S.y-S.lastTradeY<3)&&R()<(mlb?.0275:.0075)){big=true;p=1}/* 12/2 유저 "블록버스터 트레이드 확률 좀만 더" → 시즌당 KBO 약 1.5% · MLB 약 5.5% *//* v867e: 대상 넓힘 — 스타(85+) 말고도 그해 잘한 3년차+ (OPS .800+·ERA 3.80↓·WAR 3+·수상) *//* v866 (11/27 13:30 유저 "빅샤이닝 트레이드 확률 KBO 1% · MLB 4% 정도 · 반시즌 이상 잘한 신인도 대형 트레이드 주인공 가능"): 7월·12월 두 번 확인 × KBO 0.5%·MLB 2% = 시즌당 약 1%·4% · 대상 = 스타(85+·27살+·4년차+) 또는 잘하는 1~2년차 · 3년 안에 트레이드됐으면 X (예전: MLB 스타만 0.6%) */try{if(!big){const g0=S.rows.filter(r=>r.lv==='KBO'||r.lv==='MLB').reduce((q,r)=>q+((r.b&&r.b.G)||0)+((r.p&&r.p.G)||0),0);if(g0===0)p*=.12}}catch(e){} /* 11/30 유저: 1군 한 경기도 안 뛴 선수 트레이드는 희박하게 */if(R()>=p)return;
   const T=pick(tradeTargets()),tn=mlb?mlbFull857(T):`${TEAMS[T].city} ${TEAMS[T].nick}`,pkg=(()=>{try{return pkg880(big,bench,(ryW>=4||lastWAR()>=4),P,mlb,tn)}catch(e){return '유망주 1명'}})(); /* 11/30 유저: 누구랑 몇 대 몇인지 · 트레이드 종류 다양하게 (현실 트레이드 유형) */
   const cw=(()=>{try{return careerTot(PRO).w}catch(e){return 0}})(),stP=lastWAR()>=4||ryW>=4||cw>=30*WARF842,rich=(S.pro.salary||0)>=(mlb?200000:100000);
   const why=chemBad&&!big?`라커룸 분위기가 많이 안 좋다는 거, 너도 알지? 구단이 분위기 쇄신이 필요하다고 판단했다.`:bench?'거기선 매일 뛸 수 있을 거다.':stP&&rich?`솔직히 말하마. 구단이 팀 연봉을 줄여야 한다. 네 연봉이 제일 크다.`:stP?`우승을 노리는 ${tn} 쪽에서 ${isP()?'마운드':'핵심 타선'}을 보강하려고 너를 콕 집었다.`:`우리 팀은 ${pkg}${jo(pkg,'이','가').slice(-1)} 필요하고, 그쪽은 주전급 선수가 필요하다.`;
@@ -5485,7 +5489,7 @@ CM.franMove=['오피셜 떴다 ㄷㄷ','스토브리그 최대 이슈 터졌다'
     if(a.team!==old){const oy=old>=0&&ty[old]?ty[old].size:0,back=a.team===o||(ty[a.team]&&ty[a.team].size>=3);ctx={old,nw:a.team,oy,back,orig:a.team===o,from,ny:ty[a.team]?ty[a.team].size:0,last:ty[a.team]?Math.max(...ty[a.team]):0}}}}catch(e){}
   try{if(ctx&&ctx.from==='abroad')S._mvBack={y:S.y,team:ctx.nw,orig:ctx.orig,last:ctx.nw===lastKBOTeam(),w:mlbW()}}catch(e){}
   const id0m=S.artId||0;const r=_fa9(a);try{if(ctx){S._mv=ctx;const N=i=>i>=0?TEAMS[i].nick:'',nn=N(ctx.nw),on=N(ctx.old);
-    if(ctx.from!=='abroad'&&!a.cheap){try{const big=a.tot>=1500000;S.arts=(S.arts||[]).filter(z=>!(z&&z.id>id0m&&(/(와|과) \d+년 .+ (이적|잔류)$/.test(String(z.head||''))||/^\[단독\] .+ 천문학적 계약/.test(String(z.head||'')))));S._mvTerm867=`${a.yrs}년 ${money(a.tot)} 계약${big?', KBO 역대급 규모다':''}. `}catch(e){}}/* v867q: KBO 안 이적도 기사 하나로 ([오피셜] 기사에 계약 규모) */
+    if(ctx.from!=='abroad'&&!a.cheap){try{const big=a.tot>=1500000;S.arts=(S.arts||[]).filter(z=>!(z&&z.id>id0m&&(/(와|과) \d+년 .+ (이적|잔류|계약… KBO 복귀)$/.test(String(z.head||''))||/^\[단독\] .+ 천문학적 계약/.test(String(z.head||'')))));S._mvTerm867=`${a.yrs}년 ${money(a.tot)} 계약${big?', KBO 역대급 규모다':''}. `}catch(e){}}/* v867q: KBO 안 이적도 기사 하나로 ([오피셜] 기사에 계약 규모) */
     if(ctx.from==='abroad'){}
     else if(a.cheap){}/* v868n: 방출 뒤 1년 계약은 '방출 아픔 딛고' 기사 하나만 (시뮬: 같은 겨울에 'FA 이적' 오피셜이랑 '방출 아픔 딛고' 기사가 같이 나옴) */
     else if(ctx.back)article(ctx.orig?`[오피셜] 친정 복귀! ${ME.name}, ${S.y+1-ctx.last}년 만에 ${nn} 유니폼`:`[오피셜] ${ME.name}, ${jo(nn,'으로','로')} 돌아간다`,ctx.from==='abroad'?`해외 무대를 거친 ${jo(ME.name,'이','가')} 다시 ${nn} 품에 안겼다.`:`${on}에서 뛰던 ${jo(ME.name,'이','가')} 옛 팀 ${jo(nn,'으로','로')} 돌아간다.`,'homeBack',{});
@@ -7479,7 +7483,7 @@ recapSlides=function(){const e=S.ended||{},P=isP(),t=careerTot(PRO),b=t.b,p=t.p,
   const first=S.rows.length?Math.min(...S.rows.map(r=>r.y)):S.y,yrs=(e.y||S.y)-first+1,best=ys.slice().sort((a,b)=>b.w-a.w)[0],sl=[];
   const cnt=n=>S.awards.filter(a=>a.n.includes(n)).length,fa=(S.faList||[]).slice().sort((a,b)=>b.tot-a.tot)[0];
   sl.push({th:'green',ey:'YOUR CAREER WRAPPED',big:ME.name,sub:`${first}–${e.y||S.y} · ${yrs}년의 야구 인생`,av:1,foot:'화면을 눌러 넘겨보세요'});
-  sl.push({th:'pink',ey:'시작',big:SCHOOLS[S.school]?SCHOOLS[S.school].n:'',sub:`${first}년, 16살 고교 1학년.\n${dr?`${dr.y+1} 드래프트 ${dr.rd}라운드 전체 ${dr.pick}순위.`:S.pro&&S.pro.dev?'아무도 부르지 않았지만, 육성선수로 다시 시작했다.':S.univ?`${S.univ}를 거쳐 프로에 왔다.`:'프로의 문은 끝내 열리지 않았다.'}`});
+  sl.push({th:'pink',ey:'시작',big:SCHOOLS[S.school]?SCHOOLS[S.school].n:'',sub:`${first}년, 16살 고교 1학년.\n${dr?`${dr.y+1} 드래프트 ${dr.rd}라운드 전체 ${dr.pick}순위.`:S.pro&&S.pro.dev?'아무도 부르지 않았지만, 육성선수로 다시 시작했다.':S.univ&&S.pro?`${S.univ}를 거쳐 프로에 왔다.`:S.univ?`${S.univ}까지 뛰었지만, 프로의 문은 끝내 열리지 않았다.`:'프로의 문은 끝내 열리지 않았다.'}`});
   sl.push({th:'blue',ey:'숫자로 보는 커리어',nums:P?[[p.G,'경기'],[p.W,'승'],[p.K,'탈삼진'],((p.HLD||0)>(p.SV||0)?[p.HLD,'홀드']:[p.SV,'세이브']),[p.outs?+(p.R*27/p.outs).toFixed(2):0,'평균자책'],[+t.w.toFixed(1),'WAR']]:[[b.G,'경기'],[b.H,'안타'],[b.HR,'홈런'],[b.RBI,'타점'],[b.AB?+(b.H/b.AB).toFixed(3):0,'타율'],[+t.w.toFixed(1),'WAR']]});
   if(ys.length>=2)sl.push({th:'ink',ey:'시즌별 WAR',sub:`${ys.length}시즌의 기록 · 가장 높은 막대가 커리어 하이`,chart:{type:'bar',pts:ys.map(s=>[String(s.y).slice(2),s.w,s.lv,s.y,P?(s.era!=null?'ERA '+s.era.toFixed(2):''):(s.ops!=null?'OPS '+s.ops.toFixed(3).replace(/^0/,''):'')]),hi:best?String(best.y).slice(2):''}});
   const ln=ys.filter(s=>P?s.era!=null:s.ops!=null);if(ln.length>=3)sl.push({th:'teal',ey:P?'시즌별 평균자책':'시즌별 OPS',sub:P?'낮을수록 좋아요':'높을수록 좋아요',chart:{type:'line',inv:P?1:0,lbl:P?'ERA':'OPS',pts:ln.map(s=>[String(s.y).slice(2),P?s.era:s.ops,s.lv,s.y,s.w])}});
@@ -9044,7 +9048,7 @@ const INJ_OK=/부상|재활|수술|회복/;
 ACT.injLife=function(a){try{if(a.aff&&S.gf)S.gf.aff=Math.round(cl((S.gf.aff||50)+a.aff,0,100));if(a.wk&&ME.inj)ME.inj.wk=Math.max(1,Math.round(ME.inj.wk+a.wk))}catch(e){}return ''};
 function injLifeEvent(){const P=isP(),gf=S.gf&&S.gf.n,sp=S.married&&S.married.n,kids=(S.children||[]).length||S.kids||0,L=[];
   if(gf&&!sp)L.push({title:'💕 재활 중 데이트',text:`재활이 끝나는 날마다 ${gf} 씨가 병원 앞에서 기다려 준다. "오늘은 야구 얘기 금지야."`,ch:[
-    {t:'근교로 하루 여행 간다',s:'멘탈↑ 성장 포인트↑ 호감↑ · 비용 −150만원 · 피로 조금↑',fx:{men:3,xp:6,money:-150,fat:4},act:'injLife',arg:{aff:8},r:'오랜만에 야구 생각 없이 웃었다. 머리가 맑아졌다.'},
+    {t:'근교로 하루 여행 간다',s:'멘탈↑ 호감↑ · 비용 −150만원',fx:{men:3,money:-150},act:'injLife',arg:{aff:8},r:'오랜만에 야구 생각 없이 웃었다. 머리가 맑아졌다.'},
     {t:'집에서 같이 재활 운동을 한다',s:'성장 포인트↑ 재활 기간 조금↓ · 데이트가 심심해 호감은 조금만↑',fx:{xp:5,men:1},act:'injLife',arg:{aff:3,wk:-1},r:'같이 땀 흘리니 지루한 재활도 버틸 만했다.'}]});
   if(sp)L.push({title:'💍 곁을 지키는 사람',text:`${sp} 씨가 매일 재활 일정을 챙기고 식단까지 짜 왔다. "이번 기회에 몸 제대로 만들자."`,ch:[
     {t:'둘이서 짧은 여행을 다녀온다',s:'멘탈↑↑ 성장 포인트↑ · 비용 −200만원',fx:{men:4,xp:6,money:-200},r:'바다를 보며 오래 이야기했다. 조급함이 조금 사라졌다.'},
@@ -9053,13 +9057,13 @@ function injLifeEvent(){const P=isP(),gf=S.gf&&S.gf.n,sp=S.married&&S.married.n,
     {t:'하루 종일 아이와 놀아준다',s:'멘탈↑↑ 성장 포인트↑ · 체력 소모로 피로↑',fx:{men:5,xp:5,fat:6},r:'아이가 그린 내 유니폼 그림을 라커에 붙이기로 했다.'},
     {t:'아이 재우고 밤에 재활 루틴',s:'성장 포인트↑ 재활 기간 조금↓ · 잠이 부족해 피로↑',fx:{xp:6,men:2,fat:5},act:'injLife',arg:{wk:-.5},r:'조용한 거실에서 혼자 재활을 했다. 이유가 분명하니 힘들지 않았다.'}]});
   L.push({title:'👨‍👩‍👦 본가에서 보내는 시간',text:`부상 소식을 들은 부모님이 밥 먹으러 오라고 몇 번이고 전화했다.`,ch:[
-    {t:'며칠 본가에 내려간다',s:`멘탈↑↑ 피로↓ 성장 포인트↑ · ${S.stage==='pro'?'구단':'팀'} 재활 일정 빠져 코치 신뢰↓`,fx:{men:4,fat:-15,xp:5,coach:-2},r:'어머니 밥을 먹으니 마음이 편해졌다. 야구를 왜 시작했는지 다시 떠올렸다.'},
+    {t:'며칠 본가에 내려간다',s:`멘탈↑↑ 피로↓ · ${S.stage==='pro'?'구단':'팀'} 재활 일정 빠져 코치 신뢰↓`,fx:{men:4,fat:-15,coach:-2},r:'어머니 밥을 먹으니 마음이 편해졌다. 야구를 왜 시작했는지 다시 떠올렸다.'},
     {t:'가족을 재활센터로 초대한다',s:'멘탈↑ 성장 포인트↑ 재활 기간 조금↓ · 비용 −80만원',fx:{men:2,xp:5,money:-80},act:'injLife',arg:{wk:-1},r:'가족이 지켜보니 재활 운동에 더 힘이 들어갔다.'}]});
   L.push({title:'📺 경기 영상 공부',text:`몸은 못 움직여도 눈은 쓸 수 있다. ${S.stage==='pro'?'전력분석팀이':'코치님이'} 영상 자료를 한가득 보내왔다.`,ch:[
     {t:'하루 종일 영상을 분석한다',s:'성장 포인트↑↑ · 답답해서 멘탈 조금↓',fx:{xp:8,men:-1},r:P?'타자들의 약점이 하나씩 보이기 시작했다.':'상대 투수들의 볼 배합이 머릿속에 그려지기 시작했다.'},
     {t:'적당히 보고 푹 쉰다',s:'성장 포인트↑ 피로↓ · 분석은 얕게',fx:{xp:4,fat:-12,men:1},r:'쉴 때 쉬어야 몸이 빨리 돌아온다.'}]});
   if(S.stage==='pro')L.push({title:'🤝 재활 중 봉사활동',text:`구단 사회공헌팀에서 연락이 왔다. ${S.m>=11||S.m<=2?'재활하는 동안':'경기에 못 나가는 동안'} 팬들을 만나보는 게 어떠냐고.`,ch:[
-    {t:'소아병동을 찾아간다',s:'인기↑ 멘탈↑ 성장 포인트↑ · 이동이 많아 피로↑',fx:{fame:4,men:3,xp:4,fat:5},r:'병실 아이들이 내 이름을 외쳤다. 꼭 다시 그라운드에 서야 할 이유가 생겼다.'},
+    {t:'소아병동을 찾아간다',s:'인기↑ 멘탈↑ · 이동이 많아 피로↑',fx:{fame:4,men:3,fat:5},r:'병실 아이들이 내 이름을 외쳤다. 꼭 다시 그라운드에 서야 할 이유가 생겼다.'},
     {t:'짧은 사인회만 한다',s:'인기↑ 성장 포인트↑ · 홍보팀이 조금 아쉬워함',fx:{fame:2,xp:3,chem:-1},r:'줄이 끝까지 이어졌다. 기다려 주는 사람이 이렇게 많았다.'}]});
   if(gf&&!sp&&R()<.4)L.push({title:'🍲 연인의 병문안',text:`${gf} 씨가 직접 끓인 죽을 들고 왔다. "다치면 제일 먼저 나한테 말하라고 했지."`,ch:[
     {t:'솔직하게 불안하다고 털어놓는다',s:'멘탈↑↑ 호감↑ 성장 포인트↑ · 약한 모습 보여 조금 민망',fx:{men:4,xp:4},act:'injLife',arg:{aff:6},r:'이야기하고 나니 불안이 반으로 줄었다.'},
@@ -9524,7 +9528,7 @@ function retPosK(){try{if(!isP())return ME.pos;return hofMainRole()==='SP'?'SP':
 function retPosN(){try{return POS[retPosK()]||POS[ME.pos]}catch(e){return POS[ME.pos]}}
 
 /* ===== 반기 도중 끊기: 부상·감독 면담(부진/보직)·2군행 통보·국제대회 출국이 생기면 그 달에서 멈추고 바로 보여준 뒤, 처리하면 남은 달을 이어서 진행 ===== */
-function midHit(q){try{if(!q)return false;if(q.type==='intlshow')return true;const t=String(q.title||'');return !q.type&&(/감독 면담 — |2군행 통보|트리플A행 통보|🚑|인대 손상|병역 특례|첫 보직 면담|첫 스프링캠프 — 보직|감독의 부탁 — |📞 콜업/.test(t)||t.startsWith('😮‍💨 '))}catch(e){return false}} /* v841e: 시즌 중 부탁·콜업·선수단 이벤트는 그 달 바로 (후반기에 쌓였다가 11월 비시즌에 뜨던 것) */
+function midHit(q){try{if(!q)return false;if(q.type==='intlshow')return true;const t=String(q.title||'');return !q.type&&/감독 면담 — |2군행 통보|트리플A행 통보|🚑|인대 손상|병역 특례|첫 보직 면담|첫 스프링캠프 — 보직|📞 콜업/.test(t)/* 12/2 유저 "중간에 반기가 끊기는 이벤트가 너무 많다" → 선수단 생활 이벤트(😮‍💨)·감독의 부탁은 반기 끝난 뒤에 (부상·강등·콜업·면담만 그 달에) */}catch(e){return false}} /* v841e: 시즌 중 부탁·콜업·선수단 이벤트는 그 달 바로 (후반기에 쌓였다가 11월 비시즌에 뜨던 것) */
 function midStop(q0){try{if(S.stage!=='pro'&&S.stage!=='hs'&&S.stage!=='univ')return false;return S.queue.slice(q0).some(midHit)}catch(e){return false}}
 {const _advMid=advance;advance=function(){try{return _advMid.apply(this,arguments)}catch(e){if(e&&e.__mid){try{save()}catch(_){}return}throw e}}}
 
@@ -10852,16 +10856,13 @@ function tourEvent(){const again=(S._tourNo||0)>0;
 /* 은퇴 투어 발표 기사 댓글 */
 {const _cTA=comments;comments=function(tone,x){if(tone!=='tourAnn')return _cTA(tone,x);const out=[];try{const gn=giv(ME.name),nm=ME.name,v=vetInfo()||{},mlbW=S.rows.filter(r=>r.lv==='MLB').reduce((s,r)=>s+rowWAR(r),0);
   const re=L=>L.map(t=>({nk:pick(NICKS),t,up:ri(60,1500)}));const A=(t,R2,up)=>{t=josaFix(t);if(seenHas(t))return;seenAdd(t);out.push(mkC(t,re(R2||[]),{up:up||ri(1500,9000)}))};
-  A('기사 제목 보고 심장 내려앉음',['나만 그런 거 아니었네','출근길에 보고 멍해짐'],ri(6000,15000));
-  A(`올 시즌이 ${gn} 마지막이라니 믿기지가 않는다 ㅠㅠ`,['ㅠㅠㅠ','아직 실감 안 남']);
-  A('후반기 원정 경기 다 직관 간다 휴가 쓴다',['나도 연차 냈다 ㅋㅋ']);
-  A(`다른 팀 팬인데 우리 구장 오면 기립박수 쳐 줄게`,['이건 팀 상관없지','원정석 매진각']);
-  A(`${gn} 없는 내년 야구 상상이 안 된다`);
-  A('마지막 시즌 다치지만 말고 후회 없이 뛰어라',['이게 제일 중요']);
-  A('구단마다 무슨 은퇴 선물 줄지 벌써 궁금하다',['우리 구단 센스 있게 해라 제발']);
-  A(`1년만 더 하면 안 되냐 ㅠ`,['본인이 결정한 거다 존중하자','박수 칠 때 떠나는 게 맞다']);
+  /* 12/2 시뮬: 은퇴 투어 발표 기사 댓글이 커리어마다 똑같은 8줄 → 풀을 넓혀서 골라 씀 (실제: 2017 이승엽 첫 은퇴 투어 · 2022 이대호 · 2025 오승환 · 2020 박용택 은퇴 투어 자격 논란) */
+  const top=pick([['기사 제목 보고 심장 내려앉음',['나만 그런 거 아니었네','출근길에 보고 멍해짐']],[`알림 보고 ${gn} 은퇴라길래 잘못 본 줄`,['나도 두 번 읽음','올 게 왔구나']],['아침부터 이런 기사 보면 하루 종일 일 안 된다',['오늘 일 못 함 ㅠ','점심 먹다 체할 뻔']]]);A(top[0],top[1],ri(6000,15000));
+  const P2=[[`올 시즌이 ${gn} 마지막이라니 믿기지가 않는다 ㅠㅠ`,['ㅠㅠㅠ','아직 실감 안 남']],['후반기 원정 경기 다 직관 간다 휴가 쓴다',['나도 연차 냈다 ㅋㅋ']],[`다른 팀 팬인데 우리 구장 오면 기립박수 쳐 줄게`,['이건 팀 상관없지','원정석 매진각']],[`${gn} 없는 내년 야구 상상이 안 된다`,[]],['마지막 시즌 다치지만 말고 후회 없이 뛰어라',['이게 제일 중요']],['구단마다 무슨 은퇴 선물 줄지 벌써 궁금하다',['우리 구단 센스 있게 해라 제발','예상 글 벌써 올라옴 ㅋㅋ']],[`1년만 더 하면 안 되냐 ㅠ`,['본인이 결정한 거다 존중하자','박수 칠 때 떠나는 게 맞다']],
+   ['은퇴 발표하고 나면 마음 비워서 더 잘하는 거 국룰 아님?',['마음 비우면 잘 맞는다더라','마지막 커리어하이 가자']],[`${gn} 유니폼 지금 사야 된다 은퇴하면 품절된다`,['마킹 대기 중','이미 장바구니 넣음']],['남은 경기 하나하나가 아깝다 이제 진짜 끝이 보인다',['한 경기 한 경기 눈에 담자']],['본인이 웃으면서 발표하니까 더 슬프다',['미련 없어 보여서 다행이면서도 슬픔']],['은퇴식 티켓팅 벌써 걱정된다',['예매 알림 설정함','서버 터진다 무조건']],[`${isP()?'마지막 등판':'마지막 타석'}은 무조건 직관이다`,['일정 나오면 바로 예매','휴가 미리 빼 둔다']],['이 나이까지 1군에서 뛴 것 자체가 리스펙',['관리 진짜 잘했다','후배들이 보고 배워야 함']]];
+  shuffle(P2).slice(0,ri(6,8)).forEach(z=>A(z[0],z[1]));
   if(mlbW>=10)A('미국에서 돌아와서 마지막까지 우리 팀에서 불태워 줘서 고맙다',['진짜 낭만 그 자체']);
-  if(v.lgLeg)A('리그 레전드 은퇴투어 반대할 사람 아무도 없다',['만장일치']);else if(v.tmLeg)A('은퇴투어 할 급이냐는 사람들 통산 기록부터 보고 와라',['우리 팀엔 이 선수가 레전드다','리그 전체로 보면 갈릴 수는 있지']);
+  if(v.lgLeg)A(pick(['리그 레전드 은퇴투어 반대할 사람 아무도 없다','이승엽 이대호 오승환 다음 은퇴투어 주인공이면 말 다 했다']),['만장일치','레전드 계보 맞다']);else if(v.tmLeg){A('은퇴투어 할 급이냐는 사람들 통산 기록부터 보고 와라',['우리 팀엔 이 선수가 레전드다','리그 전체로 보면 갈릴 수는 있지']);if(R()<.5)A('박용택 때도 은퇴투어 자격 논란 있었지 팀 레전드랑 리그 레전드는 기준이 다르다',['그래도 팬들한텐 충분한 레전드','논란 생겨도 본인 잘못은 아님'])}
   const sh=out.slice(1).sort(()=>R()-.5);return[out[0]].concat(sh)}catch(e){}return out.length?out:_cTA('mix',x)}}
 
 /* v652: 은퇴투어 진행 기사 — 후반기 8월 2곳 · 9월 2곳 + 마지막 홈경기 은퇴식 (KBO만)
@@ -12350,7 +12351,7 @@ function focusEv744(){const P=isP(),pro=S.stage==='pro',mlb=pro&&S.pro&&S.pro.le
     {t:'트레이너에게 말하고 관리받는다',s:'내구성↑ · 감독 신뢰 −2',fx:{dur:2.5,coach:-2},r:'몸은 지켰다. 감독은 살짝 아쉬운 눈치다.'},
     {t:'경기 끝나고 혼자 보강 운동',s:'워크에식↑ · 피로↑ · 내구성 조금↓',fx:{we:2.5,fat:6,dur:-1},r:'남들 다 퇴근한 뒤에도 운동했다. 몸은 더 무겁다.'}]};
   if(k==='media'){const pay=Math.min(5000,Math.max(200,Math.round(sal*.03/10)*10));return{title:'📺 예능 섭외',text:`인기 예능에서 ${mlb?'귀국 특집':'고정 게스트'} 섭외가 왔다. 촬영은 휴식일마다 잡힌다.`,ch:[
-    {t:'출연한다',s:`+${money(pay)} · 멘탈↑ (기분 전환) · 워크에식↓`,fx:{money:pay,men:2.5,we:-2.5,fame:3},r:'방송 반응이 좋았다. 훈련 시간은 꽤 빠졌다.'},
+    {t:'출연한다',s:`+${money(pay)} · 멘탈↑ (기분 전환) · 워크에식↓`,fx:{money:pay,men:2.5,we:-2.5},r:'방송 반응이 좋았다. 훈련 시간은 꽤 빠졌다.'},
     {t:'정중히 거절하고 쉰다',s:'내구성↑ · 멘탈 조금↓',fx:{dur:2.5,men:-1},r:'몸은 푹 쉬었다. 조금 아쉬운 마음이 남는다.'},
     {t:'거절하고 그 시간에 훈련',s:'워크에식↑ · 피로↑',fx:{we:2.5,fat:6},r:'휴식일도 반납했다.'}]}}
   if(k==='junior')return{title:'🏃 후배의 부탁',text:mlb?`팀의 루키가 쭈뼛거리며 다가온다. "Hey, 개인 훈련 좀 같이 봐줄 수 있어?" ${(new Set((S.rows||[]).filter(r=>r.lv==='MLB').map(r=>r.y)).size)>=3?'이제는 영어로 받아치는 것도 익숙하다.':'통역 없이도 무슨 말인지 알겠다.'}`:`팀 막내가 다가온다. "${giv(ME.name)} 선배님, 저 개인 훈련 좀 봐주시면 안 될까요?"`,ch:[
@@ -17414,6 +17415,7 @@ const GIFT858 = [
 const giftDim858 = n => knot(n, [0, 1, 2, 3, 5], [1, .65, .4, .25, .1]); /* 같은 반기에 n번째 선물 */
 /* v860b (11/27 03:44 유저 "반기에 한번도 아니고 그냥 두번씩 영구적으로"): 선물마다 커리어 통틀어 두 번까지 (연인·배우자 같은 칸, 다음 반기에도 안 풀림) */
 const GIFTMAX860 = 2;
+function giftPhDone() { return !!(S && S.giftPh === S.y + ':' + S.phase); }
 function gLeft860(id) { const c = (S && S.gift860 && S.gift860[id]) || 0; return Math.max(0, GIFTMAX860 - c); }
 function giftTarget858() { if (S.married) return { n: S.married.n, sp: true }; if (S.gf) return { n: S.gf.n, sp: false }; return null; }
 {
@@ -17423,8 +17425,8 @@ function giftTarget858() { if (S.married) return { n: S.married.n, sp: true }; i
     try {
       const t = giftTarget858(); if (!t || S.stage === 'ret') return h;
       const card = `<div class="card" style="gap:0"><div class="row" style="padding-bottom:6px"><span class="lbl sp">💝 ${esc(t.n)}에게 선물하기</span><span class="tiny" style="color:#e2557a">${t.sp ? '배우자' : '연인'}</span></div>`
-        + `<div class="tiny muted" style="padding-bottom:6px">마음을 전해 보세요 · 선물마다 두 번까지</div>`
-        + GIFT858.map(it => { const left = gLeft860(it.id), can = left > 0 && S.money >= it.p; return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="sp"><div style="font-weight:700;font-size:.9rem">${it.n}</div><div class="tiny muted">${t.sp ? '배우자' : '연인'} 호감↑${it.d >= 13 ? '↑↑' : it.d >= 9 ? '↑' : ''} · ${left > 0 ? `남은 횟수 ${left}/${GIFTMAX860}` : '두 번 다 줬어요'}</div></div><button class="btn sm ${can ? 'pri' : ''}" data-g858="${it.id}" ${can ? '' : 'disabled'}>${left > 0 ? money(it.p) : '완료'}</button></div>`; }).join('') + `</div>`;
+        + `<div class="tiny muted" style="padding-bottom:6px">${giftPhDone() ? '이번 반기엔 이미 선물했어요 · 다음 반기에 다시' : '마음을 전해 보세요 · 반기에 한 번 · 선물마다 두 번까지'}</div>`
+        + GIFT858.map(it => { const left = gLeft860(it.id), can = left > 0 && S.money >= it.p && !giftPhDone(); return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="sp"><div style="font-weight:700;font-size:.9rem">${it.n}</div><div class="tiny muted">${t.sp ? '배우자' : '연인'} 호감↑${it.d >= 13 ? '↑↑' : it.d >= 9 ? '↑' : ''} · ${left > 0 ? `남은 횟수 ${left}/${GIFTMAX860}` : '두 번 다 줬어요'}</div></div><button class="btn sm ${can ? 'pri' : ''}" data-g858="${it.id}" ${can ? '' : 'disabled'}>${left > 0 ? money(it.p) : '완료'}</button></div>`; }).join('') + `</div>`;
       const mk = '<span class="lbl" style="padding-bottom:6px">🏏';
       const i = h.indexOf(mk);
       if (i >= 0) { const j = h.lastIndexOf('<div class="card"', i); h = j >= 0 ? h.slice(0, j) + card + h.slice(j) : h + card; } else h += card;
@@ -17434,7 +17436,8 @@ function giftTarget858() { if (S.married) return { n: S.married.n, sp: true }; i
 }
 function giveGift858(id) {
   const it = GIFT858.find(x => x.id === id), t = giftTarget858();
-  if (!it || !t || S.money < it.p || gLeft860(id) <= 0) return '';
+  if (!it || !t || S.money < it.p || gLeft860(id) <= 0 || giftPhDone()) return '';
+  S.giftPh = S.y + ':' + S.phase; /* 12/2 유저: 선물은 한 반기에 한 번 */
   S.money -= it.p; S.gift860 = S.gift860 || {}; S.gift860[id] = (S.gift860[id] || 0) + 1; if (S.led && S.led.y === S.y) S.led.exp += it.p;
   S.gift858 = S.gift858 && S.gift858.t === S.turn ? S.gift858 : { t: S.turn, n: 0 };
   const dim = giftDim858(S.gift858.n); S.gift858.n++;
@@ -20979,6 +20982,7 @@ function cmDedupe874(a, again) {
       const T = String(tone || ''), moveArt = /^(move|franMove|kmove|faBig|trade|mlbBig|abroad)$/.test(T) || /이적|트레이드|유니폼 입는다|복귀|계약/.test(String(head || '')) && S._mv874 && S.turn - S._mv874.turn <= 1;
       const fresh = S._mv874 && (S.y - S._mv874.y <= 1) && /^(hype|feat|record|award|psHero|walkoff)$/.test(T);
       if (!moveArt && !fresh) return r;
+      if (moveArt && !fresh && /잔류|재계약/.test(String(head || ''))) return r; /* 12/2: 잔류 기사에 '○○ 들어오니까 타선 무게감이 다르네' X */
       /* 합류 효과 댓글은 실제로 잘하는 선수일 때만 (부진한 1년 계약 투수한테 '리그 최강 불펜 완성' X) */
       try { const lw = lastWAR() / WARK(S.pro.league); if (moveArt && lw < 2 && (S.rel.fame || 0) < 50) return r; } catch (e) {}
       const CD = S._join874 = S._join874 || {}; if (CD.t != null && S.turn - CD.t < 6) return r;
@@ -21655,7 +21659,7 @@ try {
     if (dirty && moved && B.toMLB && B.mode !== 'MLB') L.push(['언플은 좀 서운했는데 미국 간다니까 이해한다', ['메이저면 다 용서된다', '그래도 마지막은 깔끔하게 하지']]);
     if (dirty && moved && !(B.toMLB && B.mode !== 'MLB')) L.push(['그냥 떠나라 이 정도로 언플 심하게 할 줄은 몰랐네', ['유니폼 태운다 진짜', '선 넘지 마라 ㅋㅋ 그래도 그동안은 잘했잖아', '정 떨어지는 건 맞다']], ['친정 상대로 첫 타석 야유 무조건 나온다', ['야유는 해도 됨 ㅋㅋ', '박수 치는 사람도 있을 거다']], ['4년 뒤 먹튀 확정 ㅋㅋ', ['악담 그만 ㅋㅋ', '돈 받은 만큼만 해라']], ['돈 따라 갔네 잘 가라', ['프로는 원래 돈이다', '언플 할 때부터 알아봤다', '그래도 그동안 고마웠다']], ['언플 그렇게 하더니 결국 떠나네', ['에이전트가 판 다 짰지', '정 떨어진다 진짜', '선수 인생이다 존중하자']], ['친정 올 때 야유 준비한다', ['야유는 좀 아니지', '그 정도는 해도 됨 ㅋㅋ', '박수 칠 사람은 박수 치자']], ['떠나라 떠나 미련 없다', ['말은 그렇게 해도 울고 있잖아 ㅋㅋ', '추억은 고맙다']]);
     if (dirty && !moved && !B.cut) L.push(['그렇게 간 보더니 결국 남네 ㅋㅋ', ['몸값 다 받아 냈으면 승리지', '프로답게 협상한 거지', '팬 입장에선 좀 서운했다']], ['언플로 몸값 올려서 남았네 구단만 호구', ['그래도 남은 게 어디냐', '호구는 무슨 시장가다']], ['남았으니 됐다 근데 협상할 땐 좀 섭섭했다', ['결과가 중요하지', '이제 야구로 보여 줘']]);
-    if (loyal && !moved) L.push(['의리남 인정', ['돈보다 팀을 택했다', '이런 선수 요즘 없다', '영구결번 각이다']], [B.cut ? `다른 데서 ${money(Math.round(B.cut / 10000) * 10000)} 더 준다는데 남았다고?` : '이게 낭만이지', ['프랜차이즈 스타 클라스', '이게 원클럽맨이지', '눈물 난다 ㅠ']], ['구단은 이 선수한테 평생 잘해라', ['은퇴하면 코치 자리 보장해라', '영결 안 하면 프런트 반성해라']]);
+    if (loyal && !moved) L.push(['의리남 인정', ['돈보다 팀을 택했다', '이런 선수 요즘 없다', '영구결번 각이다']], [B.cut ? `다른 데서 ${money(Math.round(B.cut / 10000) * 10000)} 더 준다는데 남았다고?` : B.mlbCut ? '메이저 오퍼까지 뿌리치고 남았다고?' : '이게 낭만이지', ['프랜차이즈 스타 클라스', '이게 원클럽맨이지', '눈물 난다 ㅠ']], ['구단은 이 선수한테 평생 잘해라', ['은퇴하면 코치 자리 보장해라', '영결 안 하면 프런트 반성해라']]);
     if (loyal && moved) L.push(['여기서 우승하고 싶다더니?', ['인터뷰는 인터뷰일 뿐', '구단이 안 잡은 거임 선수 탓 X', '말이나 하지 말지']], ['잔류 희망한다며 결국 가네', ['구단이 성의를 안 보였잖아', '배신감 든다', '그래도 그동안 고마웠다']]);
     let TH = []; try { TH = thxCm874(moved, B.toMLB && B.mode !== 'MLB'); } catch (e) {} /* 11/30 유저: 해 준 게 많으면 '다른 팀/빅리그 가도 응원' 꼭 한 줄 */
     /* 11/30 유저: 나이 든 FA 사인 — 친정 잔류 / 반지 찾아 이적 / 플레잉코치 / 1년 계약이면 '올해가 마지막일 수도' */
@@ -22001,8 +22005,8 @@ try {
     const X = S._extO; if (!X) return ''; const nk = TEAMS[X.team].nick;
     if (a.k === 'ok') {
       S.queue = S.queue.filter(q => !(q && q.title && /연봉 협상/.test(q.title) && !q.type));
-      const r = ACT.fa({ team: X.team, yrs: X.yrs, tot: X.tot });
-      try { const ar = S.arts && S.arts[0]; if (ar) { ar.head = `${ME.name}, ${jo(nk, '과', '와')} 비FA 다년계약… ${X.yrs}년 최대 ${money(X.tot)}`; ar.cm = [mkC('FA 1년 남기고 묶었네 프런트 일 잘했다', [{ nk: pick(NICKS), t: '시장 나갔으면 더 받았을 수도', up: ri(20, 400) }, { nk: pick(NICKS), t: '그래도 마음 편하게 야구하는 게 최고', up: ri(20, 300) }]), mkC('비FA라 조금 싸게 잡은 듯', [{ nk: pick(NICKS), t: '홈 디스카운트 해 준 거지', up: ri(10, 300) }]), mkC(`${nk}에 뼈 묻는다 이거지`, [])]; } } catch (e) {}
+      const id0x = S.artId || 0; const r = ACT.fa({ team: X.team, yrs: X.yrs, tot: X.tot });
+      try { const ar = S.arts && S.arts[0]; if (ar && ar.id > id0x) S.arts = S.arts.filter(z => !(z && z !== ar && z.id > id0x)); /* 12/2 시뮬: 같은 계약으로 '[단독] … 천문학적 계약… FA 시장 역사 새로 썼다' 기사가 비FA 다년계약 기사랑 같이 나가던 것 → 하나만 */ if (ar) { ar.head = `${ME.name}, ${jo(nk, '과', '와')} 비FA 다년계약… ${X.yrs}년 최대 ${money(X.tot)}`; ar.cm = nfaCm902(nk, X); } } catch (e) {}
       (S.extHist = S.extHist || []).push({ y: S.y, acc: 1, tot: X.tot }); S._extO = null; return r;
     }
     if (a.k === 'more') {
@@ -22150,7 +22154,7 @@ try {
     if (k === 'wait') { wait874(); return ''; }
     if (k === 'sign') {
       const fee = F.agent ? Math.round(gtd874(x) * AG[F.agent].fee / 100) * 100 : 0;
-      const bestT = Math.max(...act874().map(y => y.tot)); const AM = act874(), mlbA = AM.filter(y => y.kind === 'mlb'), kboA = AM.filter(y => y.kind !== 'mlb'), pm = Math.max(0, ...mlbA.map(y => y.tot / Math.max(1, y.yrs))), pk = Math.max(0, ...kboA.map(y => y.tot / Math.max(1, y.yrs))); S._faBeh874 = { ag: age(), pc: !!x.pc, yrs1: x.yrs, toMLB: x.kind === 'mlb', mode: F.mode || 'KBO', pm, pk, nM: mlbA.length, days: F.day, sseol: (F.sseol || []).slice(), y: S.y, dirty: F.dirty + (x.orig ? 0 : 0), loyal: F.loyal + (x.orig && x.tot < bestT * .95 ? 2 : 0), orig: x.orig, cut: x.orig && x.tot < bestT * .95 ? bestT - x.tot : 0, over: x.tot >= F.fv * x.yrs * 1.15, team: x.t, cur: F.cur };
+      const bestT = Math.max(...act874().map(y => y.tot)); const AM = act874(), mlbA = AM.filter(y => y.kind === 'mlb'), kboA = AM.filter(y => y.kind !== 'mlb'), pm = Math.max(0, ...mlbA.map(y => y.tot / Math.max(1, y.yrs))), pk = Math.max(0, ...kboA.map(y => y.tot / Math.max(1, y.yrs))); S._faBeh874 = { ag: age(), pc: !!x.pc, yrs1: x.yrs, toMLB: x.kind === 'mlb', mode: F.mode || 'KBO', pm, pk, nM: mlbA.length, days: F.day, sseol: (F.sseol || []).slice(), y: S.y, dirty: F.dirty + (x.orig ? 0 : 0), loyal: F.loyal + (x.orig && x.tot < bestT * .95 ? 2 : 0), orig: x.orig, cut: (()=>{ const bk = Math.max(0, ...kboA.filter(y => y !== x).map(y => y.tot)); return x.orig && x.kind !== 'mlb' && x.tot < bk * .95 ? bk - x.tot : 0; })(), mlbCut: !!(x.orig && x.kind !== 'mlb' && mlbA.length), /* 12/2 시뮬: '다른 데서 625억 더 준다는데 남았다고?' — 메이저 제안(달러·기간 다름) 총액까지 섞어 빼던 것 → 국내 제안끼리만 비교, 메이저 제안을 뿌리친 건 따로 */ over: x.tot >= F.fv * x.yrs * 1.15, team: x.t, cur: F.cur };
       try { (S.faHist = S.faHist || []).push({ y: S.y, stay: !!(F.med && F.med.stay), moved: !x.orig }); } catch (e) {}
       S.faN = null;
       const gt = gtd874(x); const r = x.kind === 'mlb' ? ACT.abroad(Object.assign({}, x.arg || {}, { lg: 'MLB', yrs: x.yrs, per: Math.round(gt / x.yrs / 1000) * 1000, tname: x.orig ? undefined : x.name, stay: !!x.orig, optY: x.optY || 0, opt: Math.round(gt * .14 / x.yrs / 1000) * 1000 })) : ACT.fa({ team: x.t, yrs: x.yrs, tot: gt, optY: x.optY || 0, ret: F.mode === 'MLB' ? 1 : undefined }); /* 선수 옵션 계약은 보장분만 총액으로 (옵션 해는 같은 연봉으로 연장) */
@@ -22711,7 +22715,8 @@ if (typeof document !== 'undefined') document.addEventListener('pointerdown', e 
 {const PHY893=/러닝|달리|뛴다|뛰자|특타|펑고|불펜 피칭|배팅볼|연습 경기|자체 청백전|야간 훈련|추가 훈련|웨이트|스윙 100|티배팅|캐치볼|훈련량|강훈련|지옥 훈련|밀어치기|팀 배팅|라인업|타순|대타|선발 등판|등판|타석에|경기를 보러|직관|짐이 많아|짐 제가|변화구 사인|사인을 낸|직구로 밀어|다음 경기|첫 타석/;
  const _pf893=pickFev;pickFev=function(){if(!(ME&&ME.inj&&(ME.inj.wk==null||ME.inj.wk>=2)))return _pf893.apply(this,arguments);const keep=FEV.slice();try{const L=FEV.filter(e=>!(e&&PHY893.test(String(e.t||'')+' '+String(e.x||'')+' '+JSON.stringify(e.ok||'')+JSON.stringify(e.no||''))));FEV.length=0;L.forEach(e=>FEV.push(e));return L.length?_pf893.apply(this,arguments):null}finally{FEV.length=0;keep.forEach(e=>FEV.push(e))}}}
 /* 12/1 시뮬: '손목 염좌으로 이탈'·'선발으로'·'역전 타점로'·'불펜로' 같은 (으)로 틀림 → 받침 없음·ㄹ받침은 '로', 그 외 받침은 '으로' (댓글·뉴스·기사 제목/본문·이벤트 글) */
-function roFix893(t){try{if(typeof t!=='string'||t.indexOf('로')<0)return t;return t.replace(/([가-힣])(으로|로)(?=[\s,.!?…~'"”’)\]ㅋㅎㅠㅜ·:;]|$)/g,(m,ch,p)=>{const c=ch.charCodeAt(0)-0xAC00,j=c%28;const want=(j===0||j===8)?'로':'으로';if(p===want)return m;/* '바로·서로·따로' 등은 앞 글자가 받침 없음이라 그대로 · 받침+로 한 단어는 거의 없음 */return ch+want})}catch(e){return t}}
+const NOUNRO908=/^(진로|경로|통로|항로|활로|퇴로|선로|회로|과로|공로|원로|수로|차로|미로|철로|육로|해로|가로|신로|순로|종로|횡로|향로|복로|고로)$/;
+function roFix893(t){try{if(typeof t!=='string'||t.indexOf('로')<0)return t;return t.replace(/([가-힣])(으로|로)(?=[\s,.!?…~'"”’)\]ㅋㅎㅠㅜ·:;]|$)/g,(m,ch,p)=>{if(p==='로'&&/^(진|경|통|항|활|퇴|선|회|과|공|원|수|차|미|철|육|해|가|신|순|종|횡|향|복|고)$/.test(ch)&&NOUNRO908.test(ch+'로'))return m;/* 12/2: '진로'(진+로)를 '진으로'로 바꾸던 것 — 원래 '로'로 끝나는 낱말은 그대로 */const c=ch.charCodeAt(0)-0xAC00,j=c%28;const want=(j===0||j===8)?'로':'으로';if(p===want)return m;/* '바로·서로·따로' 등은 앞 글자가 받침 없음이라 그대로 · 받침+로 한 단어는 거의 없음 */return ch+want})}catch(e){return t}}
 {const _jf893=josaFix;josaFix=function(t){return roFix893(_jf893.apply(this,arguments))};
  const _ar893=article;article=function(head,body,tone,x){try{head=roFix893(head);body=roFix893(body)}catch(e){}return _ar893.call(this,head,body,tone,x)};
  const _nw893=news;news=function(t){return _nw893.call(this,roFix893(t))};
@@ -23119,8 +23124,202 @@ function psTbl(D){try{const tw=!!(ME&&ME.tw&&!ME.twEnd),P=isP(),bat=tw?((D.yb.G|
   if(pit){const p=D.yp;h+=row('투구',[['경기',p.G||0],['승-패',`${p.W||0}-${p.L||0}`],['ERA',p.outs?era(p):'-'],['이닝',ip(p.outs||0).replace(/\.0$/,'')],['삼진',p.K||0]])}
   return h?`<div class="gps"><div class="gps-h">올해 가을</div>${h}</div>`:''}catch(e){return''}}
 {const _gdPS=gameDone;gameDone=function(g){let h=_gdPS.apply(this,arguments);try{if(g&&g.psD){const t=psTbl(g.psD);if(t)h=h.replace(/<div class="gd-ps">[\s\S]*?<\/div>/,t)}}catch(e){}return h}}
-try{const st=document.createElement('style');st.textContent='.gps{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.18);text-align:left;max-width:100%;box-sizing:border-box;display:grid;gap:10px}.gps-h{font-size:.95rem;font-weight:800;color:#fff}.gps-r{display:flex;align-items:center;gap:10px;min-width:0}.gps-chip{flex:0 0 auto;font-size:.78rem;font-weight:800;color:#fff;background:rgba(255,255,255,.18);border-radius:8px;padding:6px 9px}.gps-g{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.gps-g div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.gps-g span{font-size:.7rem;font-weight:600;color:rgba(255,255,255,.88);white-space:nowrap}.gps-g b{font-size:1.02rem;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}';document.head.appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent='.gps{margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(0,0,0,.18);text-align:left;max-width:100%;box-sizing:border-box;display:grid;gap:7px}.gps-h{font-size:.8rem;font-weight:800;color:#fff}.gps-r{display:flex;align-items:center;gap:8px;min-width:0}.gps-chip{flex:0 0 auto;font-size:.68rem;font-weight:800;color:#fff;background:rgba(255,255,255,.18);border-radius:7px;padding:4px 7px}.gps-g{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.gps-g div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.gps-g span{font-size:.62rem;font-weight:600;color:rgba(255,255,255,.88);white-space:nowrap}.gps-g b{font-size:.88rem;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}';document.head.appendChild(st)}catch(e){}
 
+/* v898 (12/2 유저 "부산고 출신이면 '고향팀으로 복귀했구나!!!' · '예전부터 자이언츠 팬이었나 보네 ㅋㅋ' 이런 댓글") — 고향 팀 지명·트레이드·KBO 복귀 기사에만 (각각 커리어 한 번)
+   · 고향 = 고교 지역 (서울은 팀이 셋이라 제외) · FA로 고향 팀 가는 건 기존 FA 댓글에 이미 있음 */
+{
+  const _arHT = article;
+  article = function (head, body, tone, x) {
+    const r = _arHT.apply(this, arguments);
+    try {
+      if (!S || !S.pro || S.pro.league !== 'KBO' || !ME || S.me !== ME) return r;
+      const h = String(head || ''), kind = /라운드에서 .*지명|지명$/.test(h) && S.stage === 'pro' && (S.pro.years || 0) === 0 ? 'draft' : /트레이드/.test(h) ? 'trade' : /KBO 복귀/.test(h) ? 'ret' : null;
+      if (!kind) return r;
+      const reg = (typeof SREG !== 'undefined' && SREG[S.school]) || '', loc = (typeof REGT !== 'undefined' && REGT[reg]) || [], sch = (typeof SCHOOLS !== 'undefined' && SCHOOLS[S.school] && SCHOOLS[S.school].n) || '';
+      if (!sch || !loc.length || loc.length >= 3 || !loc.includes(S.pro.team)) return r;
+      const U = S._ht898 = S._ht898 || {}; if (U[kind]) return r; U[kind] = S.y;
+      const nk = TEAMS[S.pro.team].nick, a = S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm)) return r;
+      const L = kind === 'draft'
+        ? [[`${sch} 나온 애가 고향 팀 지명 받았네`, [`어릴 때부터 ${nk} 팬이었나 보네 ㅋㅋ`, '이게 로컬보이 낭만이지', '고향 팬들 벌써 유니폼 주문 들어감']], ['동네 팀이 동네 에이스 데려갔다 ㅋㅋ', [`예전부터 ${nk} 팬이었나 보네 ㅋㅋㅋㅋ`, '로컬보이는 못 참지']]]
+        : [['고향 팀으로 돌아왔구나!!!', [`예전부터 ${nk} 팬이었나 보네 ㅋㅋㅋㅋ`, '고향 팬들 축제다', '낭만 인정']], [`${sch} 출신이 결국 고향 ${nk}로 왔다`, [`어릴 때부터 ${nk} 팬이었나 보네 ㅋㅋ`, '돌고 돌아 결국 집으로']]];
+      const [t, re] = pick(L);
+      a.cm.splice(Math.min(a.cm.length, 1), 0, mkC(t, shuffle(re.slice()).slice(0, 2), { up: ri(900, 4200) }));
+    } catch (e) {}
+    return r;
+  };
+}
+
+/* v900 (12/2 유저 "실책 개수 언급해 주는 것도 가끔 — 나승엽 1루수로 실책 10개니까 욕먹잖아 · 1루수가 실책 10개가 말이 되냐???")
+   공부: OSEN '1루수 나승엽 어떻게 해야 하나'(1루 토스 실책 반복 → 위축·수비 범위 줄어듦 · 감독 "자신감이 없는 것" · 젊은 선수 '세금'이냐 '트라우마'냐) · 스포츠경향(1루수가 견제구 빠뜨려 실점)
+   · 그해 1군 실책이 포지션 기준보다 많을 때만 후반기 결산 기사에 한 번 (1루·포수 8개+, 외야 7개+, 2루 14개+, 3루·유격 18개+) · 지명타자 해는 X */
+{
+  const _arER = article;
+  article = function (head, body, tone, x) {
+    const r = _arER.apply(this, arguments);
+    try {
+      if (!S || S.stage !== 'pro' || !ME || S.me !== ME || S._errCmY === S.y || S.phase !== 2) return r;
+      if (typeof isP === 'function' && isP() && !(ME.tw)) return r;
+      if ((S.dhConv && S.y >= S.dhConv) || ME.dh0 || ME.pos === 'DH') return r;
+      if (!/후반기|시즌/.test(String(head || ''))) return r;
+      let E = 0; (S.rows || []).forEach(q => { if (q.y === S.y && (q.lv === 'KBO' || q.lv === 'MLB') && q.b) E += q.b.E || 0; });
+      const pos = (ME.tw ? ME.bpos : ME.pos) || ME.pos, th = { '1B': 8, C: 8, LF: 7, CF: 7, RF: 7, '2B': 14, '3B': 18, SS: 18 }[pos];
+      if (!th || E < th) return r;
+      const a = S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm)) return r;
+      S._errCmY = S.y;
+      const young = age() <= 25, pn = POS[pos] || pos;
+      let L;
+      if (pos === '1B') L = [[`1루수가 실책 ${E}개가 말이 되냐???`, young ? ['어리니까 세금이라 쳐도 트라우마 될까 봐 무섭다', '토스까지 놓치니까 위축된 게 보인다'] : ['한 발만 더 가면 잡는 공인데 자신감이 없어 보인다', '1루 토스까지 실책하면 어떡하냐']], [`1루에서 실책 ${E}개면 패배 지분 꽤 된다`, ['견제구까지 빠뜨리면 투수는 뭐 하냐', '방망이로 번 거 수비로 다 까먹음']]];
+      else if (pos === 'C') L = [[`포수가 실책 ${E}개… 블로킹부터 다시 해라`, ['투수들이 변화구를 맘 놓고 못 던진다', '송구가 다 빠진다']]];
+      else if (/F$/.test(pos)) L = [[`외야수가 실책 ${E}개는 진짜 보기 드문데`, ['타구 판단부터 다시 하자', '공 굴러가는 거 보고 한숨 나옴']]];
+      else L = [[`${pn} 실책 ${E}개면 투수들 속 터진다`, ['송구만 좀 안정되면 될 텐데', '실책이 실점으로 다 이어짐']], [`실책 ${E}개 이건 수비 코치랑 펑고부터 다시`, ['잡는 건 되는데 던지는 게 문제', '내야는 실책 하나가 경기 하나다']]];
+      const [t, re] = pick(L);
+      a.cm.splice(Math.min(a.cm.length, 2), 0, mkC(t, shuffle(re.slice()).slice(0, 2), { up: ri(800, 3600) }));
+    } catch (e) {}
+    return r;
+  };
+}
+
+/* v899 (12/2 유저 "다이노스 팬하기 힘들다 랑 이 팀 팬하기 힘들다 가 한 기사에 같이 있었다") — 한 기사 안에서 팀 이름·'이 팀'·선수 이름·숫자만 다른 같은 뜻 댓글은 하나만 */
+{
+  const _arDD = article;
+  article = function (head, body, tone, x) {
+    const r = _arDD.apply(this, arguments);
+    try {
+      const a = S && S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm) || a.cm.length < 2) return r;
+      const nk = (typeof TEAMS !== 'undefined' ? TEAMS.map(t => t.nick) : []).concat(['이 팀', '이팀', '우리 팀', '우리팀', '저 팀', '여기']);
+      const nm = ME && ME.name ? [ME.name, ME.name.slice(1)] : [];
+      const esc2 = z => z.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const RX = new RegExp('(' + nk.concat(nm).filter(Boolean).map(esc2).join('|') + ')', 'g');
+      const key = t => String(t || '').replace(RX, '') .replace(/[0-9]+/g, '#').replace(/[\sㅋㅎㅠㅜ.,!?~…'"]/g, '').replace(/^(은|는|이|가|도|팬은|팬)/, '');
+      const seen = []; const out = [];
+      for (const c of a.cm) {
+        const k = key(c && c.t);
+        if (k.length >= 6 && seen.some(s0 => s0 === k || (s0.length >= 8 && k.length >= 8 && (s0.includes(k) || k.includes(s0))))) continue;
+        seen.push(k); out.push(c);
+      }
+      if (out.length < a.cm.length) a.cm = out;
+    } catch (e) {}
+    return r;
+  };
+}
+
+/* 12/2 밤샘 시뮬: 반기 안 앞 달에 '😮‍💨 불펜 대기 자청' 같은 출전 전제 이벤트가 잡히고 뒤 달에 큰 부상(복귀 2주+)을 당하면
+   부상 창 다음에 "선발 등판 사이 불펜 대기 가능하냐" 이벤트가 그대로 뜨던 것 → 이번 진행에서 잡힌 출전·몸 쓰는 이벤트는 부상이면 빼기 (부상·재활 얘기 이벤트는 그대로) */
+{const PLAY901=/불펜 대기|선발 등판|등판하|마운드에 오르|타석에 서|첫 타석|라인업|타순|대타|오늘 경기|내일 경기|이번 경기|다음 경기|경기를 보러|직관|특타|펑고|불펜 피칭|야간 훈련|추가 훈련|번트 사인|벤치 클리어링|세리머니/,OK901=/부상|재활|수술|🚑|복귀|이탈|쉬는|못 나가|빠진|빠져/;
+ const _adv901=advance;advance=function(){const n0=S&&Array.isArray(S.queue)?S.queue.length:0;const r=_adv901.apply(this,arguments);try{if(ME&&ME.inj&&(ME.inj.wk==null||ME.inj.wk>=2)&&S.stage==='pro'&&Array.isArray(S.queue)&&S.queue.length>n0){const keep=S.queue.slice(n0).filter(q=>{if(!q||q.type)return true;const t=String(q.title||'')+' '+String(q.text||'');return !(PLAY901.test(t)&&!OK901.test(t))});S.queue=S.queue.slice(0,n0).concat(keep)}}catch(e){}return r}}
+/* 12/2 유저 "FA 댓글 너무 부족해 보였어 … KBO FA 역사 · 포스팅 실패 댓글 등등 다양하고 재밌게"
+   시뮬: FA 계약 기사 댓글 10줄 중 계약 얘기는 2~3줄이고 나머지는 '타격감 장난 아니다'·'수비는 아직 불안하던데' 같은 시즌 중 잡담이었음 ·
+   비FA 다년계약 기사는 매번 똑같은 3줄
+   → 계약 기사엔 계약 얘기 위주로 (금액·기간·계약 끝날 나이·이적/잔류·포지션·해외 유턴/진출) · 잡담은 한 줄만 남김
+   실제 사례만 씀: 이대호 4년 150억 · 양의지 4+2년 152억 · 김현수 유턴 첫해 타격왕 · 심정수 4년 60억 · 구자욱 비FA 5년 120억 · 최정 FA 세 번 ·
+   손아섭·황재균 2015 포스팅 무응찰(황재균은 2017 FA로 빅리그) · 김광현 2014 협상 결렬 → 2020 빅리그 · 김하성 4+1년 · 이정후 6년 1억1300만 달러 ·
+   박병호 첫해 홈런·삼진 · 강정호 이후 내야수 평가 · 고우석 마이너 한 시즌 */
+function nm902(){try{return typeof g849==='function'?g849():ME.name}catch(e){return ME.name}}
+function nfaCm902(nk,X){const gn=nm902(),yrs=X&&X.yrs||5,eA=age()+yrs,L=[
+  ['FA 1년 남기고 묶었네 프런트 일 잘했다',['시장 나갔으면 더 받았을 수도','그래도 마음 편하게 야구하는 게 최고']],
+  ['비FA라 조금 싸게 잡은 듯',['홈 디스카운트 해 준 거지','시장가 생각하면 선수가 양보한 거 맞음']],
+  [`${nk}에 뼈 묻는다 이거지`,['은퇴식도 여기서 하자','영구결번 루트 탄다']],
+  ['구자욱도 비FA 5년 120억으로 묶었지 요즘은 이게 트렌드다',['FA 시장 가면 경쟁 붙으니까 먼저 잡는 거','샐러리캡 시대라 더 그럼']],
+  ['샐러리캡 생기고 나서 비FA 다년계약이 진짜 많아졌다',['FA 때 몸값 폭등하기 전에 잡는 거지','구단도 선수도 서로 안전빵']],
+  ['시장 나가서 간 보는 거 없이 깔끔하게 끝냈네 이게 제일 보기 좋음',['언플 없는 계약 최고','팬 입장에선 속 편하다']],
+  [`${yrs}년이면 ${eA}살까지네 ${eA>=34?'사실상 종신 계약':'전성기를 통째로 묶었다'}`,eA>=34?[eA>=36?'마지막엔 플레잉코치 각':'은퇴도 여기서 하겠네','이 팀 유니폼 입고 은퇴하는 거 보고 싶다']:['FA 대박 대신 안정 택했네','구단 입장에선 제일 좋은 나이를 산 거다']],
+  ['보상선수 내주고 외부 FA 데려오는 것보다 집토끼 잡는 게 백배 낫다',['ㄹㅇ 남의 선수 비싸게 사 오는 것보다 이게 맞다']],
+  ['타팀팬인데 이건 부럽다 우리 팀은 맨날 FA 유출만 당함',['프런트 차이다','부러우면 지는 거다 ㅋㅋ']],
+  ['선수 입장에선 FA 앞두고 다칠 리스크 없애는 거라 이득',['안정이 최고지','FA로이드 압박도 없고']],
+  ['구단이 먼저 손 내민 거면 진심이다',['대우 제대로 해 줬네','이게 프랜차이즈 대접이지']],
+  [isP()?'투수 장기 계약은 어깨 하나에 거는 거라 늘 조마조마하다':`${gn} 꾸준함 하나는 보장된 선수라 걱정 안 함`,isP()?['관리만 잘하면 된다','그래도 에이스는 잡아야지']:['다치지만 말자','이런 선수가 오래 간다']]];
+ const pick3=shuffle(L.slice(0,3)).slice(0,ri(1,2)),rest=shuffle(L.slice(3)).filter(z=>!seenHas(z[0])).slice(0,ri(3,4));
+ return pick3.concat(rest).map(([t,re])=>{seenAdd(t);return mkC(t,shuffle(re.slice()).slice(0,R()<.6?1:2),{up:ri(300,2600)})}).sort((p,q)=>(q.up||0)-(p.up||0))}
+{const _fa902=ACT.fa;ACT.fa=function(a){try{const p=S.pro;S._fa902=a&&!a.cheap?{y:S.y,tot:a.tot||0,yrs:a.yrs||1,moved:!(p&&p.league==='KBO'&&p.team===a.team),fromAb:!!(p&&p.league&&p.league!=='KBO'),ag:age(),n:((S._faN902=(S._faN902||0)+1))}:null}catch(e){S._fa902=null}try{return _fa902.apply(this,arguments)}finally{S._fa902=null}}}
+{const _ab902=ACT.abroad;ACT.abroad=function(a){try{S._ab902=a&&!a.stay&&a.per?{y:S.y,lg:a.lg,yrs:a.yrs||1,per:a.per,ag:age(),mlb:a.lg==='MLB',fromKBO:!(S.pro&&S.pro.league&&S.pro.league!=='KBO')}:null}catch(e){S._ab902=null}try{return _ab902.apply(this,arguments)}finally{S._ab902=null}}}
+function faPool902(tone){const F=S._fa902,A=S._ab902,gn=nm902(),P=isP(),pos=ME.pos,L=[];const add=(t,re)=>{if(t&&!seenHas(t))L.push([t,re||[]])};
+ if(F&&['faBig','faFair','move','kmove','franMove','homeBack'].includes(tone)){const ok=F.tot/10000,per=ok/F.yrs,eA=F.ag+F.yrs,big=ok>=100;
+  if(big){add(`${F.yrs}년 ${Math.round(ok)}억 박제한다 4년 뒤에 먹튀인지 혜자인지 보자`.replace('4년 뒤',`${F.yrs}년 뒤`),['박제 ㄱㄱ','결과론이지만 궁금하긴 함']);
+   add('100억 계약 나올 때마다 샐러리캡 얘기 나오는 거 국룰',['경쟁균형세 내고라도 잡는 거지','샐러리캡 터지는 소리 들린다']);
+   add('보장 금액이랑 옵션 얼마 끼었는지가 진짜 계약 규모임',['보장액 기사 나오면 그때 판단하자','옵션 비중 높으면 사실상 다른 계약']);
+   add('심정수 60억 때도 FA는 도박이라고 했는데 금액만 커졌지 똑같다',['그땐 60억도 미친 돈이었음','도박이어도 잡을 선수는 잡아야지']);
+   if(ok>=150)add('이대호 150억 때 다들 미쳤다고 했는데 이제 이 금액이 나오네',['몸값 인플레 무섭다','그만큼 잘하니까 받는 거지']);
+   if(ok>=152)add('양의지 152억 넘었다 KBO FA 역사 새로 쓰는 중',['역대 최고 대우','이 기록은 한동안 안 깨질 듯']);
+   if(F.n>=3)add(`${gn} FA만 ${F.n}번째네 최정처럼 FA로 재벌 되는 루트`,['FA 세 번 하는 것 자체가 클래스','꾸준함이 돈이다']);}
+  if(!big&&per<=15)add(`연평균 ${per.toFixed(1)}억이면 요즘 시세에 착한 계약이다`,['선수가 양보한 듯','이 가격이면 무조건 이득']);
+  if(F.yrs===1)add('1년 계약이면 FA 재수다 증명하고 내년에 제대로 받겠다는 거',['베팅하는 거네','자신감 좋다 ㅋㅋ']);
+  if(F.yrs>=5)add(`${F.yrs}년은 길다 계약 끝나면 ${eA}살`,[eA>=36?'마지막 2년은 보험이라 생각해야지':'전성기 통째로 산 거다','장기 계약은 원래 앞에서 뽑는 거']);
+  else if(eA>=36)add(`계약 끝나면 ${eA}살… 에이징 커브 오기 전에 우승하자`,['나이 생각하면 구단이 꽤 질렀다','관리만 잘하면 된다']);
+  else if(eA<=32&&F.yrs>=3)add(`계약 끝나도 ${eA}살이면 FA 한 번 더 남았네 ㄷㄷ`,['두 번째 FA가 진짜 대박이다','이게 어린 나이 FA의 장점']);
+  if(F.moved&&!F.fromAb){add('보상선수 누구 찍힐지가 벌써 더 궁금함',['20인 보호명단 짜는 거 보자','보상선수 신화 한 번 기대해 본다']);add('FA로 데려와서 첫해 망하면 4년 내내 욕먹는다 첫 시즌이 제일 중요',['이적 첫해 부담 장난 아닐 듯','첫 단추가 반이다'])}
+  if(!F.moved&&big)add('남의 유니폼 입은 거 보는 것보단 비싸게라도 잡는 게 낫다',['집토끼는 잡아야지','이 돈 아끼다 프차 놓치는 팀 많이 봤다']);
+  if(F.fromAb){add(P&&!ME.tw?'류현진도 돌아온 첫해부터 풀타임 선발 돌았다 유턴파는 클래스가 다르다':'김현수도 돌아와서 첫해 타격왕 했잖아 유턴파는 첫해가 제일 무섭다',['메이저 물 먹고 온 클래스','적응 필요 없는 리그라 바로 터짐']);add('해외 갔다 오니까 몸값이 더 올랐네 이게 해외파 프리미엄',['메이저 경력 값','돌아와 준 것만으로 고맙다'])}
+  if(P)add('투수 FA는 어깨에 몇십억 거는 거라 늘 불안하다',['투수 장기 계약은 원래 도박','그래도 선발은 돈 주고도 못 구함']);
+  else if(pos==='C')add('포수 FA는 무조건 잡아야 됨 포수는 돈 주고도 못 구한다',['포수 가뭄 시대','양의지 때도 다들 이 얘기 했지']);
+  else if(pos==='SS')add('유격수 FA는 부르는 게 값이다 수비 되는 유격수는 귀하다',['센터라인은 돈 써야 됨','이건 납득']);
+  else if(pos==='1B'||pos==='DH')add(`${pos==='DH'?'지명타자':'1루수'}한테 이 돈이면 방망이로 다 갚아야 된다`,['홈런 30개는 기본으로 쳐야지','타격 하나 보고 산 거']);
+  if(big||F.moved)add('계약금 비중 보니까 구단이 얼마나 급했는지 보인다',['계약금 빵빵하면 선수는 최고','도장 찍는 순간 반은 받은 거']);}
+ if(A&&['abroad','mlbBig'].includes(tone)){const M=A.mlb;
+  if(M&&!A.fromKBO){/* 메이저 안에서 FA 이적·재계약 — KBO 출신 첫 진출 얘기 X */const usdM=A.per*A.yrs/USDM;
+   if(A.yrs>=6)add(`${A.yrs}년이면 사실상 이 팀 프랜차이즈 대우다`,['메이저에서 장기 계약 받는 한국 선수라니','끝까지 거기서 해 먹어라']);
+   if(usdM>=130)add('추신수 7년 1억3천만 달러가 한국 선수 FA 기준이었는데 그걸 넘었다',['역대 한국인 최고 대우','추추트레인 기록도 깨졌네']);
+   add('메이저 FA 시장에서 이렇게 받는다는 건 거기서도 검증 끝났다는 거',['더 이상 KBO 출신 꼬리표 없음','이제 그냥 메이저리거'])}
+  else if(M){add(`${A.yrs}년 보장이면 마이너 강등 걱정은 좀 덜었네`,['보장 계약이 제일 중요','개막 로스터 확정이다']);
+   if(A.yrs>=4)add('김하성도 4+1년 받고 가서 골드글러브까지 땄다 할 수 있다',['수비만 되면 오래 간다','적응만 하면 된다']);
+   if(A.per*A.yrs/USDM>=100)add('이정후 1억1300만 달러 이후로 KBO 출신 기준이 확 올라갔다',['KBO 출신 대우가 달라졌음','이제 무시 못 한다']);
+   if(!P&&E('pow')>=70)add('박병호도 첫해 홈런은 쳤는데 삼진이 문제였다 빠른 공 대응만 되면 산다',['패스트볼 적응이 관건','장타는 거기서도 통한다']);
+   if(!P&&['SS','2B','3B'].includes(pos))add('강정호 이후로 KBO 내야수 보는 눈이 달라졌다',['내야수는 수비가 먼저','KBO 내야수 브랜드 지켜라']);
+   if(P&&String(ME.tw?ME.ppos:ME.pos)!=='SP')add('고우석처럼 마이너만 돌다 오면 안 된다 스캠부터 보여 줘라',['불펜은 보장 없으면 바로 내려감','시범경기가 진짜 승부']);
+   add('KBO 성적 그대로 가져가면 대박이고 반만 해도 성공이다',['기대치 낮추고 보자','적응 1년은 줘야 함'])}
+  else add(`${A.lg}면 연봉은 확실하고 몸값 올려서 메이저 노리는 루트도 있다`,['돈은 확실하다','거기서 증명하면 된다'])}
+ return L}
+{const T902=new Set(['faBig','faFair','move','kmove','franMove','homeBack','abroad','mlbBig']),KEY902=/계약|FA|억|몸값|돈|연봉|잔류|이적|유니폼|오피셜|프런트|구단|시장|먹튀|오버페이|가성비|혜자|메이저|빅리그|미국|새벽|보상|에이전|옵션|보장|떠나|떠났|남아|남았|남는|친정|웰컴|낭만|반지|은퇴|프차|원클럽|축하|응원|환영|고마|잘 부탁|어울|마킹|등번호|시차|중계|현지|적응|달러|포스팅|국위|크보|KBO|한국|해외|돌아|복귀|새 팀|새 출발|첫 시즌|첫해|기회|대우|인정받|가치|투자|샐러리|도박|로스터|마이너/;
+ const _cm902=comments;comments=function(tone,x){let out=_cm902.apply(this,arguments);try{if(!Array.isArray(out)||!S||S.stage!=='pro'||!T902.has(String(tone||''))||(x&&(x.ps||x.intl)))return out;if(S._fa902&&S._fa902.moved&&!S._fa902.fromAb&&(tone==='move'||tone==='faBig'))return out;/* 이적이면 이 기사는 곧 [오피셜] 이적 기사로 바뀌고 지워짐 → 계약 댓글은 [오피셜] 기사에 */const pool=shuffle(faPool902(tone));if(!pool.length)return out;
+  let keepFill=1;const n0=out.length,res=[],gone=['move','kmove','franMove','abroad','mlbBig'].includes(String(tone));out.forEach(c=>{if(gone&&c&&!c.must&&/잡아야|잡아라|놓치면|놓치지 마/.test(String(c.t||'')))return;/* 이미 떠난 기사에 '무조건 잡아야 함' X */if(!c||c.must||KEY902.test(String(c.t||'')))res.push(c);else if(keepFill>0){keepFill--;res.push(c)}});
+  const need=Math.max(Math.min(3,pool.length),Math.max(6,n0)-res.length);pool.slice(0,need).forEach(([t,re])=>{seenAdd(t);res.splice(Math.min(res.length,ri(0,res.length)),0,mkC(t,shuffle(re.slice()).slice(0,R()<.55?1:2),{up:ri(400,3600)}))});
+  return res.slice(0,Math.max(n0,6)+2)}catch(e){return out}}}
+/* 포스팅·해외 진출 실패 기사: 실제 무응찰·불발 사례 한 줄 (손아섭·황재균 2015 무응찰 · 황재균 2017 빅리그 · 김광현 2014 협상 결렬 → 2020 빅리그) */
+{const _cmF902=comments;comments=function(tone,x){let out=_cmF902.apply(this,arguments);try{if(tone!=='contractNo852'||!Array.isArray(out)||R()<.25)return out;const post=x&&x.mlbNo==='post';
+  const L=[[post?'손아섭 무응찰 때도 다들 놀랐지 메이저 기준은 원래 냉정하다':'메이저는 KBO 성적표보다 툴을 본다 이건 예전부터 그랬음',['스탯보다 툴','냉정하지만 정확하다']],
+   ['황재균도 포스팅 무응찰 받고 1년 뒤에 FA로 결국 빅리그 밟았다 끝난 거 아님',['데뷔전 홈런 친 그 황재균','포기만 안 하면 된다']],
+   ['김광현도 처음엔 협상 결렬됐다가 몇 년 뒤에 결국 갔잖아',['두 번째 도전에 됐지','실력 쌓고 다시 가면 된다']],
+   [post?'무응찰이면 포스팅비 한 푼도 안 들어오는 거라 구단은 손해 없음':'국내 FA 시장 다시 열리니까 우리 팀이 질러 볼 때다',post?['구단 입장에선 오히려 잔류 확정 ㅋㅋ']:['지금 잡아야 됨','몸값 좀 내려갔을라나']]].filter(z=>!seenHas(z[0]));
+  shuffle(L).slice(0,R()<.5?1:2).forEach((z,i)=>{seenAdd(z[0]);out.splice(Math.min(out.length,1+i*2),0,mkC(z[0],shuffle(z[1].slice()).slice(0,1),{up:ri(700,3200)}))})}catch(e){}return out}}
+/* 12/2 밤샘 시뮬: 방출 뒤 입단 테스트 탈락으로 은퇴한 레전드 은퇴·명전 기사에 '마지막 타석 보는데 눈물 참느라 혼났다'·'기립박수 칠 때 소름'
+   (마지막 경기가 없었는데) → 그 경우엔 마지막 경기 얘기 대신 '마지막 경기도 없이 보내는 게 아쉽다 · 은퇴식이라도' 쪽으로 */
+{const LAST903=/마지막 (등판|타석|경기|공|홈런|투구)|기립박수|은퇴 투어|고별|아직 잘하는데 은퇴|박수 칠 때 떠나|잘하고 은퇴하는/,NOLAST903=/입단 테스트|탈락|방출|계약 제안/;
+ const _ar903=article;article=function(head,body,tone,x){const id0=S&&S.artId||0;const r=_ar903.apply(this,arguments);try{const why=String(S&&S.ended&&S.ended.why||'');if(!why||!NOLAST903.test(why)||!(/은퇴|명예의 전당|전설|영구결번/.test(String(head||''))||/^(retire|hof|legend)$/.test(String(tone||''))))return r;const a=S.arts&&S.arts[0];if(!a||a.id===id0||!Array.isArray(a.cm))return r;
+  const gn=(()=>{try{return giv(ME.name)}catch(e){return ME.name}})(),P=isP();const R903=[[`${gn} 마지막 ${P?'등판':'타석'}도 없이 이렇게 보내는 게 말이 되냐`,['은퇴식이라도 제대로 해 줘라','구단이 은퇴 경기 하나는 만들어 줘야지']],['방출로 끝나는 레전드 커리어는 볼 때마다 씁쓸하다',['그래도 끝까지 현역 고집한 거 리스펙','박수 칠 때 떠났으면 하는 마음도 있었지']],['끝까지 유니폼 입고 싶었던 마음 이해한다',['그게 진짜 야구를 사랑하는 거지','그래서 더 짠하다']],['은퇴식 따로 해 주면 무조건 간다',['이건 구단이 꼭 해 줘야 함','티켓팅 전쟁 각']]].filter(z=>!seenHas(z[0]));let k=0;
+  a.cm=a.cm.map(c=>{if(!c||c.my||!LAST903.test(String(c.t||'')))return c;const z=R903[k++];if(!z)return null;seenAdd(z[0]);return mkC(z[0],[pick(z[1])],{up:c.up||ri(1500,6000),must:1})}).filter(Boolean);
+  a.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&LAST903.test(String(q.t||''))))})}catch(e){}return r}}
+/* 12/2 밤샘 시뮬 (24커리어 이벤트 집계): 기본 랜덤 이벤트 풀(번트 사인·벤치 클리어링·올스타전 세리머니·애매한 판정·트레이드 루머 등 37개)이
+   커리어당 평균 1번밖에 안 떠서 새로 넣은 밈 이벤트가 사실상 안 보였음 (연봉 협상·FA·면담만 반복)
+   → 시즌 중 '포커스 이벤트'(통증 신호·예능 섭외·후배 부탁·원정 숙소) 순번 세 번에 한 번을 이 풀에서 안 나온 것부터 뽑음 · 이벤트 총량은 그대로 */
+{const MEME904=['번트 사인','벤치 클리어링','올스타전 세리머니','애매한 판정','트레이드 루머','SNS 악플','주장 제안','가라앉은 라커룸','슬럼프의 기운','출전 기회가 부족하다'];
+ function memeEv904(){if(!S||S.stage!=='pro'||(ME&&ME.inj))return null;const used=S._meme904=S._meme904||{};const L=EV.map(e=>{let q=null;try{let ok=e.c();if(!ok&&S.phase===2&&S.m<=8&&/올스타전/.test(String(e.f).slice(0,200))){/* 올스타 브레이크(전반기 끝 ~ 후반기 시작) */const ph=S.phase;S.phase=1;try{ok=e.c()}finally{S.phase=ph}}if(!ok)return null;q=e.f()}catch(x){return null}return q&&MEME904.includes(q.title)?q:null}).filter(Boolean);if(!L.length)return null;
+  L.sort((a,b)=>(used[a.title]||0)-(used[b.title]||0)||R()-.5);const q=L[0];used[q.title]=S.y;return q}
+ const _fe904=focusEv744;focusEv744=function(){try{if(S&&S.phase!==0&&S.stage==='pro'){S._memeT904=(S._memeT904||0)+1;if(S._memeT904%3===0){const q=memeEv904();if(q&&Array.isArray(q.ch)&&q.ch.length>=2)return q}}}catch(e){}return _fe904.apply(this,arguments)}}
+/* 12/2 밤샘 시뮬: 마지막 홈 경기 은퇴식 기사가 이미 나간 뒤 명예의 전당 기사에 '은퇴식 무조건 직관 간다 티켓팅 전쟁 각'이 붙던 것 → 은퇴식이 끝났으면 은퇴식 예고 말 X */
+{const PRE905=/은퇴식 날|은퇴식 (무조건 )?직관 간다|은퇴식 때 입고|은퇴식은 (무조건 )?(여기서|홈에서)|은퇴식이라도|은퇴식 따로 해 주면|은퇴식 하는 날/;
+ const _ar905=article;article=function(head,body,tone,x){const id0=S&&S.artId||0;const r=_ar905.apply(this,arguments);try{const a=S.arts&&S.arts[0];if(!a||a.id===id0||!Array.isArray(a.cm))return r;if(!(S.arts||[]).some(z=>z&&z!==a&&/은퇴식/.test(String(z.head||''))&&String(z.head||'').includes(ME.name)))return r;
+  a.cm=a.cm.filter(c=>!(c&&!c.my&&PRE905.test(String(c.t||''))));a.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&PRE905.test(String(q.t||''))))})}catch(e){}return r}}
+/* 12/2 화면 넘침 점검(시뮬 화면마다 가로 넘침 검사): 입단식·계약 기자회견의 '실시간 반응' 카드가 화면보다 4px 넓어서(가로 100% + 안쪽 여백) 오른쪽 테두리가 잘리고 화면이 옆으로 밀리던 것 */
+try { const st906 = document.createElement('style'); st906.textContent = '.ceremony .left{box-sizing:border-box;max-width:100%;min-width:0}.ceremony .left .cmt,.ceremony .left .reply span{overflow-wrap:anywhere}'; document.head.appendChild(st906); } catch (e) {}
+/* 12/2 밤샘 시뮬: 은퇴 투어(올 시즌 끝 은퇴 발표) 시즌이 끝난 뒤 '[KBO 1군] ○○, 깊어지는 부진… 반등 카드는?' 기사·'내년엔 다를 거다' 댓글이 나오던 것
+   → 은퇴 확정 시즌 결산은 '마지막 시즌' 제목으로 · 내년·반등 얘기 댓글 X */
+{const FUT907=/내년|다음 시즌|반등|2년만|기다려|다음엔|시험대|분기점|올라오겠지|살아나겠지|돌아오겠지/;
+ const _ar907=article;article=function(head,body,tone,x){let h=head;try{if(S&&S._tourRet===S.y&&S.stage==='pro'&&/반등 카드는\?|반등 절실|고민$|침묵하는 .+의 방망이|흔들리는/.test(String(head||''))&&!/(차전|결승|시리즈|플레이오프|와일드카드)/.test(String(head||''))){const lg=(String(head).match(/^\[[^\]]+\] /)||[''])[0];h=lg+pick([`${ME.name}, 아쉬움 속에 마지막 시즌 마무리`,`${ME.name}의 마지막 시즌, 숫자는 아쉬워도 박수는 컸다`,`세월 앞에 선 ${ME.name}… 마지막 시즌을 끝까지 뛰었다`])}}catch(e){}
+  const id0=S&&S.artId||0;const r=_ar907.call(this,h,body,tone,x);try{if(!(S&&S._tourRet===S.y))return r;const a=S.arts&&S.arts[0];if(!a||a.id===id0||!Array.isArray(a.cm))return r;
+   if(h!==head){/* 마지막 시즌 결산: '타석 때 화장실 감'·'어깨가 약해서 주자가 막 뜀' 같은 조롱 대신 마무리 인사 위주 (향수 섞인 말 1~2줄은 그대로) */const gn=(()=>{try{return giv(ME.name)}catch(e){return ME.name}})(),yrs=new Set((S.rows||[]).filter(z=>z.lv==='KBO'||z.lv==='MLB').map(z=>z.y)).size;
+    const keep=a.cm.filter(c=>c&&(c.my||/전성기|그때|그 시절|고마|수고/.test(String(c.t||'')))&&!/될 각|없는|못 /.test(String(c.t||''))).slice(0,2);
+    const L=[['숫자는 아쉬워도 마지막 시즌 끝까지 뛴 것만으로 박수',['그래 그거면 됐다','끝까지 다치지 않은 게 어디냐']],['마지막 시즌 성적으로 이 선수 평가하는 사람 없다',['통산 기록 보고 와라','커리어가 말해 준다']],['세월 앞에 장사 없다 그래도 끝까지 그라운드에 있었다',['그게 제일 멋있는 거다']],[`${yrs}시즌 동안 고생 많았다 ${gn}`,['진짜 수고했다','덕분에 즐거웠다']],[`${gn} 덕분에 야구 본 세월이 얼마냐`,['내 청춘이 같이 은퇴한다','ㅠㅠ']]].filter(z=>!seenHas(z[0]));
+    a.cm=keep.concat(shuffle(L).slice(0,4).map(z=>{seenAdd(z[0]);return mkC(z[0],[pick(z[1])],{up:ri(800,5000)})})).sort((p,q)=>(q.up||0)-(p.up||0));return r}a.cm=a.cm.filter(c=>!(c&&!c.my&&FUT907.test(String(c.t||''))));a.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&FUT907.test(String(q.t||''))))})}catch(e){}return r}}
+/* 12/2 밤샘 시뮬: 한 가을에 '… ○○ "다음엔 꼭"' 제목이 4~5번 똑같이 반복되던 것 (한국시리즈만 4번) → 같은 해 두 번째부터는 다른 소감으로 (점수·경기 부분은 그대로) */
+{const Q908=['내 탓이다','팬들께 죄송하다','더 독하게 준비하겠다','이 아픔 잊지 않겠다','변명하지 않겠다'];
+ const _ar908=article;article=function(head,body,tone,x){try{const m=typeof head==='string'&&head.match(/^(.*… .+ )"다음엔 꼭"$/);if(m&&S){const U=S._dq908=S._dq908&&S._dq908.y===S.y?S._dq908:{y:S.y,n:0,u:{}};if(U.n>0){const L=Q908.concat(S._tourRet===S.y?['후회는 없다','마지막까지 행복했다']:[]).filter(q=>!U.u[q]);const q=L.length?pick(L):pick(Q908);U.u[q]=1;head=`${m[1]}"${q}"`}U.n++}}catch(e){}return _ar908.call(this,head,body,tone,x)}}
+/* 12/2 유저 "니가 임의로 넣은 재미없는 댓글 몇 개 빼도 됨" — 시뮬 댓글 집계에서 자주 나오는데 커뮤 말투가 아니라 해설·강의처럼 들리는 줄
+   (기사 내용과 상관없이 어디든 붙던 'WPA는 경기 맥락을…', '체감도르와 실제 지표를…' 등) 빼기 · 답글도 */
+{const BOR909=['WPA는 경기 맥락을 보여주지만','체감도르와 실제 지표를 같이 보면','실책이 적다고 수비를 잘하는 건 아니다','이 선수가 팀에 얼마나 기여했는지부터 봐야 함','야구는 숫자 하나로 설명 안 된다','주루 하나로 점수 만드는 것도 기여도임','수비 WAR까지 보면 평가가 달라짐','숫자보다 경기 흐름에 보탬이 됐다','타율보다 셀카 업로드 주기가','상황별 성적은 표본이 작아서 조심해야 함','재미랑 실력 평가는 나눠서 보면 됨','반대로 출루율만 높다고 만능 타자는 아니지','얘가 잘하면 우리 팀 선수도 잘하는 거임'];
+ const bor=t=>{t=String(t||'');return BOR909.some(b=>t.indexOf(b)>=0)};
+ const _cm909=comments;comments=function(tone,x){let out=_cm909.apply(this,arguments);try{if(!Array.isArray(out))return out;const k=out.filter(c=>!(c&&!c.my&&!c.must&&bor(c.t)));if(k.length>=Math.min(4,out.length))out=k;out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&bor(q.t)))})}catch(e){}return out}}
+/* 12/2 시뮬: 메이저에서 뛰다 KBO로 돌아오는 작은 계약 기사가 '○○, 자이언츠와 1년 6.4억 이적'으로 나가던 것 → 'KBO 복귀' */
+{const _ar910=article;article=function(head,body,tone,x){try{if(S&&S._fa902&&S._fa902.fromAb&&typeof head==='string'&&/(와|과) \d+년 .+ 이적$/.test(head))head=head.replace(/ 이적$/,' 계약… KBO 복귀')}catch(e){}return _ar910.call(this,head,body,tone,x)}}
 /* v897 (12/2 유저 "버튼 누르면 반응이 살짝 느린 느낌 — 누르자마자 바로바로") 
    · 화면·탭이 바뀔 때마다 카드들이 0.5초 동안 아래에서 떠오르고 순서대로 0.3초까지 늦게 나타나던 등장 연출 → 0.15초 짧게, 순서 지연 없음
    · 막대·숫자 올라가는 연출도 짧게 (0.9초 → 0.35초)
