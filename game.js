@@ -6752,7 +6752,7 @@ async function hofSubmit(owner){const rec=hofRecord(owner);save();const r=await 
 async function hofList(q){const r=await hofReq('hof_records?select='+HOF_COLS+'&'+q);if(!r.ok)throw new Error('http '+r.status);return r.json()}
 /* 데이터 불러오기 */
 const HOFD={};
-function hofLoad(key,q){if(HOFD[key]&&(HOFD[key].data||HOFD[key].loading)&&Date.now()-HOFD[key].t<60000)return HOFD[key];HOFD[key]={loading:1,t:Date.now()};
+function hofLoad(key,q){if(HOFD[key]&&(HOFD[key].data||HOFD[key].loading)&&Date.now()-HOFD[key].t<60000)return HOFD[key];{const o=HOFD[key];if(o&&o.data){if(!o.rf){o.rf=1;hofList(q).then(d=>{HOFD[key]={data:d,t:Date.now()};render()}).catch(()=>{o.rf=0;o.t=Date.now()})}return o}}/* v890: 1분 지난 순위는 화면에 그대로 두고 뒤에서 새로 받음 */HOFD[key]={loading:1,t:Date.now()};
   hofList(q).then(d=>{HOFD[key]={data:d,t:Date.now()};render()}).catch(e=>{HOFD[key]={err:String(e&&e.message||e),t:Date.now()};render()});return HOFD[key]}
 function hofQuery(kind,col){const asc=col==='era',oc=HOF_XF[col]?`extra->st->${col==='runs'?'r':col}`:col;let q=`kind=eq.${kind}&order=${oc}.${asc?'asc':'desc'}.nullslast&limit=10`;if(col==='avg'||col==='ops')q+='&pa=gte.3000';if(col==='era')q+='&ip=gte.1000';if(HOF_XF[col])q+=`&${oc}=not.is.null`;return q}
 /* 화면 */
@@ -22412,3 +22412,34 @@ function cmG877s(){try{if(++_cmG877n%25)return;const G=cmG877(),ks=Object.keys(G
 /* 세로드립 조각이 중간 필터(중복 제거 등)에 하나라도 빠지면 통째로 지움 — 시뮬: '대'만 / '대','준'만 남던 것 */
 {const _arRl=article;article=function(head,body,tone,x){const id0=S&&S.artId;const r=_arRl.apply(this,arguments);try{const a=S.arts&&S.arts[0];if(!a||a.id===id0||!Array.isArray(a.cm))return r;const rl=a.cm.filter(c=>c&&c.rl);if(!rl.length)return r;const need=1+String(giv(ME.name)).length;
   const ok=rl.length===need&&rl[0].t==='대'&&rl.slice(1).map(c=>c.t).join('')===giv(ME.name);if(!ok)a.cm=a.cm.filter(c=>!(c&&c.rl));else{const i0=a.cm.indexOf(rl[0]);a.cm=a.cm.filter(c=>!(c&&c.rl));a.cm.splice(Math.min(i0,a.cm.length),0,...rl)}}catch(e){}return r}}
+/* v890 (12/1 유저 "명전에서 야수 통산 순위 버튼 누르면 새로고침되는 느낌 — 바로바로 튀어나오게")
+   · 원인: 탭을 처음 누를 때마다 서버에서 그제서야 불러와서 '불러오는 중'이 잠깐 뜨고, 1분 지나면 이미 본 순위도 다시 '불러오는 중'으로 바뀌었음
+   · ① 명전을 열면 뒤에서 야수·투수 순위(기본 항목)를 미리 받아 둠 · 순위 탭에 들어가면 그 탭의 다른 항목들도 미리 받아 둠
+   · ② 1분 지난 순위는 화면엔 그대로 두고 뒤에서 조용히 새로 받아서 바꿔 끼움 (hofLoad 본체 수정)
+   · 미리 받기는 지금 보고 있는 화면일 때만 다시 그림 → 다른 탭 보는 중에 화면이 깜빡이지 않음 */
+{
+  const isM = () => !!(ui.hof && ui.hof.period === 'm');
+  const realKey = (key, q) => { if (isM() && typeof window.hofMonStart886 === 'function') { const ms = window.hofMonStart886(); return [key + '@m' + ms, String(q || '') + '&created_at=gte.' + ms + '&_m886=1']; } return [key, q]; };
+  const shown = k0 => { try { if (!ui.hof || ui.hof.view) return false; const tab = ui.hof.tab || 'hall'; if (tab === 'hall') return /^hall:/.test(k0); const cats = HOF_CAT[tab] || [], cur = cats.find(c => c[0] === (ui.hof.cat && ui.hof.cat[tab])) || cats[0]; return !!cur && k0 === tab + cur[0]; } catch (e) { return false; } };
+  const pf = (k0, q0) => {
+    const [k, q] = realKey(k0, q0), o = HOFD[k];
+    if (o && (o.data || o.loading) && Date.now() - o.t < 60000) return;
+    if (o && o.loading) return;
+    if (!o) HOFD[k] = { loading: 1, t: Date.now() };
+    hofList(q).then(d => { HOFD[k] = { data: d, t: Date.now() }; if (shown(k0)) render(); }).catch(e => { if (!o || !o.data) HOFD[k] = { err: String(e && e.message || e), t: Date.now() }; if (shown(k0)) render(); });
+  };
+  const _vh890 = vHof;
+  vHof = function () {
+    const h = _vh890.apply(this, arguments);
+    try {
+      if (hofCfg() && ui.hof) {
+        const per = isM() ? 'm' : 'a', tab = ui.hof.tab || 'hall';
+        if (ui.hof._pf890 !== per) { ui.hof._pf890 = per; setTimeout(() => { try { ['B', 'P'].forEach(kd => { const c = (HOF_CAT[kd] || [])[0]; if (c) pf(kd + c[0], hofQuery(kd, c[0])); }); } catch (e) {} }, 250); }
+        if (tab !== 'hall' && ui.hof['_pfc890' + tab] !== per) { ui.hof['_pfc890' + tab] = per; setTimeout(() => { try { (HOF_CAT[tab] || []).forEach(c => pf(tab + c[0], hofQuery(tab, c[0]))); } catch (e) {} }, 400); }
+      }
+    } catch (e) {}
+    return h;
+  };
+  /* 새로고침 버튼 누르면 미리 받기도 다시 */
+  if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-hof="refresh"]'); if (b && ui.hof) { Object.keys(ui.hof).filter(x => /^_pf/.test(x)).forEach(x => delete ui.hof[x]); } }, true);
+}
