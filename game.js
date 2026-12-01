@@ -21575,6 +21575,8 @@ try {
   /* 새로고침 버튼 누르면 미리 받기도 다시 */
   if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-hof="refresh"]'); if (b && ui.hof) { Object.keys(ui.hof).filter(x => /^_pf/.test(x)).forEach(x => delete ui.hof[x]); } }, true);
 }
+/* 선수 상세(은퇴 카드): 손가락이 닿는 순간(pointerdown) 미리 받기 시작 → 손 떼고 열릴 때쯤엔 대부분 받아져 있음 */
+if (typeof document !== 'undefined') document.addEventListener('pointerdown', e => { try { const b = e.target && e.target.closest && e.target.closest('[data-hof="view"]'); if (b && hofCfg()) { const id = b.getAttribute('data-id'); if (id) hofViewLoad(id); } } catch (x) {} }, true);
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
    흐름: FA 자격 → 에이전트 선임 → 협상 허브(날짜가 며칠씩 흐름) ↔ 협상 테이블 / 언론 플레이 / 기다리기(새 제안·소식 알림) → 사인
    · 구단 제안·상한은 원래 게임 로직(faValue·faEvent 제안)에서 출발 — 임의 보정은 작게 (에이전트 ±3~6% · 경쟁 구단 수 · 언론 ±4%)
