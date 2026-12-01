@@ -21395,7 +21395,7 @@ try {
   vHof = function () {
     let h = _vh886.apply(this, arguments);
     try {
-      if (!hofCfg()) return h;
+      if (!hofCfg() || (ui.hof && ui.hof.view)) return h; /* v886b: 선수 상세(은퇴 카드·커리어 리캡) 화면에선 기간 토글 X */
       const pm = isM(), n = monN();
       const bar = `<div class="seg hof-per" style="margin-top:6px"><button class="${pm ? '' : 'on'}" data-hof="period" data-v="a">전체 기간</button><button class="${pm ? 'on' : ''}" data-hof="period" data-v="m">📅 ${n}월 월간</button></div>` + (pm ? `<div class="hof-msg" style="padding:6px 0 2px;font-size:12px">${n}월에 은퇴하고 올라온 기록만 모았어요 · 매달 1일에 새로 시작해요</div>` : '');
       h = h.replace(/(<div class="seg">[\s\S]*?<\/div>)/, '$1' + bar);
