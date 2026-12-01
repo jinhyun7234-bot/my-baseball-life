@@ -21369,6 +21369,45 @@ try {
   SLANG862.gB.push('{n} 사기캐 너프 좀 해라 ㅋㅋ', '밸런스 패치 시급 {n} 혼자 다른 게임 함', '상대 투수 오늘 꿈에 {n} 나올 듯', '{n} 상대하는 투수들 멘탈 회복 기간 필요함', '이 정도면 반칙 아니냐 ㅋㅋ');
   SLANG862.gP.push('{n} 공 밸런스 붕괴 너프 좀 ㅋㅋ', '오늘 상대 타자들 {n} 공 보고 단체로 선풍기 됨', '상대 타선 오늘 일찍 퇴근함 ㅋㅋ', '{n} 상대로 치는 건 숙제가 아니라 시험이다', '이건 투구가 아니라 반칙이다');
 } catch (e) {}
+/* v886 (12/1 유저 "명전에 월간 성적도 넣자 · 겜에도 적용") — 명예의 전당 [전체 기간] [📅 N월 월간] 토글
+   · 월간 = 이번 달(한국 시간 1일 0시)부터 올라온 기록만 · 매달 1일에 새로 시작
+   · 서버엔 created_at 조건만 하나 더 붙임 (읽기만) · 샘플 기록(hof_sample.json)은 날짜가 없어서 월간에선 뺌 */
+{
+  const kst = () => { const d = new Date(Date.now() + 9 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; };
+  const monStart = () => { const k = kst(); return new Date(Date.UTC(k.y, k.m, 1) - 9 * 3600e3).toISOString(); };
+  const monN = () => kst().m + 1;
+  const isM = () => !!(typeof ui !== 'undefined' && ui.hof && ui.hof.period === 'm');
+  try { window.hofMonStart886 = monStart; } catch (e) {}
+  const _hl886 = hofLoad;
+  hofLoad = function (key, q) {
+    if (isM()) { const ms = monStart(); return _hl886.call(this, key + '@m' + ms, String(q || '') + '&created_at=gte.' + ms + '&_m886=1'); }
+    return _hl886.apply(this, arguments);
+  };
+  const _hli886 = hofList;
+  hofList = async function (q) {
+    q = String(q || '');
+    if (!/(?:^|&)_m886=1/.test(q)) return _hli886.apply(this, arguments);
+    const d = await _hli886.call(this, q.replace(/&?_m886=1/, ''));
+    let sm = new Set(); try { (typeof HOFS855 !== 'undefined' && Array.isArray(HOFS855) ? HOFS855 : []).forEach(r => { if (r && r.career_id != null) sm.add(r.career_id); }); } catch (e) {}
+    return (d || []).filter(r => r && !sm.has(r.career_id));
+  };
+  const _vh886 = vHof;
+  vHof = function () {
+    let h = _vh886.apply(this, arguments);
+    try {
+      if (!hofCfg()) return h;
+      const pm = isM(), n = monN();
+      const bar = `<div class="seg hof-per" style="margin-top:6px"><button class="${pm ? '' : 'on'}" data-hof="period" data-v="a">전체 기간</button><button class="${pm ? 'on' : ''}" data-hof="period" data-v="m">📅 ${n}월 월간</button></div>` + (pm ? `<div class="hof-msg" style="padding:6px 0 2px;font-size:12px">${n}월에 은퇴하고 올라온 기록만 모았어요 · 매달 1일에 새로 시작해요</div>` : '');
+      h = h.replace(/(<div class="seg">[\s\S]*?<\/div>)/, '$1' + bar);
+    } catch (e) {}
+    return h;
+  };
+  if (typeof document !== 'undefined') document.addEventListener('click', e => {
+    const t = e.target && e.target.closest && e.target.closest('[data-hof="period"]'); if (!t || !ui.hof) return;
+    e.stopPropagation(); ui.hof.period = t.getAttribute('data-v') === 'm' ? 'm' : 'a';
+    try { render(); } catch (x) {}
+  }, true);
+}
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
    흐름: FA 자격 → 에이전트 선임 → 협상 허브(날짜가 며칠씩 흐름) ↔ 협상 테이블 / 언론 플레이 / 기다리기(새 제안·소식 알림) → 사인
    · 구단 제안·상한은 원래 게임 로직(faValue·faEvent 제안)에서 출발 — 임의 보정은 작게 (에이전트 ±3~6% · 경쟁 구단 수 · 언론 ±4%)
