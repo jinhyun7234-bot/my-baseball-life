@@ -6425,7 +6425,7 @@ function onClick(e){
     case'newgame':if(S&&ui.confirm!=='newgame'){ui.confirm='newgame';break}ui.confirm=null;try{localStorage.removeItem(SK)}catch(x){}S=null;ui.cr=null;ui.screen=null;ui.anim=true;break;
     case'cont':ui.screen=null;ui.anim=true;afterQueue();break;
     case'awdone':S.queue.shift();save();afterQueue();ui.anim=true;break;
-    case'metric':ui.metric=d.v;ui.anim=true;break;
+    case'metric':ui.metric=d.v;ui.anim=false/* v891 */;break;
     case'sopen':ui.sopen=ui.sopen===+d.v?null:+d.v;break;
     case'look':{keepName();const k=d.k,n=LOOK[k].length;cr.look[k]=(cr.look[k]+(+d.d)+n)%n;ui.pop=true;break}
     case'lookrand':keepName();cr.look=randLook();ui.pop=true;break;
@@ -6470,7 +6470,7 @@ function onClick(e){
     case'tset':{const p=S.plan,v=d.v;if(d.s==='main'){if(p.sub===v)p.sub=p.main===v?null:p.main;p.main=v}else{if(p.main===v){if(p.sub&&p.sub!==v){const o=p.sub;p.sub=v;p.main=o;toast('메인·서브 훈련을 맞바꿨어요')}else{toast('메인으로 할 다른 훈련을 먼저 골라 주세요');break}}else if(p.sub!==v)p.sub=v/* 11/30: 서브 다시 눌러도 비지 않게 — 메인 1·서브 1 유지 */}ensurePlan();save();break}
     case'tmenu':{const p=S.plan,v=d.v,slot=ui.tpick||'main';if(slot==='main'){if(p.main!==v){if(p.sub===v)p.sub=p.main;p.main=v}ui.tpick='sub'}else{if(p.main===v){if(p.sub&&p.sub!==v){const o=p.sub;p.sub=v;p.main=o;toast('메인·서브 훈련을 맞바꿨어요')}else{toast('메인으로 할 다른 훈련을 먼저 골라 주세요');break}}else if(p.sub!==v)p.sub=v/* 11/30: 서브 다시 눌러도 비지 않게 — 메인 1·서브 1 유지 */}ensurePlan();save();break}
     case'tcard':S.plan.useCard=!S.plan.useCard;ensurePlan();save();break;
-    case'rseg':ui.rseg=d.v;ui.anim=true;break;
+    case'rseg':ui.rseg=d.v;ui.anim=false/* v891: 같은 탭 안 전환은 등장 애니메이션 X */;break;
     case'lseg':ui.lseg=d.v;break;
     case'lcat':if(ui.lseg==='pit')ui.lcatP=d.v;else ui.lcatB=d.v;break;
     case'retire':if(ui.confirm==='retire'){ui.confirm=null;retire('스스로 은퇴를 선언했다');ui.tab='turn'}else ui.confirm='retire';break;
@@ -21577,6 +21577,106 @@ try {
 }
 /* 선수 상세(은퇴 카드): 손가락이 닿는 순간(pointerdown) 미리 받기 시작 → 손 떼고 열릴 때쯤엔 대부분 받아져 있음 */
 if (typeof document !== 'undefined') document.addEventListener('pointerdown', e => { try { const b = e.target && e.target.closest && e.target.closest('[data-hof="view"]'); if (b && hofCfg()) { const id = b.getAttribute('data-id'); if (id) hofViewLoad(id); } } catch (x) {} }, true);
+/* v891 (12/1 유저 "깜빡임·새로고침 느낌 다 없애고, 누른 게 튀지 않게, 키보드 화살표+엔터로도 고르게, 서순 바뀌는 것도 고쳐")
+   ① 눌러도 화면이 안 튀게: 같은 화면 안에서 버튼을 누르면 그 버튼(또는 그 줄)이 손가락 밑 그 자리에 그대로 있게 스크롤을 맞춤
+      (예: 상점에서 상급 훈련 장비를 사면 하급 장비 줄이 빠지면서 목록이 한 줄 위로 튀던 것)
+      아래에서 올라오는 창(명전 등)도 다시 그릴 때 보고 있던 스크롤 위치 유지
+   ② 토스트(‘○○ 구매!’)가 밑의 버튼 터치를 막던 것 → 토스트는 터치 통과
+   ③ 키보드: ←↑→↓로 버튼 이동 · Enter/Space 누르기 · Esc 창 닫기 · 이벤트 선택지는 숫자 1~4로 바로 선택
+   ④ 서순: 드래프트가 있는 반기에 그 전에 쌓인 일반 이벤트가 지명 연출보다 먼저 뜨던 것 → 지명 연출·지명 카드·계약을 먼저, 일반 이벤트는 그 뒤로
+      (시즌 축하·반기 기록·경기 같은 연출은 원래 순서 그대로) */
+{
+  /* ---------- ① 누른 자리 고정 ---------- */
+  const keyOf = el => { if (!el) return null; const a = n => el.getAttribute(n) || ''; return [a('data-act'), a('data-v'), a('data-k'), a('data-i'), a('data-hof'), a('data-id')].join('|'); };
+  const rowName = el => { try { const r = el.closest('.row'); const b = r && r.querySelector('.sp > div'); return b ? b.textContent.trim().slice(0, 40) : null; } catch (e) { return null; } };
+  const sig = () => { try { return [ui.screen || '', S ? ui.tab : 'nos', S && S.stage, S && S.queue && S.queue.length && (S.queue[0].type || S.queue[0].title) || '', ui.simming ? 1 : 0, ui.recap != null ? 1 : 0].join('/'); } catch (e) { return ''; } };
+  let anc = null;
+  if (typeof document !== 'undefined') document.addEventListener('click', e => {
+    try {
+      const el = e.target && e.target.closest && e.target.closest('#app [data-act], #app [data-v], #app button');
+      if (!el) { anc = null; return; }
+      const act = el.getAttribute('data-act') || '';
+      if (/^(tab|adv|start|cont|go|next)$/.test(act)) { anc = null; return; }
+      anc = { key: keyOf(el), name: rowName(el), top: el.getBoundingClientRect().top, sig: sig(), t: Date.now() };
+    } catch (x) { anc = null; }
+  }, true);
+  const _rd891 = render;
+  render = function () {
+    let sh = null;
+    try { const s = document.querySelector('#ov .sheet'); if (s) sh = { k: s.className + '|' + ((s.querySelector('h2') || {}).textContent || '') + '|' + (ui.hof ? [ui.hof.tab, JSON.stringify(ui.hof.cat || {}), ui.hof.view ? ui.hof.view.id : '', ui.hof.period || ''].join(',') : ''), st: s.scrollTop }; } catch (e) {}
+    const r = _rd891.apply(this, arguments);
+    try {
+      if (sh && sh.st > 0) { const s = document.querySelector('#ov .sheet'); if (s) { const k = s.className + '|' + ((s.querySelector('h2') || {}).textContent || '') + '|' + (ui.hof ? [ui.hof.tab, JSON.stringify(ui.hof.cat || {}), ui.hof.view ? ui.hof.view.id : '', ui.hof.period || ''].join(',') : ''); if (k === sh.k) s.scrollTop = sh.st; } }
+      if (anc && Date.now() - anc.t < 1500 && anc.sig === sig()) {
+        let el = null;
+        if (anc.key && anc.key !== '|||||') { const all = [...document.querySelectorAll('#app [data-act], #app [data-v], #app button')]; el = all.find(x => keyOf(x) === anc.key && (!anc.name || rowName(x) === anc.name)) || null; }
+        if (!el && anc.name) el = [...document.querySelectorAll('#app .row .sp > div')].find(x => x.textContent.trim().slice(0, 40) === anc.name) || null;
+        if (el) { const d = el.getBoundingClientRect().top - anc.top; if (Math.abs(d) > 2 && Math.abs(d) < 2000) window.scrollBy(0, d); }
+      }
+      anc = null;
+    } catch (e) {}
+    return r;
+  };
+  /* ---------- ② 토스트 터치 통과 ---------- */
+  try { const st = document.createElement('style'); st.textContent = '.toast{pointer-events:none}.kbf{outline:3px solid #3182f6!important;outline-offset:2px!important;border-radius:10px}'; document.head.appendChild(st); } catch (e) {}
+
+  /* ---------- ③ 키보드 조작 ---------- */
+  const SEL = 'button:not([disabled]), [data-act], [data-hof], [data-hofx], [data-lk], [data-lk2], [data-c858], [data-g858], [data-iv858], [data-iv859], [data-iv860], [data-rw858], [data-fb], [data-sl], [data-lux], [data-slot], [data-rpf], [data-nh], [data-defb], [data-crhome], [data-cmv], [data-cc], [data-avb], [data-ava], a[href]';
+  const defEl = C => C.find(x => x.matches('[data-act="pick"]')) || C.find(x => x.matches('.lp-start, [data-sl="new"]')) || C.find(x => /\bpri\b/.test(x.className)) || C.find(x => x.getAttribute('data-act') === 'adv') || C[0];
+  let kbMode = false;
+  const vis = el => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.pointerEvents !== 'none'; };
+  const layer = () => { const ov = document.getElementById('ov'); const top = ov && ov.querySelector('.scrim, .sheet, .ivsheet, .fbm'); if (top) return [ov]; return [document.getElementById('app'), document.getElementById('abar'), document.getElementById('nav')].filter(Boolean); };
+  const cands = () => { const L = layer(), out = []; L.forEach(root => root.querySelectorAll(SEL).forEach(el => { if (vis(el) && !el.closest('[data-stop="0"]')) out.push(el); })); return out.filter((el, i, a) => !a.some(o => o !== el && o.contains(el) && o.matches(SEL) && o.tagName === 'BUTTON')); };
+  let cur = null, curKey = null;
+  const setCur = el => { try { if (cur) cur.classList.remove('kbf'); cur = el; curKey = el ? keyOf(el) + '#' + el.textContent.trim().slice(0, 20) : null; if (el) { el.classList.add('kbf'); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } } catch (e) {} };
+  const restore = () => { try { if (!curKey) return; const C = cands(); const el = C.find(x => keyOf(x) + '#' + x.textContent.trim().slice(0, 20) === curKey); if (el) { cur = el; el.classList.add('kbf'); } else { cur = null; } } catch (e) {} };
+  const _rd891k = render; render = function () { const r = _rd891k.apply(this, arguments); if (curKey) restore(); if (kbMode && (!cur || !document.contains(cur))) { const C = cands(); if (C.length) setCur(defEl(C)); } return r; };
+  const move = dir => {
+    const C = cands(); if (!C.length) return;
+    if (!cur || !document.contains(cur) || !C.includes(cur)) { kbMode = true; setCur(defEl(C)); return; }
+    const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, bs = 1e9;
+    for (const el of C) {
+      if (el === cur) continue; const b = el.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2, dx = bx - ax, dy = by - ay;
+      let p, s;
+      if (dir === 'down') { if (dy <= 4) continue; p = dy; s = Math.abs(dx); } else if (dir === 'up') { if (dy >= -4) continue; p = -dy; s = Math.abs(dx); }
+      else if (dir === 'right') { if (dx <= 4 || Math.abs(dy) > Math.max(a.height, b.height)) continue; p = dx; s = Math.abs(dy); } else { if (dx >= -4 || Math.abs(dy) > Math.max(a.height, b.height)) continue; p = -dx; s = Math.abs(dy); }
+      const sc = p + s * 2.2; if (sc < bs) { bs = sc; best = el; }
+    }
+    if (best) setCur(best);
+  };
+  if (typeof document !== 'undefined') document.addEventListener('keydown', e => {
+    try {
+      const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || (ae && ae.isContentEditable)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key;
+      if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); move(k.slice(5).toLowerCase()); return; }
+      if (k === 'Enter' || k === ' ') { kbMode = true; if (cur && document.contains(cur)) { e.preventDefault(); const el = cur; el.click(); setTimeout(() => { try { if (!cur || !document.contains(cur)) { const C = cands(); if (C.length) setCur(defEl(C)); } } catch (x) {} }, 60); } else { const C = cands(); if (C.length) { e.preventDefault(); setCur(defEl(C)); } } return; }
+      if (k === 'Escape') { const ov = document.getElementById('ov'); const x = ov && (ov.querySelector('[data-hof="close"].btn, [data-hof="vback"], .gx[data-act="guideclose"], [data-act="closeq"], [data-act="resok"], [data-iv858="sx"]') || [...ov.querySelectorAll('button')].find(b => /닫기|나중에|✕/.test(b.textContent))); if (x) { e.preventDefault(); x.click(); } return; }
+      if (/^[1-4]$/.test(k)) { const ov = document.getElementById('ov'); const chs = ov ? [...ov.querySelectorAll('[data-act="pick"]')].filter(vis) : []; const el = chs[+k - 1]; if (el) { e.preventDefault(); setCur(el); el.click(); } }
+    } catch (x) {}
+  });
+  /* 마우스·터치로 누르면 키보드 표시는 숨김 */
+  if (typeof document !== 'undefined') document.addEventListener('pointerdown', () => { if (cur) { cur.classList.remove('kbf'); } cur = null; curKey = null; kbMode = false; }, true);
+
+  /* ---------- ④ 서순: 드래프트 먼저 ---------- */
+  const isDr = q => q && (q.type === 'draftshow' || /드래프트 지명|지명받지 못했다/.test(String(q.title || '')));
+  const plain = q => q && !q.type && !isDr(q);
+  const _adv891 = advance;
+  advance = function () {
+    const r = _adv891.apply(this, arguments);
+    try {
+      const Q = S && S.queue; if (!Array.isArray(Q)) return r;
+      const i = Q.findIndex(isDr); if (i <= 0) return r;
+      let j = i; while (j + 1 < Q.length && (isDr(Q[j + 1]) || (Q[j + 1] && Q[j + 1].type === 'contract'))) j++;
+      const before = Q.slice(0, i), mv = before.filter(plain);
+      if (!mv.length) return r;
+      S.queue = before.filter(q => !plain(q)).concat(Q.slice(i, j + 1), mv, Q.slice(j + 1));
+      try { save(); } catch (e) {}
+    } catch (e) {}
+    return r;
+  };
+}
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
    흐름: FA 자격 → 에이전트 선임 → 협상 허브(날짜가 며칠씩 흐름) ↔ 협상 테이블 / 언론 플레이 / 기다리기(새 제안·소식 알림) → 사인
    · 구단 제안·상한은 원래 게임 로직(faValue·faEvent 제안)에서 출발 — 임의 보정은 작게 (에이전트 ±3~6% · 경쟁 구단 수 · 언론 ±4%)
