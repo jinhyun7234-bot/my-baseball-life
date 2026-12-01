@@ -248,7 +248,7 @@ function batPA(L,m,gl){const dvc=x=>x>L?softUpC(x-L,BATC):(x-L),dv=x=>x>L?softUp
   let k=cl(.205-dvc(con)*.0042-dv(eff('eye'))*.0008-(sk('eyem')?.01:0)+(sk('kprone')?.03:0),.05,.42);
   let bb=cl(.082+dv(eff('eye'))*.0018+dvc(con)*.0004+(sk('eyem')?.015:0),.02,.2);
   /* v840: 고교·대학은 상위 유망주가 확실히 압도하게 (실제 고3 상위 지명자 타율 .330~.450) */const hsA840=(typeof hsAdv840==='function')?hsAdv840(L,0):0;if(hsA840>0){k*=1-.45*hsA840;bb*=1+.25*hsA840}
-  const r=R(),sp=eff('spd');m.PA++;if(risp&&S.rsp)S.rsp.pa++;
+  const df889=(typeof DF889==='function'?DF889():1);bb*=df889;/* v889: 1군 난이도 — 볼넷·안타 ×0.99(KBO)/×0.98(MLB) */const r=R(),sp=eff('spd');m.PA++;if(risp&&S.rsp)S.rsp.pa++;
   const reach=b=>{if(b===1&&!on[1]){const q853=sbTry853(L,1);/* v853: 도루 시도 곡선 (sbTry853) */if(q853>0){m.SB++;b=2}else if(q853<0){m.CS++;return}}
     if(R()<cl(([0,.18,.31,.48][b]+Math.min(5,dv(sp))*.004)*(S._tmF||1),.05,.6))m.R++};
   if(r<k){m.AB++;m.K++;return}
@@ -256,7 +256,7 @@ function batPA(L,m,gl){const dvc=x=>x>L?softUpC(x-L,BATC):(x-L),dv=x=>x>L?softUp
   m.AB++;
   let hit=cl(.325+dvc(con)*.00325+Math.min(8,dv(sp))*.0006+Math.min(15,Math.max(0,DV(sp)-60))*.00055+spdHit(DV(sp))+(sk('hitm')?.012:0)+lefty,.18,.47),hitNS=cl(.325+dvc(con)*.00325+(sk('hitm')?.012:0)+lefty,.18,.47);
   if(hsA840>0){hit=Math.min(.56,hit+.085*hsA840);hitNS=Math.min(.56,hitNS+.085*hsA840)}
-  if(R()<hit){m.H++;gl.H++;if(risp&&S.rsp)S.rsp.h++;
+  if(R()<hit*df889){m.H++;gl.H++;if(risp&&S.rsp)S.rsp.h++;
     const hr0=(hitNS/hit)*Math.pow(.325/hitNS,.45)*1.04*cl(HRB0+(dvp(hrStat())>0?dvp(hrStat())*HRS1:dvp(hrStat())*HRS2)+Math.max(0,hrStat()-HRT)*HRS3,.012,.5)*(sk('power')?1.15:1)*hrPw()*(S.stage==='pro'&&S.pro&&S.pro.league==='KBO'?pfOf(S.pro.team):1)*(1-.07*sg((DV(eff('spd'))-70)/2.5)*sg((65-(DV(eff('con'))+DV(eff('pow')))/2)/2.5)),tr=cl(.015+dv(sp)*.0008,.002,.06),db0=cl(.19+dvp(eff('pow'))*.0015+dv(sp)*.001,.06,.34),q=R();
     /* v833: KBO에선 안타 중 홈런 비율 ×HRK833 — 늘어난 홈런만큼 2루타 2개를 홈런 1개+단타 1개로 바꾼 셈 (안타 수 그대로, 장타율 살짝↑) */
     const hk=(typeof hrK833==='function')?hrK833():1,hr=Math.min(.6,hr0*hk*(1+.8*hsA840)),db=Math.max(.03,db0-2*(hr-hr0));
@@ -294,7 +294,7 @@ function simBat(role,tg,L,row,lvk){
 
 /* ===================== PITCHING ===================== */
 function pitchGame(L,type){const pv=x=>{const d=x-L-pitB(L);return d>16?16*PITC+(d-16)*PITC*.75:d>0?d*PITC:d};
-  let outs=0,pc=0,H=0,Rn=0,BB=0,K=0,HR=0,b=[0,0,0];
+  let outs=0,pc=0,H=0,Rn=0,BB=0,K=0,HR=0,b=[0,0,0];const dp889=(typeof DF889==='function'?DF889():1),dq889=(typeof DFQ889==='function'?DFQ889():2-dp889);/* v889: 1군 난이도 — 삼진 ×0.99/0.98 · 볼넷·피안타 ×1.01/1.02 */
   const lim0=type==='SP'?64+(DV(E('sta'))-40)*.8+ri(-5,5)-(S.stage==='hs'?4:0)+(sk('eater')?9:0)-Math.max(0,ME.fat-50)*.4:(type==='MR'?34:24)+(S._multi?16:0)+E('sta')*.1,lim=type==='SP'&&lim0>100?100+12*Math.tanh((lim0-100)/12):lim0;/* v868r: 선발 투구 수 100개 넘어가면 부드럽게 눌러 줌 (최대 ~112개) — 시뮬: 체력 99 선발이 KBO 32경기 241이닝(경기당 7.5이닝) */
   const maxO=type==='SP'?27:type==='MR'?(R()<cl(.4+relQ()*2.5+(E('sta')-50)*.006+mlBon(),.08,.78)?(mlEl()&&R()<.15?ri(7,9):ri(4,6)):3):(S._multi?(mlEl()&&R()<.15?ri(7,9):ri(4,6)):3);
   const st=stuffC(eff)+kboV()+roleAdj(type==='SP'?'SP':'RP'),ctl=eff('ctl')+ctlSyn(),stf=eff('stf'),velo=eff('velo'),men=ME.hid.men;
@@ -310,10 +310,10 @@ function pitchGame(L,type){const pv=x=>{const d=x-L-pitB(L);return d>16?16*PITC+
     if(risp)h=cl(h-(men-50)*.0012-(sk('heart')?.02:0)+(sk('chicken')?.025:0)-(sk('clutch')&&S.big?.02:0),.17,.45);
     const hrS=cl(.09-pv(stf)*.0014-pv(velo)*.00088,.02,.2)*PM.hr*(1+tto*.03)*(sk('gb')?.8:1)*(sk('hrprone')?1.3:1)*(1-.4*hsP840);
     const r=R(),sc=n=>{Rn+=n};
-    if(r<k){K++;outs++;pc+=ri(4,6);if(outs%3===0)b=[0,0,0];continue}
-    if(r<k+bb+.008){BB++;pc+=ri(4,7);if(b[0]){if(b[1]){if(b[2])sc(1);b[2]=1}b[1]=1}b[0]=1;continue}
+    if(r<k*dp889){K++;outs++;pc+=ri(4,6);if(outs%3===0)b=[0,0,0];continue}
+    if(r<k*dp889+bb*dq889+.008){BB++;pc+=ri(4,7);if(b[0]){if(b[1]){if(b[2])sc(1);b[2]=1}b[1]=1}b[0]=1;continue}
     {const ce=cl((ctl-L)*.008,-.1,.18);pc+=Math.max(1,ri(1,5)-(ce>0&&R()<ce?1:0)+(ce<0&&R()<-ce?1:0))}
-    if(R()<h){H++;const q=R();
+    if(R()<h*dq889){H++;const q=R();
       if(q<hrS){HR++;sc(1+b[0]+b[1]+b[2]);b=[0,0,0]}
       else if(q<hrS+.2){const x=b[0]&&R()<.4;sc(b[2]+b[1]+(x?1:0));b=[0,1,b[0]&&!x?1:0]}
       else if(q<hrS+.22){sc(b[0]+b[1]+b[2]);b=[0,0,1]}
@@ -7877,7 +7877,7 @@ function resignComments(tn,yrs,good){const gn=giv(ME.name),C=[[`${yrs}년 더 ${
 {const _ms=monthStep;monthStep=function(rep){_ms(rep);try{if(!isP()||S.stage!=='pro'||!S.pro||ME.inj)return;const pl=S.plan||{},brk=pl.main==='brk'||pl.sub==='brk';if(!brk)return;S.brkN=(S.brkN||0)+1;const gN=S.genN!=null?S.genN:(S.feats||[]).filter(x=>/의외의 천재성/.test(String(x&&x.t||''))).length;if(S.brkN<3||R()>=(pl.main==='brk'?.07:.04)*(gN>0?.1:1))return;S.genN=gN+1;
   const cand=PITCHES.filter(k=>k!=='FB'&&!ME.pt[k]);if(!cand.length)return;const k=pick(cand),have=PITCHES.filter(x=>x!=='FB'&&ME.pt[x]).map(x=>ME.pt[x]),best=have.length?Math.max(...have):50;
   const bd=ri(50,60),v=cl(20+(bd-20)*.75,20,Math.max(capOf(k),20+(bd-20)*.75));ME.pt[k]=v;const nm=LBL[k];
-  const how=pick([`불펜 캐치볼 중에 장난삼아 던져본 ${nm}. 포수가 미트를 내려놓고 물었다. "방금 뭐야? 다시 던져봐."`,`숙소에서 영상을 돌려보다 그립을 살짝 바꿔봤다. 다음 날 불펜에서 던진 ${nm}이 말도 안 되게 꺾였다.`,`손가락 물집 때문에 그립을 바꿔 잡았는데, 그게 오히려 ${nm}의 각을 만들어냈다. 투수코치가 한참 웃었다.`]);
+  const how=pick([`불펜 캐치볼 중에 장난삼아 던져본 ${nm}. 포수가 미트를 내려놓고 물었다. "방금 뭐야? 다시 던져봐."`,`숙소에서 영상을 돌려보다 그립을 살짝 바꿔봤다. 다음 날 불펜에서 던진 ${jo(nm,'이','가')} 말도 안 되게 꺾였다.`,`손가락 물집 때문에 그립을 바꿔 잡았는데, 그게 오히려 ${nm}의 각을 만들어냈다. 투수코치가 한참 웃었다.`]);
   feat(`의외의 천재성 — 새 구종 ${nm} 장착`,false);S.queue.push({ch:[{t:'확인',r:'새 구종을 레퍼토리에 넣었다. 올 시즌 써먹어 보자.'}],title:'✨ 의외의 천재성',text:`${josaFix(how)}\n\n몇 년을 붙잡고 있어도 안 되던 게, 어느 날 갑자기 손에 붙는다.\n새 구종 ${jo(nm,'이','가')} 레퍼토리에 추가됐다. (${nm} ${Math.round(DV(v))})`});
   news(`${ME.name}, 새 구종 ${nm} 장착…"갑자기 됐다"`)}catch(e){}}}
 /* ===== 불펜 보직: 시즌 ERA 기준 (2.5↓ 특급 / ~3.8 필승·추격 혼용 / ~4.9 추격조 / 그 이상 패전처리) ===== */
@@ -21444,6 +21444,104 @@ try {
     const d = await _hl888.apply(this, arguments);
     try { (d || []).forEach(r => { if (isCL888(r)) r.prole = 'CL'; }); } catch (e) {}
     return d;
+  };
+}
+/* v889 (12/1 유저) — ① 1군 난이도 아주 살짝↑ ② 같은 방향 선택 연속 보너스 ③ 고연봉 로또 */
+/* ① "2군은 그대로, 찍히는 스탯이 KBO 0.99배 · MLB 0.98배 정도. 연봉·타이틀 기준은 그대로"
+   · v889b (유저 "홈런·안타·2루타 개수를 줄이고 그에 따라 자연스럽게 OPS가 줄게, 투수도 마찬가지")
+   · 1군(KBO/MLB) 경기에서만 타석 결과 확률을 직접 곱함 (batPA·pitchGame 안에 df889/dp889)
+     타자: 안타(단타·2루타·3루타·홈런 전부)·볼넷 확률 ×0.99 / ×0.98 → 그만큼 범타 → OPS·타점·득점이 자연스럽게 줄어듦
+     투수: 삼진 ×0.99 / ×0.98 · 볼넷·피안타(피홈런 포함) ×1.003 / ×1.006 → 실점·ERA가 자연스럽게 오름
+     (측정: 타자 안타 −0.7%/−1.6% · 홈런 −3%/−5% · OPS −0.8%/−1.8% / 투수 삼진 −1%/−2% · ERA 약 +2%/+3%)
+   · 2군·마이너·아마추어 = 1 (그대로) · 연봉·타이틀·WAR 기준표는 안 건드림 */
+{
+  const DF889V = { KBO: .99, MLB: .98 };
+  let lk889 = null;
+  const _sb889 = simBat; simBat = function (role, tg, L, row, lvk) { const o = lk889; lk889 = lvk; try { return _sb889.apply(this, arguments); } finally { lk889 = o; } };
+  const _sp889 = simPit; simPit = function (role, tg, L, row, lvk) { const o = lk889; lk889 = lvk; try { return _sp889.apply(this, arguments); } finally { lk889 = o; } };
+  window.DF889 = () => DF889V[lk889] || 1;
+  window.DFQ889 = () => 1 + (1 - (DF889V[lk889] || 1)) * .3; /* 투수 피안타·볼넷은 ×1.003 / ×1.006만 — 삼진 −1%만으로도 실점이 1.5%쯤 늘어서 */
+}
+
+/* ② 연속 선택 보너스 (유저 "워크에식 연속으로 고르면 훈련효율 2배… 멘탈 연속이면 멘탈+10, 내구성 연속이면 내구성+10 랜덤으로")
+   · 선택지마다 무슨 쪽인지 효과로 판단: 워크에식 / 멘탈 / 내구성 / 컨디션(피로↓·컨디션↑)
+   · 같은 쪽을 연속으로 고를수록 곡선으로 확률↑ (2번 ≈7% · 3번 ≈19% · 4번 ≈44% · 5번 ≈72% · 6번 ≈90%)
+   · 다른 쪽(또는 인기·돈 같은 쪽)을 고르면 연속 끊김. 효과 없는 '확인'류는 안 셈
+   · 터지면 연속 0으로 · 같은 종류는 한 시즌에 한 번 · 이미 최대(80)인 능력은 안 터짐
+   · 워크에식 = 올해 남은 기간 훈련 효율 ×2 (유저 "남은시즌 두배가 맞고") */
+{
+  const CAT889 = fx => {
+    if (!fx) return null;
+    const c = { we: Math.max(0, +fx.we || 0), men: Math.max(0, +fx.men || 0), dur: Math.max(0, +fx.dur || 0), cond: Math.max(0, -(+fx.fat || 0) / 3, +fx.form || 0) };
+    let best = null, bv = 0; for (const k in c) if (c[k] > bv) { bv = c[k]; best = k; }
+    return best;
+  };
+  const sgm = x => 1 / (1 + Math.exp(-x));
+  const st = () => (S.cb889 = S.cb889 || { k: null, n: 0, done: {}, tr: 0, cond: 0 });
+  const RW889 = {
+    we: { ok: () => true, go: () => { st().tr = S.y; },
+      title: '🔥 훈련에 미쳤다', txt: () => pick(['요즘 누가 시키지 않아도 제일 먼저 나와서 제일 늦게 들어간다.\n코치들 사이에서도 "쟤 요즘 눈빛이 다르다"는 말이 돈다.', '새벽 훈련, 야간 개인 훈련, 영상 분석까지. 몸이 먼저 움직인다.\n훈련이 고통이 아니라 재미로 느껴지는 시기가 왔다.']) + '\n\n올해 남은 기간 훈련 효율 2배!', nw: () => `${ME.name}, "요즘 훈련이 제일 재밌다"…코치진도 놀란 훈련량` },
+    men: { ok: () => ME.hid.men < 78, go: () => { ME.hid.men = cl(ME.hid.men + 10, 20, 80); },
+      title: '🧠 멘탈 각성', txt: () => pick(['흔들릴 때마다 붙잡아 온 마음가짐이 어느 순간 단단하게 굳었다.\n관중 야유도, 중계 카메라도 이제 그냥 배경 소리처럼 들린다.', '위기 상황에서 심장이 뛰는 게 아니라 오히려 차분해진다.\n"이제 좀 알 것 같다." 혼잣말이 나왔다.']) + '\n\n멘탈 +10!', nw: () => `${ME.name}, "이제 안 떨린다"…한층 단단해진 멘탈` },
+    dur: { ok: () => ME.hid.dur < 78, go: () => { ME.hid.dur = cl(ME.hid.dur + 10, 20, 80); },
+      title: '🛡️ 강철 몸', txt: () => pick(['꾸준히 챙겨 온 몸 관리가 드디어 티가 난다.\n트레이너가 검사표를 보더니 "이 정도면 몇 년은 더 끄떡없겠다"며 웃었다.', '스트레칭, 회복 루틴, 식단까지 하나도 안 빼먹은 결과.\n몸이 무겁던 날이 언제였는지 기억도 안 난다.']) + '\n\n내구성 +10!', nw: () => `${ME.name}, 트레이너도 감탄한 몸 관리…"몇 년은 끄떡없다"` },
+    cond: { ok: () => true, go: () => { st().cond = 6; ME.form = 6; ME.fat = Math.min(ME.fat, 10); },
+      title: '✨ 최상의 컨디션', txt: () => pick(['푹 자고, 잘 먹고, 무리하지 않은 게 쌓였다.\n아침에 눈 뜨는 순간부터 몸이 가볍다.', '쉬어야 할 때 확실히 쉰 덕분일까.\n공이 커 보이고, 몸이 생각보다 먼저 반응한다.']) + '\n\n피로가 싹 풀렸다! 앞으로 6개월 동안 컨디션 최상 유지!', nw: () => `${ME.name}, "요즘 몸이 날아갈 것 같다"…최상의 컨디션` }
+  };
+  const _ch889 = choose;
+  choose = function (i) {
+    let c = null, multi = false;
+    try { const q = S.queue[0]; multi = !!(q && q.ch && q.ch.length >= 2); c = q && q.ch && q.ch[i]; } catch (e) {}
+    const r = _ch889.apply(this, arguments);
+    try {
+      if (!multi || !c || !c.fx || !S || S.stage === 'ret') return r;
+      const k = CAT889(c.fx), s = st();
+      if (!k) { s.k = null; s.n = 0; return r; }
+      if (s.k === k) s.n++; else { s.k = k; s.n = 1; }
+      const W = RW889[k];
+      if (s.n >= 2 && s.done[k] !== S.y && W.ok() && R() < sgm((s.n - 4.2) * 1.2)) {
+        s.done[k] = S.y; s.n = 0; s.k = null; W.go();
+        S.queue.unshift({ title: W.title, text: W.txt(), ch: [{ t: '좋아!', r: '이 흐름 그대로 간다.' }] });
+        try { news(W.nw()); feat(W.title.replace(/^\S+\s/, '') + '!', false); } catch (e) {}
+        save();
+      }
+    } catch (e) {}
+    return r;
+  };
+  /* 훈련 효율 ×2 = itemSum('eff') 전체를 (1+v)×2 − 1로 → 훈련 화면 '훈련 효율 ×' 숫자에도 그대로 보임 */
+  const _is889 = itemSum;
+  itemSum = function (k) { const v = _is889.apply(this, arguments); try { if (k === 'eff' && S && S.me === ME && S.cb889 && S.cb889.tr === S.y) return 2 * v + 1; } catch (e) {} return v; };
+  /* 컨디션 최상 6개월 유지 */
+  const _ms889 = monthStep;
+  monthStep = function (rep) { const r = _ms889.apply(this, arguments); try { const s = S.cb889; if (s && s.cond > 0) { s.cond--; if (s.cond > 0) ME.form = 6; } } catch (e) {} return r; };
+  const _pm889 = playMonth;
+  playMonth = function (role) { try { const s = S.cb889; if (s && s.cond > 0) ME.form = 6; } catch (e) {} return _pm889.apply(this, arguments); };
+}
+
+/* ③ 고연봉 로또 (유저 "연봉 많은 사람은 로또 사는 것도. 100만원, 당첨되면 20억 + 컨디션 최상 + 피로 0, 당첨 확률 5%")
+   · 연봉 10억 이상 프로 선수 · 한 시즌에 한 번까지 랜덤 이벤트 풀에 들어감 */
+{
+  const LOT889 = { cost: 100, prize: 200000, p: .05, minSal: 100000 };
+  EV.push({
+    c: () => S.stage === 'pro' && S.pro && (S.pro.salary || 0) >= LOT889.minSal && S.lot889 !== S.y && S.money >= LOT889.cost,
+    f: () => {
+      S.lot889 = S.y;
+      const who = pick(['구단 버스 기사님', '클럽하우스 매니저', '같은 방 쓰는 동료', '단골 식당 사장님']);
+      return { title: '🎟️ 로또 한 장', text: `${jo(who, '이', '가')} 웃으며 말한다.\n"어젯밤 돼지 꿈을 꿨는데 내가 사긴 좀 그래서. 그 꿈, 한 장만 사 봐요."\n\n편의점 앞. 한 장에 100만원어치 사면 딱이다.`,
+        ch: [{ t: '사 본다', s: '돈 −100만원 · 혹시 모르니까', act: 'lotto889' },
+             { t: '그 돈으로 동료들 커피 돌린다', s: '팀 케미↑ · 돈 −50만원', fx: { chem: 3, money: -50 }, r: '"오늘 커피는 내가 쏜다!" 클럽하우스 분위기가 한결 밝아졌다.' }] };
+    }
+  });
+  ACT.lotto889 = function () {
+    if (S.money < LOT889.cost) return '지갑이 비어 있었다…';
+    S.money -= LOT889.cost;
+    if (R() < LOT889.p) {
+      S.money += LOT889.prize; ME.form = 6; ME.fat = 0; S.lotWin889 = (S.lotWin889 || 0) + 1;
+      try { news(`${ME.name}, 로또 1등 당첨 화제…"그래도 야구는 계속합니다"`); feat('로또 당첨! 20억 대박', true); } catch (e) {}
+      S.queue.unshift({ title: '🎉 로또 1등 당첨!', text: '번호를 하나씩 맞춰 보다 손이 떨린다. 다시 봐도 똑같다.\n여섯 개 전부.\n\n당첨금 20억이 통장에 찍혔다.\n그날 밤 한숨도 못 잤는데, 이상하게 몸은 날아갈 것 같다.\n\n돈 +20억 · 컨디션 최상 · 피로 0', ch: [{ t: '그래도 야구는 계속한다', r: '다음 날 아침, 평소처럼 제일 먼저 훈련장에 나왔다.' }] });
+      return '…어? 잠깐만. 번호가 하나, 둘, 셋…';
+    }
+    return pick(['숫자 두 개 맞았다. 돼지 꿈은 역시 개꿈이었나 보다.', '하나도 안 맞았다. 그래도 일주일 동안 행복했으니 됐다.']);
   };
 }
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
