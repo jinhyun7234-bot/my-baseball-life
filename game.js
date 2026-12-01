@@ -7794,7 +7794,7 @@ function phaseTopHtml(){try{const r=S.report;if(!r||!(r.ph===1||r.ph===2))return
   if(!own857){add('HLD',sr(rel*P.h*good)-m.HLD);if(P.s)add('SV',sr(rel*P.s*good)-(k==='CL'?99:0)-(k!=='CL'?m.SV:0))}
   if(!own857){add('W',sr(rel*P.w*cl(1.2-era/12,.5,1.2))-m.W);add('L',sr(rel*P.l*bad)-m.L)}}catch(e){}return r}}/* v857: 고른 보직 승패도 등판 하나하나에서 (블론·동점 등판) */
 /* 2군·마이너에서 뛰는 동안의 내 경기·활약 기사엔 머리말: [퓨처스] / [마이너] (리그 용어 그대로) */
-{const LIFE=/wedding|love|baby|famDay|gfbreak|marry|scandal|salary|move|franMove|homeBack|trade|injury|injRet|draft|retire|legend|hof|award|tourAnn|tourStop|tourCer/;
+{const LIFE=/wedding|love|baby|famDay|gfbreak|marry|scandal|salary|move|franMove|homeBack|trade|injury|injRet|draft|retire|legend|hof|award|tourAnn|tourStop|tourCer|ring|^ws$/;/* 12/1: 팀 우승 기사엔 [퓨처스] 머리말 X */
  const _ar=article;article=function(head,body,tone,x){const prev=S&&S._cmMinor;try{S._cmMinor=null;const mi=(typeof head==='string'&&/선언|계약|입단|지명|직행|사인|도전|^대한민국|아시안게임|올림픽|WBC|프리미어12|금메달/.test(head))?null:artMinor();/* v857: 국가대표 기사에 [퓨처스]·[마이너] 머리말 X */if(mi&&!LIFE.test(String(tone||''))&&!(x&&(x.ps||x.intl))){S._cmMinor=mi;if(mi.mlb&&typeof head==='string')head=head.replace(/ ?\(MLB\)/g,'');if(typeof head==='string'&&head.indexOf(ME.name)>=0&&!/\[(마이너|퓨처스)/.test(head)&&!/^\[(?!\d{4} )/.test(head)){const m=head.match(/^\[(\d{4} [^\]]*)\] /);if(m)head=`[${m[1]} · ${mi.mlb?mi.ln:'퓨처스'}] `+head.slice(m[0].length);else head=`[${mi.lab}] `+head.replace(/^\[(퓨처스|마이너)\] /,'')}if(mi.mlb&&typeof body==='string')body=body.replace(/ ?\(MLB\)/g,` 산하 ${mi.ln}`)}
   else if(!mi&&S.stage==='pro'&&S.phase!==0&&S.pro&&!S.pro.dev&&typeof head==='string'&&head.indexOf(ME.name)>=0&&!LIFE.test(String(tone||''))&&!/award|contract|trade|retire|ring|ws|intl/.test(String(tone||''))&&!(x&&(x.ps||x.intl))&&!/^\[(?!\d{4} )/.test(head)&&!/\[(메이저|KBO 1군|1군)/.test(head)&&!/대한민국|국가대표|아시안게임|WBC|올림픽|프리미어|대표팀|전역|입대|은퇴/.test(head)){
     const lv=S._artLv||S.pro.league;const lab=lv==='MLB'?'메이저리그':lv==='KBO'?'KBO 1군':null;if(lab){const m=head.match(/^\[(\d{4} [^\]]*)\] /);head=m?`[${m[1]} · ${lab}] `+head.slice(m[0].length):`[${lab}] `+head}}}catch(e){}try{return _ar(head,body,tone,x)}finally{S._cmMinor=prev||null}}}
@@ -10758,20 +10758,21 @@ function vetInfo(){try{if(!S||S.stage!=='pro'||!ME||!S.pro)return null;const a=a
   /* v893 (12/1 유저 "성적 안 좋은데 누적 좋은 노장이 잘하면 '폼은 일시적이지만 클래스는 영원' 댓글")
      조건: 36세+ · 팀/리그 레전드급 누적 · 올 시즌 페이스 부진 · 오늘 잘함 (퓨처스·가을 제외 — 그건 ③⑤가 맡음)
      시즌당 최대 3번, 부진이 깊을수록 조금 더 자주. 통산 기록·올 시즌 기록을 실제 값으로 넣음 */
-  if(goodG&&v.a>=36&&(v.lgLeg||v.tmLeg)&&!v.fut&&!x.ps){S._cls893=S._cls893&&S._cls893.y===S.y?S._cls893:{y:S.y,n:0};
+  const recapG893=String(tone||'')==='hype'&&x.gPA==null&&x.ra==null&&!x.ps&&!x.rec&&(x.ops!=null||x.era!=null);/* 12/1: 잘한 반기 결산에도 (시뮬 34명에서 0번이라 조금 넓힘) */
+  if((goodG||recapG893)&&v.a>=36&&(v.lgLeg||v.tmLeg)&&!v.fut&&!x.ps){S._cls893=S._cls893&&S._cls893.y===S.y?S._cls893:{y:S.y,n:0};
    if(S._cls893.n<3){
     const bG=(x.gH||0)>=2||(x.gHR||0)>=1,pG=(x.ipO||0)>=3,pit=pG&&!bG?true:bG?false:P;
-    const T={H:0,HR:0,W:0,K:0,SV:0},cur={H:0,AB:0,R:0,O:0},car={H:0,AB:0,R:0,O:0};S.rows.forEach(r=>{if(r.lv!=='KBO'&&r.lv!=='MLB')return;const b=r.b||{},q=r.p||{};T.H+=b.H||0;T.HR+=b.HR||0;T.W+=q.W||0;T.K+=q.K||0;T.SV+=q.SV||0;const o=r.y===S.y?cur:car;o.H+=b.H||0;o.AB+=b.AB||0;o.R+=q.ER!=null?q.ER:(q.R||0);o.O+=q.outs||0});
+    const T={H:0,HR:0,W:0,K:0,SV:0},cur={H:0,AB:0,R:0,O:0},car={H:0,AB:0,R:0,O:0},pv={H:0,AB:0,R:0,O:0};S.rows.forEach(r=>{if(r.lv!=='KBO'&&r.lv!=='MLB')return;const b=r.b||{},q=r.p||{};T.H+=b.H||0;T.HR+=b.HR||0;T.W+=q.W||0;T.K+=q.K||0;T.SV+=q.SV||0;const add=o=>{o.H+=b.H||0;o.AB+=b.AB||0;o.R+=q.ER!=null?q.ER:(q.R||0);o.O+=q.outs||0};if(r.y===S.y)add(cur);else{add(car);if(r.y===S.y-1)add(pv)}});
     const cs=pit?(T.W>=100?`통산 ${T.W}승`:T.SV>=150?`통산 ${T.SV}세이브`:T.K>=1200?`통산 ${T.K}탈삼진`:null):(T.HR>=150?`통산 ${T.HR}홈런`:T.H>=1500?`통산 ${T.H}안타`:null);
     const jd=(w,a,b)=>/[013678]$/.test(w)?w+a:/[2459]$/.test(w)?w+b:jo(w,a,b),avg=cur.AB>=60?cur.H/cur.AB:null,era=cur.O>=60?cur.R*27/cur.O:null,as=avg!=null?('.'+String(Math.round(avg*1000)).padStart(3,'0')):'';
     /* 12/1: '성적 안 좋은' = 페이스 부진이거나 내 통산보다 확 떨어진 시즌 (타율 −.025↓ / 평균자책 +0.8↑) */
-    const cA=car.AB>=1000?car.H/car.AB:null,cE=car.O>=900?car.R*27/car.O:null,slump=v.dec>=.35||(pit?(era!=null&&cE!=null&&era>=cE+.8):(avg!=null&&cA!=null&&avg<=cA-.025));
+    const cA=car.AB>=1000?car.H/car.AB:null,cE=car.O>=900?car.R*27/car.O:null,pA=pv.AB>=150?pv.H/pv.AB:null,pE=pv.O>=180?pv.R*27/pv.O:null,slump=v.dec>=.35||(pit?((era!=null&&cE!=null&&era>=cE+.5)||(pE!=null&&cE!=null&&pE>=cE+.8)):((avg!=null&&cA!=null&&avg<=cA-.015)||(pA!=null&&cA!=null&&pA<=cA-.025)));/* 12/1: 올해 통산 대비 −.015·+0.5 또는 작년이 확 부진(−.025·+0.8)했던 노장의 반등 */
     if(slump&&R()<.35+.3*v.dec){
-    const L=pit?['폼은 일시적이고 클래스는 영원하다 오늘 공 보니까 알겠다','구속은 떨어졌어도 타자 요리하는 건 그대로네','공은 느려졌는데 수 싸움은 아직 리그 탑급임',`에이징커브 왔다고 ${gn} 빼자던 사람들 오늘은 조용하네 ㅋㅋ`,'노련미로 던지는 게 뭔지 오늘 교과서 보여 줌','오늘만 보면 시간이 거꾸로 갔다 ㅋㅋ']
+    let L=pit?['폼은 일시적이고 클래스는 영원하다 오늘 공 보니까 알겠다','구속은 떨어졌어도 타자 요리하는 건 그대로네','공은 느려졌는데 수 싸움은 아직 리그 탑급임',`에이징커브 왔다고 ${gn} 빼자던 사람들 오늘은 조용하네 ㅋㅋ`,'노련미로 던지는 게 뭔지 오늘 교과서 보여 줌','오늘만 보면 시간이 거꾸로 갔다 ㅋㅋ']
                 :['폼은 일시적이고 클래스는 영원하다 오늘 스윙 보니까 알겠다','시즌 내내 헤매더니 오늘은 전성기 스윙 나왔다',`에이징커브 왔다고 ${gn} 은퇴하라던 사람들 어디 갔냐 ㅋㅋ`,'칠 때는 친다 이게 짬이다','결국 해 줄 땐 해 준다 국밥 같은 선수','오늘만 보면 나이를 잊은 것 같다'];
     if(cs)L.push(pit?`${cs} 투수는 괜히 된 게 아니다`:`${cs} 친 타자한테 에이징커브 운운하는 거 아니다`,`시즌 성적은 아쉬워도 ${jo(cs,'은','는')} 어디 안 간다`);
     if(!pit&&avg!=null&&avg<.255)L.push(`타율 ${jd(as,'이라고','라고')} 놀리던 사람들 오늘 경기 봤냐`);
-    if(pit&&era!=null&&era>=4.5)L.push(`평균자책 ${jd(era.toFixed(2),'이라고','라고')} 끝났다던 사람들 오늘 경기 봤냐`);
+    if(pit&&era!=null&&era>=4.5)L.push(`평균자책 ${jd(era.toFixed(2),'이라고','라고')} 끝났다던 사람들 오늘 경기 봤냐`);if(!goodG)L=L.filter(t=>!/오늘/.test(t)).concat(pit?['작년에 끝났다던 공이 아니다 클래스는 영원하다']:['작년에 끝났다던 방망이 다시 살아났다 클래스는 영원하다']);
     if(put(L,['ㄹㅇ 클래스','폼은 일시적 클래스는 영원 ㅇㅇ','이게 짬바지','이 맛에 베테랑 응원한다','통산 기록이 괜히 있는 게 아님','한 경기로 판단은 이르다 꾸준히 해 줘야 함','시즌 성적 보면 아직 불안하긴 함 ㅋㅋ','오늘 하루라도 고맙다'])){S._cls893.n++;return out}}}}
   /* 전성기 지나 평균 이하로 내려왔을 때만 (퓨처스는 무조건 해당) */
   const sad=v.fut||(v.dec>=.35&&v.peak>=3);if(!sad)return out;
