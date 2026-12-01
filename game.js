@@ -21678,6 +21678,27 @@ if (typeof document !== 'undefined') document.addEventListener('pointerdown', e 
     return r;
   };
 }
+/* v892 (12/1 유저 "면담으로 2군 가는 거 너무 자주 뜨면 피로감 · 처음 2군 내려갈 땐 뜨는 거 괜찮음")
+   · 커리어 첫 '감독 면담 — 부진'은 그대로 뜸
+   · 두 번째부터는 곡선으로 덜 뜸: 2번째 60% · 3번째 40% · 4번째 이후 30% (안 뜨면 면담 없이 원래 로직대로 — 계속 부진하면 말없이 내려감)
+   · 2군행·트리플A행 통보(선택지 없는 창)는 원래도 드물어서 그대로 */
+{
+  const RE = /감독 면담 — 부진/;
+  const fac = n => n <= 0 ? 1 : n === 1 ? .6 : n === 2 ? .4 : .3;
+  const _ms892 = monthStep;
+  monthStep = function (rep) {
+    const n0 = S && Array.isArray(S.queue) ? S.queue.filter(q => q && RE.test(String(q.title || ''))).length : 0;
+    const r = _ms892.apply(this, arguments);
+    try {
+      if (!S || !Array.isArray(S.queue)) return r;
+      const idx = []; S.queue.forEach((q, i) => { if (q && RE.test(String(q.title || ''))) idx.push(i); });
+      if (idx.length <= n0) return r;
+      const i = idx[idx.length - 1], n = S.slMeetN || 0;
+      if (R() < fac(n)) S.slMeetN = n + 1; else S.queue.splice(i, 1);
+    } catch (e) {}
+    return r;
+  };
+}
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
    흐름: FA 자격 → 에이전트 선임 → 협상 허브(날짜가 며칠씩 흐름) ↔ 협상 테이블 / 언론 플레이 / 기다리기(새 제안·소식 알림) → 사인
    · 구단 제안·상한은 원래 게임 로직(faValue·faEvent 제안)에서 출발 — 임의 보정은 작게 (에이전트 ±3~6% · 경쟁 구단 수 · 언론 ±4%)
