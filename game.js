@@ -10758,8 +10758,8 @@ function vetInfo(){try{if(!S||S.stage!=='pro'||!ME||!S.pro)return null;const a=a
   /* v893 (12/1 유저 "성적 안 좋은데 누적 좋은 노장이 잘하면 '폼은 일시적이지만 클래스는 영원' 댓글")
      조건: 36세+ · 팀/리그 레전드급 누적 · 올 시즌 페이스 부진 · 오늘 잘함 (퓨처스·가을 제외 — 그건 ③⑤가 맡음)
      시즌당 최대 3번, 부진이 깊을수록 조금 더 자주. 통산 기록·올 시즌 기록을 실제 값으로 넣음 */
-  const recapG893=String(tone||'')==='hype'&&x.gPA==null&&x.ra==null&&!x.ps&&!x.rec&&(x.ops!=null||x.era!=null);/* 12/1: 잘한 반기 결산에도 (시뮬 34명에서 0번이라 조금 넓힘) */
-  if((goodG||recapG893)&&v.a>=36&&(v.lgLeg||v.tmLeg)&&!v.fut&&!x.ps){S._cls893=S._cls893&&S._cls893.y===S.y?S._cls893:{y:S.y,n:0};
+  const T893=String(tone||''),recapG893=x.gPA==null&&x.ra==null&&!x.ps&&!x.rec&&(T893==='hype'&&(x.ops!=null||x.era!=null)||T893==='mix'&&((x.ops!=null&&parseFloat(x.ops)>=.8)||(x.era!=null&&parseFloat(x.era)<=3.5)));/* 12/1 진단: 36세+ 정규시즌엔 경기 기사가 거의 없고 반기 결산(무난 'mix' 포함)·가을 경기만 있음 → 잘한 반기 결산(무난이라도 OPS .800+/ERA 3.50↓)·가을야구 잘한 경기에도 *//* 12/1: 잘한 반기 결산에도 (시뮬 34명에서 0번이라 조금 넓힘) */
+  if((goodG||recapG893)&&v.a>=36&&(v.lgLeg||v.tmLeg)&&!v.fut&&!x.intl){S._cls893=S._cls893&&S._cls893.y===S.y?S._cls893:{y:S.y,n:0};
    if(S._cls893.n<3){
     const bG=(x.gH||0)>=2||(x.gHR||0)>=1,pG=(x.ipO||0)>=3,pit=pG&&!bG?true:bG?false:P;
     const T={H:0,HR:0,W:0,K:0,SV:0},cur={H:0,AB:0,R:0,O:0},car={H:0,AB:0,R:0,O:0},pv={H:0,AB:0,R:0,O:0};S.rows.forEach(r=>{if(r.lv!=='KBO'&&r.lv!=='MLB')return;const b=r.b||{},q=r.p||{};T.H+=b.H||0;T.HR+=b.HR||0;T.W+=q.W||0;T.K+=q.K||0;T.SV+=q.SV||0;const add=o=>{o.H+=b.H||0;o.AB+=b.AB||0;o.R+=q.ER!=null?q.ER:(q.R||0);o.O+=q.outs||0};if(r.y===S.y)add(cur);else{add(car);if(r.y===S.y-1)add(pv)}});
@@ -22722,6 +22722,10 @@ function roFix893(t){try{if(typeof t!=='string'||t.indexOf('로')<0)return t;ret
 {const _ar893c=article;article=function(head,body,tone,x){try{if(typeof head==='string'&&/(1군|빅리그|메이저) 콜업$/.test(head)&&S){const U=S._cu893=S._cu893&&S._cu893.y===S.y?S._cu893:{y:S.y,n:0};U.n++;if(U.n>=2){const big=/빅리그|메이저/.test(head),pre=(head.match(/^\[[^\]]+\]\s*/)||[''])[0],nm=ME?ME.name:'';head=pre+pick(big?[`${nm}, 다시 빅리그로… 올해 ${U.n}번째 콜업`,`${nm}, 또 한 번의 기회… 빅리그 재콜업`]:[`${nm}, 다시 1군으로… 올해 ${U.n}번째 콜업`,`${nm}, 재콜업… 이번엔 자리 지킬까`,`돌아온 ${nm}, 다시 1군 엔트리 합류`])}}}catch(e){}return _ar893c.call(this,head,body,tone,x)}}
 /* 12/1 시뮬: 한 반기에 끝내기 홈런 두 번이면 '[KBO 1군] ○○, 9회말 끝내기 홈런! 경기를 끝냈다'가 그대로 두 번 → 같은 해 두 번째부터는 '또 끝내기' 류 */
 {const _ar893d=article;article=function(head,body,tone,x){try{if(typeof head==='string'&&/끝내기 홈런! 경기를 끝냈다$/.test(head)&&S&&ME){const U=S._wo893=S._wo893&&S._wo893.y===S.y?S._wo893:{y:S.y,n:0};U.n++;if(U.n>=2){const pre=(head.match(/^\[[^\]]+\]\s*/)||[''])[0],inn=(head.match(/(\d+회말)/)||['',''])[1],nm=ME.name;head=pre+pick([`${nm}, 또 끝내기! 올해만 ${U.n}번째`,`끝내기 장인 ${nm}, ${inn} 또 경기를 끝냈다`,`${nm}의 ${inn}은 또 달랐다… 시즌 ${U.n}호 끝내기 홈런`])}}}catch(e){}return _ar893d.call(this,head,body,tone,x)}}
+/* 12/1 시뮬: 같은 반기(FA 기간 포함)에 '스토브리그 최대어 ○○, 행선지는 어디로'·''돌아온 ○○' 햄스트링 부분 파열 털고 복귀' 같은 제목이 그대로 두 번 → 두 번째는 다른 제목 */
+{const DV893=[[/^스토브리그 최대어 (.+), 행선지는 어디로$/,m=>`FA 최대어 ${m[1]}, 아직도 행선지는 안갯속`],[/^FA (.+), 원소속 (.+)와 이견 좁혔나$/,m=>`${m[2]}, FA ${m[1]} 붙잡기 다시 시동`],[/^FA (.+), 원소속 (.+)과 이견 좁혔나$/,m=>`${m[2]}, FA ${m[1]} 붙잡기 다시 시동`],
+  [/^'돌아온 (.+)' (.+) 털고 복귀$/,m=>`또 털고 일어선 ${m[1]}… ${m[2]} 딛고 다시 그라운드로`],[/^(.+), (.+) 이탈… 전치 (.+)$/,m=>`${m[1]}, 또 부상 악재… ${m[2]} 다시 이탈 (전치 ${m[3]})`]];
+ const _ar893e=article;article=function(head,body,tone,x){try{if(typeof head==='string'&&S&&Array.isArray(S.arts)){const nz=h=>String(h).replace(/\d+/g,'#');const k=nz(head);if(S.arts.some(a=>a&&a.y===S.y&&a.ph===S.phase&&nz(a.head)===k)){for(const [re,f] of DV893){const m=head.match(re);if(m){head=f(m);break}}}}}catch(e){}return _ar893e.call(this,head,body,tone,x)}}
 /* v894 (12/1 유저 "조금 늦게 터지면 '드디어 터지는구나', 많이 늦게 터지면 '늦게 핀 꽃' 같은 댓글 — 공부해서")
    참고: 기사·커뮤 표현(아픈 손가락·해 뜰 날·긴 터널 끝·만년 유망주 꼬리표·실패한 1차지명 소리·잠재력 터졌다·이런 재능 있었을 줄·대기만성·늦게 핀 꽃·반짝이냐 진짜냐)
    조건: 1군 첫 '터진 시즌'(올해 페이스 WAR 3+ · 그전 1군 최고 2.0 이하) · 조금 늦게 = 프로 4~6년차(또는 25~27세) · 많이 늦게 = 7년차+ 또는 28세+
