@@ -3406,8 +3406,8 @@ const BASES=[[150,214],[203,154],[150,101],[97,154],[150,214]];
   /* 내 주루는 runAnim(주자 이동)에서 한 번만 그림 — 중복 제거 */
   return h.replace('<g font-size="10" font-weight="800">',s+'<g font-size="10" font-weight="800">').replace(/(<\/svg><\/div>)$/,s.includes('<g font-size')?'$1':(h.includes('<g font-size="10"')?'$1':s+'$1'))}catch(err){return h}}}
 
-/* ===================== 저장 슬롯 (최대 10개 · 이름 변경 · 삭제 · 은퇴 기록 열람) ===================== */
-const SLOTK='bb_slots_v1',SLOT_MAX=10;
+/* ===================== 저장 슬롯 (최대 20개 · 이름 변경 · 삭제 · 은퇴 기록 열람) — 12/2 유저: 10개 → 20개 ===================== */
+const SLOTK='bb_slots_v1',SLOT_MAX=20;
 function slotsGet(){try{const m=JSON.parse(localStorage.getItem(SLOTK)||'null');if(m&&m.list)return m}catch(e){}return{active:null,list:[]}}
 function slotsSet(m){try{localStorage.setItem(SLOTK,JSON.stringify(m))}catch(e){}}
 function slotSum(){try{return{nm:ME.name,team:teamLabel(),st:S.stage==='ret'?'은퇴':turnName(),y:S.y,ovr:Math.round(DV(ovrE())),pos:POS[ME.pos],hof:!!(S.ended&&S.ended.hof),ret:S.stage==='ret'}}catch(e){return{}}}
@@ -3415,7 +3415,7 @@ function slotSum(){try{return{nm:ME.name,team:teamLabel(),st:S.stage==='ret'?'�
 (function(){if(typeof localStorage==='undefined')return;try{const m=slotsGet();if(!m.list.length){const old=localStorage.getItem(SK);if(old){const id='s'+Date.now();localStorage.setItem('bb_slot_'+id,old);let nm='내 커리어';try{nm=JSON.parse(old).me.name}catch(e){}m.list.push({id,name:nm+'의 커리어',upd:Date.now(),sum:{nm}});m.active=id;slotsSet(m)}}}catch(e){}})();
 load=function(){try{const m=slotsGet();if(!m.active)return null;const s=localStorage.getItem('bb_slot_'+m.active);if(s)return migrate(JSON.parse(s))}catch(e){}return null};
 save=function(){if(!S)return;try{const m=slotsGet();if(!m.active||!m.list.find(x=>x.id===m.active)){if(m.list.length>=SLOT_MAX){m.list.sort((a,b)=>a.upd-b.upd);const ol=m.list.shift();localStorage.removeItem('bb_slot_'+ol.id)}const id='s'+Date.now();m.list.push({id,name:(ME&&ME.name?ME.name:'새')+'의 커리어',upd:Date.now()});m.active=id}
-  const it=m.list.find(x=>x.id===m.active);it.upd=Date.now();it.sum=slotSum();localStorage.setItem('bb_slot_'+m.active,JSON.stringify(S));slotsSet(m)}catch(e){}};
+  const it=m.list.find(x=>x.id===m.active);it.upd=Date.now();it.sum=slotSum();localStorage.setItem('bb_slot_'+m.active,JSON.stringify(S));slotsSet(m)}catch(e){/* 12/2: 슬롯이 늘어서 브라우저 저장 공간이 꽉 차면 조용히 저장이 안 되던 것 → 한 번 알려 줌 */try{if(e&&(e.name==='QuotaExceededError'||e.code===22||e.code===1014)&&!window._qWarn){window._qWarn=1;toast('저장 공간이 꽉 찼어요 · 안 쓰는 슬롯을 지워 주세요')}}catch(x){}}};
 function slotLoad(id){const m=slotsGet();m.active=id;slotsSet(m);S=load();if(S){ME=S.me;ui.screen=null;ui.tab='turn';ui.anim=true;afterQueue()}}
 function slotNew(){const m=slotsGet();m.active=null;slotsSet(m);S=null;ui.cr=null;ui.screen=null;ui.anim=true;ui.tab='turn'}
 const agoTxt=t=>{const d=(Date.now()-t)/1000;return d<60?'방금':d<3600?`${Math.floor(d/60)}분 전`:d<86400?`${Math.floor(d/3600)}시간 전`:`${Math.floor(d/86400)}일 전`};
