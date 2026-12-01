@@ -4343,7 +4343,7 @@ const fieldPos=()=>!isP()&&ME.pos!=='DH';
   /* 1) GOAT / JOAT 밈 */
   if(G&&!x.intl){const H=x.gH||0,bad=P?(x.ra||0)>=4:(x.gPA>=3&&H===0),great=P?((x.ra||0)===0&&(x.ipO||0)>=21):((x.gHR||0)>=2||H>=4);
     if(bad&&x.win&&fame>=35&&R()<.6&&cmX('goatI'))add.push(mkC(pick(['숭배합니다, GOAT','대단합니다, GOAT','감사합니다, GOAT','수고하셨습니다, GOAT'])+`\n당신의 헌신과 열정이 또다시 팀을 승리로 이끌었습니다.`,[pick([P?`${x.ra}실점으로 승리를 이끄심 ㅋㅋㅋ`:`${x.gPA}타수 무안타로 승리를 이끄심 ㅋㅋㅋ`,'아 그저..GOAT','팀이 이긴 거지 니가 이끈 건 아님 ㅋㅋ']),'유일무이, 언터처블, GOAT'],{up:ri(800,3000)}));
-    else if(bad&&x.win===false&&R()<.5&&cmX('joat'))add.push(mkC(pick(['역사상 최악, JOAT','꺼지십시오, JOAT','반성하십시오, JOAT']),[pick(['ㅋㅋㅋㅋ 오늘은 할 말이 없다','J로 바뀌는 데 한 경기면 충분하네','어제까진 GOAT였는데'])],{troll:1,dn:ri(30,200)}));
+    else if(bad&&x.win===false&&R()<.5&&cmX('joat'))add.push(mkC(pick(['역사상 최악, JOAT','꺼지십시오, JOAT','나가 뒤지십시오, JOAT']),[pick(['ㅋㅋㅋㅋ 오늘은 할 말이 없다','J로 바뀌는 데 한 경기면 충분하네','어제까진 GOAT였는데'])],{troll:1,dn:ri(30,200)}));
     else if(great&&R()<.6&&cmX('goatS'))add.push(mkC(pick(['역사상 가장 큰, JOAT','유일무이, 언터처블, GOAT']),[pick(['이건 진짜 칭찬임 ㅋㅋ','오늘은 반어법 아님 진심임','진짜 역대급 경기였다'])],{up:ri(1200,4200)}))}
 
   /* 2) 자욱 라이온즈: 약팀 혼자 끌고 가거나 커리어하이 */
