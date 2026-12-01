@@ -22710,3 +22710,39 @@ function roFix893(t){try{if(typeof t!=='string'||t.indexOf('로')<0)return t;ret
 {const DEF=/수비|송구|포구|실책|글러브|타구 ?처리|dWAR|알까기|레이저|강견|보살|다이빙|호수비|펜스 플레이/,OK=/지명타자|수비 부담|수비는 안 하|수비(를)? 안 하|팀 수비|수비진|야수들|상대 수비|내야진|외야진/;
  const dhOn=()=>{try{if(!(S&&S.stage==='pro'&&ME))return false;if(ME.tw)return typeof twDH==='function'&&twDH();return !isP()&&(ME.pos==='DH'||(S.dhConv&&S.y>=S.dhConv))}catch(e){return false}};/* 이도류 지명타자(처음부터 지명타자 or 전향)도 */
  const _cmDH893=comments;comments=function(tone,x){let out=_cmDH893.apply(this,arguments);try{if(!Array.isArray(out)||!dhOn()||/^(retire|hof|award|legend)/.test(String(tone||'')))return out;const bad=t=>typeof t==='string'&&DEF.test(t)&&!OK.test(t);out=out.filter(c=>!(c&&bad(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&bad(r.t)))})}catch(e){}return out}}
+/* 12/1 시뮬: 한 가을(포스트시즌)에 '가을의 주인공 ○○'가 세 번, "'4타석 4타수 0안타' ○○, 고개 숙였다"가 두 번처럼 같은 제목 틀이 반복되던 것 → 같은 해 이미 쓴 틀이면 다른 제목으로 */
+{const VAR893=[[/^가을의 주인공 /,(n,t)=>[`가을 사나이 ${n}, ${t}에서 또 빛났다`,`${t}도 ${n}의 날… 또 해냈다`,`${n}, 가을만 되면 달라진다… ${t} 승리 견인`]],
+  [/고개 숙였다$/,(n,t)=>[`${n}, ${t}서 또 침묵… 반등 절실`,`차갑게 식은 ${n}의 방망이… ${t}도 무안타`,`${t}, ${n}에겐 악몽 같은 밤`]],
+  [/쏟아진 비판$/,(n,t)=>[`${t} 패배… ${n}, 이번에도 고개 떨궜다`,`팬들 한숨… ${n}, ${t}서 또 흔들렸다`]],
+  [/지배했다$/,(n,t)=>[`${n}, ${t}도 접수했다`,`또 ${n}… ${t} 지배`]],
+  [/원맨쇼… /,(n,t)=>[`${n} 또 원맨쇼… ${t} 승리`,`${t}, 이번에도 ${n} 혼자 다 했다`]]];
+ const _ar893b=article;article=function(head,body,tone,x){try{if(typeof head==='string'&&ME&&S&&x&&x.title&&/차전|결정전|시리즈/.test(String(x.title))){const U=S._phd893=S._phd893&&S._phd893.y===S.y?S._phd893:{y:S.y,u:{}};const k=head.replace(/\d+/g,'#').replace(String(x.title).replace(/\d+/g,'#'),'@');const v=VAR893.find(z=>z[0].test(head));if(v){if(U.u[k]){const L=v[1](ME.name,String(x.title)).filter(h=>!U.u[h.replace(/\d+/g,'#')]);if(L.length){head=pick(L)}}U.u[k]=1;U.u[head.replace(/\d+/g,'#')]=1}}}catch(e){}return _ar893b.call(this,head,body,tone,x)}}
+/* 12/1 무작위 시뮬: 한 해에 콜업·말소가 반복되면 '[KBO 1군] ○○, 1군 콜업' 같은 제목이 그대로 두 번 → 같은 해 두 번째부터는 '다시 1군으로' 류 */
+{const _ar893c=article;article=function(head,body,tone,x){try{if(typeof head==='string'&&/(1군|빅리그|메이저) 콜업$/.test(head)&&S){const U=S._cu893=S._cu893&&S._cu893.y===S.y?S._cu893:{y:S.y,n:0};U.n++;if(U.n>=2){const big=/빅리그|메이저/.test(head),pre=(head.match(/^\[[^\]]+\]\s*/)||[''])[0],nm=ME?ME.name:'';head=pre+pick(big?[`${nm}, 다시 빅리그로… 올해 ${U.n}번째 콜업`,`${nm}, 또 한 번의 기회… 빅리그 재콜업`]:[`${nm}, 다시 1군으로… 올해 ${U.n}번째 콜업`,`${nm}, 재콜업… 이번엔 자리 지킬까`,`돌아온 ${nm}, 다시 1군 엔트리 합류`])}}}catch(e){}return _ar893c.call(this,head,body,tone,x)}}
+/* 12/1 시뮬: 한 반기에 끝내기 홈런 두 번이면 '[KBO 1군] ○○, 9회말 끝내기 홈런! 경기를 끝냈다'가 그대로 두 번 → 같은 해 두 번째부터는 '또 끝내기' 류 */
+{const _ar893d=article;article=function(head,body,tone,x){try{if(typeof head==='string'&&/끝내기 홈런! 경기를 끝냈다$/.test(head)&&S&&ME){const U=S._wo893=S._wo893&&S._wo893.y===S.y?S._wo893:{y:S.y,n:0};U.n++;if(U.n>=2){const pre=(head.match(/^\[[^\]]+\]\s*/)||[''])[0],inn=(head.match(/(\d+회말)/)||['',''])[1],nm=ME.name;head=pre+pick([`${nm}, 또 끝내기! 올해만 ${U.n}번째`,`끝내기 장인 ${nm}, ${inn} 또 경기를 끝냈다`,`${nm}의 ${inn}은 또 달랐다… 시즌 ${U.n}호 끝내기 홈런`])}}}catch(e){}return _ar893d.call(this,head,body,tone,x)}}
+/* v894 (12/1 유저 "조금 늦게 터지면 '드디어 터지는구나', 많이 늦게 터지면 '늦게 핀 꽃' 같은 댓글 — 공부해서")
+   참고: 기사·커뮤 표현(아픈 손가락·해 뜰 날·긴 터널 끝·만년 유망주 꼬리표·실패한 1차지명 소리·잠재력 터졌다·이런 재능 있었을 줄·대기만성·늦게 핀 꽃·반짝이냐 진짜냐)
+   조건: 1군 첫 '터진 시즌'(올해 페이스 WAR 3+ · 그전 1군 최고 2.0 이하) · 조금 늦게 = 프로 4~6년차(또는 25~27세) · 많이 늦게 = 7년차+ 또는 28세+
+   잘한 기사(경기·결산·기록)에만 · 그 시즌 최대 2번 · 1라운더 얘기는 실제 1라운더만 · 이도류는 이도류 쪽 로직에서 따로 */
+function bloomInfo894(){try{if(!S||S.stage!=='pro'||!S.pro||!ME||ME.tw||ME.twEnd)return null;const lg=S.pro.league;if(lg!=='KBO'&&lg!=='MLB')return null;if(/^f/.test(S.role||'')||S._cmMinor)return null;
+  const P=isP(),rows=S.rows.filter(r=>r.lv==='KBO'||r.lv==='MLB'),byY={};rows.forEach(r=>{byY[r.y]=(byY[r.y]||0)+rowWAR(r)});
+  const prev=Object.keys(byY).filter(y=>+y<S.y).map(y=>byY[y]),best=prev.length?Math.max(...prev):0;if(best>2.0)return null;
+  const cur=rows.filter(r=>r.y===S.y);let pace=null;
+  if(P){const o=cur.reduce((s,r)=>s+((r.p&&r.p.outs)||0),0),g=cur.reduce((s,r)=>s+((r.p&&r.p.G)||0),0);if(o>=90)pace=(byY[S.y]||0)/o*(o/Math.max(1,g)>9?540:200)}
+  else{const g=cur.reduce((s,r)=>s+((r.b&&r.b.G)||0),0);if(g>=40)pace=(byY[S.y]||0)/g*135}
+  if(pace==null||pace<3)return null;
+  const yrs=S.y-(S.pro.debut||S.y)+1,a=age();const lvl=(yrs>=7||a>=28)?2:(yrs>=4||a>=25)?1:0;if(!lvl)return null;
+  const r1=(S.arts||[]).some(x=>/1라운드에서 .*지명|1라운드 지명/.test(String(x.head||'')))||(S.news||[]).some(n=>/1라운드/.test(String((n&&n.t)||n))&&/지명/.test(String((n&&n.t)||n)));
+  return{lvl,yrs,a,P,r1}}catch(e){return null}}
+{const _cm894=comments;comments=function(tone,x){let out=_cm894.apply(this,arguments);try{if(!Array.isArray(out))return out;x=x||{};const T=String(tone||'');
+  const good=/^(hype|feat|record|award|srecap)$/.test(T)||(x.win!==false&&((x.gH||0)>=2||(x.gHR||0)>=1||((x.ipO||0)>=18&&(x.ra||0)<=2)));if(!good||x.ps||x.intl||x.rec)return out;
+  const b=bloomInfo894();if(!b)return out;const U=S._bl894=S._bl894&&S._bl894.y===S.y?S._bl894:{y:S.y,n:0};if(U.n>=2||R()>=.6)return out;
+  const gn=giv(ME.name),nm=ME.name;let L,RE;
+  if(b.lvl===1){L=['드디어 터지는구나 이걸 몇 년을 기다렸냐',`${gn} 만년 유망주 꼬리표 이제 떼자`,'아픈 손가락이 효자 됐네 ㅠㅠ','잠재력 드디어 터졌다 ㄷㄷ',`${gn}한테 이런 재능까지 있었을 줄이야`,'긴 터널 드디어 끝났다 축하한다',`${b.yrs}년 기다린 보람이 있다`,'포텐 터지는 소리 여기까지 들림 ㅋㅋ'];
+    if(b.r1)L.push('실패한 1라운더 소리 하던 사람들 다 어디 갔냐','1라운드에서 괜히 뽑은 게 아니었네');
+    RE=['이제 해 뜰 날 왔다','올해는 반짝인지 진짜인지 내년까지 봐야 앎','드디어 ㅠㅠ','기다린 팬들 눈물 난다','이 맛에 유망주 응원한다']}
+  else{L=['늦게 핀 꽃이 더 오래 간다','대기만성 그 자체',`${b.a}살에 커리어하이 이게 인간승리지`,'몇 년을 오락가락하더니 결국 해내네','포기 안 하고 버틴 거 진짜 존경한다','이 나이에 터지는 경우도 있구나 야구 모른다',`프로 ${b.yrs}년 차에 꽃 피웠다`,`${gn} 인고의 시간 보상받는 중`];
+    RE=['늦게 터진 만큼 몸 관리 잘해서 오래 하자','커리어 내내 이랬으면 지금 레전드였을 텐데 ㅋㅋ','늦게 핀 꽃 ㄹㅇ','이제부터가 전성기다','눈물 난다 진짜']}
+  const C=L.map(josaFix).filter(t=>!seenHas(t));if(!C.length)return out;const t=pick(C);seenAdd(t);U.n++;
+  out.splice(Math.min(out.length,ri(0,2)),0,mkC(t,RE.slice().sort(()=>R()-.5).slice(0,R()<.6?1:2).map(r=>({nk:pick(NICKS),t:r,up:ri(60,1400)})),{up:ri(2500,11000)}))}catch(e){}return out}}
