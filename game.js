@@ -21369,11 +21369,7 @@ function pkg880(big, bench, ace, P, mlb, tn) {
 /* v883: 유저 11/30 — KBO에서 뛴 적이 없는데(고교·대학 → 메이저 직행) 해외 FA 때 'KBO 복귀'가 뜨던 것 → 'KBO 입단'으로, 기사도 '복귀' 대신 '입단' */
 {const _ae883b=abroadExpire;abroadExpire=function(o,w){const q=_ae883b.apply(this,arguments);try{if(q&&Array.isArray(q.ch)&&!S.rows.some(r=>r.lv==='KBO'||r.lv==='fut')){q.ch.forEach(c=>{if(c&&typeof c.t==='string'&&/^KBO 복귀/.test(c.t)){c.t=c.t.replace(/^KBO 복귀/,'KBO 입단');if(c.arg){c.arg.ret=0;c.arg.kboNew=1}}})}}catch(e){}return q};
  const _fa883=ACT.fa;ACT.fa=function(a){const id0=S&&S.artId;const r=_fa883.apply(this,arguments);try{if(a&&a.kboNew&&S.arts&&S.arts[0]&&S.arts[0].id!==id0){const A=S.arts[0];A.head=String(A.head).replace(/ 이적$/,' 입단').replace(/이적/,'입단');A.body=String(A.body||'').replace(/새 유니폼을 입은 그는/,'처음으로 KBO 유니폼을 입은 그는')}}catch(e){}return r}}
-/* v883: 유저 11/30 — '20-20' 같은 클럽 댓글이 매 시즌 나오던 것 → 구간별로 커리어 한 번만, 더 높은 구간을 이미 했으면 낮은 구간 언급 X */
-{const TIER={'20-20':1,'30-30':2,'40-40':3,'50-50':4};const _cmC883=comments;comments=function(tone,x){let out=_cmC883.apply(this,arguments);try{if(!Array.isArray(out)||!S||!S.ach)return out;
-  const hi=S.ach.t5050?4:S.ach.t4040?3:S.ach.t3030?2:S.ach.t2020?1:0,U=S._clubCm=S._clubCm||{};
-  const ok=t=>{if(typeof t!=='string')return true;const m=t.match(/(20-20|30-30|40-40|50-50)/);if(!m)return true;const n=TIER[m[1]];if(n<hi)return false;if(U[n]&&U[n]!==S.y)return false;return true};
-  out=out.filter(c=>!(c&&!ok(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&!ok(r.t)));const m=c&&typeof c.t==='string'&&c.t.match(/(20-20|30-30|40-40|50-50)/);if(m&&!U[TIER[m[1]]])U[TIER[m[1]]]=S.y})}catch(e){}return out}}
+/* v883 '20-20' 클럽 댓글 원칙은 v893 nnOK893/nnSweep893(기사·결산 카드 최종 단계)으로 옮김 */
 /* v883: 유저 11/30 — 투수(이도류 포함)는 시작할 때 변화구 하나를 공짜로 더 (보통 1개로 시작하던 것 → 2개) · 새로 받은 구종은 기존 변화구보다 살짝 낮게 */
 {const _nc883b=newCareer;newCareer=function(){const r=_nc883b.apply(this,arguments);try{if(ME&&ME.pt&&(ME.type==='P'||ME.tw)){const own=BRK_P().filter(k=>ME.pt[k]>0);if(own.length===1)ME.pt[own[0]]=cl(ME.pt[own[0]]+3,25,56);/* 11/30 유저: 처음 변화구가 1개뿐이면 그 구종을 조금 더 (+3) — 2개로 시작한 투수와 균형 */if(own.length&&own.length<3){const cand=['SL','CB','CH','CT','SPL','FK','SW','TS','SK'].filter(k=>!(ME.pt[k]>0)&&PITCHES.includes(k));if(cand.length){const k=pick(cand),lo=Math.min(...own.map(x=>ME.pt[x]));ME.pt[k]=cl(lo-ri(2,5),25,50);news(`고교 시절 익혀 둔 ${LBL[k]||k}도 실전에서 던질 수 있다.`)}}}}catch(e){}return r}}
 
@@ -22726,11 +22722,17 @@ function roFix893(t){try{if(typeof t!=='string'||t.indexOf('로')<0)return t;ret
 {const DV893=[[/^스토브리그 최대어 (.+), 행선지는 어디로$/,m=>`FA 최대어 ${m[1]}, 아직도 행선지는 안갯속`],[/^FA (.+), 원소속 (.+)와 이견 좁혔나$/,m=>`${m[2]}, FA ${m[1]} 붙잡기 다시 시동`],[/^FA (.+), 원소속 (.+)과 이견 좁혔나$/,m=>`${m[2]}, FA ${m[1]} 붙잡기 다시 시동`],
   [/^'돌아온 (.+)' (.+) 털고 복귀$/,m=>`또 털고 일어선 ${m[1]}… ${m[2]} 딛고 다시 그라운드로`],[/^(.+), (.+) 이탈… 전치 (.+)$/,m=>`${m[1]}, 또 부상 악재… ${m[2]} 다시 이탈 (전치 ${m[3]})`]];
  const _ar893e=article;article=function(head,body,tone,x){try{if(typeof head==='string'&&S&&Array.isArray(S.arts)){const nz=h=>String(h).replace(/\d+/g,'#');const k=nz(head);if(S.arts.some(a=>a&&a.y===S.y&&a.ph===S.phase&&nz(a.head)===k)){for(const [re,f] of DV893){const m=head.match(re);if(m){head=f(m);break}}}}}catch(e){}return _ar893e.call(this,head,body,tone,x)}}
-/* 12/1 시뮬: 'N-N 클럽'(20-20·30-30…) 언급은 커리어에 구간별 한 번·높은 구간 뒤엔 낮은 구간 X 원칙인데, 시즌 페이스·메이저 연차 댓글처럼 다른 경로로 붙는 줄은 안 걸러지던 것 → 기사에 최종으로 붙은 댓글 전체에 같은 원칙 (은퇴·명전 회고는 그대로) */
-{const TIER={'20-20':1,'30-30':2,'40-40':3,'50-50':4};const _ar893f=article;article=function(head,body,tone,x){const id0=S&&S.artId;const r=_ar893f.apply(this,arguments);try{const a=S.arts&&S.arts[0];if(!a||a.id===id0||!Array.isArray(a.cm)||/^(retire|hof|legend)/.test(String(tone||'')))return r;
-  const hi=S.ach?(S.ach.t5050?4:S.ach.t4040?3:S.ach.t3030?2:S.ach.t2020?1:0):0,U=S._clubCm=S._clubCm||{};
-  const ok=t=>{if(typeof t!=='string')return true;const m=t.match(/(20-20|30-30|40-40|50-50)/);if(!m)return true;const n=TIER[m[1]];if(n<hi)return false;if(U[n]&&U[n]!==S.y)return false;return true};
-  a.cm=a.cm.filter(c=>!(c&&!ok(c.t)));a.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(z=>!(z&&!ok(z.t)));const m=c&&typeof c.t==='string'&&c.t.match(/(20-20|30-30|40-40|50-50)/);if(m&&!U[TIER[m[1]]])U[TIER[m[1]]]=S.y})}catch(e){}return r}}
+/* 12/1 시뮬: 'N-N 클럽'(20-20·30-30…) 언급은 커리어에 구간별 한 번·높은 구간 뒤엔 낮은 구간 X — 시즌 페이스·메이저 연차·반기 결산 댓글처럼 나중에 붙는 경로까지 전부
+   · 달성 언급: 구간별 커리어 한 해만 (같은 해 여러 기사는 OK) · 페이스 언급('페이스'·'보인다'): 아직 못 한 높은 구간만, 구간별 한 번, 달성 언급 몫은 안 씀
+   · 은퇴·명전 회고는 그대로 · 기사(진행할 때마다 새 기사 전체)·시즌 결산 카드 둘 다 */
+function nnOK893(t){try{if(typeof t!=='string')return true;const m=t.match(/(20-20|30-30|40-40|50-50)/);if(!m)return true;const TIER={'20-20':1,'30-30':2,'40-40':3,'50-50':4},n=TIER[m[1]];
+  const hi=S.ach?(S.ach.t5050?4:S.ach.t4040?3:S.ach.t3030?2:S.ach.t2020?1:0):0,U=S._clubCm=S._clubCm||{},PZ=S._clubPz=S._clubPz||{};const pace=/페이스|보인다|도전|눈앞/.test(t);
+  const top=Math.max(hi,...Object.keys(U).map(Number).filter(k=>U[k]));
+  if(n<top)return false;if(pace){if(n<=hi||PZ[n]&&PZ[n]!==S.y)return false;PZ[n]=S.y;return true}
+  if(U[n]&&U[n]!==S.y)return false;U[n]=S.y;return true}catch(e){return true}}
+function nnSweep893(cm){if(!Array.isArray(cm))return cm;const out=cm.filter(c=>!(c&&!nnOK893(typeof c==='string'?c:c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(z=>!(z&&!nnOK893(typeof z==='string'?z:z.t)))});return out}
+{const _adv893n=advance;advance=function(){const r=_adv893n.apply(this,arguments);try{const last=S._nnId||0;let mx=last;(S.arts||[]).slice().reverse().forEach(a=>{if(a&&a.id>last){mx=Math.max(mx,a.id);if(!/명예의 전당|은퇴|헌액|영구결번/.test(String(a.head||'')))a.cm=nnSweep893(a.cm)}});S._nnId=mx}catch(e){}return r}}
+{const _bsr893=buildSeasonRecap;buildSeasonRecap=function(){const q=_bsr893.apply(this,arguments);try{if(q&&Array.isArray(q.cm))q.cm=nnSweep893(q.cm)}catch(e){}return q}}
 /* v894 (12/1 유저 "조금 늦게 터지면 '드디어 터지는구나', 많이 늦게 터지면 '늦게 핀 꽃' 같은 댓글 — 공부해서")
    참고: 기사·커뮤 표현(아픈 손가락·해 뜰 날·긴 터널 끝·만년 유망주 꼬리표·실패한 1차지명 소리·잠재력 터졌다·이런 재능 있었을 줄·대기만성·늦게 핀 꽃·반짝이냐 진짜냐)
    조건: 1군 첫 '터진 시즌'(올해 페이스 WAR 3+ · 그전 1군 최고 2.0 이하) · 조금 늦게 = 프로 4~6년차(또는 25~27세) · 많이 늦게 = 7년차+ 또는 28세+
@@ -22742,7 +22744,7 @@ function bloomInfo894(){try{if(!S||S.stage!=='pro'||!S.pro||!ME||ME.tw||ME.twEnd
   if(P){const o=cur.reduce((s,r)=>s+((r.p&&r.p.outs)||0),0),g=cur.reduce((s,r)=>s+((r.p&&r.p.G)||0),0);if(o>=90)pace=(byY[S.y]||0)/o*(o/Math.max(1,g)>9?540:200)}
   else{const g=cur.reduce((s,r)=>s+((r.b&&r.b.G)||0),0);if(g>=40)pace=(byY[S.y]||0)/g*135}
   if(pace==null||pace<3)return null;
-  const yrs=S.y-(S.pro.debut||S.y)+1,a=age();const lvl=(yrs>=7||a>=28)?2:(yrs>=4||a>=25)?1:0;if(!lvl)return null;
+  const yrs=S.y-(S.pro.debut||S.y)+1,a=age();const lvl=(a>=28||(yrs>=8&&a>=26))?2:((yrs>=4&&a>=24)||a>=25)?1:0;/* 12/1 시뮬: 22살 4년차에 '만년 유망주' 어색 → 나이도 같이 */if(!lvl)return null;
   const r1=(S.arts||[]).some(x=>/1라운드에서 .*지명|1라운드 지명/.test(String(x.head||'')))||(S.news||[]).some(n=>/1라운드/.test(String((n&&n.t)||n))&&/지명/.test(String((n&&n.t)||n)));
   return{lvl,yrs,a,P,r1}}catch(e){return null}}
 {const _cm894=comments;comments=function(tone,x){let out=_cm894.apply(this,arguments);try{if(!Array.isArray(out))return out;x=x||{};const T=String(tone||'');
