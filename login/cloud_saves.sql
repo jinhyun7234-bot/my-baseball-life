@@ -51,3 +51,17 @@ create policy "profiles own insert" on public.profiles for insert to authenticat
 create policy "profiles own update" on public.profiles for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 revoke all on public.profiles from anon;
 grant select, insert, update on public.profiles to authenticated;
+
+-- 계정 삭제 (구글 플레이 정책: 계정을 만들 수 있으면 앱 안에서 계정 삭제도 가능해야 함)
+-- 로그인한 본인만 자기 계정을 지움 · 저장·닉네임도 같이 지워짐 (on delete cascade)
+drop policy if exists "profiles own delete" on public.profiles;
+create policy "profiles own delete" on public.profiles for delete to authenticated using (user_id = (select auth.uid()));
+grant delete on public.profiles to authenticated;
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if auth.uid() is null then raise exception 'not logged in'; end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

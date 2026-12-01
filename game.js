@@ -22865,8 +22865,19 @@ async function sbUser() {
     return await r.json();
   } catch (e) { return null; }
 }
+/* 12/2: 서버 설정(구글 로그인 켜짐 · 저장 표 있음)이 끝났을 때만 로그인 버튼을 보여 줌 — 설정 전에 올려도 안 되는 버튼이 안 보이게, 설정되면 자동으로 켜짐 */
+const NAVER_ON896 = false; /* 네이버 설정(중계 함수·Supabase·네이버 개발자센터)까지 끝나면 true */
+SBA.ready = null;
+async function sbProbe() {
+  const c = sbCfg(); if (!c) return null;
+  const R = { google: false, naver: NAVER_ON896, table: false };
+  try { const r = await fetch(c.url + '/auth/v1/settings', { headers: { apikey: c.key } }); if (r.ok) { const j = await r.json(), ex = (j && j.external) || {}; R.google = !!ex.google; if (Object.keys(ex).some(k => /naver/i.test(k) && ex[k])) R.naver = true; } } catch (e) {}
+  try { const r = await fetch(c.url + '/rest/v1/cloud_saves?select=slot_id&limit=1', { headers: { apikey: c.key } }); R.table = r.status !== 404; } catch (e) {}
+  return R;
+}
 async function sbStart() {
   const c = sbCfg(); if (!c) return;
+  sbProbe().then(R => { SBA.ready = R; try { render(); } catch (e) {} });
   /* 로그인하고 돌아왔을 때: 주소 #access_token=… 을 받아서 저장하고 주소는 깨끗하게 */
   try {
     const hs = String(location.hash || '');
@@ -22904,16 +22915,17 @@ async function sbLogout() {
     let h = _vs896.apply(this, arguments);
     try {
       if (!sbCfg()) return h;
+      const RD = SBA.ready; if (!SBA.user && !(RD && RD.table && (RD.google || RD.naver))) return h; /* 서버 설정 전엔 칸 자체를 안 보임 */
       let c = '';
       if (!SBA.user) {
-        c = `<div class="sl-sum">로그인하면 커리어가 계정에 자동 저장돼요. 폰을 바꾸거나 앱·웹을 오가도 이어서 할 수 있어요.</div><div class="sl-btn" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm sb-btn" data-sb="google"><b class="sb-ic sb-g">G</b>구글로 로그인</button><button class="btn sm sb-btn" data-sb="naver"><b class="sb-ic sb-n">N</b>네이버로 로그인</button></div>`;
+        c = `<div class="sl-sum">로그인하면 커리어가 계정에 자동 저장돼요. 폰을 바꾸거나 앱·웹을 오가도 이어서 할 수 있어요.</div><div class="sl-btn" style="display:flex;gap:8px;flex-wrap:wrap">${RD.google ? '<button class="btn sm sb-btn" data-sb="google"><b class="sb-ic sb-g">G</b>구글로 로그인</button>' : ''}${RD.naver ? '<button class="btn sm sb-btn" data-sb="naver"><b class="sb-ic sb-n">N</b>네이버로 로그인</button>' : ''}</div>`;
       } else {
         const L = ui.cloudList;
         if (!L) { if (!ui.cloudLoading) { ui.cloudLoading = 1; cloudList().then(x => { ui.cloudList = x; ui.cloudLoading = 0; render(); }); } c = '<div class="sl-sum">불러오는 중…</div>'; }
         else if (L.err) c = '<div class="sl-sum">계정 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요. (이 기기 저장은 그대로)</div><div class="sl-btn"><button class="btn sm" data-sb="cretry">다시 불러오기</button></div>';
         else c = L.length ? L.map(s => `<div class="slot"><div class="sl-top"><b>☁️ ${esc(s.name || '커리어')}</b><span class="sl-ago">${agoTxt(s.upd || Date.now())}</span></div><div class="sl-sum">${s.sum && s.sum.nm ? `${esc(s.sum.nm)} · ${esc(s.sum.team || '')} · ${s.sum.y || ''}년` : ''}</div><div class="sl-btn"><button class="btn sm pri" data-cl="load" data-id="${esc(s.id)}">계정에서 불러오기</button>${ui.sbDel === s.id ? `<button class="btn sm" data-sb="cdelok" data-id="${esc(s.id)}" style="color:#ff6b6b">정말 삭제</button><button class="btn sm" data-sb="cdelno">취소</button>` : `<button class="btn sm" data-sb="cdel" data-id="${esc(s.id)}">계정에서 삭제</button>`}</div></div>`).join('') : '<div class="sl-sum">아직 계정에 저장된 커리어가 없어요. 플레이하면 자동으로 올라가요.</div>';
         const pv = SBA.user.prov === 'google' ? '구글' : /naver/.test(SBA.user.prov) ? '네이버' : '';
-        c = `<div class="sl-sum">${SBA.nick ? `<b>${esc(SBA.nick)}</b> · ` : ''}${pv ? pv + ' 계정' : '내 계정'} 로그인 중</div>` + c + `<div class="sl-btn">${SBA.nick ? '<button class="btn sm" data-sb="nick">닉네임 바꾸기</button>' : '<button class="btn sm pri" data-sb="nick">닉네임 정하기</button>'}<button class="btn sm" data-sb="logout">로그아웃</button></div>`;
+        c = `<div class="sl-sum">${SBA.nick ? `<b>${esc(SBA.nick)}</b> · ` : ''}${pv ? pv + ' 계정' : '내 계정'} 로그인 중</div>` + c + `<div class="sl-btn">${SBA.nick ? '<button class="btn sm" data-sb="nick">닉네임 바꾸기</button>' : '<button class="btn sm pri" data-sb="nick">닉네임 정하기</button>'}<button class="btn sm" data-sb="logout">로그아웃</button></div>${ui.sbAcctDel ? '<div class="sl-sum" style="color:#ff6b6b">계정과 계정에 저장된 커리어·닉네임이 모두 지워지고 되돌릴 수 없어요. (이 기기 저장은 그대로)</div><div class="sl-btn"><button class="btn sm" data-sb="acctdelok" style="color:#ff6b6b">계정 삭제</button><button class="btn sm" data-sb="acctdelno">취소</button></div>' : '<div class="sl-btn"><button class="btn sm" data-sb="acctdel" style="opacity:.7">계정 삭제</button></div>'}`;
       }
       h = h.replace(/<\/div>$/, `<div class="sl-h" style="margin-top:12px"><span>☁️ 계정 저장</span><span>${SBA.user ? '자동 저장 켜짐' : ''}</span></div>${c}</div>`);
     } catch (e) {}
@@ -22923,7 +22935,7 @@ async function sbLogout() {
 /* 웹사이트에선 건의 보내기는 계속 인스타 DM 안내만 (계정 저장 로그인이 claude.ai 건의함 쓰기로 이어지지 않게) */
 { const _fo896 = fbOpen; fbOpen = function () { if (!CL.sb) return _fo896.apply(this, arguments); const d = CL.db, u = CL.uid; CL.db = null; CL.uid = null; try { return _fo896.apply(this, arguments); } finally { CL.db = d; CL.uid = u; } }; }
 try { const st = document.createElement('style'); st.textContent = '.sb-btn{flex:1 1 140px!important;min-height:42px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;font-weight:800!important;border-radius:10px!important}html body .slots .sl-btn button.btn.sm.sb-btn[data-sb="google"]{background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important}html body .slots .sl-btn button.btn.sm.sb-btn[data-sb="naver"]{background:#03c75a!important;color:#fff!important;border:1px solid #03c75a!important}.sb-ic{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:.8rem;font-weight:900}.sb-g{color:#4285f4;background:#fff;border:1px solid #dadce0}.sb-n{color:#03c75a;background:#fff}'; document.head.appendChild(st); } catch (e) {}
-document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-sb]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const a = t.dataset.sb; if (a === 'google' || a === 'naver') sbLogin(a); else if (a === 'logout') sbLogout(); else if (a === 'nick') sbNickOpen(); else if (a === 'cdel') { ui.sbDel = t.dataset.id; render(); } else if (a === 'cdelno') { ui.sbDel = null; render(); } else if (a === 'cdelok') sbCloudDel(t.dataset.id); else if (a === 'nicksave') sbNickSave(); else if (a === 'cretry') { ui.cloudList = null; render(); } else if (a === 'nickclose') fbClose(); }, true);
+document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-sb]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const a = t.dataset.sb; if (a === 'google' || a === 'naver') sbLogin(a); else if (a === 'logout') sbLogout(); else if (a === 'nick') sbNickOpen(); else if (a === 'cdel') { ui.sbDel = t.dataset.id; render(); } else if (a === 'cdelno') { ui.sbDel = null; render(); } else if (a === 'cdelok') sbCloudDel(t.dataset.id); else if (a === 'nicksave') sbNickSave(); else if (a === 'cretry') { ui.cloudList = null; render(); } else if (a === 'acctdel') { ui.sbAcctDel = 1; render(); } else if (a === 'acctdelno') { ui.sbAcctDel = 0; render(); } else if (a === 'acctdelok') sbAcctDel(); else if (a === 'nickclose') fbClose(); }, true);
 try { sbStart(); } catch (e) {}
 
 /* 12/2 유저: "네이버 or 구글로 하고 닉네임 정하면 그걸로 유지되게" — 계정마다 닉네임 하나 (profiles 표 · 겹치는 닉네임 X · 금지어 X)
@@ -23046,3 +23058,11 @@ async function sbSyncAll(cloud) {
 try { document.addEventListener('visibilitychange', () => { try { if (document.visibilityState === 'hidden' && CL.sb && S) { clearTimeout(_clT); cloudPush(); } } catch (e) {} }); } catch (e) {}
 /* 닉네임 창에서 엔터로 저장 */
 try { document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'sbnick') { e.preventDefault(); sbNickSave(); } }, true); } catch (e) {}
+
+/* 계정 삭제 (구글 플레이 정책 · 이 기기 저장은 그대로) */
+async function sbAcctDel() {
+  ui.sbAcctDel = 0;
+  try { await sbFetch('/rest/v1/rpc/delete_my_account', { method: 'POST', body: '{}' }); sbLogoutLocal(); try { localStorage.removeItem('bb_sb_del'); } catch (e) {} toast('계정을 삭제했어요. 이 기기 저장은 그대로예요.'); }
+  catch (e) { toast('계정을 삭제하지 못했어요. 잠시 후 다시 해 주세요'); }
+  render();
+}
