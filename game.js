@@ -799,7 +799,7 @@ function draftEvent(){
   const rv=S.rival.o+S.rival.pot*.55,rr=Math.max(1,Math.round(1000*(1-phi((rv-71)/8))+rn(0,6)));
   if(S.rival.team==null){if(rr<=110){S.rival.team=order[(rr-1)%10];news(`라이벌 ${S.rival.name}, ${Math.ceil(rr/10)}라운드 ${TEAMS[S.rival.team].nick} 지명.`)}else S.rival.team=-1}
   const ch=[],intro=`${yr+1} KBO 신인 드래프트. ${rank<=150?`스카우트 종합 평가는 전국 ${rank}위 수준으로 알려졌다.`:rank<=300?`스카우트 종합 평가는 전국 ${Math.floor(rank/100)*100}위권 밖으로 알려졌다.`:'스카우트들의 지명 후보 명단에서는 한참 아래에 있었다.'}`;
-  if(rank<=110){const t=order[(rank-1)%10],rd=Math.ceil(rank/10),bonus=Math.round((3000+28270*Math.exp(-(rank-1)/8)+3730*Math.exp(-(rank-1)/60))/100)*100;
+  if(rank<=110){const t=order[(rank-1)%10],rd=Math.ceil(rank/10),bonus=bonus895(rank);/* 12/1: 순번 곡선 × 성적·포텐셜 × 협상 운 (cm895) */
     if(rank<=4&&o>=46){const mb=Math.round((5-rank)*25000+40000);ch.push({t:'MLB 구단의 마이너 계약 제안을 받아들인다',s:`계약금 ${money(mb)} · 루키리그부터 · 해외 직행`,act:'mlbDirect',arg:{bonus:mb}})}
     ch.push({t:`${TEAMS[t].city} ${TEAMS[t].nick} 입단 계약`,s:`${rd}라운드 전체 ${rank}순위 · 계약금 ${money(bonus)}`,act:'draftSign',arg:{team:t,rd,pick:rank,bonus}});
     if(lv==='hs')ch.push({t:'지명을 거부하고 대학에 진학한다',s:'4년 뒤 다시 드래프트에 도전',act:'univ'});
@@ -21801,6 +21801,14 @@ if(typeof document!=='undefined')document.addEventListener('click',e=>{try{if(!u
   if(box){e.stopPropagation();try{keepName()}catch(x){}ui.crSchOpen=!ui.crSchOpen;render();return}
   if(it){e.stopPropagation();try{keepName()}catch(x){}ui.cr.school=+it.dataset.crsch;ui.crSchOpen=false;render();return}
   if(ui.crSchOpen){ui.crSchOpen=false;render()}}catch(x){}},true);
+/* ③ 12/1 유저 "계약금이 2.5억처럼 고정 — 실제 계약 규모 참고, 내 성적·포텐셜 보고 랜덤성 크게"
+   참고(2025 신인): 1·2순위 5억 · 3순위 4억 · 4~5순위 3억 · 6~10순위 2~2.6억 · 2라운드 1.3~1.5억 · 3라운드 1억 · 5R 7천 · 6R 6천 · 7R 5천 · 8~9R 4천 · 10R+ 3천 / 역대 최고 한기주 10억·장재영 9억·안우진 6억
+   = 순번 기준 곡선 × (고교·대학 성적 + 포텐셜) × 협상 운 · 상위 지명 투수는 조금 더 · 1~2순위 초대형 재능은 6~10억까지 */
+function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.perf/(isP()?2.6:2):0,pot=(ME&&ME.pot)||66;
+  const base=3000+35000*Math.exp(-(rank-1)/4.5)+16000*Math.exp(-(rank-1)/25);
+  const z=.5*cl(cp/3,-2,2)+.5*cl((pot-66)/5,-2,2.5);let m=Math.exp(.22*z+.15*gauss());if(isP()&&rank<=20)m*=1.08;
+  if(rank<=2&&z>1.1)m*=1+.9*s01((z-1.1)/1.2);m=cl(m,.6,2.2);
+  const v=base*m;return v>=10000?Math.round(v/1000)*1000:Math.round(v/100)*100}catch(e){return Math.round((3000+28270*Math.exp(-(rank-1)/8)+3730*Math.exp(-(rank-1)/60))/100)*100}}
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
    흐름: FA 자격 → 에이전트 선임 → 협상 허브(날짜가 며칠씩 흐름) ↔ 협상 테이블 / 언론 플레이 / 기다리기(새 제안·소식 알림) → 사인
    · 구단 제안·상한은 원래 게임 로직(faValue·faEvent 제안)에서 출발 — 임의 보정은 작게 (에이전트 ±3~6% · 경쟁 구단 수 · 언론 ±4%)
