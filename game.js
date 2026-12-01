@@ -6763,7 +6763,7 @@ function hofWho(r){return`<b>${esc(r.nick)}</b>${r.hof?' <span class="hof-badge"
 /* v866 (11/27 13:28 유저 "커리어가 명예의 전당에서 삭제되는 경우가 있는 것 같은데 · 마무리가 갑자기 없어졌다")
    원인: 명예의 전당 칸을 '점수 상위 400명' 한 번에 받아서 그 안에서 포지션별 1위를 골랐음 → 기록이 932개로 늘면서 마무리 1위(전체 450등)·불펜 1위(422등)가 400명 밖으로 밀려 칸이 '아직 주인 없음'으로 비었음 (지워진 건 아님 · 서버엔 그대로)
    → 칸마다 따로 묻기 (포지션·보직별 점수 상위 10명 → 그중 1위) · 기록이 아무리 늘어도 안 밀림 */
-function vHofHall(){const Q=(k,f)=>hofLoad('hall:'+k,f+'&order=wwar.desc.nullslast&limit=10'),keys=[...HOF_POS.map(p=>['B'+p,'kind=eq.B&pos=eq.'+encodeURIComponent(p)]),['SP','kind=eq.P&prole=eq.SP'],['CL','kind=eq.P&prole=eq.CL'],['RP','kind=eq.P&prole=eq.RP']];
+function vHofHall(){const Q=(k,f)=>hofLoad('hall:'+k,f+'&order=wwar.desc.nullslast&limit='+(k==='CL'||k==='RP'?40:10)),keys=[...HOF_POS.map(p=>['B'+p,'kind=eq.B&pos=eq.'+encodeURIComponent(p)]),['SP','kind=eq.P&prole=eq.SP'],['CL','kind=eq.P&prole=in.(CL,RP)'],['RP','kind=eq.P&prole=in.(CL,RP)']]/* 12/1: 불펜으로 올라온 기록도 세이브가 훨씬 많으면 마무리 칸 후보로 (hofList에서 보직 보정) */;
   const Ls=keys.map(([k,f])=>[k,Q(k,f)]);if(Ls.some(([k,L])=>L.loading))return'<div class="hof-msg">불러오는 중…</div>';if(Ls.every(([k,L])=>L.err))return'<div class="hof-msg">명예의 전당을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>';
   const used=new Set(),of=k=>{const L=(Ls.find(z=>z[0]===k)||[])[1];return(L&&L.data)||[]},best=(k,f)=>{const x=of(k).find(r=>r&&!used.has(r.career_id)&&f(r));if(x)used.add(x.career_id);return x};
   const slot=(lbl,r)=>`<div class="hof-slot ${r?'':'empty'}"><span class="hof-pos">${lbl}</span>${r?`<div class="hof-who">${hofWho(r)}<span class="hof-ln">${hofLine(r)}</span><span class="hof-sub">${hofWarTxt(r)}</span></div><span class="hof-war">점수<b>${(+(r.wwar??r.war)).toFixed(1)}</b></span>`:'<div class="hof-who"><span class="hof-sub">아직 주인 없음 — 첫 번째 주인공이 되어 보세요</span></div>'}</div>`;
@@ -21433,6 +21433,18 @@ try {
       setTimeout(() => { try { if (ui.guide === 'flow') { ui.guide = null; if (S) S.guideSeen = true; render(); } } catch (x) {} }, 0);
     }, true);
   }
+}
+/* v888 (12/1 유저 "세이브가 더 많은 선수가 왜 마무리가 아니라 불펜이냐") — 명전 기록 보직 보정
+   · 예전 버전에서 '불펜'으로 올라간 기록도 세이브가 30개 이상이고 홀드의 1.5배 이상이면 '마무리'로 보여 줌 (지금 올리는 기록의 판정 기준과 같음)
+   · 서버 기록은 그대로, 화면에서만 */
+{
+  const isCL888 = r => r && r.kind === 'P' && r.prole === 'RP' && (+r.sv || 0) >= Math.max(30, (+r.hld || 0) * 1.5);
+  const _hl888 = hofList;
+  hofList = async function () {
+    const d = await _hl888.apply(this, arguments);
+    try { (d || []).forEach(r => { if (isCL888(r)) r.prole = 'CL'; }); } catch (e) {}
+    return d;
+  };
 }
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
    흐름: FA 자격 → 에이전트 선임 → 협상 허브(날짜가 며칠씩 흐름) ↔ 협상 테이블 / 언론 플레이 / 기다리기(새 제안·소식 알림) → 사인
