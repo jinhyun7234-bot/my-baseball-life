@@ -3647,8 +3647,8 @@ function traitLines(tone,x){const P=isP(),gn=giv(ME.name),pos=['hype','psHero','
 function lifeLines(tone){const gn=giv(ME.name),o=[],good=['hype','psHero','feat','award','record','psWin','ring','ws','gold'].includes(tone),bad=['bad','psGoat','psLose'].includes(tone);
   if(S.stage!=='pro')return o;
   if(ME.fat>=70)o.push(bad?'요즘 지쳐 보임 좀 쉬게 해줘라':'피곤해 보이는데도 해내네','얼굴에 피로가 덕지덕지 붙어 있음');
-  if(S.pro&&S.pro.years===1&&S.pro.league==='KBO'&&proYears()>=4)o.push(good?'FA로이드 시작됐다 ㅋㅋ':'FA 앞두고 이러면 몸값 떨어진다','계약 마지막 해라 눈빛이 다르긴 함');
-  if(age()>=36)o.push(good?`${age()}살에 이게 되냐 회춘했네`:'에이징커브 온 거 아님?');else if(age()<=21&&good)o.push(`${age()}살이 이걸 한다고? 미래가 아니라 현재`);
+  if(S.pro&&S.pro.years===1&&S.pro.league==='KBO'&&proYears()>=4)o.push(...(good?['FA로이드 시작됐다 ㅋㅋ']:bad?['FA 앞두고 이러면 몸값 떨어진다']:[]),'계약 마지막 해라 눈빛이 다르긴 함');
+  if(age()>=36&&(good||bad))o.push(good?`${age()}살에 이게 되냐 회춘했네`:'에이징커브 온 거 아님?');/* 12/1: 보통 기사(잘한 경기 포함)에 '에이징커브' 깎는 말 X */else if(age()<=21&&good)o.push(`${age()}살이 이걸 한다고? 미래가 아니라 현재`);
   /* v842s: 아빠·신혼 말은 아이 태어난 지 1년 안·결혼 2년 안일 때만 */const kid46=(S.children||[]).some(k=>k&&typeof k.by==='number'&&k.by>=S.y-1),mar46=S.married&&S.y-(S.married.y||0)<=2;
   if(kid46&&(good||bad))o.push(good?'아빠 되더니 책임감 생겼나 ㅋㅋ':'애 보느라 잠 못 잤나 보다',good?'분유 버프 미쳤다':'분유값 벌어야지 정신 차려라');/* v842s: 결산 같은 중립 기사엔 X (좋은 반기에 '분유값 벌어야지 정신 차려라' 나오던 것) */
   else if(mar46&&(good||bad))o.push(good?'결혼하고 안정감 생긴 듯':'신혼이라 정신 없나');
@@ -10758,18 +10758,21 @@ function vetInfo(){try{if(!S||S.stage!=='pro'||!ME||!S.pro)return null;const a=a
   /* v893 (12/1 유저 "성적 안 좋은데 누적 좋은 노장이 잘하면 '폼은 일시적이지만 클래스는 영원' 댓글")
      조건: 36세+ · 팀/리그 레전드급 누적 · 올 시즌 페이스 부진 · 오늘 잘함 (퓨처스·가을 제외 — 그건 ③⑤가 맡음)
      시즌당 최대 3번, 부진이 깊을수록 조금 더 자주. 통산 기록·올 시즌 기록을 실제 값으로 넣음 */
-  if(goodG&&v.a>=36&&(v.lgLeg||v.tmLeg)&&v.dec>=.35&&!v.fut&&!x.ps){S._cls893=S._cls893&&S._cls893.y===S.y?S._cls893:{y:S.y,n:0};
-   if(S._cls893.n<3&&R()<.5*(.5+.5*v.dec)){
+  if(goodG&&v.a>=36&&(v.lgLeg||v.tmLeg)&&!v.fut&&!x.ps){S._cls893=S._cls893&&S._cls893.y===S.y?S._cls893:{y:S.y,n:0};
+   if(S._cls893.n<3){
     const bG=(x.gH||0)>=2||(x.gHR||0)>=1,pG=(x.ipO||0)>=3,pit=pG&&!bG?true:bG?false:P;
-    const T={H:0,HR:0,W:0,K:0,SV:0},cur={H:0,AB:0,R:0,O:0};S.rows.forEach(r=>{if(r.lv!=='KBO'&&r.lv!=='MLB')return;const b=r.b||{},q=r.p||{};T.H+=b.H||0;T.HR+=b.HR||0;T.W+=q.W||0;T.K+=q.K||0;T.SV+=q.SV||0;if(r.y===S.y){cur.H+=b.H||0;cur.AB+=b.AB||0;cur.R+=q.ER!=null?q.ER:(q.R||0);cur.O+=q.outs||0}});
+    const T={H:0,HR:0,W:0,K:0,SV:0},cur={H:0,AB:0,R:0,O:0},car={H:0,AB:0,R:0,O:0};S.rows.forEach(r=>{if(r.lv!=='KBO'&&r.lv!=='MLB')return;const b=r.b||{},q=r.p||{};T.H+=b.H||0;T.HR+=b.HR||0;T.W+=q.W||0;T.K+=q.K||0;T.SV+=q.SV||0;const o=r.y===S.y?cur:car;o.H+=b.H||0;o.AB+=b.AB||0;o.R+=q.ER!=null?q.ER:(q.R||0);o.O+=q.outs||0});
     const cs=pit?(T.W>=100?`통산 ${T.W}승`:T.SV>=150?`통산 ${T.SV}세이브`:T.K>=1200?`통산 ${T.K}탈삼진`:null):(T.HR>=150?`통산 ${T.HR}홈런`:T.H>=1500?`통산 ${T.H}안타`:null);
     const jd=(w,a,b)=>/[013678]$/.test(w)?w+a:/[2459]$/.test(w)?w+b:jo(w,a,b),avg=cur.AB>=60?cur.H/cur.AB:null,era=cur.O>=60?cur.R*27/cur.O:null,as=avg!=null?('.'+String(Math.round(avg*1000)).padStart(3,'0')):'';
+    /* 12/1: '성적 안 좋은' = 페이스 부진이거나 내 통산보다 확 떨어진 시즌 (타율 −.025↓ / 평균자책 +0.8↑) */
+    const cA=car.AB>=1000?car.H/car.AB:null,cE=car.O>=900?car.R*27/car.O:null,slump=v.dec>=.35||(pit?(era!=null&&cE!=null&&era>=cE+.8):(avg!=null&&cA!=null&&avg<=cA-.025));
+    if(slump&&R()<.35+.3*v.dec){
     const L=pit?['폼은 일시적이고 클래스는 영원하다 오늘 공 보니까 알겠다','구속은 떨어졌어도 타자 요리하는 건 그대로네','공은 느려졌는데 수 싸움은 아직 리그 탑급임',`에이징커브 왔다고 ${gn} 빼자던 사람들 오늘은 조용하네 ㅋㅋ`,'노련미로 던지는 게 뭔지 오늘 교과서 보여 줌','오늘만 보면 시간이 거꾸로 갔다 ㅋㅋ']
                 :['폼은 일시적이고 클래스는 영원하다 오늘 스윙 보니까 알겠다','시즌 내내 헤매더니 오늘은 전성기 스윙 나왔다',`에이징커브 왔다고 ${gn} 은퇴하라던 사람들 어디 갔냐 ㅋㅋ`,'칠 때는 친다 이게 짬이다','결국 해 줄 땐 해 준다 국밥 같은 선수','오늘만 보면 나이를 잊은 것 같다'];
     if(cs)L.push(pit?`${cs} 투수는 괜히 된 게 아니다`:`${cs} 친 타자한테 에이징커브 운운하는 거 아니다`,`시즌 성적은 아쉬워도 ${jo(cs,'은','는')} 어디 안 간다`);
     if(!pit&&avg!=null&&avg<.255)L.push(`타율 ${jd(as,'이라고','라고')} 놀리던 사람들 오늘 경기 봤냐`);
     if(pit&&era!=null&&era>=4.5)L.push(`평균자책 ${jd(era.toFixed(2),'이라고','라고')} 끝났다던 사람들 오늘 경기 봤냐`);
-    if(put(L,['ㄹㅇ 클래스','폼은 일시적 클래스는 영원 ㅇㅇ','이게 짬바지','이 맛에 베테랑 응원한다','통산 기록이 괜히 있는 게 아님','한 경기로 판단은 이르다 꾸준히 해 줘야 함','시즌 성적 보면 아직 불안하긴 함 ㅋㅋ','오늘 하루라도 고맙다'])){S._cls893.n++;return out}}}
+    if(put(L,['ㄹㅇ 클래스','폼은 일시적 클래스는 영원 ㅇㅇ','이게 짬바지','이 맛에 베테랑 응원한다','통산 기록이 괜히 있는 게 아님','한 경기로 판단은 이르다 꾸준히 해 줘야 함','시즌 성적 보면 아직 불안하긴 함 ㅋㅋ','오늘 하루라도 고맙다'])){S._cls893.n++;return out}}}}
   /* 전성기 지나 평균 이하로 내려왔을 때만 (퓨처스는 무조건 해당) */
   const sad=v.fut||(v.dec>=.35&&v.peak>=3);if(!sad)return out;
   const p=.55*s01((v.a-35)/3)*(.4+.6*v.dec);if(R()>=p)return out;
@@ -14360,7 +14363,7 @@ function flow849(x){try{const L=x&&x.lsc,me=x&&x.mySide;if(!Array.isArray(L)||!A
   const T=String(tone||'');if(/^(ring|ws)$/.test(T))return out;const f=flow849(x);if(!f||R()>=.55)return out;const win=!!x.win,L=[];
   if(win&&f.maxDef>=3)L.push(`${f.maxDef}점 차를 뒤집었다 역전승 이 맛에 야구 본다`,`${f.maxDef}점 지고 있을 때 채널 돌린 사람 손 ㅋㅋ`,'포기하려던 순간 뒤집었다 소름 돋았다');
   else if(win&&f.maxDef>=1)L.push('끌려가다가 뒤집었다 역시 끝까지 봐야 한다','역전하는 순간 소리 질렀다 ㅋㅋ');
-  if(!win&&f.maxLead>=3)L.push(`${f.maxLead}점 차 리드를 날렸다… 이건 진짜 잠 못 잔다`,'다 이긴 경기 내줬다 불펜 뭐 하냐 ㅠ','리드할 때 설레발 친 사람 누구냐 ㅠ');
+  if(!win&&f.maxLead>=3)L.push(`${f.maxLead}점 차 리드를 날렸다… 이건 진짜 잠 못 잔다`,...(f.op-f.my<=3?['다 이긴 경기 내줬다 불펜 뭐 하냐 ㅠ']:[]),'리드할 때 설레발 친 사람 누구냐 ㅠ');/* 12/1: 3-8처럼 크게 진 경기엔 '다 이긴 경기' X */
   if(f.tot<=3&&f.inns<=9)L.push(win?'투수전 끝에 웃었다 오늘 경기 순삭이다':'1점이 이렇게 멀다 타선 좀 터져라 ㅠ',win?'점수 안 나는 경기는 보는 사람 피가 마른다 ㅋㅋ':(isP()&&(x.ra||0)>=2?'점수가 안 나니까 한 점 한 점이 너무 컸다':'오늘 투수들은 잘 던졌다 방망이가 문제'));/* v857: 내가 2점 이상 준 투수면 '투수들은 잘 던졌다' X */
   if(f.tot>=17)L.push('야구가 아니라 핸드볼 스코어 ㅋㅋ','오늘 양 팀 불펜 다 녹았다 ㅋㅋ',win?'난타전 끝에 이기긴 했다 근데 너무 힘들다':'난타전 끝에 졌다 투수 누가 남아 있었냐');
   if(L.length)put849(out,L,win?['ㄹㅇ','ㅋㅋㅋ','오늘 경기 레전드']:['ㄹㅇ','하…','오늘은 진짜 아쉽다'],{pos:ri(2,4),rp:.45})}catch(e){}return out}} /* 11/30: 진 경기에 '오늘 경기 레전드' 답글 X */
@@ -21623,9 +21626,10 @@ if (typeof document !== 'undefined') document.addEventListener('pointerdown', e 
     try {
       if (sh && sh.st > 0) { const s = document.querySelector('#ov .sheet'); if (s) { const k = s.className + '|' + ((s.querySelector('h2') || {}).textContent || '') + '|' + (ui.hof ? [ui.hof.tab, JSON.stringify(ui.hof.cat || {}), ui.hof.view ? ui.hof.view.id : '', ui.hof.period || ''].join(',') : ''); if (k === sh.k) s.scrollTop = sh.st; } }
       if (anc && Date.now() - anc.t < 1500 && anc.sig === sig()) {
-        let el = null;
-        if (anc.key && anc.key !== '|||||') { const all = [...document.querySelectorAll('#app [data-act], #app [data-v], #app button')]; el = all.find(x => keyOf(x) === anc.key && (!anc.name || rowName(x) === anc.name)) || null; }
-        if (!el && anc.name) el = [...document.querySelectorAll('#app .row .sp > div')].find(x => x.textContent.trim().slice(0, 40) === anc.name) || null;
+        let el = null; /* 12/1: 같은 버튼이 화면에 두 군데(최근 기사 카드 + 목록 등) 있으면 엉뚱한 쪽 기준으로 370px 튀던 것 → 누른 자리에서 제일 가까운 것 기준 */
+        const near = L => L.length ? L.reduce((a, x) => Math.abs(x.getBoundingClientRect().top - anc.top) < Math.abs(a.getBoundingClientRect().top - anc.top) ? x : a) : null;
+        if (anc.key && anc.key !== '|||||') { const all = [...document.querySelectorAll('#app [data-act], #app [data-v], #app button')]; el = near(all.filter(x => keyOf(x) === anc.key && (!anc.name || rowName(x) === anc.name))); }
+        if (!el && anc.name) el = near([...document.querySelectorAll('#app .row .sp > div')].filter(x => x.textContent.trim().slice(0, 40) === anc.name));
         if (el) { const d = el.getBoundingClientRect().top - anc.top; if (Math.abs(d) > 2 && Math.abs(d) < 2000) window.scrollBy(0, d); }
       }
       anc = null;
@@ -21714,6 +21718,12 @@ if (typeof document !== 'undefined') document.addEventListener('pointerdown', e 
     return r;
   };
 }
+/* v893 (12/1 시뮬 버그) 부상 중인데 2군·마이너 경기를 뛰던 것
+   원인: 콜업·강등 로직(2군 상태면 역할을 2군으로 바꿈)과 '성적 부진 2군행 2달' 로직이 부상('inj') 역할까지 2군 역할로 덮어씀
+   → 맨 바깥에서 한 번 더: 복귀까지 2주 이상 남은 부상이면 무조건 재활(경기 X) */
+{const _dr893=decideRole;decideRole=function(){const r=_dr893.apply(this,arguments);try{if(ME&&ME.inj&&(ME.inj.wk==null||ME.inj.wk>=2)&&S&&S.stage!=='ret'&&r!=='army'&&r!=='off')return'inj'}catch(e){}return r}}
+/* 같은 달에 부진 면담이 먼저 잡히고 바로 부상을 당하면 '남은 시즌 타자만 하겠다' 같은 면담이 부상 창이랑 같이 뜨던 것 → 이번 달에 새로 잡힌 부진·보직 면담은 빼고 재활만 */
+{const RE893=/감독 면담 — 부진|부진 면담|보직 변경 통보|투수 보직 면담|감독 면담$/;const _ms893=monthStep;monthStep=function(rep){const n0=S&&Array.isArray(S.queue)?S.queue.length:0;const r=_ms893.apply(this,arguments);try{if(ME&&ME.inj&&(ME.inj.wk==null||ME.inj.wk>=2)&&Array.isArray(S.queue)&&S.queue.length>n0){const add=S.queue.slice(n0).filter(q=>!(q&&!q.type&&RE893.test(String(q.title||''))));S.queue=S.queue.slice(0,n0).concat(add)}}catch(e){}return r}}
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
    흐름: FA 자격 → 에이전트 선임 → 협상 허브(날짜가 며칠씩 흐름) ↔ 협상 테이블 / 언론 플레이 / 기다리기(새 제안·소식 알림) → 사인
    · 구단 제안·상한은 원래 게임 로직(faValue·faEvent 제안)에서 출발 — 임의 보정은 작게 (에이전트 ±3~6% · 경쟁 구단 수 · 언론 ±4%)
