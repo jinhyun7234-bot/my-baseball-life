@@ -22803,6 +22803,10 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
    · 표는 행 단위 보안(RLS)으로 본인 것만 읽고 씀 · 저장 데이터는 gzip 압축해서 올림 (기존 클라우드 저장 코드 재사용)
    · claude.ai 안에서 열 땐 기존 claude.ai 계정 저장 그대로 (이 블록은 웹사이트 빌드에서만) */
 const SBA = { user: null, busy: false };
+/* 12/2 유저: 첫 화면이 깔끔하게 안 켜짐 → 로그인했던 기기면 지난번 계정 표시(닉네임)를 먼저 그려 두고, 서버 확인 끝나면 조용히 맞춤 (비회원→회원 줄이 바뀌며 화면이 튀는 것 방지) */
+SBA.hint = (() => { try { const t = JSON.parse(localStorage.getItem('bb_sb_auth') || 'null'), h = JSON.parse(localStorage.getItem('bb_sb_me') || 'null'); return t && t.at && h && h.id ? h : null; } catch (e) { return null; } })();
+function sbHintSave() { try { if (SBA.user && SBA.nick != null) { const v = JSON.stringify({ id: SBA.user.id, nick: SBA.nick || '' }); if (localStorage.getItem('bb_sb_me') !== v) localStorage.setItem('bb_sb_me', v); SBA.hint = JSON.parse(v); } } catch (e) {} }
+function sbHintClear() { SBA.hint = null; try { localStorage.removeItem('bb_sb_me'); } catch (e) {} }
 function sbCfg() { try { return typeof window !== 'undefined' && window.WEB_BUILD && typeof hofCfg === 'function' ? hofCfg() : null; } catch (e) { return null; } }
 const SBK896 = 'bb_sb_auth';
 function sbTok() { try { return JSON.parse(localStorage.getItem(SBK896) || 'null'); } catch (e) { return null; } }
@@ -22857,7 +22861,7 @@ const SBDB896 = {
     };
   }
 };
-function sbLogoutLocal() { sbSetTok(null); SBA.user = null; if (CL.sb) { CL.db = null; CL.uid = null; CL.sb = 0; CL.canW = null; } try { ui.cloudList = null; } catch (e) {} }
+function sbLogoutLocal() { sbSetTok(null); SBA.user = null; SBA.nick = undefined; sbHintClear(); if (CL.sb) { CL.db = null; CL.uid = null; CL.sb = 0; CL.canW = null; } try { ui.cloudList = null; } catch (e) {} }
 async function sbUser() {
   try {
     const c = sbCfg(); const at = await sbAccess(); if (!at) return null;
@@ -22889,8 +22893,8 @@ async function sbStart() {
       history.replaceState(null, '', location.pathname + location.search);
     }
   } catch (e) {}
-  if (!sbTok()) return;
-  const u = await sbUser(); if (!u || !u.id) return;
+  if (!sbTok()) { if (SBA.hint) { sbHintClear(); try { render(); } catch (e) {} } return; }
+  const u = await sbUser(); if (!u || !u.id) { if (SBA.hint && !sbTok()) { sbHintClear(); try { render(); } catch (e) {} } return; }
   SBA.user = { id: u.id, email: u.email || '', name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name || u.user_metadata.nickname)) || '', prov: (u.app_metadata && u.app_metadata.provider) || '' };
   CL.db = SBDB896; CL.uid = u.id; CL.canW = true; CL.ready = true; CL.sb = 1;
   await sbLoadNick();
@@ -22943,7 +22947,7 @@ try { sbStart(); } catch (e) {}
 /* 12/2 유저: "네이버 or 구글로 하고 닉네임 정하면 그걸로 유지되게" — 계정마다 닉네임 하나 (profiles 표 · 겹치는 닉네임 X · 금지어 X)
    · 처음 로그인하면 닉네임 정하기 창이 뜸 · 다른 기기에서 로그인해도 같은 닉네임 · 명예의 전당에 올릴 때 이 닉네임으로 고정 */
 async function sbLoadNick() {
-  let ok = false; try { const r = await sbFetch('/rest/v1/profiles?select=nickname'); SBA.nick = r && r[0] ? r[0].nickname : ''; ok = true; } catch (e) { SBA.nick = SBA.nick || ''; }
+  let ok = false; try { const r = await sbFetch('/rest/v1/profiles?select=nickname'); SBA.nick = r && r[0] ? r[0].nickname : ''; ok = true; } catch (e) { SBA.nick = SBA.nick || (SBA.hint && SBA.hint.nick) || ''; }
   try { if (SBA.nick) ui.hofOwner = SBA.nick; } catch (e) {}
   /* 못 불러온 거(인터넷·서버 문제)랑 아직 안 정한 거를 구분 — 못 불러왔는데 '닉네임 정하기'가 떠서 기존 닉네임을 덮어쓰던 것 방지 */
   if (ok && !SBA.nick && SBA.user) setTimeout(() => { try { if (!document.getElementById('sbnick')) sbNickOpen(true); } catch (e) {} }, 600);
@@ -23078,12 +23082,17 @@ async function sbAcctDel() {
     let h = _vt896.apply(this, arguments);
     try {
       if (!sbCfg()) return h;
-      const bar = SBA.user
-        ? `<section class="lp-card" style="display:flex;align-items:center;gap:10px;padding:12px 16px"><div style="flex:1;min-width:0"><div style="font-weight:800">👤 ${esc(SBA.nick || '닉네임 미정')}</div><div class="tiny muted">구글 계정 로그인 · ☁️ 커리어 자동 저장 켜짐</div></div>${SBA.nick ? '' : '<button class="btn sm pri" data-sb="nick">닉네임 정하기</button>'}</section>`
-        : `<section class="lp-card" style="display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><div style="font-weight:800">👤 비회원</div><div class="tiny muted">기록은 이 기기에 저장돼요 · 로그인하면 계정에도 저장</div></div><button class="btn sm sb-btn sb-top" data-sb="google"><b class="sb-ic sb-g">G</b>구글로 로그인</button></section>`;
+      sbHintSave();
+      const me = SBA.user || SBA.hint, nk = SBA.nick != null ? SBA.nick : (SBA.hint ? SBA.hint.nick : null); /* null = 아직 불러오는 중 */
+      const bar = me
+        ? `<section class="lp-card sb-bar" style="display:flex;align-items:center;gap:10px;padding:12px 16px"><div style="flex:1;min-width:0"><div style="font-weight:800">👤 ${nk == null ? '…' : esc(nk || '닉네임 미정')}</div><div class="tiny muted">구글 계정 로그인 · ☁️ 커리어 자동 저장 켜짐</div></div>${nk === '' && SBA.user ? '<button class="btn sm pri" data-sb="nick">닉네임 정하기</button>' : ''}</section>`
+        : `<section class="lp-card sb-bar" style="display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><div style="font-weight:800">👤 비회원</div><div class="tiny muted">기록은 이 기기에 저장돼요 · 로그인하면 계정에도 저장</div></div><button class="btn sm sb-btn sb-top" data-sb="google"><b class="sb-ic sb-g">G</b>구글로 로그인</button></section>`;
       const i = h.indexOf('</header>'); if (i < 0) return h;
       return h.slice(0, i + 9) + bar + h.slice(i + 9);
     } catch (e) { return h; }
   };
 }
 try { const st2 = document.createElement('style'); st2.textContent = 'html body button.btn.sm.sb-btn.sb-top[data-sb="google"]{background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;flex:0 0 auto!important;min-height:40px!important;padding:6px 14px!important}'; document.head.appendChild(st2); } catch (e) {}
+
+/* 12/2 유저 "첫 화면이 깔끔하게 안 켜짐" — boot()가 파일 중간에서 render()를 불러서 예전 표지(픽셀 공·큰 제목)가 0.1초쯤 보였다가 새 표지로 바뀜 → 파일 맨 끝에서 같은 순간에 한 번 더 그려서 예전 표지는 화면에 안 나오게 */
+try { if (typeof document !== 'undefined' && document.getElementById('app')) render(); } catch (e) {}
