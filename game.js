@@ -22867,12 +22867,12 @@ async function sbUser() {
   } catch (e) { return null; }
 }
 /* 12/2: 서버 설정(구글 로그인 켜짐 · 저장 표 있음)이 끝났을 때만 로그인 버튼을 보여 줌 — 설정 전에 올려도 안 되는 버튼이 안 보이게, 설정되면 자동으로 켜짐 */
-const NAVER_ON896 = false; /* 네이버 설정(중계 함수·Supabase·네이버 개발자센터)까지 끝나면 true */
+const NAVER_ON896 = false; /* 12/2 유저: 네이버 로그인은 안 하기로 */
 SBA.ready = null;
 async function sbProbe() {
   const c = sbCfg(); if (!c) return null;
   const R = { google: false, naver: NAVER_ON896, table: false };
-  try { const r = await fetch(c.url + '/auth/v1/settings', { headers: { apikey: c.key } }); if (r.ok) { const j = await r.json(), ex = (j && j.external) || {}; R.google = !!ex.google; if (Object.keys(ex).some(k => /naver/i.test(k) && ex[k])) R.naver = true; } } catch (e) {}
+  try { const r = await fetch(c.url + '/auth/v1/settings', { headers: { apikey: c.key } }); if (r.ok) { const j = await r.json(), ex = (j && j.external) || {}; R.google = !!ex.google; } } catch (e) {} /* 12/2 유저: 로그인은 구글만 (네이버는 안 씀) */
   try { const r = await fetch(c.url + '/rest/v1/cloud_saves?select=slot_id&limit=1', { headers: { apikey: c.key } }); R.table = r.status !== 404; } catch (e) {}
   return R;
 }
@@ -22902,7 +22902,7 @@ function sbLogin(p) {
   const prov = p === 'naver' ? 'custom:naver' : 'google';
   const back = location.origin + location.pathname; /* 앱(TWA) 표시는 sessionStorage에 남아 있어서 주소에 안 붙임 (Supabase 허용 주소 맞추기) */
   /* 카톡·인스타·페북 같은 앱 안 브라우저에선 구글이 로그인을 막음(disallowed_useragent) → 미리 안내 */
-  if (p !== 'naver' && /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent || '')) { try { toast('이 앱 안 브라우저에선 구글 로그인이 막혀 있어요. 크롬·사파리로 열거나 네이버로 로그인해 주세요'); } catch (e) {} return; }
+  if (p !== 'naver' && /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent || '')) { try { toast('이 앱 안 브라우저에선 구글 로그인이 막혀 있어요. 크롬·사파리로 열어 주세요'); } catch (e) {} return; }
   location.href = c.url + '/auth/v1/authorize?provider=' + encodeURIComponent(prov) + '&redirect_to=' + encodeURIComponent(back);
 }
 async function sbLogout() {
@@ -22919,7 +22919,7 @@ async function sbLogout() {
       const RD = SBA.ready; if (!SBA.user && !(RD && RD.table && (RD.google || RD.naver))) return h; /* 서버 설정 전엔 칸 자체를 안 보임 */
       let c = '';
       if (!SBA.user) {
-        c = `<div class="sl-sum">로그인하면 커리어가 계정에 자동 저장돼요. 폰을 바꾸거나 앱·웹을 오가도 이어서 할 수 있어요.</div><div class="sl-btn" style="display:flex;gap:8px;flex-wrap:wrap">${RD.google ? '<button class="btn sm sb-btn" data-sb="google"><b class="sb-ic sb-g">G</b>구글로 로그인</button>' : ''}${RD.naver ? '<button class="btn sm sb-btn" data-sb="naver"><b class="sb-ic sb-n">N</b>네이버로 로그인</button>' : ''}</div>`;
+        c = `<div class="sl-sum">구글 계정으로 로그인하면 커리어가 계정에 자동 저장돼요. 폰을 바꾸거나 앱·웹을 오가도 같은 구글 계정으로 로그인하면 이어서 할 수 있어요.</div><div class="sl-btn" style="display:flex;gap:8px;flex-wrap:wrap">${RD.google ? '<button class="btn sm sb-btn" data-sb="google"><b class="sb-ic sb-g">G</b>구글로 로그인</button>' : ''}${RD.naver ? '<button class="btn sm sb-btn" data-sb="naver"><b class="sb-ic sb-n">N</b>네이버로 로그인</button>' : ''}</div>`;
       } else {
         const L = ui.cloudList;
         if (!L) { if (!ui.cloudLoading) { ui.cloudLoading = 1; cloudList().then(x => { ui.cloudList = x; ui.cloudLoading = 0; render(); }); } c = '<div class="sl-sum">불러오는 중…</div>'; }
