@@ -21735,6 +21735,8 @@ function roFix893(t){try{if(typeof t!=='string'||t.indexOf('로')<0)return t;ret
  const _ar893=article;article=function(head,body,tone,x){try{head=roFix893(head);body=roFix893(body)}catch(e){}return _ar893.call(this,head,body,tone,x)};
  const _nw893=news;news=function(t){return _nw893.call(this,roFix893(t))};
  const _adv893=advance;advance=function(){const n0=S&&Array.isArray(S.queue)?S.queue.length:0;const r=_adv893.apply(this,arguments);try{if(Array.isArray(S.queue))S.queue.forEach((q,i)=>{if(i<n0-0&&q&&q._ro893)return;if(q&&!q._ro893){if(typeof q.text==='string')q.text=roFix893(q.text);if(typeof q.title==='string')q.title=roFix893(q.title);q._ro893=1}})}catch(e){}return r}}
+/* 12/1 시뮬: 반기 안에서 앞 달에 부진 면담이 잡히고 뒤 달에 큰 부상을 당하면 '남은 시즌은 마운드만' 면담이 부상 창이랑 같이 뜨던 것 → 이번 진행에서 잡힌 부진·보직 면담은 부상(2주+)이면 빼기 */
+{const RE893b=/감독 면담 — 부진|부진 면담|보직 변경 통보|투수 보직 면담/;const _adv893b=advance;advance=function(){const n0=S&&Array.isArray(S.queue)?S.queue.length:0;const r=_adv893b.apply(this,arguments);try{if(ME&&ME.inj&&(ME.inj.wk==null||ME.inj.wk>=2)&&Array.isArray(S.queue)&&S.queue.length>n0){const keep=S.queue.slice(n0).filter(q=>!(q&&!q.type&&RE893b.test(String(q.title||''))));S.queue=S.queue.slice(0,n0).concat(keep)}}catch(e){}return r}}
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
    흐름: FA 자격 → 에이전트 선임 → 협상 허브(날짜가 며칠씩 흐름) ↔ 협상 테이블 / 언론 플레이 / 기다리기(새 제안·소식 알림) → 사인
    · 구단 제안·상한은 원래 게임 로직(faValue·faEvent 제안)에서 출발 — 임의 보정은 작게 (에이전트 ±3~6% · 경쟁 구단 수 · 언론 ±4%)
