@@ -21759,6 +21759,11 @@ function roFix893(t){try{if(typeof t!=='string'||t.indexOf('로')<0)return t;ret
 {const DV893=[[/^스토브리그 최대어 (.+), 행선지는 어디로$/,m=>`FA 최대어 ${m[1]}, 아직도 행선지는 안갯속`],[/^FA (.+), 원소속 (.+)와 이견 좁혔나$/,m=>`${m[2]}, FA ${m[1]} 붙잡기 다시 시동`],[/^FA (.+), 원소속 (.+)과 이견 좁혔나$/,m=>`${m[2]}, FA ${m[1]} 붙잡기 다시 시동`],
   [/^'돌아온 (.+)' (.+) 털고 복귀$/,m=>`또 털고 일어선 ${m[1]}… ${m[2]} 딛고 다시 그라운드로`],[/^(.+), (.+) 이탈… 전치 (.+)$/,m=>`${m[1]}, 또 부상 악재… ${m[2]} 다시 이탈 (전치 ${m[3]})`]];
  const _ar893e=article;article=function(head,body,tone,x){try{if(typeof head==='string'&&S&&Array.isArray(S.arts)){const nz=h=>String(h).replace(/\d+/g,'#');const k=nz(head);if(S.arts.some(a=>a&&a.y===S.y&&a.ph===S.phase&&nz(a.head)===k)){for(const [re,f] of DV893){const m=head.match(re);if(m){head=f(m);break}}}}}catch(e){}return _ar893e.call(this,head,body,tone,x)}}
+/* 12/1 시뮬: 'N-N 클럽'(20-20·30-30…) 언급은 커리어에 구간별 한 번·높은 구간 뒤엔 낮은 구간 X 원칙인데, 시즌 페이스·메이저 연차 댓글처럼 다른 경로로 붙는 줄은 안 걸러지던 것 → 기사에 최종으로 붙은 댓글 전체에 같은 원칙 (은퇴·명전 회고는 그대로) */
+{const TIER={'20-20':1,'30-30':2,'40-40':3,'50-50':4};const _ar893f=article;article=function(head,body,tone,x){const id0=S&&S.artId;const r=_ar893f.apply(this,arguments);try{const a=S.arts&&S.arts[0];if(!a||a.id===id0||!Array.isArray(a.cm)||/^(retire|hof|legend)/.test(String(tone||'')))return r;
+  const hi=S.ach?(S.ach.t5050?4:S.ach.t4040?3:S.ach.t3030?2:S.ach.t2020?1:0):0,U=S._clubCm=S._clubCm||{};
+  const ok=t=>{if(typeof t!=='string')return true;const m=t.match(/(20-20|30-30|40-40|50-50)/);if(!m)return true;const n=TIER[m[1]];if(n<hi)return false;if(U[n]&&U[n]!==S.y)return false;return true};
+  a.cm=a.cm.filter(c=>!(c&&!ok(c.t)));a.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(z=>!(z&&!ok(z.t)));const m=c&&typeof c.t==='string'&&c.t.match(/(20-20|30-30|40-40|50-50)/);if(m&&!U[TIER[m[1]]])U[TIER[m[1]]]=S.y})}catch(e){}return r}}
 /* v894 (12/1 유저 "조금 늦게 터지면 '드디어 터지는구나', 많이 늦게 터지면 '늦게 핀 꽃' 같은 댓글 — 공부해서")
    참고: 기사·커뮤 표현(아픈 손가락·해 뜰 날·긴 터널 끝·만년 유망주 꼬리표·실패한 1차지명 소리·잠재력 터졌다·이런 재능 있었을 줄·대기만성·늦게 핀 꽃·반짝이냐 진짜냐)
    조건: 1군 첫 '터진 시즌'(올해 페이스 WAR 3+ · 그전 1군 최고 2.0 이하) · 조금 늦게 = 프로 4~6년차(또는 25~27세) · 많이 늦게 = 7년차+ 또는 28세+
