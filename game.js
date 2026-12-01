@@ -22898,6 +22898,7 @@ async function sbStart() {
 }
 function sbLogin(p) {
   const c = sbCfg(); if (!c) return;
+  const RD = SBA.ready; if (!(RD && RD.table && RD.google)) { try { toast(RD ? '구글 로그인은 곧 열려요. 지금 기록은 이 기기에 그대로 저장돼요' : '서버 확인 중이에요. 잠시 후 다시 눌러 주세요'); } catch (e) {} return; }
   const prov = p === 'naver' ? 'custom:naver' : 'google';
   const back = location.origin + location.pathname; /* 앱(TWA) 표시는 sessionStorage에 남아 있어서 주소에 안 붙임 (Supabase 허용 주소 맞추기) */
   /* 카톡·인스타·페북 같은 앱 안 브라우저에선 구글이 로그인을 막음(disallowed_useragent) → 미리 안내 */
@@ -23066,3 +23067,22 @@ async function sbAcctDel() {
   catch (e) { toast('계정을 삭제하지 못했어요. 잠시 후 다시 해 주세요'); }
   render();
 }
+
+/* 12/2 유저: "첫 화면에 로그인 버튼 나와야지 · 로그인 안 했으면 비회원 · 비회원 기록은 로그인해도 남게"
+   첫 화면 맨 위(헤더 바로 아래)에 계정 줄 — 비회원이면 '구글로 로그인' · 로그인하면 닉네임·자동 저장 표시
+   비회원 기록: 이 기기 저장은 로그인·로그아웃과 상관없이 그대로 남고, 로그인하면 계정에도 올라감 */
+{
+  const _vt896 = vTitle;
+  vTitle = function () {
+    let h = _vt896.apply(this, arguments);
+    try {
+      if (!sbCfg()) return h;
+      const bar = SBA.user
+        ? `<section class="lp-card" style="display:flex;align-items:center;gap:10px;padding:12px 16px"><div style="flex:1;min-width:0"><div style="font-weight:800">👤 ${esc(SBA.nick || '닉네임 미정')}</div><div class="tiny muted">구글 계정 로그인 · ☁️ 커리어 자동 저장 켜짐</div></div>${SBA.nick ? '' : '<button class="btn sm pri" data-sb="nick">닉네임 정하기</button>'}</section>`
+        : `<section class="lp-card" style="display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><div style="font-weight:800">👤 비회원</div><div class="tiny muted">기록은 이 기기에 저장돼요 · 로그인하면 계정에도 저장</div></div><button class="btn sm sb-btn sb-top" data-sb="google"><b class="sb-ic sb-g">G</b>구글로 로그인</button></section>`;
+      const i = h.indexOf('</header>'); if (i < 0) return h;
+      return h.slice(0, i + 9) + bar + h.slice(i + 9);
+    } catch (e) { return h; }
+  };
+}
+try { const st2 = document.createElement('style'); st2.textContent = 'html body button.btn.sm.sb-btn.sb-top[data-sb="google"]{background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;flex:0 0 auto!important;min-height:40px!important;padding:6px 14px!important}'; document.head.appendChild(st2); } catch (e) {}
