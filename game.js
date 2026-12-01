@@ -6446,7 +6446,7 @@ function onClick(e){
     case'tip':ui.tip=d.k;break;
     case'tipclose':ui.tip=null;break;
     case'guide':ui.guide=d.v||'flow';break;
-    case'guideclose':if(e.target.closest('[data-stop]')&&!el.classList.contains('btn'))return;ui.guide=null;if(S){S.guideSeen=true;save()}break;
+    case'guideclose':if(e.target.closest('[data-stop]')&&!el.classList.contains('btn')&&!el.classList.contains('gx'))return;/* 12/1: 가이드 오른쪽 위 [닫기](.gx)가 안 눌리던 것 */ui.guide=null;if(S){S.guideSeen=true;save()}break;
     case'bgm':AU.toggle('music');break;
     case'sfxt':AU.toggle('sfx');AU.sfx('tap');break;
     case'gdone':ui.gpause=false;S.queue.shift();save();afterQueue();break;
@@ -21407,6 +21407,32 @@ try {
     e.stopPropagation(); ui.hof.period = t.getAttribute('data-v') === 'm' ? 'm' : 'a';
     try { render(); } catch (x) {}
   }, true);
+}
+/* v887 (12/1 유저 "툴팁 있을 때 건너뛰는 것도") — 게임 가이드에 [다시 보지 않기]
+   · 누르면 이 기기에선 새 커리어를 시작해도 가이드가 자동으로 안 뜸 (설정 › 게임 가이드로는 언제든 다시 볼 수 있음) */
+{
+  const SK = 'bb_guide_skip887';
+  const skip = () => { try { return localStorage.getItem(SK) === '1'; } catch (e) { return false; } };
+  const _vg887 = vGuide;
+  vGuide = function () {
+    let h = _vg887.apply(this, arguments);
+    try { h = h.replace('<button class="gx" data-act="guideclose">닫기</button>', '<span style="display:flex;gap:6px;align-items:center"><button class="gx" data-act="guideskip887">다시 보지 않기</button><button class="gx" data-act="guideclose">닫기</button></span>'); } catch (e) {}
+    return h;
+  };
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', e => {
+      const t = e.target && e.target.closest && e.target.closest('[data-act="guideskip887"]'); if (!t) return;
+      e.stopPropagation(); e.preventDefault();
+      try { localStorage.setItem(SK, '1'); } catch (x) {}
+      ui.guide = null; try { if (S) { S.guideSeen = true; save(); } } catch (x) {}
+      try { render(); } catch (x) {}
+    }, true);
+    /* 새 커리어 시작 직후 자동으로 뜨는 가이드 건너뜀 */
+    document.addEventListener('click', e => {
+      const t = e.target && e.target.closest && e.target.closest('[data-act="start"]'); if (!t || !skip()) return;
+      setTimeout(() => { try { if (ui.guide === 'flow') { ui.guide = null; if (S) S.guideSeen = true; render(); } } catch (x) {} }, 0);
+    }, true);
+  }
 }
 /* ===================== v874 (11/30 유저 승인으로 정식 반영): FA 협상 스토브리그 (11/29 유저 아이디어 확정)
    흐름: FA 자격 → 에이전트 선임 → 협상 허브(날짜가 며칠씩 흐름) ↔ 협상 테이블 / 언론 플레이 / 기다리기(새 제안·소식 알림) → 사인
