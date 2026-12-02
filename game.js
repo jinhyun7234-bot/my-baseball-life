@@ -23354,7 +23354,7 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
   const a=S&&S.arts&&S.arts[0],O=S&&S._elimO916;if(!a||!Array.isArray(a.cm)||!O||a._end917)return r;
   const t=String(tone||''),lose=/^(psLose|psGoat)$/.test(t)||/석패|패배|침묵|흔들렸다|고개 숙/.test(String(head||''));if(!lose)return r;a._end917=1;
   const gn=(()=>{try{return giv(ME.name)}catch(e){return ME.name}})(),last=/마지막 승부/.test(O.s),sr=O.t.replace(/\s*\d+차전$/,'').replace(/^\d{4}\s*/,''),bigS=/한국시리즈|월드시리즈/.test(O.t),goat=t==='psGoat';
-  const rings=(S.hist&&S.hist.rings)||0,vet=age()>=33&&!rings,L=[];const A=(c,re)=>L.push([c,re]);
+  const rings=(S.hist&&S.hist.rings)||0,vet=age()>=33&&!rings,L=[];const sm=String(head||'').match(/(\d+)-(\d+)/),close=sm?Math.abs(+sm[1]-+sm[2])<=2:!goat;const A=(c,re)=>{if(!close&&/한 끗/.test(c))return;L.push([c,close?re:re.filter(q=>!/한 끗/.test(q))])};
   if(O.intl){
     A('결승까지 올라온 것만 해도 잘했다 태극마크 달고 다들 고생 많았다',['고개 숙이지 마라','은메달도 값지다']);
     A('금메달 한 끗 차이였는데 너무 아쉽다',['오늘 밤 잠 다 잤다','다음 대회 때 꼭 갚아 주자']);
@@ -26358,7 +26358,7 @@ function twBothNow() {
     약한 쪽 능력치가 받쳐 줄수록 곡선으로 최대 +6 · 해외 제안(포스팅·해외 도전·FA 해외 옵션)에만 적용, KBO FA 금액엔 X
     (KBO MVP 여러 번 탄 이도류도 한쪽 능력치만 보면 64 정도라 포스팅 응찰이 0이었음) */
  {const _aoP=abroadOffers;abroadOffers=function(o){try{if(ME&&ME.tw&&!ME.twEnd&&S&&S.stage==='pro'&&!isP()){const p=S._twFAo;S._twFAo=0;let b,q;try{b=_ovF();q=twCtx(1,()=>_ovF())}finally{S._twFAo=p}
-   const pr=6*sg((Math.min(b,q)-50)/3);
+   const pr=6.8*sg((Math.min(b,q)-50)/3); /* 12/2: 최대 +6 → +6.8 (아주 살짝) */
    /* 타자로 본 평가와 투수로 본 평가를 둘 다 받아 보고 더 좋은 쪽 (메이저 구단 신뢰도도 투타 각자 기준으로) */
    const sc=L=>(L||[]).reduce((m,c)=>m+(c&&c.arg&&c.arg.lg==='MLB'?(/마이너/.test(c.t||'')?1:10):0),0);
    const oB=_aoP.call(this,Math.max(o,b+pr)),oP=twCtx(1,()=>_aoP.call(this,q+pr));return sc(oP)>sc(oB)?oP:oB}}catch(e){}return _aoP.call(this,o)}}
@@ -26369,8 +26369,81 @@ function twBothNow() {
    const wk=typeof wAvg==='function'?wAvg('KBO'):0,aw0=(S.awards||[]).filter(a=>a&&a.y>=S.y-2).map(a=>String(a.n||''));
    const mvp=aw0.filter(n=>n==='정규시즌 MVP').length,gg=aw0.filter(n=>/^골든글러브/.test(n)).length,tt=aw0.filter(n=>/^(타격|홈런|타점|득점|도루|출루율|장타율|최다안타|다승|평균자책점|탈삼진|세이브|홀드)왕$/.test(n)).length;
    const aw=Math.min(2,mvp)+Math.min(1,.25*gg)+Math.min(.6,.2*tt),ag=knot(age(),[25,28,30,32,34],[.6,0,-.8,-2.2,-4]);
-   const d=.35*cl(Math.max(dB,dP),-6,3)+.8*(wk-6.5)+aw+ag;e.s=e.C+d;e.tw=1;e.twWk=+wk.toFixed(1);return e}}}catch(e){}return _me.apply(this,arguments)}}
+   const d=.35*cl(Math.max(dB,dP),-6,3)+.8*(wk-6.1)+aw+ag; /* 12/2 유저 "이도류 포스팅·FA 아주 살짝만 널럴하게" → 기준 WAR 6.5 → 6.1 */e.s=e.C+d;e.tw=1;e.twWk=+wk.toFixed(1);return e}}}catch(e){}return _me.apply(this,arguments)}}
  ['posting','abroadTry','tryout'].forEach(k=>{if(typeof ACT[k]==='function')ACT[k]=wrapFA(ACT[k])});}
+
+/* ===== 12/2 유저: 이도류 계약 옵션 — 타자 조건만 나오던 것 ("다음 시즌에 투수를 할지 타자를 할지 모르는데")
+   · 자동으로 붙는 옵션: 투타 합산 WAR 3.0 이상 · 팀 가을야구 진출 (2개, 반반) · 메이저는 타석/이닝 둘 중 하나 + 주요 수상
+   · 연봉 협상의 '옵션 걸고 도장' → 조건을 직접 1~3개 고르는 화면 (고른 순서대로 3개 40/35/25% · 2개 55/45% · 1개 100%) */
+function TWOC917() { return [
+  { k: 'war', v: 2, t: '투타 합산 WAR 2.0 이상' }, { k: 'war', v: 3, t: '투타 합산 WAR 3.0 이상' }, { k: 'war', v: 4.5, t: '투타 합산 WAR 4.5 이상' },
+  { k: 'ps', t: '팀 가을야구 진출' }, { k: 'awS', rs: '한국시리즈 우승', t: '팀 한국시리즈 우승' },
+  { k: 'twReg', t: '규정타석 또는 규정이닝 달성' }, { k: 'twMile', t: '10승 또는 20홈런' }, { k: 'awS', rs: '올스타', t: '올스타 선정' }]; }
+function twOptHint917(c) {
+  try {
+    const yy = Math.max(...(S.rows || []).filter(r => r.lv === 'KBO').map(r => r.y), 0) || S.y; /* 스토브리그엔 S.y가 다음 해라 → 마지막으로 뛴 시즌 */
+    const { b, p } = yearTot(yy, ['KBO']), ip = Math.floor((p.outs || 0) / 3), y3 = y => +y >= yy - 2;
+    if (c.k === 'war') { const w = (S.rows || []).filter(r => r.y === yy && r.lv === 'KBO').reduce((a, r) => a + rowWAR(r), 0) / WARK('KBO'); return `지난 시즌 투타 합산 WAR ${w.toFixed(1).replace(/^-0\.0$/, '0.0')}`; }
+    if (c.k === 'ps') return `최근 3년 가을야구 ${Object.keys(S.postY || {}).filter(y3).length}번`;
+    if (c.k === 'awS') return `최근 3년 ${(S.awards || []).filter(a => a.y >= yy - 2 && new RegExp(c.rs).test(a.n)).length}번`;
+    if (c.k === 'twReg') return `지난 시즌 ${b.PA || 0}타석 · ${ip}이닝`;
+    if (c.k === 'twMile') return `지난 시즌 ${p.W || 0}승 · ${b.HR || 0}홈런`;
+  } catch (e) {}
+  return '';
+}
+function twOptCard917(st) {
+  const C = TWOC917(), sel = st.sel || [], W = sel.length >= 3 ? [40, 35, 25] : sel.length === 2 ? [55, 45] : [100];
+  const ch = C.map((c, i) => { const j = sel.indexOf(i), h = twOptHint917(c); return { t: `${j >= 0 ? '●' : '○'} ${c.t}`, s: j >= 0 ? `${j + 1}순위 · ${W[j]}% (${money(Math.round(st.amt * W[j] / 100 / 100) * 100)})${h ? ' · ' + h : ''}` : h, act: 'twOptT917', arg: { i } }; });
+  if (sel.length) ch.push({ t: `이 조건으로 도장 찍기 (${sel.length}개)`, s: `보장 ${money(st.v)} + 옵션 최대 ${money(st.amt)}`, act: 'sal', arg: { v: st.v, k: 'ok', _opts: sel.map(i => C[i]), _salOpt: st.amt } });
+  ch.push({ t: '연봉 협상으로 돌아가기', s: '', act: 'twOptB917', arg: {} });
+  const list = sel.length ? sel.map((i, j) => `${j + 1}. ${C[i].t} — ${W[j]}%`).join('\n') : '아직 안 골랐다';
+  return { title: '옵션 조건 고르기', text: `보장 연봉 ${money(st.v)} · 옵션 최대 ${money(st.amt)}\n조건 1~3개 · 조건마다 따로 지급\n배분: 3개 40/35/25% · 2개 55/45% · 1개 100%\n\n고른 조건 (${sel.length}/3)${sel.length >= 3 ? ' — 바꾸려면 고른 걸 다시 눌러 빼기' : ''}\n${list}`, ch, _twOpt917: 1, st };
+}
+{
+  const _oh = optHit804; optHit804 = function (x, y, lg) {
+    try { if (x && /^twReg2?3?$|^twMile$/.test(x.k)) { const L = lg || 'KBO', { b, p } = yearTot(y, [L]), ip = (p.outs || 0) / 3, M = L === 'MLB';
+      if (x.k === 'twReg') return (b.PA || 0) >= (M ? 502 : 446) || ip >= (M ? 162 : 144);
+      if (x.k === 'twReg2') return (b.PA || 0) >= 400 || ip >= 100;
+      if (x.k === 'twReg3') return (b.PA || 0) >= 550 || ip >= 150;
+      return (p.W || 0) >= 10 || (b.HR || 0) >= 20; } } catch (e) { return false; }
+    return _oh.apply(this, arguments);
+  };
+  const _go = genOpts804; genOpts804 = function (lg) {
+    try { if (ME && ME.tw && !ME.twEnd) { if (lg && lg !== 'KBO') return [{ k: 'twReg2', t: '400타석 또는 100이닝 이상' }, { k: 'twReg3', t: '550타석 또는 150이닝 이상' }, { k: 'awS', rs: '올스타|MVP|사이영|실버슬러거', t: '올스타·주요 수상' }];
+      return [{ k: 'war', v: 3, t: '투타 합산 WAR 3.0 이상' }, { k: 'ps', t: '팀 가을야구 진출' }]; } } catch (e) {}
+    return _go.apply(this, arguments);
+  };
+  /* 연봉 협상: '옵션을 걸고 도장' → 조건 직접 고르기 */
+  const _cd = contractDec; contractDec = function (rep) {
+    const n0 = S && Array.isArray(S.queue) ? S.queue.length : 0; const r = _cd.apply(this, arguments);
+    try { if (ME && ME.tw && !ME.twEnd) S.queue.slice(n0).forEach(q => { if (!q || q.type || !/연봉 협상$/.test(q.title || '') || !Array.isArray(q.ch)) return; const c = q.ch.find(z => z && z.act === 'sal' && z.arg && z.arg._opts); if (!c) return;
+      const v = c.arg.v, amt = c.arg._salOpt; c.t = '옵션 조건 직접 골라서 도장 찍기'; c.s = `보장 ${money(v)} + 옵션 최대 ${money(amt)} · 조건 1~3개`; c.d = `보장 연봉 ${money(v)} · 옵션 최대 ${money(amt)} · 옵션 조건: 투타 합산 WAR·팀 가을야구 등에서 1~3개 직접 고름`; c.act = 'twOpt917'; c.arg = { v, amt }; }); } catch (e) {}
+    return r;
+  };
+  const open = (q0, a) => { S._twOptBack = JSON.parse(JSON.stringify(q0)); S.queue.unshift(twOptCard917({ v: a.v, amt: a.amt, sel: [], n: 0 })); };
+  const toggle = (q, i) => { const st = q.st; st.n = (st.n || 0) + 1; const j = st.sel.indexOf(i); if (j >= 0) st.sel.splice(j, 1); else if (st.sel.length < 3) st.sel.push(i); S.queue[0] = twOptCard917(st); };
+  const back = () => { S.queue.shift(); if (S._twOptBack) S.queue.unshift(S._twOptBack); S._twOptBack = null; };
+  /* 고른 조건은 테두리로 구분 */
+  try { const st = document.createElement('style'); st.textContent = '#ov .choice.twsel917{border:1.5px solid #4f7cff!important;background:rgba(79,124,255,.12)!important}'; document.head.appendChild(st); } catch (e) {}
+  const _rd = render; render = function () { const r = _rd.apply(this, arguments); try { if (S && S.queue && S.queue[0] && S.queue[0]._twOpt917) document.querySelectorAll('#ov [data-act="pick"]').forEach(el => { if (/^\s*●/.test(el.textContent)) el.classList.add('twsel917'); }); } catch (e) {} return r; };
+  /* 화면에서 누를 땐 결과 창 없이 그 자리에서 바로 바뀜 (화살표·엔터·숫자키도 같은 클릭) */
+  if (typeof document !== 'undefined') document.addEventListener('click', e => {
+    try {
+      const el = e.target && e.target.closest && e.target.closest('[data-act="pick"]'); if (!el || !S || !Array.isArray(S.queue)) return;
+      const q = S.queue[0], c = q && q.ch && q.ch[+el.getAttribute('data-i')]; if (!c || !/^twOpt(917|T917|B917)$/.test(c.act)) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (c.act === 'twOpt917') { S.queue.shift(); open(q, c.arg); ui.offd1 = null; } else if (c.act === 'twOptT917') toggle(q, c.arg.i); else back();
+      ui.res = null; save(); render();
+    } catch (x) {}
+  }, true);
+  /* 화면 말고 choose()로 고를 때(시뮬 등) */
+  const _ch = choose; choose = function (i) { let q = null, c = null; try { q = S.queue[0]; c = q && q.ch && q.ch[i]; } catch (e) {} if (q && c && c.act === 'twOpt917') S._twOptBack = JSON.parse(JSON.stringify(q)); if (q && c && c.act === 'twOptT917') S._twOptSt = q.st; const r = _ch.apply(this, arguments); try { if (q && q._twOpt917 && c && c.act === 'sal' && c.arg && c.arg._opts) return `${r || '계약했다.'}\n옵션 최대 ${money(c.arg._salOpt)} · ${c.arg._opts.map(z => z.t).join(' / ')}`; } catch (e) {} return r; };
+  ACT.twOpt917 = a => { S.queue.unshift(twOptCard917({ v: a.v, amt: a.amt, sel: [], n: 0 })); return ''; };
+  /* choose()로 조건을 누르면 그 조건 하나로 바로 도장 (시뮬이 고르기 화면에서 맴돌지 않게) */
+  ACT.twOptT917 = a => { const st = S._twOptSt; S._twOptSt = null; S._twOptBack = null; if (!st || !S.pro) return ''; const C = TWOC917(), L = [C[a.i]].filter(Boolean), from = S.m >= 9 ? S.y + 1 : S.y;
+    const r = ACT.sal({ v: st.v, k: 'ok' }); try { if (st.amt > 0 && L.length) S.pro.optK = { list: L, amt: st.amt, lg: S.pro.league, from, until: from }; } catch (e) {} return r; };
+  ACT.twOptB917 = () => { if (S._twOptBack) S.queue.unshift(S._twOptBack); S._twOptBack = null; return ''; };
+}
 
 /* ===== 12/2 버그: 처음 켤 때 세이브 불러오기가 파일 중간(boot)에서 실행돼서, 그 뒤에 추가된 불러오기 보정 9개가 '이어하기'에선 안 돌았음
    (슬롯 메뉴로 불러올 때만 돌았음) → 대표 증상: 리그 환경(타고투저/투고타저) 표시가 빠져서 다시 켜면 통산 WAR가 바뀜 (예: 16.5 → 15.1)
