@@ -26584,10 +26584,13 @@ var _twGX918 = null;
 function twFit918(c, x) {
   try { if (!x || !(x.ipO > 0 || x.gPA > 0)) return true; const t = String(c && c.t || '') + ' ' + ((c && c.re) || []).map(q => String(q && q.t || q || '')).join(' '); const hr = x.gHR || 0, h = x.gH || 0, rbi = x.gRBI || 0, ra = x.ra || 0, win = x.win !== false;
     if (!hr && /홈런|넘겼|담장/.test(t) && !/홈런(도)? ?(맞|허용|내줬)|피홈런/.test(t)) return false; if (ra && /무실점|완봉/.test(t)) return false; if (h < 2 && /멀티히트|2안타|3안타/.test(t)) return false;
-    if ((!win || !rbi) && /쳐서 이김|직접 쳤|결승타|셀프 득점|점수 뽑|득점 지원|혼자 이겼|1명한테 짐|한 명한테 졌|한 사람한테 졌/.test(t)) return false; if (!win && /이김|승리 투수|선발승/.test(t)) return false; return true; } catch (e) { return true; }
+    if ((!win || !rbi) && /쳐서 이김|직접 쳤|결승타|셀프 득점|점수 뽑|득점 지원|혼자 이겼|1명한테 짐|한 명한테 졌|한 사람한테 졌/.test(t)) return false; if (!win && /이김|승리 투수|선발승/.test(t)) return false;
+    if (!win && /만화|개연성|사기캐|게임 캐릭터|현실 버그|레전드 경기|밸런스 패치/.test(t)) return false; /* 진 날엔 만화 같다는 과장 X */
+    const badDay = ((x.gPA || 0) >= 3 && !(x.gH > 0) && !((x.ipO || 0) >= 15 && ra <= 2)) || (ra >= 4 && !((x.gHR || 0) >= 1)); if (badDay && /어디 감|조용해졌|증명|대단|천재|괴물|미쳤|레전드|클래스|만화/.test(t)) return false; /* 본인이 못한 날엔 겸업 찬양 X */
+    return true; } catch (e) { return true; }
 }
 { const _a918g = article; article = function (head, body, tone, x) { const p0 = _twGX918; _twGX918 = x || null; try { return _a918g.apply(this, arguments); } finally { _twGX918 = p0; } };
-  const _tl918g = twLines; twLines = function (kind) { const r = _tl918g.apply(this, arguments); try { if (_twGX918 && Array.isArray(r) && /^(game_|praise$|close_)/.test(String(kind))) return r.filter(c => twFit918(c, _twGX918)); } catch (e) {} return r; }; }
+  const _tl918g = twLines; twLines = function (kind) { const r = _tl918g.apply(this, arguments); try { if (_twGX918 && Array.isArray(r) && /^(game_|praise$|close_|gen$|both$)/.test(String(kind))) return r.filter(c => twFit918(c, _twGX918)); } catch (e) {} return r; }; }
 /* 12/2 유저 "이도류 메이저 툴 미달 디버프 — 기준 살짝 낮추고 약해지는 정도도 낮춰"
    이도류(겸업 중)만: 타격·투구 각각 미달 기준 3 낮춤 (메인툴·선구안 78→75 · 동체시력 84→81 · 투수 핵심 툴 78→75 · 결정구 90→87)
    · 미달로 약해지는 정도 ×0.75 (리그 차이 기본 난이도는 그대로) · 곡선 그대로 */
