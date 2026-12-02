@@ -23397,6 +23397,8 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
  const ROY918=/신인왕/,ROYPAST918=/작년 신인왕|신인왕 출신|신인왕 받|신인왕 때|신인왕 시절|신인왕 축하|신인왕인데|신인왕 맞냐|신인왕 연봉|이맘때/;
  const roy=a=>{try{if(!a||!Array.isArray(a.cm)||royOK())return;const bad=t=>ROY918.test(String(t||''))&&!ROYPAST918.test(String(t||''));a.cm=a.cm.filter(c=>!(c&&!c.my&&bad(c.t)));a.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&bad(q.t)))})}catch(e){}};
  const _ar918=article;article=function(){const r=_ar918.apply(this,arguments);try{fix(S&&S.arts&&S.arts[0]);ring(S&&S.arts&&S.arts[0]);roy(S&&S.arts&&S.arts[0])}catch(e){}return r};
+ /* 반기 결산 기사는 phaseArticle이 기사 만든 뒤에 댓글을 더 붙여서 → 거기도 한 번 더 */
+ const _pa918=phaseArticle;phaseArticle=function(){const id0=S&&S.arts&&S.arts[0]&&S.arts[0].id;const r=_pa918.apply(this,arguments);try{const a=S&&S.arts&&S.arts[0];if(a&&a.id!==id0){fix(a);ring(a);roy(a)}}catch(e){}return r};
  const _adv918=advance;advance=function(){const r=_adv918.apply(this,arguments);try{(S.arts||[]).slice(0,4).forEach(fix)}catch(e){}return r}}
 
 /* 12/2 유저 "콜업됐다고 하고 바로 감독 면담 — 부진 탭이 뜬다" — 부진 판정이 시즌 전체 성적(내려가기 전 성적 포함)으로 돼서 올라오자마자 다시 부진 면담·2군 통보
