@@ -26609,6 +26609,11 @@ function twFit918(c, x) {
       if (!isP()) { if (!['con', 'pow', 'eye'].includes(k)) return 0; const T = ['con', 'pow', 'spd', 'rng', 'fld', 'arm'].map(x => raw(x)), df = (raw('rng') + raw('fld') + raw('arm')) / 3; return (Math.max(0, 51 - df) * .3 + Math.max(0, Math.max(...T) - Math.min(...T) - 25) * .12) * K; }
       if (!['stf', 'ctl', 'velo'].includes(k)) return 0; const n = PITCHES.filter(x => raw(x) >= 42).length; return (Math.max(0, 3 - n) * 2.5 + Math.max(0, 47 - (raw('pcl') || 45)) * .15) * K; } } catch (e) {} return _mp.apply(this, arguments); };
 }
+/* 12/2 유저 "이도류 이벤트에서 얻는 능력치 조금만 더" → 이도류 전용 이벤트(TWEV) 선택지 능력치 +만 ×1.15 (큰 이벤트 포함 · 깎이는 쪽은 그대로) */
+TWEV.forEach(e => {
+  if (!e || e._b918 || typeof e.f !== 'function') return; e._b918 = 1; const f0 = e.f;
+  e.f = function () { const q = f0.apply(this, arguments); try { (q && q.ch || []).forEach(c => { if (c && c.fx && c.fx.stat) { const st = {}; for (const k in c.fx.stat) { const v = c.fx.stat[k]; st[k] = v > 0 ? Math.round(v * 1.15 * 100) / 100 : v; } c.fx = { ...c.fx, stat: st }; } }); } catch (x) {} return q; };
+});
 /* ===== 12/2 버그: 처음 켤 때 세이브 불러오기가 파일 중간(boot)에서 실행돼서, 그 뒤에 추가된 불러오기 보정 9개가 '이어하기'에선 안 돌았음
    (슬롯 메뉴로 불러올 때만 돌았음) → 대표 증상: 리그 환경(타고투저/투고타저) 표시가 빠져서 다시 켜면 통산 WAR가 바뀜 (예: 16.5 → 15.1)
    · 파일 맨 끝(모든 보정이 다 붙은 뒤)에서 표지 화면일 때 한 번 더 불러옴 · 진행 중 커리어 데이터 자체는 그대로 */
