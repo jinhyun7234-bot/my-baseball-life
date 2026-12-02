@@ -23340,10 +23340,48 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
 /* 12/2 시뮬 수동 검토: 30대 베테랑 '10년 연속 100안타' 기사에 '베어스는 화수분이라더니 진짜 계속 나오네'(유망주가 계속 나온다는 뜻) → 26살 이하일 때만 */
 {const _cm913=comments;comments=function(tone,x){let out=_cm913.apply(this,arguments);try{if(!Array.isArray(out)||age()<=26)return out;const bad=t=>/화수분|2군에 뭘 숨겨/.test(String(t||''));out=out.filter(c=>!(c&&!c.my&&bad(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&bad(q.t)))})}catch(e){}return out}}
 /* 12/2 유저 "아시안게임 결승에서 졌는데 '내일은 꼭 잘하자 오늘은 봐준다' 애바" — 결승·탈락·시즌 마지막 경기에서 진 기사엔 '내일/다음 경기' 류 댓글 X (답글 포함) */
-{const END916=/(^|[^준])결승|탈락|시즌 마감|최종전|7차전|준우승|우승 실패|마지막 경기/,NEXT916=/내일|낼은|다음 경기|담 경기|다음 주에|오늘은 봐준다|맨날 봐준다/;
- const _fg916=followGame;followGame=function(o){const p0=S?S._elim916:0;try{if(S)S._elim916=o&&(/지면 탈락|마지막 승부/.test(String(o.sub||''))||/(^|[^준])결승/.test(String(o.title||'')))?1:0}catch(e){}try{return _fg916.apply(this,arguments)}finally{if(S)S._elim916=p0}};
+{const END916=/(^|[^준])결승|탈락|시즌 마감|최종전|7차전|준우승|우승 실패|마지막 경기/,NEXT916=/내일|낼은|다음 경기|담 경기|다음 주에|오늘은 봐준다|맨날 봐준다|쉬어가는 날|쉬어 가는 날|이런 날도 있어야|다음 시리즈|시리즈 남았|아직 시리즈|남은 경기|시즌은 길다|타순 좀 내려|타순 내려/;
+ const _fg916=followGame;followGame=function(o){const p0=S?S._elim916:0;try{if(S){S._elim916=o&&(/지면 탈락|마지막 승부/.test(String(o.sub||''))||/(^|[^준])결승/.test(String(o.title||'')))?1:0;S._elimO916=S._elim916?{t:String(o.title||''),s:String(o.sub||''),intl:!!o.intl}:null}}catch(e){}try{return _fg916.apply(this,arguments)}finally{if(S){S._elim916=p0;if(!p0)S._elimO916=null}}};
  const _ar916=article;article=function(head,body,tone,x){const r=_ar916.apply(this,arguments);try{const a=S&&S.arts&&S.arts[0];if(!a||!Array.isArray(a.cm))return r;const t=String(tone||''),fin=!!(x&&(x.last||x.fin))||!!(S&&S._elim916)||END916.test(String(head||''));const lose=/^(psLose|psGoat|bad|loss|intlLose)$/.test(t)||!!(x&&x.win===false)||/석패|패배|졌다|고개 숙|무릎|탈락|준우승/.test(String(head||''));
   if(fin&&lose){a.cm=a.cm.filter(c=>!(c&&NEXT916.test(String(c.t||''))));a.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&NEXT916.test(String(q.t||''))))})}}catch(e){}return r}}
+
+/* 12/2 유저 "한국시리즈 7차전 진 것치곤 댓글이 너무 평범 — 올해 수고했다·너무 아쉽다 한 끗 차이·다시는 한국시리즈 기회 안 올지도 등, 구체적으로 공부해서"
+   참고한 실제 반응 (2025 한화 KS 준우승: 감독 "2등의 아픔은 있지만 모두 1년간 고생 많았다" · 주장 "선수들이 자랑스럽다, 끝이 아니라 다시 시작" · 야구인 "이런 기회 쉽게 안 온다, 이 전력 다시 모이기 어렵다" · 단기전 운영 책임론 ·
+   베테랑 "다음 기회 있으려나" / 26년 기다린 팬들 관중석 눈물 · 내년이 더 어렵다는 불안 / 2022 키움 KS 준우승: 3루 파울라인에 줄 서서 관중석에 인사·플래카드, 웃으며 박수 '잘 싸웠다' /
+   2015 두산 KS 7차전 '16경기 대장정 잘 싸웠다' / 팬 글 "올 가을도 수고 많았어"·야구 없는 겨울 · 아시안게임 결승 패배 = 병역 특례 무산)
+   · 시리즈를 끝내는 패배(지면 탈락·마지막 승부)와 국제대회 결승 패배 기사에만 · 4~6개를 맨 위쪽에 (답글 포함) · 같은 줄은 커리어에 한 번 */
+{const _ar917=article;article=function(head,body,tone,x){const r=_ar917.apply(this,arguments);try{
+  const a=S&&S.arts&&S.arts[0],O=S&&S._elimO916;if(!a||!Array.isArray(a.cm)||!O||a._end917)return r;
+  const t=String(tone||''),lose=/^(psLose|psGoat)$/.test(t)||/석패|패배|침묵|흔들렸다|고개 숙/.test(String(head||''));if(!lose)return r;a._end917=1;
+  const gn=(()=>{try{return giv(ME.name)}catch(e){return ME.name}})(),last=/마지막 승부/.test(O.s),sr=O.t.replace(/\s*\d+차전$/,'').replace(/^\d{4}\s*/,''),bigS=/한국시리즈|월드시리즈/.test(O.t),goat=t==='psGoat';
+  const rings=(S.hist&&S.hist.rings)||0,vet=age()>=33&&!rings,L=[];const A=(c,re)=>L.push([c,re]);
+  if(O.intl){
+    A('결승까지 올라온 것만 해도 잘했다 태극마크 달고 다들 고생 많았다',['고개 숙이지 마라','은메달도 값지다']);
+    A('금메달 한 끗 차이였는데 너무 아쉽다',['오늘 밤 잠 다 잤다','다음 대회 때 꼭 갚아 주자']);
+    A(`${gn} 대표팀에서 끝까지 뛰어 준 거 고맙다`,['국대 경기 볼 맛 났다','다음엔 꼭 시상대 맨 위에 서자']);
+    if(/아시안게임|올림픽/.test(O.t)&&S.mil&&S.mil.status==='none'&&age()<29)A(`이번에 금 땄으면 ${gn} 병역 특례였는데 그게 제일 아깝다`,['한 경기에 너무 많은 게 걸려 있었다','군 문제 생각하면 진짜 속 쓰리다']);
+    A('결승에서 지는 게 제일 아프다 여기까지 와서…',['그래도 잘 싸웠다','관중석에서 다들 아무 말도 못 하더라']);
+  }else{
+    if(bigS){A(`올 한 해 덕분에 행복했다 ${sr}까지 데려와 줘서 고맙다`,['고개 숙이지 마라 다들','정규시즌부터 여기까지 온 것만 해도 대단하다']);
+      A(`${sr} 준우승도 아무나 못 한다 1년 동안 고생 많았다`,['2등의 아픔은 있어도 잘 싸웠다','우리가 언제 여기까지 와 봤냐']);
+      A('선수들 줄 서서 관중석에 인사하는데 그거 보고 울컥했다',['끝까지 남아서 박수 쳐 주고 나왔다','다들 울더라 나도 울었다']);
+      A(`다시는 ${sr} 기회 안 올지도 모른다는 게 제일 무섭다`,['이런 기회 쉽게 안 온다','몇 년 만에 온 기회였는데 ㅠ']);
+      A('이 멤버 그대로 내년에 다시 모일 수 있을까 그게 걱정이다',['FA에 외국인까지 다 남는다는 보장도 없음','그래서 올해 했어야 됐는데']);
+      A('남의 우승 세리머니 보는 게 제일 아프다',['TV 바로 껐다','저 자리가 우리 자리였는데']);}
+    else{A('올 가을도 수고 많았다 덕분에 가을까지 야구 봤다',['고생했다 다들','내년엔 더 높이 가자']);
+      A(`${sr}에서 끝나다니 너무 아쉽다`,['한 끗 차이였다','올라갈 수 있었는데 ㅠ']);}
+    if(last)A(`${bigS?'3승 3패':'끝까지'} 끌고 와서 이렇게 끝나냐 한 끗 차이라 더 아프다`,['마지막 경기는 운도 따라야 된다','오늘 밤 다들 잠 못 잘 듯']);
+    if(vet)A(`${gn} 나이 생각하면 이번이 반지 낄 마지막 기회였을 수도 있는데…`,['그래서 더 아프다','은퇴 전에 반지 한 번은 꼭 꼈으면 좋겠다']);
+    A(goat?`${gn} 오늘은 안 풀렸지만 가을 내내 고생한 건 다 안다 탓하지 말자`:`${gn} 그렇게 해 줬는데 팀이 못 따라가서 더 아깝다`,goat?['한 경기로 탓할 선수 아니다',`${gn} 없었으면 여기까지도 못 왔다`]:['혼자 야구했다 오늘','고생했다 진짜']);
+    A('단기전 운영은 진짜 아쉬웠다 교체 타이밍 하나만 달랐어도',['결과론이긴 한데 그래도','감독도 밤새 생각나겠지']);
+    A('이걸로 끝이 아니라 다시 시작이다 내년 가을에 꼭 다시 오자',['그땐 마지막에 웃자','내년 가을 기다린다']);
+    A('이제 야구 없는 긴 겨울 시작이네',['겨울이 유난히 길겠다','스토브리그라도 잘 하자']);}
+  const pool=L.filter(z=>!seenHas('end917:'+z[0]));const n=Math.min(pool.length,ri(4,6));
+  const keep=[];if(last&&!O.intl){const i=pool.findIndex(z=>/끌고 와서/.test(z[0]));if(i>=0)keep.push(pool.splice(i,1)[0])}
+  const pickd=keep.concat(pool.sort(()=>R()-.5).slice(0,n-keep.length));
+  pickd.forEach((z,i)=>{seenAdd('end917:'+z[0]);const re=z[1].slice().sort(()=>R()-.5).slice(0,R()<.5?2:1).map(q=>({nk:pick(NICKS),t:q,up:ri(40,900)}));
+    a.cm.splice(Math.min(a.cm.length,i*2),0,mkC(z[0],re,{up:ri(2500,16000),must:1,ago:pick(['방금','1분 전','5분 전','12분 전','30분 전'])}))});
+ }catch(e){}return r}}
 
 /* v897 (12/2 유저 "버튼 누르면 반응이 살짝 느린 느낌 — 누르자마자 바로바로") 
    · 화면·탭이 바뀔 때마다 카드들이 0.5초 동안 아래에서 떠오르고 순서대로 0.3초까지 늦게 나타나던 등장 연출 → 0.15초 짧게, 순서 지연 없음
