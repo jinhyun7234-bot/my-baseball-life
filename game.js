@@ -23320,6 +23320,8 @@ try { const st906 = document.createElement('style'); st906.textContent = '.cerem
  const _cm909=comments;comments=function(tone,x){let out=_cm909.apply(this,arguments);try{if(!Array.isArray(out))return out;const k=out.filter(c=>!(c&&!c.my&&!c.must&&bor(c.t)));if(k.length>=Math.min(4,out.length))out=k;out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&bor(q.t)))})}catch(e){}return out}}
 /* 12/2 시뮬: 메이저에서 뛰다 KBO로 돌아오는 작은 계약 기사가 '○○, 자이언츠와 1년 6.4억 이적'으로 나가던 것 → 'KBO 복귀' */
 {const _ar910=article;article=function(head,body,tone,x){try{if(S&&S._fa902&&S._fa902.fromAb&&typeof head==='string'&&/(와|과) \d+년 .+ 이적$/.test(head))head=head.replace(/ 이적$/,' 계약… KBO 복귀')}catch(e){}return _ar910.call(this,head,body,tone,x)}}
+/* 12/2 유저 스샷 "이건 뭐냐??" — 이벤트 창 위 코치 그림이 창 윗변에서 하의(흰 바지) 윗부분만 살짝 보이게 잘려 깨진 픽셀 줄처럼 보이던 것 → 그림 아래쪽을 부드럽게 흐려서 창 뒤로 자연스럽게 들어가게 */
+try { const st911 = document.createElement('style'); st911.textContent = '.spk-fig img.spr,.vn-por .spr{-webkit-mask-image:linear-gradient(to bottom,#000 64%,rgba(0,0,0,.5) 73%,transparent 81%);mask-image:linear-gradient(to bottom,#000 64%,rgba(0,0,0,.5) 73%,transparent 81%)}'; document.head.appendChild(st911); } catch (e) {}
 /* v897 (12/2 유저 "버튼 누르면 반응이 살짝 느린 느낌 — 누르자마자 바로바로") 
    · 화면·탭이 바뀔 때마다 카드들이 0.5초 동안 아래에서 떠오르고 순서대로 0.3초까지 늦게 나타나던 등장 연출 → 0.15초 짧게, 순서 지연 없음
    · 막대·숫자 올라가는 연출도 짧게 (0.9초 → 0.35초)
