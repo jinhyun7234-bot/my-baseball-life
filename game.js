@@ -12602,6 +12602,8 @@ function top4Tools803(){const P=POSPRIO[ME.pos]||POSPRIO.DH;return P.slice(0,4).
    MLB: 노사협약상 성적 보너스 불가 → 출전 에스컬레이터(타석·이닝·등판) 2단계 + 수상 보너스
    옵션 금액은 조건 3개로 나눠 지급(.4/.35/.25) ===================== */
 const OPTW804=[.4,.35,.25];/* 12/2 유저: 옵션 조건은 1~3개 — 개수별 비중 (3개 40/35/25 · 2개 55/45 · 1개 100) */function optW804(n,i){return(n>=3?[.4,.35,.25]:n===2?[.55,.45]:[1])[i]||0}/* 지급 비중: FA 협상에서 직접 고른 조건은 고른 순서 비중(K.w) · 자동 조건은 균등 */function optKW(K,i){if(K&&Array.isArray(K.w))return K.w[i]||0;const n=K&&K.list?K.list.length:3;return n>=3?(OPTW804[i]||0):1/Math.max(1,n)}
+/* 12/2 유저 '이도류는 옵션 2개만 — 투타 합산 WAR·팀 성적 · 유저가 고르는 것도 없앰 (고르게 하면 쉬운 조건이 더 이득)' → 고정 */
+function twOptFix918(lg){try{if(ME&&ME.tw&&!ME.twEnd)return[{k:'war',v:3,t:'투타 합산 WAR 3.0 이상'},{k:'ps',t:lg&&lg!=='KBO'?'팀 포스트시즌 진출':'팀 가을야구 진출'}]}catch(e){}return null}
 function genOpts804(lg){const P=isP(),dv=k=>DV(E(k)),a=age(),mlb=lg!=='KBO',RP=P&&ME.pos!=='SP',CL=ME.pos==='CL';const o=[];
   if(mlb){if(!P){o.push({k:'pa',v:500,t:'500타석 이상'},{k:'pa',v:600,t:'600타석 이상'})}
     else if(!RP)o.push({k:'ip',v:150,t:'150이닝 이상'},{k:'ip',v:180,t:'180이닝 이상'});
@@ -12637,6 +12639,8 @@ function optAttach804(q){try{if(!q||!q.ch)return;q.ch.forEach(c=>{if(!c||!c.d||!
     if(c.arg&&c.arg._opts){const sal=c.act==='sal',amt=sal?c.arg._salOpt:p.opt;if(amt>0){p.optK={list:c.arg._opts,amt,lg:p.league,from,until:sal?from:from+Math.max(1,p.years||1)-1};
       S.queue.forEach(x=>{if(x&&x.c&&x.c.note)x.c.note=x.c.note.replace(/\(WAR 1\.5 이상[^)]*\)/,`(${optCond804(c.arg._opts)})`)})}}
     else if(c.act!=='sal'||c.arg&&c.arg.k==='ok')delete p.optK}}catch(e){}return r}}
+/* 12/2: 옵션 설명의 '조건당' 금액이 조건 수와 상관없이 ÷3 이던 것 → 실제 지급 비중(1개 100 · 2개 반반 · 3개 40/35/25)대로 */
+function optPer918(amt,n,f){n=Math.max(1,n||3);return n>=3?`조건별 ${f(amt*.4)} / ${f(amt*.35)} / ${f(amt*.25)}`:n===2?`조건당 ${f(amt/2)}`:`조건 1개 ${f(amt)}`}
 function optCardTxt804(lg){const p=S.pro;if(p&&p.optK)return`최대 연 ${moneyL(p.optK.amt,lg)} · ${optCond804(p.optK.list)}`;return`연 ${moneyL(p.opt,lg)} · WAR 1.5 이상 시 지급`}
 /* v804: 제안별 '조건 보기' 탭 — 세부 조건 확인 후 바로 계약 체결 */
 function offDetail(q,i){const c=q.ch[i];const segs=String(c.d||'').split(' · ');let conds=[];const rows=[];
@@ -12672,14 +12676,14 @@ genOpts804=function(lg){const P=isP(),a=age(),mlb=lg!=='KBO',RP=P&&ME.pos!=='SP'
 optAttach804=function(q){try{if(!q||!q.ch)return;q.ch.forEach(c=>{if(!c||!c.d||!c.arg||c.arg._opts||!/옵션/.test(c.d)||!['fa','abroad'].includes(c.act)||c.arg.cheap)return;
   const ab=c.act==='abroad',lg=ab?(c.arg.lg||'MLB'):'KBO',a=c.arg;a._opts=genOpts804(lg);const cond=optCond804(a._opts);
   if(!ab&&a.tot&&a.yrs){const keep=c.d.split(' · ').filter(x=>!/^(계약금|연봉|옵션)/.test(x));const ot=Math.max(1000,Math.min(120000,Math.round(a.tot*.08/1000)*1000)),bn=Math.round(a.tot*.4),sal=Math.round((a.tot-bn-ot)/a.yrs/100)*100;a._optTot=ot;
-    c.d=`계약금 ${money(bn)} · 연봉 ${money(sal)} · 옵션 최대 ${money(ot)} (조건당 연 ${money(Math.round(ot/3/a.yrs/100)*100)})${keep.length?' · '+keep.join(' · '):''} · 옵션 조건: ${cond}`}
-  else if(ab&&a.per){const capY=Math.min(a.opt||a.per*.14,a.per*.1,2*USDM);/* v858z MLB 옵션 연봉의 8%→10%, 상한 150만→200만 달러 */a.opt=Math.round(capY/1000)*1000;const u=a.opt/USDM;c.d=c.d.replace(/옵션 연 [^·]*/,`옵션 연 최대 ${usd2(u)} (조건당 ${usd2(u/3)}) `)+` · 옵션 조건: ${cond}`}
+    c.d=`계약금 ${money(bn)} · 연봉 ${money(sal)} · 옵션 최대 ${money(ot)} (연 ${optPer918(ot/a.yrs,(a._opts||c.arg&&c.arg._opts||[]).length||3,v=>money(Math.round(v/100)*100))})${keep.length?' · '+keep.join(' · '):''} · 옵션 조건: ${cond}`}
+  else if(ab&&a.per){const capY=Math.min(a.opt||a.per*.14,a.per*.1,2*USDM);/* v858z MLB 옵션 연봉의 8%→10%, 상한 150만→200만 달러 */a.opt=Math.round(capY/1000)*1000;const u=a.opt/USDM;c.d=c.d.replace(/옵션 연 [^·]*/,`옵션 연 최대 ${usd2(u)} (${optPer918(u,(c.arg&&c.arg._opts||[]).length||3,usd2)}) `)+` · 옵션 조건: ${cond}`}
   else c.d=c.d.replace(/\s*\(WAR 1\.5 이상[^)]*\)/g,'')+` · 옵션 조건: ${cond}`})}catch(e){}};
 {const _faO805=ACT.fa;ACT.fa=function(a){const r=_faO805.apply(this,arguments);try{if(a&&a._optTot&&!a.cheap){const p=S.pro;p.opt=Math.round(a._optTot/a.yrs/100)*100;p.salary=Math.round((a.tot-Math.round(a.tot*.4)-a._optTot)/a.yrs/100)*100;
   S.queue.forEach(x=>{if(x&&x.type==='contract'&&x.c){x.c.salary=p.salary;if(x.c.note)x.c.note=x.c.note.replace(/옵션 연 [^(·]*/,`옵션 연 최대 ${money(p.opt)} `)}})}}catch(e){}return r}}
 /* 연봉 협상 옵션 계약도 현실 범위로 (v858z: 최대 제시액의 30%, 조건당 5억 이하) */
 {const _cdS805=contractDec;contractDec=function(rep){const n0=S.queue.length;const r=_cdS805.apply(this,arguments);try{S.queue.slice(n0).forEach(q=>{const c=q&&q.ch&&q.ch.find(x=>x.arg&&x.arg._salOpt);if(!c||c._f805)return;c._f805=1;const v0=Math.round(c.arg.v/.9/100)*100,amt=Math.min(150000,Math.round(v0*.3/100)*100);c.arg._salOpt=amt;/* v858z 유저 '옵션 조금만 더, 특히 연봉협상': 최대 제시액의 20%→30%, 상한 12억→15억 */
-  c.s=`보장 ${money(c.arg.v)} + 옵션 최대 ${money(amt)}`;c.d=`보장 연봉 ${money(c.arg.v)} · 옵션 최대 ${money(amt)} (조건당 ${money(Math.round(amt/3/100)*100)}) · 옵션 조건: ${optCond804(c.arg._opts)}`})}catch(e){}return r}}
+  c.s=`보장 ${money(c.arg.v)} + 옵션 최대 ${money(amt)}`;c.d=`보장 연봉 ${money(c.arg.v)} · 옵션 최대 ${money(amt)} (${optPer918(amt,(c.arg._opts||[]).length,v=>money(Math.round(v/100)*100))}) · 옵션 조건: ${optCond804(c.arg._opts)}`})}catch(e){}return r}}
 /* 요구 툴 순위 숫자는 능력치 화면과 같은 값으로 표시 */
 prioHtml=function(){const L=POSPRIO[ME.pos]||POSPRIO.DH;return L.map(g=>g.map(k=>{const v=E(k)-(typeof rustOf==='function'?rustOf(k):0);return`${PRIO_LBL[k]} <span class="num ${gcls(v)}">${DV(v).toFixed(0)}</span>`}).join(' + ')).join(' <span class="muted">›</span> ')};
 /* v806: MLB에서 뛰던 선수의 KBO 복귀 몸값 — 최근 2년 MLB WAR·수상(골드글러브·실버슬러거·MVP 등)·나이 곡선 반영. 전성기 MLB 주전급이면 연 40억 안팎 */
@@ -18071,7 +18075,7 @@ function salOptFix858z(q) {
     if (op.arg.v === base && op.arg._salOpt === amt) return;
     op.arg.v = base; op.arg._salOpt = amt; if (ok.arg.cap) op.arg.cap = ok.arg.cap;
     op.s = `보장 ${money(base)} + 옵션 최대 ${money(amt)}`;
-    op.d = `보장 연봉 ${money(base)} · 옵션 최대 ${money(amt)} (조건당 ${money(Math.round(amt / 3 / 100) * 100)}) · 옵션 조건: ${optCond804(op.arg._opts)}`;
+    op.d = `보장 연봉 ${money(base)} · 옵션 최대 ${money(amt)} (${optPer918(amt, (op.arg._opts || []).length, v => money(Math.round(v / 100) * 100))}) · 옵션 조건: ${optCond804(op.arg._opts)}`;
   } catch (e) {}
 }
 {
@@ -22198,7 +22202,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     /* 11/30 유저: 기록 내세우기 두 번 연속 → 두 번 다 오름 → 같은 카드는 구단마다 한 번만 */
     { const Uu = x.used || {}; for (let i = ch.length - 1; i >= 0; i--) { const v = ch[i].arg && ch[i].arg.k === 'arg' && ch[i].arg.v; if (v && Uu[v]) ch.splice(i, 1); } }
     ch.push({ t: '💰 금액을 직접 제시한다', s: '원하는 총액을 부른다', act: 'fa874', arg: { k: 'askPick', t } });
-    if (x.kind !== 'mlb' && F.mode !== 'MLB') ch.push({ t: '🎯 옵션 조건을 고른다', s: x.optL ? x.optL.map(z => z.t).join(' / ') : 'WAR·OPS·홈런·이닝·세이브·팀 가을야구·우승 등', act: 'fa874', arg: { k: 'optPick', t } });
+    if (x.kind !== 'mlb' && F.mode !== 'MLB' && !twOptFix918('KBO')) ch.push({ t: '🎯 옵션 조건을 고른다', s: x.optL ? x.optL.map(z => z.t).join(' / ') : 'WAR·OPS·홈런·이닝·세이브·팀 가을야구·우승 등', act: 'fa874', arg: { k: 'optPick', t } });
     ch.push({ t: '📄 계약 구조를 바꿔 달라고 한다', s: '4+1·4+2 선수 옵션 · 2+2 옵트아웃 · 기간 조정', act: 'fa874', arg: { k: 'structPick', t } });
     ch.push({ t: '✍️ 이 조건으로 바로 사인한다', s: `${off874(x)} · 협상 끝`, act: 'fa874', arg: { k: 'sign', t } }); /* 12/2 유저: 테이블에서 바로 계약 (예전엔 '오늘은 여기까지' → 허브 → 사인한다 → 구단 고르기를 거쳐야 했음) */
     ch.push({ t: '↩️ 오늘은 여기까지', s: '허브로 돌아간다', act: 'fa874', arg: { k: 'hub' } });
@@ -22545,7 +22549,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
       const gt = gtd874(x); const r = x.kind === 'mlb' ? ACT.abroad(Object.assign({}, x.arg || {}, { lg: 'MLB', yrs: x.yrs, per: Math.round(gt / x.yrs / 1000) * 1000, tname: x.orig ? undefined : x.name, stay: !!x.orig, optY: x.optY || 0, opt: Math.round(gt * .14 / x.yrs / 1000) * 1000 })) : ACT.fa({ team: x.t, yrs: x.yrs, tot: gt, optY: x.optY || 0, ret: F.mode === 'MLB' ? 1 : undefined }); /* 선수 옵션 계약은 보장분만 총액으로 (옵션 해는 같은 연봉으로 연장) */
       if (fee) { S.money -= fee; news(`에이전트 수수료 ${money(fee)} 지급.`); }
       try { if (x.kind !== 'mlb' && x.optR != null && Math.abs(x.optR - .15) > .001) { const p = S.pro, r = x.optR, k = (1 - r) / .85, g = gt; S.money += Math.round(g * .4 * (k - 1)); p.salary = Math.round(g * .45 * k / x.yrs / 100) * 100; p.opt = Math.round(g * r / x.yrs / 100) * 100; const cq = S.queue.find(z => z && z.type === 'contract'); if (cq && cq.c) { cq.c.bonus = Math.round(g * .4 * k); cq.c.salary = p.salary; cq.c.note = `옵션 연 ${money(p.opt)} (WAR 1.5 이상 시 지급) · 최대 ${money(g)}`; } } } catch (e) {}
-      try { if (x.kind !== 'mlb' && x.optL && x.optL.length >= 1 && S.pro && S.pro.opt > 0) { const p = S.pro, from = S.m >= 9 ? S.y + 1 : S.y; p.optK = { list: x.optL, w: x.optL.map((z, i) => optW804(x.optL.length, i)), amt: p.opt, lg: 'KBO', from, until: from + Math.max(1, x.yrs) - 1 }; /* 12/2: 협상 화면에 보인 비중(40/35/25 등) 그대로 지급 — 예전엔 화면과 달리 균등 1/3 지급 */ const cq = S.queue.find(z => z && z.type === 'contract'); if (cq && cq.c) cq.c.note = `옵션 최대 연 ${money(p.opt)} (${optCond804(x.optL)})`; } } catch (e) {}
+      try { if (x.kind !== 'mlb' && !x.optL && twOptFix918('KBO')) x.optL = twOptFix918('KBO'); if (x.kind !== 'mlb' && x.optL && x.optL.length >= 1 && S.pro && S.pro.opt > 0) { const p = S.pro, from = S.m >= 9 ? S.y + 1 : S.y; p.optK = { list: x.optL, w: x.optL.map((z, i) => optW804(x.optL.length, i)), amt: p.opt, lg: 'KBO', from, until: from + Math.max(1, x.yrs) - 1 }; /* 12/2: 협상 화면에 보인 비중(40/35/25 등) 그대로 지급 — 예전엔 화면과 달리 균등 1/3 지급 */ const cq = S.queue.find(z => z && z.type === 'contract'); if (cq && cq.c) cq.c.note = `옵션 최대 연 ${money(p.opt)} (${optCond804(x.optL)})`; } } catch (e) {}
       try { behCm874(S._faBeh874); cleanFr874(S.arts && S.arts[0]); } catch (e) {}
       return r || `${T(x.t)}와 ${off874(x)}에 사인했다.${fee ? ` (에이전트 수수료 ${money(fee)})` : ''}`;
     }
@@ -22710,7 +22714,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     if (q.scene === 'table' || q.scene === 'table2') {
       const t = q.t;
       const X = (S.faN && S.faN.tm && S.faN.tm[t]) || {}, rowO = (k, v) => v ? `<tr><td>${k}</td><td>${e8(v)}</td></tr>` : '';
-      const det = String(q.det || ''), opC = X.optL ? X.optL.map(z => z.t).join(' / ') : (X.kind === 'mlb' ? '' : 'WAR 1.5 이상');
+      const det = String(q.det || ''), opC = X.optL ? X.optL.map(z => z.t).join(' / ') : (X.kind === 'mlb' ? '' : twOptFix918('KBO') ? optCond804(twOptFix918('KBO')) : 'WAR 1.5 이상');
       body = `<div class="fa8-head"><div class="fa8-logo big">${crest8(t, 84)}</div><b>${e8(q.tn || '')}</b><span>${teamRk874(t).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || '단장 · 운영팀장 동석'}</span></div>
       <div class="fa8-offer"><span class="fa8-lbl">구단 제시안${X.fin ? ' · 최종 제안' : ''}</span><b>${d8(q.off || '')}</b><table class="fa8-tbl">${det.split(' · ').filter(z => !/WAR 1\.5/.test(z) || true).map(z => { const m = z.match(/^(\S+)\s(.+)$/); return m ? rowO(m[1], m[2].replace(/\s*\(WAR 1\.5 이상 시\)/, '')) : ''; }).join('')}${opC ? rowO('옵션 조건', opC) : ''}</table>${q.st && q.tot && q.tot - q.st >= 5000 ? `<div class="fa8-delta">처음 제시액보다 +${e8(money(Math.round((q.tot - q.st) / 10000) * 10000))}</div>` : ''}</div>
       ${q.ts ? `<div class="fa8-offer fa8-tsb"><span class="fa8-lbl">팀 전력 · 최근 20시즌 기록</span><b>${e8(q.ts.tier)}</b><small>${e8(q.ts.line)}</small></div>` : ''}
@@ -26490,14 +26494,13 @@ function twOptCard917(st) {
     return _oh.apply(this, arguments);
   };
   const _go = genOpts804; genOpts804 = function (lg) {
-    try { if (ME && ME.tw && !ME.twEnd) { if (lg && lg !== 'KBO') return [{ k: 'twReg2', t: '400타석 또는 100이닝 이상' }, { k: 'twReg3', t: '550타석 또는 150이닝 이상' }, { k: 'awS', rs: '올스타|MVP|사이영|실버슬러거', t: '올스타·주요 수상' }];
-      return [{ k: 'war', v: 3, t: '투타 합산 WAR 3.0 이상' }, { k: 'ps', t: '팀 가을야구 진출' }]; } } catch (e) {}
+    try { if (ME && ME.tw && !ME.twEnd) { return twOptFix918(lg); } /* 12/2 유저: 이도류 옵션은 투타 합산 WAR·팀 성적 2개 고정 (메이저도 같음) */ } catch (e) {}
     return _go.apply(this, arguments);
   };
   /* 연봉 협상: '옵션을 걸고 도장' → 조건 직접 고르기 */
   const _cd = contractDec; contractDec = function (rep) {
     const n0 = S && Array.isArray(S.queue) ? S.queue.length : 0; const r = _cd.apply(this, arguments);
-    try { if (ME && ME.tw && !ME.twEnd) S.queue.slice(n0).forEach(q => { if (!q || q.type || !/연봉 협상$/.test(q.title || '') || !Array.isArray(q.ch)) return; const c = q.ch.find(z => z && z.act === 'sal' && z.arg && z.arg._opts); if (!c) return;
+    try { if (false) S.queue.slice(n0).forEach(q => { /* 12/2 유저 '유저 선택도 없애' → 조건 직접 고르기 화면 끔 (옵션은 genOpts804 고정 2개) */ if (!q || q.type || !/연봉 협상$/.test(q.title || '') || !Array.isArray(q.ch)) return; const c = q.ch.find(z => z && z.act === 'sal' && z.arg && z.arg._opts); if (!c) return;
       const v = c.arg.v, amt = c.arg._salOpt; c.t = '옵션 조건 직접 골라서 도장 찍기'; c.s = `보장 ${money(v)} + 옵션 최대 ${money(amt)} · 조건 1~3개`; c.d = `보장 연봉 ${money(v)} · 옵션 최대 ${money(amt)} · 옵션 조건: 투타 합산 WAR·팀 가을야구 등에서 1~3개 직접 고름`; c.act = 'twOpt917'; c.arg = { v, amt }; }); } catch (e) {}
     return r;
   };
