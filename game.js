@@ -21506,7 +21506,7 @@ try {
 
 /* ② 연속 선택 보너스 (유저 "워크에식 연속으로 고르면 훈련효율 2배… 멘탈 연속이면 멘탈+10, 내구성 연속이면 내구성+10 랜덤으로")
    · 선택지마다 무슨 쪽인지 효과로 판단: 워크에식 / 멘탈 / 내구성 / 컨디션(피로↓·컨디션↑)
-   · 같은 쪽을 연속으로 고를수록 곡선으로 확률↑ (12/2 상향: 종류별로 쌓임 · 1.5 ≈18% · 2 ≈30% · 3 ≈64% · 4 ≈88%)
+   · 같은 쪽을 연속으로 고를수록 곡선으로 확률↑ (12/2 상향: 종류별로 쌓임 · 단일 1.5 ≈25% · 2 ≈40% · 3 ≈73% / 이도류 1 ≈18% · 2 ≈47% · 3 ≈78%)
    · 다른 능력 쪽을 고르면 쌓인 값 절반 (12/2: 인기·돈 쪽은 그냥 건너뜀). 효과 없는 '확인'류는 안 셈
    · 터지면 연속 0으로 · 같은 종류는 한 시즌에 한 번 · 이미 최대(80)인 능력은 안 터짐
    · 워크에식 = 올해 남은 기간 훈련 효율 ×2 (유저 "남은시즌 두배가 맞고") */
@@ -21541,7 +21541,7 @@ try {
       /* 12/2 시뮬: 능력(워크에식·멘탈·내구성·컨디션) 쪽 선택지가 커리어에 8~10번뿐이라 '딱 연속'이면 2연속도 거의 안 나옴 → 종류별로 쌓고, 다른 능력 쪽을 고르면 0으로가 아니라 절반으로 (곡선) */
       s.c = s.c || {}; for (const q in s.c) if (q !== k) s.c[q] *= .5; s.c[k] = (s.c[k] || 0) + 1; s.k = k; s.n = s.c[k];
       const W = RW889[k];
-      if (s.n >= 1.5 && s.done[k] !== S.y && W.ok() && R() < sgm((s.n - 2.6) * 1.4) /* 12/2: 쌓인 값 1.5 ≈18% · 2 ≈30% · 3 ≈64% · 4 ≈88% (예전 딱 연속 2번 7% · 3번 19% · 4번 44%) */) {
+      if (s.n >= (ME && ME.tw ? 1 : 1.5) && s.done[k] !== S.y && W.ok() && R() < sgm((s.n - (ME && ME.tw ? 2.1 : 2.3)) * 1.4) /* 12/2 2차 상향: 단일 1.5 ≈25% · 2 ≈40% · 3 ≈73% · 4 ≈92% / 이도류 더(1부터): 1 ≈18% · 1.5 ≈30% · 2 ≈47% · 3 ≈78% (처음: 딱 연속 2번 7% · 3번 19%) */) {
         s.done[k] = S.y; s.n = 0; s.k = null; if (s.c) s.c[k] = 0; W.go();
         S.queue.unshift({ title: W.title, text: W.txt(), ch: [{ t: '좋아!', r: '이 흐름 그대로 간다.' }] });
         try { news(W.nw()); feat(W.title.replace(/^\S+\s/, '') + '!', false); } catch (e) {}
@@ -22047,7 +22047,8 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     if (B.ag >= 35) {
       if (B.pc) L.push(['플레잉코치 계약… 이제 진짜 끝이 보인다', ['마지막 시즌 꼭 직관 간다', '코치로도 오래 보자']]);
       else if (!moved) L.push(['친정에서 마지막까지 가는 거 보기 좋다', ['이 그림이 제일 아름답지', '은퇴식은 무조건 홈에서']]);
-      else L.push([`${B.ag}살에 이적이면 반지 때문이겠지`, ['반지 끼고 은퇴하자', '마지막 도전 응원한다', '친정 팬은 좀 서운하겠다']]);
+      else if (!((S.hist && S.hist.rings) || 0)) L.push([`${B.ag}살에 이적이면 반지 때문이겠지`, ['반지 끼고 은퇴하자', '마지막 도전 응원한다', '친정 팬은 좀 서운하겠다']]);
+      else L.push([`${B.ag}살에 이적이라니 아직 뛸 데가 있다는 거지`, ['반지도 이미 있는데 끝까지 뛰는 거 멋있다', '마지막 도전 응원한다', '친정 팬은 좀 서운하겠다']]); /* 12/2 유저: 이미 우승한 선수한테 '반지 때문이겠지' X */
       if (B.yrs1 === 1 && B.ag >= 37) L.push(['1년 계약이면 올해가 마지막일 수도 있겠네', ['한 경기 한 경기 아껴 보자', '은퇴 투어 하는 날 휴가 낸다']]);
     }
     /* 11/30 유저: 미국 가면 '도전 응원', KBO 타팀이면 '그건 반대' · 돈 차이 크면 '돈만 봐도 메이저 정배' · 메이저에서 돌아오면 '어게인' */
@@ -23389,7 +23390,9 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
   TROLL918=/고평가 아니냐|왜 얘만 띄워|빨아줄 성적|거품 같음|풀경기 보면 평가|과대평가|거품|어그로|분탕|까던 놈|실드 치는|트레이드가 답|방출해라|유니폼 환불/;
  const tr=c=>c&&TROLL918.test(String(c.t||''))&&!META918.test(String(c.t||''));/* 화면엔 앞쪽 댓글만 보일 수 있어서(시비 댓글이 잘려 나감) → 바로 앞 댓글이 시비일 때만 남김 */
  const fix=a=>{try{if(!a||!Array.isArray(a.cm))return;a.cm=a.cm.filter((c,i,A)=>!(c&&!c.my&&META918.test(String(c.t||''))&&!tr(A[i-1])))}catch(e){}};
- const _ar918=article;article=function(){const r=_ar918.apply(this,arguments);try{fix(S&&S.arts&&S.arts[0])}catch(e){}return r};
+ const RG918=[[/반지 끼고 은퇴하자/g,'반지 하나 더 끼고 은퇴하자'],[/반지 하나 끼고 와라/g,'반지 하나 더 끼고 와라'],[/이번에는 진짜 반지 끼자/g,'이번에도 반지 끼자']];/* 12/2 유저: 이미 우승한 선수한테 '반지 끼고 은퇴하자' 류 → '하나 더' */
+ const ring=a=>{try{if(!a||!Array.isArray(a.cm)||!((S.hist&&S.hist.rings)||0))return;const f=t=>RG918.reduce((x,[re,to])=>x.replace(re,to),String(t||''));a.cm.forEach(c=>{if(!c)return;c.t=f(c.t);if(Array.isArray(c.re))c.re.forEach(q=>{if(q)q.t=f(q.t)})})}catch(e){}};
+ const _ar918=article;article=function(){const r=_ar918.apply(this,arguments);try{fix(S&&S.arts&&S.arts[0]);ring(S&&S.arts&&S.arts[0])}catch(e){}return r};
  const _adv918=advance;advance=function(){const r=_adv918.apply(this,arguments);try{(S.arts||[]).slice(0,4).forEach(fix)}catch(e){}return r}}
 
 /* 12/2 유저 "콜업됐다고 하고 바로 감독 면담 — 부진 탭이 뜬다" — 부진 판정이 시즌 전체 성적(내려가기 전 성적 포함)으로 돼서 올라오자마자 다시 부진 면담·2군 통보
@@ -23481,9 +23484,9 @@ function twTset(p, v, s) {
 }
 /* 6일 로테이션 · 체력 곡선 (체력 표시값 기준: 60 → 0.08 · 70 → 0.3 · 75 → 0.5 · 82 → 0.76 · 90 → 0.92)
    · 시즌 선발 20 ~ 24번 · 타석 경기는 등판 전후 휴식으로 4/6 ~ 체력 좋으면 5/6 · 구단 이닝 관리 기준 약 141 ~ 189이닝 (가운데 165) */
-function twStaS() { try { return twCtx(1, () => sg((DV(E('sta')) - 73) / 6)); } /* 11/30 유저: 체력 기준 살짝↓ (75→73) */ catch (e) { return .5; } }
+function twStaS() { try { return twCtx(1, () => sg((DV(E('sta')) - 71) / 6)); } /* 12/2 유저: 체력 기준 아주 살짝 더 널럴 (73→71) */ /* 11/30 유저: 체력 기준 살짝↓ (75→73) */ catch (e) { return .5; } }
 /* 체력이 아주 높으면 5일 간격도 가능: 체력 표시값 88 → 0.17 · 92 → 0.5 · 95 → 0.77 · 98 → 0.96 */
-function twSta5() { try { return twCtx(1, () => sg((DV(E('sta')) - 87) / 2.5)); /* 11/30 유저: 5일 간격 조건 완화 (92→89→87) */ } catch (e) { return 0; } }
+function twSta5() { try { return twCtx(1, () => sg((DV(E('sta')) - 86) / 2.5)); /* 12/2: 87→86 */ /* 11/30 유저: 5일 간격 조건 완화 (92→89→87) */ } catch (e) { return 0; } }
 /* 피로 관리: 피로 45 → 0.84 · 55 → 0.5 · 65 → 0.16 (피로가 쌓이면 5일 간격은 안 씀) */
 function twFatOK() { try { return sg((55 - (ME.fat || 0)) / 6); } catch (e) { return .5; } }
 function tw5on() { try { return !!(S && S._tw5 && S._tw5.y === S.y && S._tw5.on); } catch (e) { return false; } }
@@ -23744,7 +23747,7 @@ ACT.twDem = function (a) {
     /* 12/2 유저 "이도류도 불펜 등판 하고 그런 거" — 선발 차례가 아닌 큰 경기(가을·국제대회 결승·4강)에서 가끔 지명타자로 뛰다 경기 끝에 마운드에 올라 마무리
        · 그해 투수로 실제로 던졌고(30이닝+), 타자만 하는 해가 아니고, 직전 경기에 선발로 나가지 않았고, 피로가 너무 높지 않을 때만
        · 확률은 곡선: 탈락 직전·결승·4강 같은 벼랑 끝일수록, 불펜 보직이면 더 자주 */
-    if (!start && S.stage === 'pro' && !ME.inj && yp.outs >= 90 && !(S.twSolo && S.twSolo.y === S.y && S.twSolo.side === 'B') && S.twDemY !== S.y && S._twPs.lastStart !== n - 1) {
+    if (!start && S.stage === 'pro' && !ME.inj && yp.outs >= 90 && !(S.twSolo && S.twSolo.y === S.y && S.twSolo.side) && S.twDemY !== S.y && S._twPs.lastStart !== n - 1) {
       const t = String(o.title || ''), sub = String(o.sub || ''), edge = /결승|준결승|4강|7차전|5차전/.test(t) || /지면 탈락|마지막 승부/.test(sub), big = /시리즈|플레이오프|와일드카드|디비전|챔피언십|아시안게임|올림픽|WBC|클래식|프리미어/.test(t);
       const fatOK = 1 / (1 + Math.exp(((ME.fat || 0) - 55) / 6)), base = (ME.ppos === 'SP' ? .04 : .2) + (edge ? .1 : 0);
       if (big && R() < base * fatOK) {
@@ -23755,6 +23758,9 @@ ACT.twDem = function (a) {
       }
     }
     if (start) S._twPs.lastStart = n;
+    /* 12/2 유저 "투수만 한다고 했는데 타자 기록도 있다" — 투수 전념 시즌에 보는 경기(개막전·가을·국제대회 등)는 선발 날도 타석 X(순수 투수), 선발 아닌 날은 출전 X */
+    const soloP918 = S.twSolo && S.twSolo.y === S.y && S.twSolo.side === 'P';
+    if (soloP918) { const self = this; const gp = twCtx(1, () => _fgTW.call(self, { ...o, role: start ? (S.stage === 'hs' ? 'ace' : 'SP') : 'none' })); try { if (gp) gp.twp = 1; } catch (e) {} return gp; }
     if (!start) {
       const g0 = _fgTW.apply(this, arguments);
       try {
