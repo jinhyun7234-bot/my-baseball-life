@@ -23900,11 +23900,12 @@ function twGrade(bm, pm) {
       if (!(ME && ME.tw) && !(x && x.tw === 2)) return r;
       const a = S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm)) return r;
       let kind = null, k = 0;
-      if (S._twRelNow && x && x.ipO > 0) { kind = (x.ra || 0) === 0 ? 'close_good' : (x.ra || 0) >= 2 ? 'close_bad' : null; k = kind ? (R() < .5 ? 2 : 1) : 0; } /* 12/2: 이도류 마무리 등판 낭만 댓글 */
+      const both918 = !!(x && x.ipO > 0 && (x.gPA || 0) > 0), big918 = !!(x && (x.ps || x.intl)) || /^ps|^ws$|^ring$|^intl$|^gold$/.test(String(tone || '')) || /시리즈|플레이오프|와일드카드|결승|8강|4강|WBC|아시안게임|올림픽|프리미어/.test(String(head || ''));
+      if (S._twRelNow && x && x.ipO > 0) { const lz918 = !!(S._twMidX && S._twMidX.lose); kind = (x.ra || 0) === 0 && !lz918 ? 'close_good' : (x.ra || 0) >= 2 ? 'close_bad' : (both918 ? 'game_mid' : null); /* 12/2: 진 경기에 '9회 직접 문 잠그고' X */ k = kind ? (R() < .5 || big918 ? 2 : 1) : 0; } /* 12/2: 이도류 마무리 등판 낭만 댓글 */
       else if (x && x.twk) { kind = x.twEl ? 'praise' : ({ both: 'both', bat: 'bat', pit: 'pit', none: 'none' }[x.twk] || null); k = kind ? (R() < .5 ? 3 : 2) : 0; }
       else if (x && (x.tw === 1) && x.ipO != null) {
-        const hit = (x.gH || 0) >= 2 || (x.gHR || 0) >= 1, pitG = x.ipO >= 18 && (x.ra || 0) <= 2, pitB = (x.ra || 0) >= 4, batB = (x.gPA || 0) >= 3 && !(x.gH > 0);
-        kind = hit && pitG ? ((x.gHR || 0) >= 1 && x.ipO >= 21 && (x.ra || 0) === 0 && S.stage === 'pro' && R() < .6 ? 'praise' : 'game_both') : hit && pitB ? 'game_bat' : pitG && batB ? 'game_pit' : pitB && batB ? 'game_none' : null; k = kind ? (R() < .45 ? 2 : 1) : 0;
+        const hit = (x.gH || 0) >= 2 || (x.gHR || 0) >= 1, pitG = (x.ipO >= 18 && (x.ra || 0) <= 2) || (x.ipO >= 3 && x.ipO < 18 && (x.ra || 0) === 0), pitB = (x.ra || 0) >= 4 || (x.ipO < 9 && (x.ra || 0) >= 3), batB = (x.gPA || 0) >= 3 && !(x.gH > 0); /* 12/2: 짧게 던진 날도 판정 */
+        kind = hit && pitG ? ((x.gHR || 0) >= 1 && x.ipO >= 21 && (x.ra || 0) === 0 && S.stage === 'pro' && R() < .6 ? 'praise' : 'game_both') : hit && pitB ? 'game_bat' : pitG && batB ? 'game_pit' : pitB && batB ? 'game_none' : (both918 ? 'game_mid' : null); k = kind ? (R() < .45 || big918 ? 2 : 1) : 0; /* 12/2 유저 "투수·타자 둘 다 나온 날 이도류 언급이 없네 (주요 경기)" → 그저 그런 날도 겸업 얘기 · 큰 경기는 2개 */
       }
       else if (/지명|드래프트/.test(head) && ME && ME.tw && !/트레이드/.test(head)) { kind = 'draft'; k = 2; } /* 11/30: 이도류 지명 기사 */
       else if (/부상|재활|파열|골절|디스크|손상|이탈/.test(head) && !/복귀|털고|회복|돌아온|엔트리|말소|트레이드/.test(head) && R() < .5) { kind = 'hurt'; k = 1; } /* 12/1: 이도류 부상 댓글은 이탈 기사에만 (햄스트링·골절 등 '부상' 글자 없는 제목도) · 복귀 기사엔 X */
@@ -26319,6 +26320,7 @@ function twBothNow() {
   comments = function (tone, x) {
     let out = _cmDual.apply(this, arguments);
     try {
+      if (x && x.ipO > 0 && (x.gPA || 0) > 0) return out; /* 12/2: 그 경기에 던지고 친 날은 겸업 댓글 OK */
       if (!Array.isArray(out) || !ME || !ME.tw || S.stage !== 'pro' || /^(retire|hof|legend|award|tourAnn|tourStop|tourCer)$/.test(String(tone || '')) || twBothNow()) return out;
       out = out.filter(c => !(c && !c.my && !c.must && DUAL904.test(String(c.t || ''))));
       out.forEach(c => { if (c && Array.isArray(c.re)) c.re = c.re.filter(q => !(q && DUAL904.test(String(q.t || '')))); });
@@ -26327,15 +26329,38 @@ function twBothNow() {
   };
   /* 기사에 나중에 끼워 넣는 이도류 댓글도 (article 뒤에 붙는 것들) */
   const _arDual = article;
-  article = function (head, body, tone) {
+  article = function (head, body, tone, x) {
     const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _arDual.apply(this, arguments);
     try {
+      if (x && x.ipO > 0 && (x.gPA || 0) > 0) return r;
       if (!ME || !ME.tw || S.stage !== 'pro' || /^(retire|hof|legend|award|tourAnn|tourStop|tourCer)$/.test(String(tone || '')) || twBothNow()) return r;
       const a = S.arts && S.arts[0]; if (!a || a.id === id0 || !Array.isArray(a.cm)) return r;
       a.cm = a.cm.filter(c => !(c && !c.my && DUAL904.test(String(c.t || ''))));
       a.cm.forEach(c => { if (c && Array.isArray(c.re)) c.re = c.re.filter(q => !(q && DUAL904.test(String(q.t || '')))); });
     } catch (e) {}
     return r;
+  };
+}
+/* 12/2 유저 "투수랑 타자 둘 다 나온 날(주요 경기)에 이도류 언급이 없네" — 잘하지도 못하지도 않은 날(예: 1이닝 무실점 + 4타수 1안타)엔 겸업 댓글 풀이 아예 없었음 → 새 풀 (§BIG 큰 경기만 · §L 진 날만 · §W 이긴 날만) */
+TWCM.game_mid = [
+  ['마운드 내려와서 바로 헬멧 쓰고 타석 들어가는 거 아직도 신기하다', ['중계 카메라도 바쁘다 ㅋㅋ', '볼 때마다 적응 안 됨']],
+  ['한 경기에 투구 기록이랑 타격 기록 둘 다 남기는 선수', ['기록지 두 칸 쓰는 남자', '이게 당연해진 게 무섭다']],
+  ['오늘은 투타 둘 다 무난했다 이 정도면 제 몫은 했지', ['크게 튄 건 없어도 둘 다 했다는 게 어디냐', '기복 없는 게 장점']],
+  ['{g} 오늘 던지고 치고 쉴 틈이 없었네', ['체력은 진짜 괴물이다', '내일 회복 잘해라']],
+  ['§BIG이런 큰 경기에 마운드랑 타석 둘 다 맡기는 것 자체가 믿음이다', ['감독도 그만큼 믿는 거지', '결과랑 별개로 존재감은 확실']],
+  ['§BIG큰 경기에서 투타 겸업하는 거 보는 날이 오네', ['예전엔 상상도 못 했다', '이게 되는 선수가 우리 쪽에 있다']],
+  ['§L팀은 졌지만 {g}는 던지고 치고 할 건 다 했다', ['혼자 두 사람 몫 했는데 아쉽다', '{g} 탓은 아니다']],
+  ['§L이도류가 혼자 다 할 수는 없다 오늘은 팀이 못 받쳐 줬다', ['한 명이 두 몫 해도 모자랐다', '나머지가 좀 해 줘야지']],
+  ['§W던지고 치고 둘 다 보탠 승리다', ['오늘 승리에 {g} 지분 꽤 된다', '두 번 웃었다']]];
+{
+  const _tl = twLines; twLines = function (kind, k) {
+    if (kind !== 'game_mid') return _tl.apply(this, arguments);
+    const x = S._twMidX || {}, keep = TWCM.game_mid;
+    try { TWCM.game_mid = keep.filter(z => !(/§BIG/.test(z[0]) && !x.big) && !(/§L/.test(z[0]) && !x.lose) && !(/§W/.test(z[0]) && !x.win)).map(z => [z[0].replace(/§(BIG|L|W)/g, ''), z[1]]); return _tl.apply(this, arguments); } finally { TWCM.game_mid = keep; }
+  };
+  const _a = article; article = function (head, body, tone, x) {
+    const h = String(head || ''), t = String(tone || ''); S._twMidX = { big: /^ps|^ws$|^ring$|^intl$|^gold$/.test(t) || !!(x && (x.ps || x.intl)) || /시리즈|플레이오프|와일드카드|결승|8강|4강|WBC|아시안게임|올림픽|프리미어/.test(h), lose: /^(psLose|psGoat|bad|loss)$/.test(t) || /패배|석패|대패|침묵|흔들렸다|고개 숙/.test(h), win: /^(psWin|psHero|hype|ring|ws|gold|walkoff)$/.test(t) || /승리|격파|우승|통과/.test(h) };
+    try { return _a.apply(this, arguments); } finally { S._twMidX = null; }
   };
 }
 /* 12/2 유저 "올 시즌 타자 전념 기사에 '진짜 공 끝이 묵직해짐!'·'이도류가 꿈이 아니라 현실이 됐다'" → 한쪽만 하는 해(타자 전념·투수 전념·지명타자 전환)엔 반대쪽 얘기 댓글 X (답글 포함, 은퇴·수상 기사 제외) */
@@ -26345,8 +26370,8 @@ function twBothNow() {
   const bad = (sd, t) => sd === 'B' ? PIT918.test(t) : (BATW.test(t) && !PIT918.test(t));
   const clean = (L, sd) => { L = L.filter(c => !(c && !c.my && bad(sd, String(c.t || '')))); L.forEach(c => { if (c && Array.isArray(c.re)) c.re = c.re.filter(q => !(q && bad(sd, String(q.t || '')))); }); return L; };
   const SKIP = /^(retire|hof|legend|award|tourAnn|tourStop|tourCer)$/;
-  const _c = comments; comments = function (tone, x) { let out = _c.apply(this, arguments); try { const sd = side(); if (sd && Array.isArray(out) && !SKIP.test(String(tone || ''))) out = clean(out, sd); } catch (e) {} return out; };
-  const _a = article; article = function (head, body, tone) { const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _a.apply(this, arguments); try { const sd = side(), a = S.arts && S.arts[0]; if (sd && a && a.id !== id0 && Array.isArray(a.cm) && !SKIP.test(String(tone || ''))) a.cm = clean(a.cm, sd); } catch (e) {} return r; };
+  const _c = comments; comments = function (tone, x) { let out = _c.apply(this, arguments); try { if (x && x.ipO > 0 && (x.gPA || 0) > 0) return out; const sd = side(); if (sd && Array.isArray(out) && !SKIP.test(String(tone || ''))) out = clean(out, sd); } catch (e) {} return out; };
+  const _a = article; article = function (head, body, tone, x) { const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _a.apply(this, arguments); try { if (x && x.ipO > 0 && (x.gPA || 0) > 0) return r; const sd = side(), a = S.arts && S.arts[0]; if (sd && a && a.id !== id0 && Array.isArray(a.cm) && !SKIP.test(String(tone || ''))) a.cm = clean(a.cm, sd); } catch (e) {} return r; };
 }
 /* 12/2 시뮬 수동 검토: 이도류가 전반기 ERA 1.62인데 타격만 보고 '숫자로 보면 딱 리그 평균이다'·'WAR 보면 그냥 평균 정도'가 붙던 것
    → 올해 마운드(30이닝+ ERA 3.00 이하)나 타석(150타석+ OPS .850 이상) 한쪽이라도 잘하고 있으면 '평균' 평가 말 X */
@@ -26462,6 +26487,27 @@ function twOptCard917(st) {
   ACT.twOptT917 = a => { const st = S._twOptSt; S._twOptSt = null; S._twOptBack = null; if (!st || !S.pro) return ''; const C = TWOC917(), L = [C[a.i]].filter(Boolean), from = S.m >= 9 ? S.y + 1 : S.y;
     const r = ACT.sal({ v: st.v, k: 'ok' }); try { if (st.amt > 0 && L.length) S.pro.optK = { list: L, amt: st.amt, lg: S.pro.league, from, until: from }; } catch (e) {} return r; };
   ACT.twOptB917 = () => { if (S._twOptBack) S.queue.unshift(S._twOptBack); S._twOptBack = null; return ''; };
+}
+
+/* 12/2 유저 "투수랑 타자 둘 다 나온 날(주요 경기)에 이도류 언급이 없네" — 겸업 댓글을 넣어도 뒤에 붙는 다른 처리(댓글 정리·개수 제한)에 밀려 빠지던 것
+   → 맨 마지막 단계에서: 그 경기에 던지고 친 기사인데 겸업 댓글이 하나도 없으면 1개(큰 경기는 2개) 앞쪽에 다시 넣음 */
+{
+  const _tl = twLines; twLines = function () { const out = _tl.apply(this, arguments); try { (out || []).forEach(c => { if (c) c.tw918 = 1; }); } catch (e) {} return out; };
+  const _a = article; article = function (head, body, tone, x) {
+    const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _a.apply(this, arguments);
+    try {
+      if (!ME || !ME.tw || !x || !(x.ipO > 0) || !((x.gPA || 0) > 0)) return r;
+      const a = S.arts && S.arts[0]; if (!a || a.id === id0 || !Array.isArray(a.cm) || a.cm.some(c => c && c.tw918)) return r;
+      const h = String(head || ''), t = String(tone || ''), big = /^ps|^ws$|^ring$|^intl$|^gold$/.test(t) || !!(x.ps || x.intl) || /시리즈|플레이오프|와일드카드|결승|8강|4강|WBC|아시안게임|올림픽|프리미어/.test(h);
+      const lose = /^(psLose|psGoat|bad|loss)$/.test(t) || /패배|석패|대패|침묵|흔들렸다|고개 숙/.test(h), win = /^(psWin|psHero|hype|ring|ws|gold|walkoff)$/.test(t) || /승리|격파|우승|통과/.test(h);
+      const hit = (x.gH || 0) >= 2 || (x.gHR || 0) >= 1, pitG = (x.ipO >= 18 && (x.ra || 0) <= 2) || (x.ipO >= 3 && x.ipO < 18 && (x.ra || 0) === 0), pitB = (x.ra || 0) >= 4 || (x.ipO < 9 && (x.ra || 0) >= 3), batB = (x.gPA || 0) >= 3 && !(x.gH > 0);
+      const kind = hit && pitG ? 'game_both' : hit && pitB ? 'game_bat' : pitG && batB ? 'game_pit' : pitB && batB ? 'game_none' : 'game_mid';
+      if ((kind === 'game_none' || kind === 'game_bat') && /^(ring|ws|psWin|gold)$/.test(t)) return r;
+      S._twMidX = { big, lose, win }; let add = []; try { add = twLines(kind, big ? 2 : 1); if (!add.length && kind !== 'game_mid') add = twLines('game_mid', big ? 2 : 1); } finally { S._twMidX = null; }
+      add.forEach((c, i) => a.cm.splice(Math.min(a.cm.length, 1 + i * 2), 0, c));
+    } catch (e) {}
+    return r;
+  };
 }
 
 /* ===== 12/2 버그: 처음 켤 때 세이브 불러오기가 파일 중간(boot)에서 실행돼서, 그 뒤에 추가된 불러오기 보정 9개가 '이어하기'에선 안 돌았음
