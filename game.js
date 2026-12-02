@@ -23601,6 +23601,7 @@ function twSPok() { return ME.ppos === 'SP'; }
     if (['off', 'inj', 'army', 'pre'].includes(role)) return _pmTW.apply(this, arguments);
     let pr = null;
     try { pr = twCtx(1, () => decideRole()); } catch (e) { pr = null; }
+    try { if (pr && ME.ppos === 'SP' && pr === 'MR' && S.twSpY === S.y && S.twDemY !== S.y && S.stage === 'pro') pr = 'SP'; } catch (e) {} /* 12/3 유저 '로직 맞춰서' — 보직 면담에서 '선발로 가 보자 · 로테이션 자리 비워 두겠다'고 했으면 그해엔 롱릴리프 말고 실제 선발 (강등 통보 받은 해 빼고) */
     try { if (pr && ME.ppos === 'SP' && (pr === 'CL' || pr === 'SU') && S.twDemY !== S.y && !(S.rolePref && S.rolePref.y === S.y && S.rolePref.k !== 'SP')) pr = 'SP'; /* 12/2 유저 재신고: 올해 '선발 희망'(rolePref SP)이 있으면 오히려 이 보정이 꺼져서 마무리로 돌던 것 → 불펜을 직접 원한 해만 예외 */ } catch (e) {} /* 12/2 유저 '선발 하겠다고 했는데 세이브 기록' — 실력은 선발감인데 체력(48 미만)만 모자라 마무리·셋업으로 돌던 것 → 이도류 선발은 그대로 선발 (이닝은 체력 곡선으로 짧게) */
     const ONEr = r => ONE.includes(r);
     let bRole = role;
@@ -25307,7 +25308,7 @@ TWCM.hurt.push(['이도류는 아프면 두 배로 손해다 진짜 조심해라
 ACT.twMop = function () { if (R() < cl(.35 + (S.rel.coach - 50) / 100, .15, .7)) { S.twMopY = S.y; return '감독이 고개를 끄덕였다. "점수 차 큰 경기에 한 번씩 올려 볼게."'; } return '"지금은 타석에 집중해." 감독은 단호했다.'; };
 
 /* 11/30: 시즌 보직 면담 선택 */
-ACT.twPlan = function (a) { if (a && a.p === 'SP') { ME.ppos = 'SP'; S.twBad = 0; ME.fat = cl((ME.fat || 0) + 3, 0, 100); return '"선발로 한번 가 보자." 감독이 로테이션 자리를 비워 두겠다고 했다.'; } ME.ppos = 'RP'; ME.fat = cl((ME.fat || 0) - 4, 0, 100); return '"그럼 뒤에서 짧게 막아 줘." 타석에 더 자주 서게 됐다.'; };
+ACT.twPlan = function (a) { if (a && a.p === 'SP') { ME.ppos = 'SP'; S.twSpY = S.y; /* 감독이 로테이션 자리 약속 → 올해는 실제로 선발로 (아래 역할 보정) */ S.twBad = 0; ME.fat = cl((ME.fat || 0) + 3, 0, 100); return '"선발로 한번 가 보자." 감독이 로테이션 자리를 비워 두겠다고 했다.'; } ME.ppos = 'RP'; ME.fat = cl((ME.fat || 0) - 4, 0, 100); return '"그럼 뒤에서 짧게 막아 줘." 타석에 더 자주 서게 됐다.'; };
 
 /* 11/30 유저: 커리어 내내 가끔 '튀는 반기' — 반기마다 5% 확률로 타자 능력치 ×1.05, 따로 5% 확률로 투수 능력치 ×1.05 (그 반기 동안만, 화면에 따로 표시 안 함) */
 {
