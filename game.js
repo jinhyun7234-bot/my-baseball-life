@@ -5642,7 +5642,7 @@ sweep:[["{sw}연승 실화냐 ㅋㅋㅋㅋ 이게 우리 팀이라고?",["시즌
   if(P&&!rp&&(x.gK||0)>=8)sits.push('kpit');
   if(P&&rp&&ipO>=6&&ra<=1&&win)sits.push('multiRP');/* v867p: '선발처럼 던지고 가네'는 3이닝 이상일 때만 (아래 거름) */
   if(!P&&good&&opener&&R()<.45&&!(S.pmY&&S.pmY.y===S.y&&S.pmY.ace))sits.push('ace');
-  if(yrs>=10&&good)sits.push('vet');if(yrs>=11&&rings&&good)sits.push('vetRing');
+  if(yrs>=10&&good)sits.push('vet');if(yrs>=11&&rings&&good&&win)sits.push('vetRing');/* 12/2: 진 경기엔 유관기운 X */
   if(yrs>=11&&!rings&&good&&!(x.clinch&&win&&/한국시리즈|월드시리즈/.test(t)))sits.push('mugwan');
   if(win&&(x.inns||9)>9)sits.push('extra');
   if(good&&(ME.fat||0)>=75)sits.push('grit');
