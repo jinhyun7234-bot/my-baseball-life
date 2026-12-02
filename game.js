@@ -11373,7 +11373,7 @@ function cm681(a,x,tone){if(!a||!Array.isArray(a.cm)||!ME)return;x=x||{};const P
     const RE=['멀티이닝도 먹어 주는데 뭘 더 바라냐','ERA 0.00 앞에서 할 말 없음','가을 불펜 MVP 줘라','이 정도면 연봉 올려 줘야 한다','까는 사람 있으면 데려와라','믿을맨 그 자체','ㄹㅇ 숨은 MVP','혹사만 조심하자 진짜'].filter(t=>(Q.ra===0||!/0\.00/.test(t))&&(Q.multi>=1||!/멀티이닝/.test(t))&&(!sp||!/불펜|멀티이닝|믿을맨/.test(t)));
     if(ag>=36)RE.push('나이 생각하면 더 대단함','이 나이에 이건 반칙이다');
     const n=ring||(Q.ra===0&&G>=5&&R()<.5)?2:1;for(let i=0;i<n;i++){const t=take(L);if(t)add.push(mkC(t,re(RE,R()<.7?2:1),{up:ri(3000,14000)}))}}
-  if(eliteB&&R()<(ring?.9:.6)){const avg=(Q.h/Math.max(1,Q.pa-Q.bb)).toFixed(3).replace(/^0/,''),L=[`올가을 타율 ${avg} ${gn} 가을 사나이 인정`,`가을만 되면 ${gn} 방망이가 달라진다`,`올가을 숨은 MVP는 ${jo(gn,'이다','다')}`];if(Q.hr>=2&&(x.gHR||0)>=1)L.push(`가을에만 홈런 ${Q.hr}개 ${gn} 미쳤다`);if(Q.rbi>=6&&(x.gRBI||0)>=2)L.push(`가을 ${Q.rbi}타점 ${gn} 해결사 그 자체`);/* v854c: 가을 누적 홈런·타점 말은 그날 홈런·타점이 있을 때만 (홈런 없는 날 '가을에만 홈런 4개 미쳤다' X) */if(ag>=36)L.push(`${ag}살이 가을에 이렇게 친다고?`,`관록의 방망이 ${gn} 존경합니다`);if(ag<=23)L.push(`${ag}살이 가을 무대에서 이런다고? 미래가 밝다`);
+  if(eliteB&&R()<(ring?.9:.6)){const avg=(Q.h/Math.max(1,Q.pa-Q.bb)).toFixed(3).replace(/^0/,''),L=[...(+avg>=.3?[`올가을 타율 ${avg} ${gn} 가을 사나이 인정`]:[]),/* 12/2 유저 스샷: 타율 .256인데 '가을 사나이 인정' → 타율 말은 3할 이상일 때만 (홈런·타점으로 뽑힌 해는 아래 홈런·타점 말) */`가을만 되면 ${gn} 방망이가 달라진다`,`올가을 숨은 MVP는 ${jo(gn,'이다','다')}`];if(Q.hr>=2&&(x.gHR||0)>=1)L.push(`가을에만 홈런 ${Q.hr}개 ${gn} 미쳤다`);if(Q.rbi>=6&&(x.gRBI||0)>=2)L.push(`가을 ${Q.rbi}타점 ${gn} 해결사 그 자체`);/* v854c: 가을 누적 홈런·타점 말은 그날 홈런·타점이 있을 때만 (홈런 없는 날 '가을에만 홈런 4개 미쳤다' X) */if(ag>=36)L.push(`${ag}살이 가을에 이렇게 친다고?`,`관록의 방망이 ${gn} 존경합니다`);if(ag<=23)L.push(`${ag}살이 가을 무대에서 이런다고? 미래가 밝다`);
     const t=take(L);if(t)add.push(mkC(t,re(['가을 DNA 인정','반박 불가','이 정도면 연봉 올려 줘야 한다','ㄹㅇ 숨은 MVP'],1),{up:ri(2500,11000)}))}
   /* ⑦ 담백한 칭찬: 짧게 올라와서 무실점 */
   if(P&&game&&ra===0&&o>=1&&o<=6&&add.length<2&&R()<(x.ps?.55:.42)){const br=(x.pH||0)+(x.pBB||0),L=[];
@@ -23937,12 +23937,12 @@ function twGrade(bm, pm) {
         const hit = (x.gH || 0) >= 2 || (x.gHR || 0) >= 1, pitG = (x.ipO >= 18 && (x.ra || 0) <= 2) || (x.ipO >= 3 && x.ipO < 18 && (x.ra || 0) === 0), pitB = (x.ra || 0) >= 4 || (x.ipO < 9 && (x.ra || 0) >= 3), batB = (x.gPA || 0) >= 3 && !(x.gH > 0); /* 12/2: 짧게 던진 날도 판정 */
         kind = hit && pitG ? ((x.gHR || 0) >= 1 && x.ipO >= 21 && (x.ra || 0) === 0 && S.stage === 'pro' && R() < .6 ? 'praise' : 'game_both') : hit && pitB ? 'game_bat' : pitG && batB ? 'game_pit' : pitB && batB ? 'game_none' : (both918 ? 'game_mid' : null); k = kind ? (R() < .45 || big918 ? 2 : 1) : 0; /* 12/2 유저 "투수·타자 둘 다 나온 날 이도류 언급이 없네 (주요 경기)" → 그저 그런 날도 겸업 얘기 · 큰 경기는 2개 */
       }
-      else if (/지명|드래프트/.test(head) && ME && ME.tw && !/트레이드/.test(head)) { kind = 'draft'; k = 2; } /* 11/30: 이도류 지명 기사 */
+      else if (/지명(?!타자)|드래프트/.test(head) && ME && ME.tw && !/트레이드/.test(head)) { kind = 'draft'; k = 2; } /* 12/2 시뮬: '골든글러브 (지명타자)' 수상 기사가 '지명' 글자 때문에 드래프트 댓글('프로 와서 투타 다 하겠다는 거 응원') 받던 것 */ /* 11/30: 이도류 지명 기사 */
       else if (/부상|재활|파열|골절|디스크|손상|이탈/.test(head) && !/복귀|털고|회복|돌아온|엔트리|말소|트레이드/.test(head) && R() < .5) { kind = 'hurt'; k = 1; } /* 12/1: 이도류 부상 댓글은 이탈 기사에만 (햄스트링·골절 등 '부상' 글자 없는 제목도) · 복귀 기사엔 X */
       else if (ME && ME.tw && S.stage === 'pro' && !/^(retire|hof|wed|baby|love|bad|psGoat|loss|crit)/.test(String(tone || '')) && !/비판|고개 숙|침묵|부진|패배|석패|대패|방출|이탈/.test(String(head || '')) && R() < .45) { kind = 'gen'; k = 1; } /* 11/30 유저: 이도류 댓글 비율 조금 더 */
       if (!kind || !k) return r;
       if ((kind === 'game_none' || kind === 'game_bat') && /^(ring|ws|psWin|gold)$/.test(String(tone || ''))) return r; /* 우승·축하 기사엔 본인 깎는 겸업 댓글 X */
-      const add = twLines(kind, k);
+      const add = twLines(kind, k).filter(c => !(kind === 'hurt' && /팔 아프면/.test(String(c && c.t || '')) && !/팔꿈치|어깨|팔뚝|손목|굴곡근/.test(String(head || '')))); /* 12/2 시뮬: 햄스트링 기사에 '팔 아프면 타자로만' X */
       add.forEach((c, i) => a.cm.splice(Math.min(a.cm.length, 1 + i * 2), 0, c));
     } catch (e) {}
     return r;
@@ -24638,6 +24638,7 @@ const TWPOS = {
 };
 function twPosLine(bad) {
   try {
+    if (S.twSolo && S.twSolo.y === S.y && S.twSolo.side) return null; /* 12/2 유저 '이도류 안 하는데 주요경기에 이도류 댓글' → 한쪽만 하는 시즌엔 포지션 조합(선발+지명타자 이도류 정석 롤 등) X */
     const pos = twDH() ? 'DH' : (ME.bpos || ME.pos), L = TWPOS[pos]; if (!L) return null;
     const rp = ME.ppos === 'CL' ? '마무리' : ME.ppos === 'SP' ? '선발' : '불펜';
     const U = S._twU = S._twU || {};
@@ -24888,6 +24889,7 @@ function twRetLine() {
     const r = _arAwTW.apply(this, arguments);
     try {
       if (tone !== 'award' || !(ME && ME.tw)) return r;
+      if (S.twSolo && S.twSolo.y === S.y && S.twSolo.side) return r; /* 12/2: 한쪽만 한 시즌 수상 기사엔 '이도류로 상 받는' 댓글 X */
       const a = S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm)) return r;
       const h = String(head || ''), L = [];
       if (/MVP/.test(h)) L.push(['MVP 투표는 투수 표 타자 표 다 쓸어 갔다', ['반칙이지 이건 ㅋㅋ']], ['투수로만 계산해도 타자로만 계산해도 후보인데 합치면 당연하지', ['만장일치 안 나온 게 이상함']]);
@@ -26527,7 +26529,7 @@ function twOptCard917(st) {
 /* 12/2 유저 "투수랑 타자 둘 다 나온 날(주요 경기)에 이도류 언급이 없네" — 겸업 댓글을 넣어도 뒤에 붙는 다른 처리(댓글 정리·개수 제한)에 밀려 빠지던 것
    → 맨 마지막 단계에서: 그 경기에 던지고 친 기사인데 겸업 댓글이 하나도 없으면 1개(큰 경기는 2개) 앞쪽에 다시 넣음 */
 {
-  const _tl = twLines; twLines = function (kind) { try { const so = S && S.stage === 'pro' && S.twSolo && S.twSolo.y === S.y ? S.twSolo.side : null; if (so && /^(gen|both|both0|praise|bat|pit|none|game_both|game_mid|game_bat|game_pit|game_none|close_good|close_bad)$/.test(String(kind))) return []; } catch (e) {} /* 12/2 화면 검사: 타자 전념 시즌 결산에 '투웨이는 그냥 정신병의 영역이다' → 한쪽 전념 시즌엔 이도류 평가 댓글 X */ const out = _tl.apply(this, arguments); try { (out || []).forEach(c => { if (c) c.tw918 = 1; }); } catch (e) {} return out; };
+  const _tl = twLines; twLines = function (kind) { try { const so = S && S.stage === 'pro' && S.twSolo && S.twSolo.y === S.y ? S.twSolo.side : null; if (so && /^(gen|both|both0|praise|bat|pit|none|game_both|game_mid|game_bat|game_pit|game_none|close_good|close_bad|hurt)$/.test(String(kind))) return []; } catch (e) {} /* 12/2 화면 검사: 타자 전념 시즌 결산에 '투웨이는 그냥 정신병의 영역이다' → 한쪽 전념 시즌엔 이도류 평가 댓글 X */ const out = _tl.apply(this, arguments); try { (out || []).forEach(c => { if (c) c.tw918 = 1; }); } catch (e) {} return out; };
   const _a = article; article = function (head, body, tone, x) {
     const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _a.apply(this, arguments);
     try {
