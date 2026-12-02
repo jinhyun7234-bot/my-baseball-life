@@ -23206,8 +23206,8 @@ try{const st=document.createElement('style');st.textContent='.gps{margin-top:10p
 
 /* 12/2 밤샘 시뮬: 반기 안 앞 달에 '😮‍💨 불펜 대기 자청' 같은 출전 전제 이벤트가 잡히고 뒤 달에 큰 부상(복귀 2주+)을 당하면
    부상 창 다음에 "선발 등판 사이 불펜 대기 가능하냐" 이벤트가 그대로 뜨던 것 → 이번 진행에서 잡힌 출전·몸 쓰는 이벤트는 부상이면 빼기 (부상·재활 얘기 이벤트는 그대로) */
-{const PLAY901=/불펜 대기|선발 등판|등판하|마운드에 오르|타석에 서|첫 타석|라인업|타순|대타|오늘 경기|내일 경기|이번 경기|다음 경기|경기를 보러|직관|특타|펑고|불펜 피칭|야간 훈련|추가 훈련|번트 사인|벤치 클리어링|세리머니/,OK901=/부상|재활|수술|🚑|복귀|이탈|쉬는|못 나가|빠진|빠져/;
- const _adv901=advance;advance=function(){const n0=S&&Array.isArray(S.queue)?S.queue.length:0;const r=_adv901.apply(this,arguments);try{if(ME&&ME.inj&&(ME.inj.wk==null||ME.inj.wk>=2)&&S.stage==='pro'&&Array.isArray(S.queue)&&S.queue.length>n0){const keep=S.queue.slice(n0).filter(q=>{if(!q||q.type)return true;const t=String(q.title||'')+' '+String(q.text||'');return !(PLAY901.test(t)&&!OK901.test(t))});S.queue=S.queue.slice(0,n0).concat(keep)}}catch(e){}return r}}
+{const PLAY901=/불펜 대기|선발 등판|선발로 나가|던질 투수|감독의 부탁|등판하|마운드에 오르|타석에 서|첫 타석|라인업|타순|대타|오늘 경기|내일 경기|이번 경기|다음 경기|경기를 보러|직관|특타|펑고|불펜 피칭|야간 훈련|추가 훈련|번트 사인|벤치 클리어링|세리머니/,OK901=/부상|재활|수술|🚑|복귀|이탈|쉬는|못 나가|빠진|빠져/;
+ const _adv901=advance;advance=function(){const n0=S&&Array.isArray(S.queue)?S.queue.length:0;const r=_adv901.apply(this,arguments);try{if(ME&&ME.inj&&(ME.inj.wk==null||ME.inj.wk>=2)&&['pro','hs','univ'].includes(S.stage)&&Array.isArray(S.queue)&&S.queue.length>n0){const keep=S.queue.slice(n0).filter(q=>{if(!q||q.type)return true;const t=String(q.title||'')+' '+String(q.text||'');return !(PLAY901.test(t)&&!OK901.test(t))});/* 12/2: 고교 '감독의 부탁 — 에이스의 무게'(다음 경기도 선발로) 발목 염좌 중에 뜨던 것 → 고교·대학도 */S.queue=S.queue.slice(0,n0).concat(keep)}}catch(e){}return r}}
 /* 12/2 유저 "FA 댓글 너무 부족해 보였어 … KBO FA 역사 · 포스팅 실패 댓글 등등 다양하고 재밌게"
    시뮬: FA 계약 기사 댓글 10줄 중 계약 얘기는 2~3줄이고 나머지는 '타격감 장난 아니다'·'수비는 아직 불안하던데' 같은 시즌 중 잡담이었음 ·
    비FA 다년계약 기사는 매번 똑같은 3줄
