@@ -26187,6 +26187,8 @@ function twPickEvent() {
     const wt = ok.map(x => 1 / Math.pow(1 + (C[x.id] || 0), 2)), tot = wt.reduce((a, b) => a + b, 0); let rr = R() * tot, e = ok[ok.length - 1];
     for (let i = 0; i < ok.length; i++) { rr -= wt[i]; if (rr <= 0) { e = ok[i]; break; } }
     const q = e.f(); if (!q) return null; try { q._twid = e.id; } catch (x) {}
+    /* 12/2 시뮬: 고교 손등 골절(8주)인데 '오늘 타석에서 헛스윙… 몰래 옥상에서 스윙 200번' 같은 몸 쓰는 이도류 이벤트가 뜨던 것 → 복귀까지 2주 이상 남은 부상 중엔 X (일반 이벤트 쪽 부상 필터로 넘김) */
+    if (ME.inj && (ME.inj.wk == null || ME.inj.wk >= 2) && /스윙|타석|불펜|투구|던지|던졌|등판|마운드|펑고|러닝|웨이트|캐치볼|훈련|특타|배팅|타격|피칭|롱토스|헛스윙|경기에|선발|홈런 더비|연습/.test(JSON.stringify([q.title, q.text, (q.ch || []).map(c => [c.t, c.s, c.r])]))) return null;
     C[e.id] = (C[e.id] || 0) + 1; EY[e.id] = S.y; S._twLast = e.id;
     return q;
   } catch (e) { return null; }
