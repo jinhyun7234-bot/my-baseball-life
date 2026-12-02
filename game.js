@@ -26600,7 +26600,7 @@ function twFit918(c, x) {
   try { if (!x || !(x.ipO > 0 || x.gPA > 0)) return true; const t = String(c && c.t || '') + ' ' + ((c && c.re) || []).map(q => String(q && q.t || q || '')).join(' '); const hr = x.gHR || 0, h = x.gH || 0, rbi = x.gRBI || 0, ra = x.ra || 0, win = x.win !== false;
     if (!hr && /홈런|넘겼|담장/.test(t) && !/홈런(도)? ?(맞|허용|내줬)|피홈런/.test(t)) return false; if (ra && /무실점|완봉/.test(t)) return false; if (h < 2 && /멀티히트|2안타|3안타/.test(t)) return false;
     if ((!win || !rbi) && /쳐서 이김|직접 쳤|결승타|셀프 득점|점수 뽑|득점 지원|혼자 이겼|1명한테 짐|한 명한테 졌|한 사람한테 졌/.test(t)) return false; if (!win && /이김|승리 투수|선발승/.test(t)) return false;
-    if (!win && /만화|개연성|사기캐|게임 캐릭터|현실 버그|레전드 경기|밸런스 패치/.test(t)) return false; /* 진 날엔 만화 같다는 과장 X */
+    if (!win && /만화|개연성|사기캐|게임 캐릭터|현실 버그|레전드 경기|밸런스 패치|하드캐리|캐리했|혼자 다 했|원맨쇼/.test(t)) return false; /* 12/3 시뮬 49차: 진 경기에 '타자로 하드캐리' X */ /* 진 날엔 만화 같다는 과장 X */
     const badDay = ((x.gPA || 0) >= 3 && !(x.gH > 0) && !((x.ipO || 0) >= 15 && ra <= 2)) || (ra >= 4 && !((x.gHR || 0) >= 1)); if (badDay && /어디 감|조용해졌|증명|대단|천재|괴물|미쳤|레전드|클래스|만화/.test(t)) return false; /* 본인이 못한 날엔 겸업 찬양 X */
     return true; } catch (e) { return true; }
 }
