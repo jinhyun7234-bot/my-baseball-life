@@ -23541,13 +23541,15 @@ const TWK = { start: 2, batG: 5 / 6, spG: 5 / 6, fatP: .85, fatTW: 1.05, /* 11/3
 }
 /* 선수 만들기 화면: 지명타자 칩 + 투타겸업 버튼 위치 정리는 vCreate 소스에서 처리 */
 
+/* 12/2 유저: 이도류 고교 훈련 효율 보너스 +20% → 반기마다 +20~25% 사이에서 랜덤 (티는 안 나는 살짝 버프) */
+function twHsTrB() { try { const k = S.y + ':' + S.phase; if (!S._twHsB || S._twHsB.k !== k) S._twHsB = { k, v: .2 + R() * .05 }; return S._twHsB.v; } catch (e) { return .2; } }
 /* ---- 훈련: 교차 성장 (어깨→구속 등) ---- */
 const TWX = {}; /* 묶음 훈련(웨이트=파워·구속, 롱토스=어깨·구속, 러닝=체력·주력)이 교차 성장을 대신함 */
 {
   const _grTW = grow;
   grow = function (k, amt) {
     /* 투타겸업은 키울 능력치가 두 배라 훈련 성장에 배율 (TWK.grow) */
-    if (ME && ME.tw && TRN853 != null && amt > 0 && TWK.grow) arguments[1] = amt = amt * TWK.grow * (1 + knot(age(), [23, 24], [.2, 0])); /* 11/30 유저: 이도류는 고교~23살 훈련 효율 20% 더 (11/30 밤 30→20) (24살에 곡선으로 줄어듦) */
+    if (ME && ME.tw && TRN853 != null && amt > 0 && TWK.grow) arguments[1] = amt = amt * TWK.grow * (1 + (S && S.stage === 'hs' ? twHsTrB() : knot(age(), [23, 24], [.2, 0]))); /* 11/30 유저: 이도류는 고교~23살 훈련 효율 20% 더 (11/30 밤 30→20) (24살에 곡선으로 줄어듦) */
     const r = _grTW.apply(this, arguments);
     try {
       if (ME && ME.tw && TRN853 === k && TWX[k] && amt > 0) {
