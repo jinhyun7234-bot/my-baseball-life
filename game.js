@@ -6049,8 +6049,10 @@ for(let i=ITEMS.length-1;i>=0;i--)if(SHOP_DEL.includes(ITEMS[i].id))ITEMS.splice
 /* 투수 훈련 효과 ×1.05 (변화구 포함) */
 {const _gr2=grow;grow=function(k,amt){try{if(isP()&&amt>0)amt*=1.05}catch(e){}return _gr2(k,amt)}}
 /* 가을야구 선발 순번: 시즌 ERA 2점대 이하=1선발(1·5차전), 3점대=2선발(2·6차전), 4점대=3선발(3·7차전), 5점대 이상=4선발(4차전·나머지는 불펜) */
+/* 12/2 시뮬 검사: 정규시즌 ERA 6.00(45이닝) 선발이 가을 4선발로 나가던 것 → ERA 5점대 중후반부터는 곡선 확률로 가을 선발에서 빠짐(롱릴리프·벤치) · 그해 한 번 정해서 시리즈 내내 같게 (이도류 쪽 기준 5.0과 비슷하게) */
+function psNoStart918(){try{const lg=S.pro&&S.pro.league,{p}=yearTot(S.y,[lg]);if(!p||p.outs<90)return false;const e=p.R*27/p.outs;if(!S._psNo918||S._psNo918.y!==S.y)S._psNo918={y:S.y,no:R()<1/(1+Math.exp(-(e-5.4)/.2))};return S._psNo918.no}catch(e){return false}}
 function psSlot(){try{const lg=S.pro&&S.pro.league,{p}=yearTot(S.y,[lg]);if(!p||p.outs<90)return 3;const e=p.R*27/p.outs;return e<3?1:e<4?2:e<5?3:4}catch(e){return 3}}
-{const _pp3=psPick;psPick=function(base,gn,g7,need){if(isP()&&(base==='SP'||base==='ace')){const s=psSlot(),starts=s===1?[1,4,7]:s===2?[2,5]:s===3?[3,6]:[4,7];if(starts.includes(gn))return base;
+{const _pp3=psPick;psPick=function(base,gn,g7,need){if(isP()&&(base==='SP'||base==='ace')&&psNoStart918())return R()<.35?'MR':'none';if(isP()&&(base==='SP'||base==='ace')){const s=psSlot(),starts=s===1?[1,4,7]:s===2?[2,5]:s===3?[3,6]:[4,7];if(starts.includes(gn))return base;
     const pv=S._ps||(S._ps={});if(g7&&s<=2&&!starts.includes(gn)&&R()<.5)return'MR';if(s===4&&R()<.35)return'MR';return'none'}return _pp3(base,gn,g7,need)}}
 /* 구종 능력치 성장 ×1.1 */
 {const _gr3=grow;grow=function(k,amt){try{if(amt>0&&typeof PITCHES!=='undefined'&&PITCHES.includes(k))amt*=1.1}catch(e){}return _gr3(k,amt)}}
