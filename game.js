@@ -835,10 +835,10 @@ function contractDec(rep){
     ...(p.service>=3?[{t:'연봉조정을 신청한다',s:'이기면 시장가 · 지면 감액, 신뢰 크게↓',act:'sal',arg:{v:prop,f,k:'arb'}}]:[])]})}
 function faValue(o,w){const a=age(),aw=S.awards.filter(x=>x.y>=S.y-1),bonus=(aw.some(x=>x.n.includes('정규시즌 MVP'))?6:0)+aw.filter(x=>/왕|최다|골든/.test(x.n)).length*1.5,s=o+Math.max(-2,w)*2+bonus;let v=(s>62?80000+(s-62)*10500:80000*Math.exp((s-62)*.1))*(1+S.rel.fame/250);if(a>=36)v*=.6;else if(a>=34)v*=.8;return Math.min(v,450000)}
 function faEvent(o,w,f){
-  const a=age(),yrs=a<=29&&faValue(o,w)>=220000?6:a<=31?(faValue(o,w)>=150000?5:4):a<=34?4:a<=39?(R()<.5?3:2):1,offers=[],teams=shuffle(TEAMS.map((t,i)=>i));
+  const a=age(),yrs=a<=29&&faValue(o,w)>=220000?6:a<=31?(faValue(o,w)>=150000?5:4):a<=34?4:a<=39?(R()<.5?3:2):2/* 12/2 유저: KBO FA 1년은 없음 · 2년도 나이 많을 때만 (33세 이하는 최소 3년) */,offers=[],teams=shuffle(TEAMS.map((t,i)=>i));
   const n=Math.max(0,(o>=56?ri(3,5):o>=50?ri(1,3):R()<.5?1:0)-(a>=37?2:a>=34?1:0));
   const cur=S.pro.team,list=(o>=46+(a>=37?4:0)?[cur]:[]).concat(teams.filter(i=>i!==cur).slice(0,n));
-  const fv=faValue(o,w);list.forEach(t=>{const y=t===cur?yrs:Math.max(a>=40?1:2,yrs+(R()<.3?1:R()<.3?-1:0)),tot=Math.max(10000,Math.round(fv*y*rn(1,.1)*(t===cur?.95:1)/10000)*10000);offers.push({t:`${TEAMS[t].city} ${TEAMS[t].nick}${t===cur?' (잔류)':''}`,s:`${y}년 최대 ${money(tot)}`,d:`계약금 ${money(tot*.4)} · 연봉 ${money(tot*.45/y)} · 옵션 ${money(tot*.15)} (WAR 1.5 이상 시 연 ${money(tot*.15/y)})`,act:'fa',arg:{team:t,yrs:y,tot}})});offers.sort((x,y)=>y.arg.tot-x.arg.tot);
+  const fv=faValue(o,w);list.forEach(t=>{const y=t===cur?yrs:Math.max(a<=33?3:2,yrs+(R()<.3?1:R()<.3?-1:0)),tot=Math.max(10000,Math.round(fv*y*rn(1,.1)*(t===cur?.95:1)/10000)*10000);offers.push({t:`${TEAMS[t].city} ${TEAMS[t].nick}${t===cur?' (잔류)':''}`,s:`${y}년 최대 ${money(tot)}`,d:`계약금 ${money(tot*.4)} · 연봉 ${money(tot*.45/y)} · 옵션 ${money(tot*.15)} (WAR 1.5 이상 시 연 ${money(tot*.15/y)})`,act:'fa',arg:{team:t,yrs:y,tot}})});offers.sort((x,y)=>y.arg.tot-x.arg.tot);
   const ch=offers.slice(0,5);
   if(!(a>=37&&lastWAR()<4))ch.push({t:'해외 진출에 도전한다',s:'MLB 구단의 제안을 기다린다',act:'abroadTry'}); /* v841k: 37세 이상 평범한 성적이면 해외 도전 선택지 X */
   if(!ch.length)ch.push({t:'원하는 구단이 없다… 은퇴한다',s:'커리어 종료',act:'retire'},{t:'입단 테스트를 받는다',s:'성공 확률 낮음',act:'tryout'});
@@ -872,7 +872,7 @@ function abroadOffers(o){const out=[];
 function abroadExpire(o,w){const p=S.pro,L=LV[p.league],ch=[];
   if(o>=L-3)ch.push({t:`${p.tname} 재계약`,s:`${o>=L+3?3:1}년`,act:'abroad',arg:{lg:p.league,yrs:o>=L+3?3:1,per:Math.round(fair(o,w)*(p.league==='MLB'?2.6:1.3)/1000)*1000,stay:true}});
   abroadOffers(o).forEach(x=>ch.push(x));
-  if(o>=46){const t=ri(0,9),yrs=age()<=32?3:1,tot=Math.round(fair(o,w)*yrs*1.4/1000)*1000;ch.push({t:`KBO 복귀: ${TEAMS[t].city} ${TEAMS[t].nick}`,s:`${yrs}년 총액 ${money(tot)}`,act:'fa',arg:{team:t,yrs,tot}})}
+  if(o>=46){const t=ri(0,9),yrs=age()<=32?3:2,tot=Math.round(fair(o,w)*yrs*1.4/1000)*1000;ch.push({t:`KBO 복귀: ${TEAMS[t].city} ${TEAMS[t].nick}`,s:`${yrs}년 총액 ${money(tot)}`,act:'fa',arg:{team:t,yrs,tot}})}
   ch.push({t:'은퇴한다',s:'커리어 종료',act:'retire'});
   return{title:'해외 계약 만료',text:`${jo(p.tname,"과","와")}의 계약이 끝났다. 올해 WAR ${(w/WARK(S.pro&&S.pro.league)).toFixed(1)}.`,ch}}
 function militaryDec(){
@@ -1909,7 +1909,7 @@ abroadExpire=function(o,w){const p=S.pro,L=LV[p.league],ch=[],lw=lastLgWAR(p.lea
   if(o>=L-3){if(proven){const usd=+mlbUSD(o,lw,true).toFixed(1),yrs=mlbYears(usd,true),per=Math.round(usd*.95*USDM/1000)*1000;ch.push({t:`${p.tname} 재계약`,s:`${yrs}년 총액 ${usd2(usd*.95*yrs)} (연 ${usd2(usd*.95)})`,d:`옵션 연 ${usd2(usd*.95*.12)} · 마이너 거부권 ${usd>=8?'있음':'없음'}`,act:'abroad',arg:{lg:'MLB',yrs,per,stay:true,noMinor:usd>=8,opt:optOf(per*yrs,yrs)}})}
     else{const per=npbPer(o),yrs=o>=L+3?3:1;ch.push({t:`${p.tname} 재계약`,s:`${yrs}년 연평균 ${money(per)}`,d:`옵션 연 ${money(per*.12)}`,act:'abroad',arg:{lg:p.league,yrs,per,stay:true,opt:optOf(per*yrs,yrs)}})}}
   abroadOffers(o).filter(x=>!(x.arg.lg===p.league&&x.t.startsWith(p.tname))).slice(0,3).forEach(x=>ch.push(x));
-  if(o>=46){const per=kboReturnPer(o,lw),teams=shuffle(TEAMS.map((t,i)=>i)).slice(0,per>=250000?3:1);teams.forEach(t=>{const yrs=age()<=33?4:age()<=36?3:age()<=39?(R()<.5?3:2):1,tot=Math.round(per*yrs*rn(1,.06)/10000)*10000;ch.push({t:`KBO 복귀: ${TEAMS[t].city} ${TEAMS[t].nick}`,s:`${yrs}년 최대 ${money(tot)}`,d:`계약금 ${money(tot*.4)} · 연봉 ${money(tot*.45/yrs)} · 옵션 ${money(tot*.15)} (WAR 1.5 이상)`,act:'fa',arg:{team:t,yrs,tot,ret:1}})})}
+  if(o>=46){const per=kboReturnPer(o,lw),teams=shuffle(TEAMS.map((t,i)=>i)).slice(0,per>=250000?3:1);teams.forEach(t=>{const yrs=age()<=33?4:age()<=36?3:age()<=39?(R()<.5?3:2):2,tot=Math.round(per*yrs*rn(1,.06)/10000)*10000;ch.push({t:`KBO 복귀: ${TEAMS[t].city} ${TEAMS[t].nick}`,s:`${yrs}년 최대 ${money(tot)}`,d:`계약금 ${money(tot*.4)} · 연봉 ${money(tot*.45/yrs)} · 옵션 ${money(tot*.15)} (WAR 1.5 이상)`,act:'fa',arg:{team:t,yrs,tot,ret:1}})})}
   ch.push({t:'은퇴한다',s:'커리어 종료',act:'retire'});
   return{title:'FA 자격 획득',text:`${jo(p.tname,"과","와")}의 계약이 끝나 FA가 됐다. 올해 ${p.league} WAR ${(+lw).toFixed(1)}${proven?` · MLB 통산 WAR ${mlbW().toFixed(1)}`:''}.\n여러 구단의 제안이 도착했다.`,ch}};
 /* abroad 계약: 옵션·마이너 거부권 저장 + 대형 계약 연출 */
@@ -4873,7 +4873,7 @@ BOOK0.sR=135;BOOKN.sR='시즌 최다 득점';
 {const _dr9=decideRole;decideRole=function(){const k0=S.mlbFarm&&S.mlbFarm.k;const r=_dr9();try{if(S.mlbFarm&&S.mlbFarm.f&&S.mlbFarm.k!==k0&&!(S.farmToldY>=S.y-1)){S.farmToldY=S.y;const w=weakTools().map(k=>TOOLN[k]||LBL[k]);if(w.length)S.queue.push({title:'📋 감독 면담',text:`감독이 조용히 불렀다.\n"${isP()?'공 자체는':'방망이는'} 메이저에서도 통한다. 그런데 ${w.join(', ')}${w.length>1?' 쪽이':jo(w[0],'이','가').slice(-1)} 지금 수준으로는 여기서 쓰기 힘들다. 트리플A에서 그 부분 만들어서 다시 올라와라."`,ch:(()=>{const wk=weakTools();const n=wk.length,amt=n<=1?1.5:n===2?.7:.5,nm=wk.map(k=>TOOLN[k]||LBL[k]).join('·');return[{t:'"알겠습니다. 보완해서 꼭 올라오겠습니다"',s:`${nm}${n>1?' 각각':''} +${amt} · 멘탈 조금↑`,act:'toolFix',arg:{ks:wk,amt}},{t:'아무 말 없이 고개를 끄덕인다',s:'감독 신뢰 유지 · 속은 답답함',act:'lifeok'}]})()})}}catch(e){}return r}}
 /* 5) 투수: 메인 · 서브 + 구종 훈련은 별도 슬롯 (총 훈련량 1.25배) */
 delete MENU_P.brk;
-{const _ba=buildAlloc;buildAlloc=function(){const r=_ba();try{if(S.plan&&S.plan.alloc){if(isP()){S.plan.alloc.brk=(S.plan.alloc.brk||0)+15;S.plan.brkPlus=15}else S.plan.brkPlus=0}}catch(e){}return r}}
+{const _ba=buildAlloc;buildAlloc=function(){const r=_ba();try{if(S.plan&&S.plan.alloc){if(isP()&&!(ME&&ME.tw)){S.plan.alloc.brk=(S.plan.alloc.brk||0)+15;S.plan.brkPlus=15}else S.plan.brkPlus=0}}catch(e){}return r}} /* 12/2 버그: 이도류가 투수 쪽 특별 훈련·캠프 카드를 고르면 투수 문맥에서 이 +15가 붙어 배분 합계 115 → 다음 턴으로 못 넘어가던 것 (이도류는 변화구 몫이 따로 있음) */
 {const _as=allocSum;allocSum=function(){return _as()-(S.plan&&S.plan.brkPlus&&isP()?S.plan.brkPlus:0)}}
 /* 6) 고교: 팀 우승·대회 MVP가 많으면 드래프트 평가↑ · 특급이면 MLB 직행 제안 */
 {const _tn=tourney;tourney=function(name,rep,ps){const n0=(rep&&rep.lines||[]).length;const r=_tn(name,rep,ps);try{if(S.stage==='hs'&&rep&&rep.lines.slice(n0).some(l=>/우승/.test(l)&&!/준우승/.test(l)))S.hsWins=(S.hsWins||0)+1}catch(e){}return r}}
@@ -22134,7 +22134,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     const pp = r.rp ? Math.max(1 / (1 + Math.exp(-(r.avg3 - 4) / 1.3)), .2 + .65 * r.lp) : 1 / (1 + Math.exp(-(r.avg3 - 4) / 1.3)), lateN = Math.max(0, Math.min(2, Math.floor(2.0 * pp - (grade === 'A' ? .6 : 0) + R())));
     /* 11/30 유저: 나이 든 FA — 35살↑은 기간 짧게(1~2년)·옵션 비중↑, 38살↑은 대부분 1년 · 원소속은 플레잉코치 카드 */
     try { const ag0 = age(); if (ag0 <= 28) Object.values(tm).forEach(z => { if (z.yrs < 6 && R() < .5) { const per = z.tot / z.yrs; z.yrs += 1; z.tot = z.start = Math.round(per * z.yrs * .98 / 10000) * 10000; z.base = Math.round(per * z.yrs); } }); } catch (e) {}
-    try { const ag = age(); if (ag >= 35) Object.values(tm).forEach(z => { const cap = ag >= 38 ? 1 : ag >= 36 ? 2 : 3; if (z.yrs > cap) { const per = z.tot / z.yrs; z.yrs = cap; z.tot = z.start = Math.round(per * cap * 1.03 / 10000) * 10000; z.base = Math.round(z.base / Math.max(1, z.base / per) * cap); } z.optR = ag >= 37 ? .3 : .2; }); S.faN.vet = ag >= 35 ? (ag >= 38 ? 2 : 1) : 0; } catch (e) {}
+    try { const ag = age(); if (ag >= 35) Object.values(tm).forEach(z => { const cap = ag >= 36 ? 2 : 3; /* 12/2 유저: KBO FA 1년짜리는 보통 없음 → 최소 2년 */ if (z.yrs > cap) { const per = z.tot / z.yrs; z.yrs = cap; z.tot = z.start = Math.round(per * cap * 1.03 / 10000) * 10000; z.base = Math.round(z.base / Math.max(1, z.base / per) * cap); } z.optR = ag >= 37 ? .3 : .2; }); S.faN.vet = ag >= 35 ? (ag >= 38 ? 2 : 1) : 0; } catch (e) {}
     S.faN.late = rest.slice(0, lateN).map(t => ({ t, day: ri(6, 26) }));
     /* 11/30 유저: KBO FA랑 MLB FA 통일 — FA로 해외 진출이면 MLB 구단도 같은 협상판에 (포스팅은 원래 방식 그대로) */
     if (S.faN.abroad) { S.faN.mlbMerged = 1; try { mlb874(); mergeMlb874(); } catch (e) {} }
@@ -22218,7 +22218,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     if (Y >= 5) ch.push({ t: `${Y - 2}+2년 (선수 옵션)`, s: '보장 2년 줄고 2년은 내가 결정 · 구단 부담 큼', act: 'fa874', arg: { k: 'struct', t, yrs: Y - 2, optY: 2 } });
     if (Y >= 4) ch.push({ t: '2+2년 (2년 뒤 옵트아웃)', s: '2년 뛰고 시장 다시 노크 가능 · 잘하면 대박, 못하면 남으면 됨', act: 'fa874', arg: { k: 'struct', t, yrs: 2, optY: Y - 2 } });
     if (a <= 34) ch.push({ t: `${Y + 1}년으로 늘린다`, s: '총액↑ 연평균↓ · 오래 안정', act: 'fa874', arg: { k: 'struct', t, yrs: Y + 1, optY: 0 } });
-    if (Y >= 2) ch.push({ t: `${Y - 1}년으로 줄인다`, s: '총액↓ 연평균↑ · 빨리 다시 FA', act: 'fa874', arg: { k: 'struct', t, yrs: Y - 1, optY: 0 } });
+    if (Y - 1 >= (x.kind === 'kbo' ? (a <= 33 ? 3 : 2) : 1)) ch.push({ t: `${Y - 1}년으로 줄인다`, s: '총액↓ 연평균↑ · 빨리 다시 FA', act: 'fa874', arg: { k: 'struct', t, yrs: Y - 1, optY: 0 } });
     if (x.kind !== 'mlb') { const r0 = x.optR != null ? x.optR : .15; [[.05, '💸 보장 위주 (옵션 5%)', '확실한 돈 · 총액은 조금↓'], [.15, '⚖️ 기본 (옵션 15%)', '보통 FA 계약'], [.3, '🎯 옵션 위주 (옵션 30%)', '총액↑ · WAR 1.5 못 넘는 해엔 옵션 못 받음']].forEach(([r, t1, s1]) => { if (Math.abs(r - r0) > .001) ch.push({ t: t1, s: s1, act: 'fa874', arg: { k: 'optR', t, v: r } }); }); }
     if (x.optY) ch.push({ t: '옵션 없이 원래대로', s: `${Y + x.optY}년 보장`, act: 'fa874', arg: { k: 'struct', t, yrs: Y + x.optY, optY: 0 } });
     ch.push({ t: '↩️ 그대로 둔다', s: '', act: 'fa874', arg: { k: 'table', t } });
@@ -26526,6 +26526,9 @@ function twOptCard917(st) {
     return r;
   };
 }
+
+/* 12/2 버그 수습: 이미 배분 합계가 115로 꼬인 이도류 세이브 → 진행할 때 배분을 다시 계산 */
+{ const _adv = advance; advance = function () { try { if (ME && ME.tw && S && S.plan && S.plan.alloc && !(S.queue && S.queue.length) && allocSum() !== 100) { S.plan.brkPlus = 0; ensurePlan(); } } catch (e) {} return _adv.apply(this, arguments); }; }
 
 /* ===== 12/2 버그: 처음 켤 때 세이브 불러오기가 파일 중간(boot)에서 실행돼서, 그 뒤에 추가된 불러오기 보정 9개가 '이어하기'에선 안 돌았음
    (슬롯 메뉴로 불러올 때만 돌았음) → 대표 증상: 리그 환경(타고투저/투고타저) 표시가 빠져서 다시 켜면 통산 WAR가 바뀜 (예: 16.5 → 15.1)
