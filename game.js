@@ -12212,7 +12212,7 @@ ctDiversify=function(ch,kind){try{if(!Array.isArray(ch))return ch;const g=domG70
 {const _feG=faEvent;faEvent=function(o,w,f){const q=_feG.apply(this,arguments);try{const g=domG707();if(!q||!q.ch)return q;const fa=q.ch.filter(c=>c.act==='fa'&&c.arg&&!c.arg.cheap&&c.arg.team!=null&&!c._ctv);if(!fa.length)return q;
   const extra=Math.round(g*2*R()+g*.8);if(extra<=0)return q;const used=new Set(q.ch.filter(c=>c.act==='fa'&&c.arg).map(c=>c.arg.team)),cur=S.pro.team;
   const free=shuffle(TEAMS.map((t,i)=>i).filter(i=>!used.has(i)&&i!==cur)).slice(0,extra);const top=fa.slice().sort((x,z)=>z.arg.tot/z.arg.yrs-x.arg.tot/x.arg.yrs)[0];
-  const at=q.ch.findIndex(c=>c.act!=='fa');free.forEach(t=>{const y=Math.max(1,top.arg.yrs+(R()<.35?1:R()<.35?-1:0)),tot=Math.max(10000,Math.round(top.arg.tot/top.arg.yrs*y*rn(.97,.05)/10000)*10000);
+  const at=q.ch.findIndex(c=>c.act!=='fa');free.forEach(t=>{const y=Math.max(age()<=33?3:2,top.arg.yrs+(R()<.35?1:R()<.35?-1:0)),tot=Math.max(10000,Math.round(top.arg.tot/top.arg.yrs*y*rn(.97,.05)/10000)*10000);
     const c={t:`${TEAMS[t].city} ${TEAMS[t].nick}`,s:`${y}년 최대 ${money(tot)}`,d:`계약금 ${money(tot*.4)} · 연봉 ${money(tot*.45/y)} · 옵션 ${money(tot*.15)} (WAR 1.5 이상 시 연 ${money(tot*.15/y)})`,act:'fa',arg:{team:t,yrs:y,tot}};q.ch.splice(at>=0?at:q.ch.length,0,c)})}catch(e){}return q}}
 {const _aoG=abroadOffers;abroadOffers=function(o){let out=_aoG.apply(this,arguments);try{const g=domG707();if(!(S&&S.pro&&S.pro.league==='KBO'))return out;const ml=out.filter(c=>c.act==='abroad'&&c.arg&&c.arg.lg==='MLB'&&!c._ctv);if(!ml.length)return out;
   const extra=Math.round(g*2.6*R()+g*.8);if(extra<=0)return out;const used=new Set(ml.map(c=>String(c.t).split(' (')[0]));const free=shuffle(ABROAD.MLB.filter(n=>!used.has(n))).slice(0,extra);const b=ml[0].arg;
@@ -22220,7 +22220,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     if (Y >= 5) ch.push({ t: `${Y - 2}+2년 (선수 옵션)`, s: '보장 2년 줄고 2년은 내가 결정 · 구단 부담 큼', act: 'fa874', arg: { k: 'struct', t, yrs: Y - 2, optY: 2 } });
     if (Y >= 4) ch.push({ t: '2+2년 (2년 뒤 옵트아웃)', s: '2년 뛰고 시장 다시 노크 가능 · 잘하면 대박, 못하면 남으면 됨', act: 'fa874', arg: { k: 'struct', t, yrs: 2, optY: Y - 2 } });
     if (a <= 34) ch.push({ t: `${Y + 1}년으로 늘린다`, s: '총액↑ 연평균↓ · 오래 안정', act: 'fa874', arg: { k: 'struct', t, yrs: Y + 1, optY: 0 } });
-    if (Y - 1 >= (x.kind === 'kbo' ? (a <= 33 ? 3 : 2) : 1)) ch.push({ t: `${Y - 1}년으로 줄인다`, s: '총액↓ 연평균↑ · 빨리 다시 FA', act: 'fa874', arg: { k: 'struct', t, yrs: Y - 1, optY: 0 } });
+    if (Y - 1 >= (x.kind !== 'mlb' ? (a <= 33 ? 3 : 2) : 1)) ch.push({ t: `${Y - 1}년으로 줄인다`, s: '총액↓ 연평균↑ · 빨리 다시 FA', act: 'fa874', arg: { k: 'struct', t, yrs: Y - 1, optY: 0 } });
     if (x.kind !== 'mlb') { const r0 = x.optR != null ? x.optR : .15; [[.05, '💸 보장 위주 (옵션 5%)', '확실한 돈 · 총액은 조금↓'], [.15, '⚖️ 기본 (옵션 15%)', '보통 FA 계약'], [.3, '🎯 옵션 위주 (옵션 30%)', '총액↑ · WAR 1.5 못 넘는 해엔 옵션 못 받음']].forEach(([r, t1, s1]) => { if (Math.abs(r - r0) > .001) ch.push({ t: t1, s: s1, act: 'fa874', arg: { k: 'optR', t, v: r } }); }); }
     if (x.optY) ch.push({ t: '옵션 없이 원래대로', s: `${Y + x.optY}년 보장`, act: 'fa874', arg: { k: 'struct', t, yrs: Y + x.optY, optY: 0 } });
     ch.push({ t: '↩️ 그대로 둔다', s: '', act: 'fa874', arg: { k: 'table', t } });
