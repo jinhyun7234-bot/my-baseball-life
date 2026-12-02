@@ -26588,6 +26588,27 @@ function twFit918(c, x) {
 }
 { const _a918g = article; article = function (head, body, tone, x) { const p0 = _twGX918; _twGX918 = x || null; try { return _a918g.apply(this, arguments); } finally { _twGX918 = p0; } };
   const _tl918g = twLines; twLines = function (kind) { const r = _tl918g.apply(this, arguments); try { if (_twGX918 && Array.isArray(r) && /^(game_|praise$|close_)/.test(String(kind))) return r.filter(c => twFit918(c, _twGX918)); } catch (e) {} return r; }; }
+/* 12/2 유저 "이도류 메이저 툴 미달 디버프 — 기준 살짝 낮추고 약해지는 정도도 낮춰"
+   이도류(겸업 중)만: 타격·투구 각각 미달 기준 3 낮춤 (메인툴·선구안 78→75 · 동체시력 84→81 · 투수 핵심 툴 78→75 · 결정구 90→87)
+   · 미달로 약해지는 정도 ×0.75 (리그 차이 기본 난이도는 그대로) · 곡선 그대로 */
+{
+  const TWM = () => { try { return !!(ME && ME.tw && !ME.twEnd && S && S.stage === 'pro' && S.pro && S.pro.league === 'MLB' && !S.pro.minor); } catch (e) { return false; } };
+  const K = .75, cv = d => d > 0 ? Math.pow(d / 10, 1.5) : 0;
+  const _mg = mlbGapPen; mlbGapPen = function () {
+    try { if (TWM()) {
+      if (!isP()) { const ks = gapKeys(), gap = ks.reduce((t, k) => t + cv(75 - DV(prioVal(k))), 0), ev = cv(75 - DV(E('eye'))) + cv(81 - DV(E('vis'))); return smin857(gap * .1 + ev * .06, .45) * K; }
+      const sp = (S._pRole || ((S.role === 'SP' || ME.ppos === 'SP') ? 'SP' : 'RP')) === 'SP', core = sp ? ['velo', 'stf', 'ctl', 'sta', 'pcl'] : ['velo', 'stf', 'ctl', 'pcl'];
+      const gap = core.reduce((t, k) => t + cv(75 - DV(E(k))), 0), v = PITCHES.filter(k => k !== 'FB' && raw(k) > 0).map(k => E(k)).sort((a, b) => b - a), need = sp ? 3 : 1, pg = x => Math.min(1, Math.pow(Math.max(0, 87 - DV(x)) / 30, 1.8)), short = v.slice(0, need).reduce((t, x) => t + pg(x), 0) + Math.max(0, need - v.length);
+      const g0 = sp ? Math.min(1.8, gap * .35 + Math.pow(short, 1.3) * .5) : Math.min(1.2, gap * .25 + Math.pow(short, 1.3) * .5);
+      return .5 + g0 * 1.3 * K; } } catch (e) {}
+    return _mg.apply(this, arguments);
+  };
+  const _vk = visKx; visKx = function () { try { if (TWM() && !isP()) { const d = 81 - DV(E('vis')); return d > 0 ? smin857(Math.pow(d / 10, 1.5) * .03, .07) * K : 0; } } catch (e) {} return _vk.apply(this, arguments); };
+  const _hp = hrPw; hrPw = function () { let m = _hp.apply(this, arguments); try { if (TWM() && !isP()) { const g0 = Math.max(0, 78 - DV(E('eye'))) + Math.max(0, VIS_ML - DV(E('vis'))), g1 = Math.max(0, 75 - DV(E('eye'))) + Math.max(0, 81 - DV(E('vis'))); const f0 = 1 - smin857(Math.pow(g0 / 40, 1.4) * .1, .1), f1 = 1 - K * smin857(Math.pow(g1 / 40, 1.4) * .1, .1); if (f0 > 0) m *= f1 / f0; } } catch (e) {} return m; };
+  const _mp = mlbPen; mlbPen = function (k) { try { if (TWM() && S.me === ME) {
+      if (!isP()) { if (!['con', 'pow', 'eye'].includes(k)) return 0; const T = ['con', 'pow', 'spd', 'rng', 'fld', 'arm'].map(x => raw(x)), df = (raw('rng') + raw('fld') + raw('arm')) / 3; return (Math.max(0, 51 - df) * .3 + Math.max(0, Math.max(...T) - Math.min(...T) - 25) * .12) * K; }
+      if (!['stf', 'ctl', 'velo'].includes(k)) return 0; const n = PITCHES.filter(x => raw(x) >= 42).length; return (Math.max(0, 3 - n) * 2.5 + Math.max(0, 47 - (raw('pcl') || 45)) * .15) * K; } } catch (e) {} return _mp.apply(this, arguments); };
+}
 /* ===== 12/2 버그: 처음 켤 때 세이브 불러오기가 파일 중간(boot)에서 실행돼서, 그 뒤에 추가된 불러오기 보정 9개가 '이어하기'에선 안 돌았음
    (슬롯 메뉴로 불러올 때만 돌았음) → 대표 증상: 리그 환경(타고투저/투고타저) 표시가 빠져서 다시 켜면 통산 WAR가 바뀜 (예: 16.5 → 15.1)
    · 파일 맨 끝(모든 보정이 다 붙은 뒤)에서 표지 화면일 때 한 번 더 불러옴 · 진행 중 커리어 데이터 자체는 그대로 */
