@@ -23325,6 +23325,8 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
 /* 12/2 유저 "선수 이름은 피해 · 오타니는 써도 됨 · 손흥민 봉준호 그런 밈도 써도 됨" — 메이저에서 상 받거나 대형 계약할 때만 가끔 (손흥민 '아직 월드클래스 아니다' 아버지 화법 밈 · '축구엔 손흥민') */
 {const _cm912=comments;comments=function(tone,x){let out=_cm912.apply(this,arguments);try{if(!Array.isArray(out)||!S||S.stage!=='pro'||!S.pro||S.pro.league!=='MLB'||!/^(award|mlbBig|record|ws|ring)$/.test(String(tone||''))||R()>=.35)return out;const gn=(()=>{try{return giv(ME.name)}catch(e){return ME.name}})();
   const L=[[`손흥민 아버지 화법이면 ${gn}도 아직 월드클래스 아니라고 하겠지 ㅋㅋ`,['이게 월클 아니면 뭐가 월클이냐','그 겸손함이 월클을 만든다']],[`축구엔 손흥민 야구엔 ${gn}`,['국뽕 차오른다','해외 축구 보다가 야구 넘어옴']]].filter(z=>!seenHas(z[0]));if(!L.length)return out;const z=pick(L);seenAdd(z[0]);out.splice(Math.min(2,out.length),0,mkC(z[0],[pick(z[1])],{up:ri(1500,6000)}))}catch(e){}return out}}
+/* 12/2 시뮬 수동 검토: 30대 베테랑 '10년 연속 100안타' 기사에 '베어스는 화수분이라더니 진짜 계속 나오네'(유망주가 계속 나온다는 뜻) → 26살 이하일 때만 */
+{const _cm913=comments;comments=function(tone,x){let out=_cm913.apply(this,arguments);try{if(!Array.isArray(out)||age()<=26)return out;const bad=t=>/화수분|2군에 뭘 숨겨/.test(String(t||''));out=out.filter(c=>!(c&&!c.my&&bad(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&bad(q.t)))})}catch(e){}return out}}
 /* v897 (12/2 유저 "버튼 누르면 반응이 살짝 느린 느낌 — 누르자마자 바로바로") 
    · 화면·탭이 바뀔 때마다 카드들이 0.5초 동안 아래에서 떠오르고 순서대로 0.3초까지 늦게 나타나던 등장 연출 → 0.15초 짧게, 순서 지연 없음
    · 막대·숫자 올라가는 연출도 짧게 (0.9초 → 0.35초)
