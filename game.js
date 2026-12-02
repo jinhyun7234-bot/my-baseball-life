@@ -24007,7 +24007,9 @@ const TWEV = [
     try { if (ME && ME.tw && ME.inj && !inj0 && S.queue.length > n0) { const keep = S.queue.slice(0, n0), add = S.queue.slice(n0).filter(q => !(q && q._twid && !twGate({ id: q._twid }))); S.queue = keep.concat(add); } } catch (e) {} return r; }; }
   const _advTW = advance;
   advance = function () {
+    const inj0 = !!(ME && ME.inj);
     const r = _advTW.apply(this, arguments);
+    try { if (ME && ME.tw && ME.inj && !inj0 && Array.isArray(S.queue)) S.queue = S.queue.filter(q => !(q && q._twid && !twGate({ id: q._twid }))); } catch (e) {} /* 12/2 시뮬 47차: 같은 턴에 먼저 들어온 경기 장면 이벤트('그라운드의 쓰레기')가 부상 뒤에 뜨던 것 → 이번 턴에 다쳤으면 경기 장면 이도류 이벤트 빼기 */
     try {
       /* v871: 일반 이벤트가 없을 때만 16% (예전 30%·겹쳐서도 뜸 → 이도류만 이벤트가 너무 많던 것) */
       if (ME && ME.tw && S.stage !== 'ret' && S.queue.length === 0 && R() < .10) { /* 12/1 유저 '이도류만의 이벤트 더' → 새 이벤트 10개 추가와 함께 .075→.10 */ /* .13→.11→.075 (2/3) */ /* 11/30: 이도류 이벤트도 조금 줄임 (.16→.13) */
