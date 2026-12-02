@@ -18007,7 +18007,7 @@ if (typeof newCard === 'function') {
       const ok = t => !(S.evY[t] >= S.y - EV858S.gap + 1);
       const c = [];
       if (ok('📈 동료의 주식 추천') && R() < EV858S.tipP) c.push(tipEvent858);
-      if (ok('🕶️ 낯선 남자의 제안') && (S.fixN858 || 0) < 2 && proYears() >= 2 && R() < EV858S.fixP) c.push(fixEvent858);
+      if (ok('🕶️ 낯선 남자의 제안') && !ME.inj && (S.fixN858 || 0) < 2 && proYears() >= 2 && R() < EV858S.fixP) c.push(fixEvent858); /* 12/2 시뮬 검사: 부상(재활) 중엔 승부조작 제안 X — 경기에 안 나가니 */
       if (c.length) { const e = pick(c)(); if (e) { S.evY[e.title] = S.y; S.queue.push(e); } }
     } catch (e) {}
     return r;
@@ -22137,6 +22137,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     /* 11/30 유저: 나이 든 FA — 35살↑은 기간 짧게(1~2년)·옵션 비중↑, 38살↑은 대부분 1년 · 원소속은 플레잉코치 카드 */
     try { const ag0 = age(); if (ag0 <= 28) Object.values(tm).forEach(z => { if (z.yrs < 6 && R() < .5) { const per = z.tot / z.yrs; z.yrs += 1; z.tot = z.start = Math.round(per * z.yrs * .98 / 10000) * 10000; z.base = Math.round(per * z.yrs); } }); } catch (e) {}
     try { const ag = age(); if (ag >= 35) Object.values(tm).forEach(z => { const cap = ag >= 36 ? 2 : 3; /* 12/2 유저: KBO FA 1년짜리는 보통 없음 → 최소 2년 */ if (z.yrs > cap) { const per = z.tot / z.yrs; z.yrs = cap; z.tot = z.start = Math.round(per * cap * 1.03 / 10000) * 10000; z.base = Math.round(z.base / Math.max(1, z.base / per) * cap); } z.optR = ag >= 37 ? .3 : .2; }); S.faN.vet = ag >= 35 ? (ag >= 38 ? 2 : 1) : 0; } catch (e) {}
+    try { const ag1 = age(), mn = ag1 <= 33 ? 3 : 2; Object.values(tm).forEach(z => { if (z.kind === 'mlb' || !(z.yrs > 0) || z.yrs >= mn) return; const per = z.tot / z.yrs; z.yrs = mn; z.tot = z.start = Math.round(per * mn * .97 / 10000) * 10000; z.base = Math.round(per * mn); }); } catch (e) {} /* 12/2 유저: KBO FA 1년 X · 33세 이하 최소 3년 — 앞단 어디서 1년이 오든 협상판에서 최종으로 맞춤 */
     S.faN.late = rest.slice(0, lateN).map(t => ({ t, day: ri(6, 26) }));
     /* 11/30 유저: KBO FA랑 MLB FA 통일 — FA로 해외 진출이면 MLB 구단도 같은 협상판에 (포스팅은 원래 방식 그대로) */
     if (S.faN.abroad) { S.faN.mlbMerged = 1; try { mlb874(); mergeMlb874(); } catch (e) {} }
