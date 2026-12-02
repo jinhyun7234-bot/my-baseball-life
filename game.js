@@ -23392,6 +23392,17 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
  const _ar918=article;article=function(){const r=_ar918.apply(this,arguments);try{fix(S&&S.arts&&S.arts[0])}catch(e){}return r};
  const _adv918=advance;advance=function(){const r=_adv918.apply(this,arguments);try{(S.arts||[]).slice(0,4).forEach(fix)}catch(e){}return r}}
 
+/* 12/2 유저 "콜업됐다고 하고 바로 감독 면담 — 부진 탭이 뜬다" — 부진 판정이 시즌 전체 성적(내려가기 전 성적 포함)으로 돼서 올라오자마자 다시 부진 면담·2군 통보
+   → 콜업(2군·마이너 → 1군·메이저) 뒤엔 유예: 그 달·다음 달 100% 막음 · 2달 뒤 70% · 3달 뒤 30% · 그 뒤 원래대로 (곡선) */
+{const SL918=/감독 면담 — 부진/; /* 면담 카드만 (말없는 2군 통보는 감독 신뢰·팀 분위기 때문이라 그대로) */
+ const up=r=>!!r&&!/^f/.test(r)&&!['bench','inj','susp','off','pre','army'].includes(r);
+ const _ms918=monthStep;monthStep=function(rep){const n0=S&&Array.isArray(S.queue)?S.queue.length:0,r0=S&&S.role;const r=_ms918.apply(this,arguments);
+  try{if(!S||S.stage!=='pro')return r;const now=S.y*12+S.m,r1=S.role;
+   if(r0&&/^f/.test(r0)&&up(r1))S._cu918=now;
+   if(S._cu918!=null){const g=now-S._cu918,pb=g<=1?1:g===2?.7:g===3?.3:0;
+    if(pb>0&&Array.isArray(S.queue)&&S.queue.length>n0){const add=S.queue.slice(n0);if(add.some(q=>q&&!q.type&&SL918.test(String(q.title||'')))&&R()<pb){S.queue=S.queue.slice(0,n0).concat(add.filter(q=>!(q&&!q.type&&SL918.test(String(q.title||'')))));
+      try{S.kboSlumpAsk=null;S.mlbSlumpAsk=null}catch(e){}}}}}catch(e){}return r}}
+
 /* v897 (12/2 유저 "버튼 누르면 반응이 살짝 느린 느낌 — 누르자마자 바로바로") 
    · 화면·탭이 바뀔 때마다 카드들이 0.5초 동안 아래에서 떠오르고 순서대로 0.3초까지 늦게 나타나던 등장 연출 → 0.15초 짧게, 순서 지연 없음
    · 막대·숫자 올라가는 연출도 짧게 (0.9초 → 0.35초)
