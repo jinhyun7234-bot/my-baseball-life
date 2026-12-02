@@ -23354,7 +23354,7 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
 {const _cm913=comments;comments=function(tone,x){let out=_cm913.apply(this,arguments);try{if(!Array.isArray(out)||age()<=26)return out;const bad=t=>/화수분|2군에 뭘 숨겨/.test(String(t||''));out=out.filter(c=>!(c&&!c.my&&bad(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&bad(q.t)))})}catch(e){}return out}}
 /* 12/2 유저 "아시안게임 결승에서 졌는데 '내일은 꼭 잘하자 오늘은 봐준다' 애바" — 결승·탈락·시즌 마지막 경기에서 진 기사엔 '내일/다음 경기' 류 댓글 X (답글 포함) */
 {const END916=/(^|[^준])결승|탈락|시즌 마감|최종전|7차전|준우승|우승 실패|마지막 경기/,NEXT916=/내일|낼은|다음 경기|담 경기|다음 주에|오늘은 봐준다|맨날 봐준다|쉬어가는 날|쉬어 가는 날|이런 날도 있어야|다음 시리즈|시리즈 남았|아직 시리즈|남은 경기|시즌은 길다|타순 좀 내려|타순 내려/;
- const _fg916=followGame;followGame=function(o){const p0=S?S._elim916:0;try{if(S){S._elim916=o&&(/지면 탈락|마지막 승부/.test(String(o.sub||''))||/(^|[^준])결승/.test(String(o.title||'')))?1:0;S._elimO916=S._elim916?{t:String(o.title||''),s:String(o.sub||''),intl:!!o.intl}:null}}catch(e){}try{return _fg916.apply(this,arguments)}finally{if(S){S._elim916=p0;if(!p0)S._elimO916=null}}};
+ const _fg916=followGame;followGame=function(o){const p0=S?S._elim916:0;try{if(S){S._elim916=o&&(/지면 탈락|마지막 승부/.test(String(o.sub||''))||/(^|[^준])결승/.test(String(o.title||''))||(o.intl&&/8강|준결승|4강|동메달/.test(String(o.title||''))))?1:0;/* 12/2 시뮬: WBC 준결승 패배(탈락)에 '내일은 둘 중 하나는 되겠지' → 국제대회 토너먼트 경기도 지면 끝 */S._elimO916=S._elim916?{t:String(o.title||''),s:String(o.sub||''),intl:!!o.intl}:null}}catch(e){}try{return _fg916.apply(this,arguments)}finally{if(S){S._elim916=p0;if(!p0)S._elimO916=null}}};
  const _ar916=article;article=function(head,body,tone,x){const r=_ar916.apply(this,arguments);try{const a=S&&S.arts&&S.arts[0];if(!a||!Array.isArray(a.cm))return r;const t=String(tone||''),fin=!!(x&&(x.last||x.fin))||!!(S&&S._elim916)||END916.test(String(head||''));const lose=/^(psLose|psGoat|bad|loss|intlLose)$/.test(t)||!!(x&&x.win===false)||/석패|패배|졌다|고개 숙|무릎|탈락|준우승/.test(String(head||''));
   if(fin&&lose){a.cm=a.cm.filter(c=>!(c&&NEXT916.test(String(c.t||''))));a.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&NEXT916.test(String(q.t||''))))})}}catch(e){}return r}}
 
@@ -26617,6 +26617,14 @@ TWEV.forEach(e => {
   if (!e || e._b918 || typeof e.f !== 'function') return; e._b918 = 1; const f0 = e.f;
   e.f = function () { const q = f0.apply(this, arguments); try { (q && q.ch || []).forEach(c => { if (c && c.fx && c.fx.stat) { const st = {}; for (const k in c.fx.stat) { const v = c.fx.stat[k]; st[k] = v > 0 ? Math.round(v * 1.15 * 100) / 100 : v; } c.fx = { ...c.fx, stat: st }; } }); } catch (x) {} return q; };
 });
+/* 12/2 시뮬 46차: 탈락 경기(WBC 준결승 패배 등)에 겸업 댓글 답글 '내일은 둘 중 하나는 되겠지' — 탈락 경기 '내일' 거르기가 겸업 댓글보다 먼저 돌아서 못 걸렀던 것 → 맨 마지막에 한 번 더 */
+{ const NX = /내일|낼은|다음 경기|담 경기|다음 시리즈|시리즈 남았|시즌은 길다|쉬어가는 날|쉬어 가는 날/;
+  const _a = article; article = function (head, body, tone, x) { const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _a.apply(this, arguments);
+    try { const a = S && S.arts && S.arts[0]; if (!a || a.id === id0 || !Array.isArray(a.cm)) return r; const h = String(head || ''), t = String(tone || '');
+      const fin = !!(x && (x.last || x.fin)) || !!(S && S._elim916) || /(^|[^준])결승|탈락|시즌 마감|최종전|7차전|준우승|마지막 경기|\[8강\]|준결승|동메달/.test(h), lose = /^(psLose|psGoat|bad|loss|intlLose)$/.test(t) || !!(x && x.win === false) || /석패|패배|졌다|고개 숙|무릎|탈락|준우승/.test(h);
+      if (!(fin && lose)) return r;
+      a.cm = a.cm.filter(c => !(c && !c.my && NX.test(String(c.t || '')))); a.cm.forEach(c => { if (c && Array.isArray(c.re)) c.re = c.re.filter(q => !(q && NX.test(String(typeof q === 'string' ? q : q.t || '')))); });
+    } catch (e) {} return r; }; }
 /* ===== 12/2 버그: 처음 켤 때 세이브 불러오기가 파일 중간(boot)에서 실행돼서, 그 뒤에 추가된 불러오기 보정 9개가 '이어하기'에선 안 돌았음
    (슬롯 메뉴로 불러올 때만 돌았음) → 대표 증상: 리그 환경(타고투저/투고타저) 표시가 빠져서 다시 켜면 통산 WAR가 바뀜 (예: 16.5 → 15.1)
    · 파일 맨 끝(모든 보정이 다 붙은 뒤)에서 표지 화면일 때 한 번 더 불러옴 · 진행 중 커리어 데이터 자체는 그대로 */
