@@ -23418,6 +23418,11 @@ function twFatOK() { try { return sg((55 - (ME.fat || 0)) / 6); } catch (e) { re
 function tw5on() { try { return !!(S && S._tw5 && S._tw5.y === S.y && S._tw5.on); } catch (e) { return false; } }
 function twBatFrac() { return .64 + .28 * twStaS(); } /* 11/30 유저: 체력 좋을수록 타석 더 (예전 .67~.83 → .64~.92, 곡선) */
 function twIPcap() { return 165 + 30 * (2 * twStaS() - 1) + 25 * twSta5(); }
+/* 12/2 유저 "고교 때는 선발+지명타자 흔한 일 — 피로도·컨디션·체력 널널하게 잡아서" — 고교 등판 날에도 지명타자로 타석에 설 확률 (곡선, 기준 널널)
+   · 피로 60 → 0.89 · 75 → 0.5 · 85 → 0.2 / 체력 표시값 45 → 0.27 · 55 → 0.8 · 60 → 0.93 / 컨디션 -4 → 0.5 · 0 이상 → 거의 1
+   · 등판 날은 한 달 경기의 1/5쯤 → 타석 경기 수 = 그 달 경기 × (1 − 0.2 × (1 − 확률)) · 프로처럼 등판 전후로 쉬진 않음 */
+function twHsDH() { try { const sta = twCtx(1, () => DV(E('sta'))); return sg((75 - (ME.fat || 0)) / 7) * sg((sta - 50) / 5) * sg(((ME.form || 0) + 4) / 1.5); } catch (e) { return .8; } }
+function twHsBatFrac() { return 1 - .2 * (1 - twHsDH()); }
 function twStarts(lvk, g) {
   const tot = Object.values(GM[lvk] || {}).reduce((a, b) => a + b, 0) || 144, s = twStaS();
   if (!S._twSF || S._twSF.y !== S.y) S._twSF = { y: S.y, off: R() * .6, tgt: 0 };
@@ -23538,6 +23543,7 @@ function twSPok() { return ME.ppos === 'SP'; }
     /* 12/1 시뮬: '투수만' 시즌에 타석 경기 수를 0으로 만든 게 투구 쪽(같은 리그 GM)까지 0으로 만들어 시즌 기록이 통째로 없던 것 → 타석 호출 동안만 0 */
     const noBat = S.twSolo && S.twSolo.y === S.y && S.twSolo.side === 'P';
     if (noBat && g0 != null) GM[lvkB][S.m] = 0;
+    else if (spMonth && g0 && S.stage === 'hs') GM[lvkB][S.m] = Math.max(1, Math.round(g0 * twHsBatFrac())); /* 12/2 유저: 고교는 선발 + 지명타자가 흔함 → 등판 날도 타석 (피로·컨디션·체력 널널하게) */
     else if (spMonth && g0) GM[lvkB][S.m] = Math.max(1, Math.round(g0 * twBatFrac()));
     let gB;
     try { gB = _pmTW.call(this, bRole); } finally { if (g0 != null) GM[lvkB][S.m] = g0; }
@@ -23774,9 +23780,12 @@ const TWCM = {
     ['팔 아끼라니까 투타 둘 다 하니까 몸이 버티냐', ['관리만 잘하면 된다']],
     ['큰 수술 소리 나오기 전에 관리 좀 해 줘라', ['구단 의료진 일 좀 해라']]]
 };
+/* 12/2 유저 "내가 지명타자인데 댓글에는 유격수냐 선발이냐" → 내 실제 타자 포지션·투수 보직으로 */
+function twBpN() { try { if ((typeof twDH === 'function' && twDH()) || ME.dh0 || ME.bpos === 'DH') return '지명타자'; return POS[ME.bpos] || '야수'; } catch (e) { return '야수'; } }
+function twPpN() { try { return ME.ppos === 'CL' ? '마무리냐' : ME.ppos === 'RP' ? '불펜이냐' : '선발이냐'; } catch (e) { return '투수냐'; } }
 function twGn() { const n = String(ME.name || ''); return n.length >= 3 ? n.slice(1) : n; }
 function twLines(kind, k) {
-  const sn = S.stage === 'univ' ? '대학' : '고교', fx = t => (kind === 'ama' ? t.replace(/고교/g, sn) : t).replace(/\{g\}/g, twGn()).replace(/\{s\}/g, twSch()).replace(/\{t\}/g, twTeamN());
+  const sn = S.stage === 'univ' ? '대학' : '고교', fx = t => (kind === 'ama' ? t.replace(/고교/g, sn) : t).replace(/\{g\}/g, twGn()).replace(/\{s\}/g, twSch()).replace(/\{t\}/g, twTeamN()).replace(/\{bp\}/g, twBpN()).replace(/\{pp\}/g, twPpN());
   const L = (TWCM[kind] || []).map(([t, r]) => [fx(t), r.map(fx)]);
   const U = S._twU = S._twU || {};
   const minor = !!(S && S.stage === 'pro' && (S._cmMinor || /^f/.test(S.role || '') || (S.pro && S.pro.minor))), ama = S && (S.stage === 'hs' || S.stage === 'univ'), PROW = /연봉|FA|구단|트레이드|로스터|올스타|엔트리|로테|라인업|감독|굿즈|직관/; /* 고교·대학 기사엔 프로 전용 이도류 댓글 X */
@@ -25255,7 +25264,7 @@ TWCM.ama.push(
   ['고교 때 투타 다 되는 애는 많은데 프로 가서도 되는 건 진짜 드물다', ['그래서 더 기대된다']], ['연투만 조심해라 팔 갈리면 끝이다', ['지도자들이 관리 잘해 줘야 됨']],
   ['한국판 오타니 이번엔 진짜일 수도 있다', ['몇 번 속았는데 이번엔 느낌이 다르다']]);
 TWCM.draft = [
-  ['투타겸업 밀어줄 감독 만나야 된다 이도류는 감독이 반이다', ['구단 의지가 제일 중요함']], ['유격수냐 선발이냐 스카우트들도 의견 갈린다던데', ['둘 다 시켜 보고 정하자']],
+  ['투타겸업 밀어줄 감독 만나야 된다 이도류는 감독이 반이다', ['구단 의지가 제일 중요함']], ['{bp}냐 {pp} 스카우트들도 의견 갈린다던데', ['둘 다 시켜 보고 정하자']],
   ['메이저 거절하고 KBO 왔으면 구단이 진짜 잘 키워라', ['몇 년 뒤에 포스팅으로 가겠지']], ['{t} 오타니 탄생 예고', ['별명 벌써 정해졌네 ㅋㅋ']],
   ['프로 와서 투타 다 하겠다는 거 응원한다 해 보고 안 되면 그때 정하면 되지', ['도전은 젊을 때 하는 거다']], ['몸 관리 무너지면 둘 다 망한다 무리시키지 마라', ['구단 의료진 일 잘해라']],
   ['오타니도 처음엔 다들 말렸다 해 보게 둬라', ['결과로 보여 주면 된다']]];
@@ -26311,3 +26320,13 @@ function twBothNow() {
    const aw=Math.min(2,mvp)+Math.min(1,.25*gg)+Math.min(.6,.2*tt),ag=knot(age(),[25,28,30,32,34],[.6,0,-.8,-2.2,-4]);
    const d=.35*cl(Math.max(dB,dP),-6,3)+.8*(wk-6.5)+aw+ag;e.s=e.C+d;e.tw=1;e.twWk=+wk.toFixed(1);return e}}}catch(e){}return _me.apply(this,arguments)}}
  ['posting','abroadTry','tryout'].forEach(k=>{if(typeof ACT[k]==='function')ACT[k]=wrapFA(ACT[k])});}
+
+/* ===== 12/2 버그: 처음 켤 때 세이브 불러오기가 파일 중간(boot)에서 실행돼서, 그 뒤에 추가된 불러오기 보정 9개가 '이어하기'에선 안 돌았음
+   (슬롯 메뉴로 불러올 때만 돌았음) → 대표 증상: 리그 환경(타고투저/투고타저) 표시가 빠져서 다시 켜면 통산 WAR가 바뀜 (예: 16.5 → 15.1)
+   · 파일 맨 끝(모든 보정이 다 붙은 뒤)에서 표지 화면일 때 한 번 더 불러옴 · 진행 중 커리어 데이터 자체는 그대로 */
+try {
+  if (typeof document !== 'undefined' && S && ui && ui.screen === 'title') {
+    const s = load();
+    if (s && s.v === 2) { S = s; ME = S.me; ME.lb = ME.lb || {}; }
+  }
+} catch (e) {}
