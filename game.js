@@ -853,7 +853,7 @@ function faEvent(o,w,f){
    평균에 가까우면 약 65%, 평균 +1이면 90%대, 평균 −1.5면 15% 안팎, 평균 −2 아래면 거의 없음 · WAR 3.7 이하는 절대 수상 불가, 3.7~4.7 구간은 0%에서 부드럽게 올라감 */
 const GG_AVG={P:6.9,C:4.8,'1B':4.8,'2B':4.7,'3B':6.5,SS:5.1,LF:6.0,CF:6.0,RF:6.0,DH:4.3};
 const GG_M={C:6.2,'1B':4.311,'2B':4.95,'3B':4.492,SS:5.321,LF:4.356,CF:5.797,RF:5.157}; /* 같은 포지션 안 비교: 포지션별 기준 (v608 재보정 — 포지션별 수상 빈도 같게) */
-function ggProb(wA,pos){if(w<=3.7)return 0;const m=GG_M[pos]??((GG_AVG[pos]||5)-(/^(LF|CF|RF)$/.test(pos)?.6:0)-.35),t=Math.min(1,(w-3.7)/1.0),ramp=t*t*(3-2*t);return ramp/(1+Math.exp(-(w-m)/.5))}
+function ggProb(w,pos){if(w<=3.7)return 0;const m=GG_M[pos]??((GG_AVG[pos]||5)-(/^(LF|CF|RF)$/.test(pos)?.6:0)-.35),t=Math.min(1,(w-3.7)/1.0),ramp=t*t*(3-2*t);return ramp/(1+Math.exp(-(w-m)/.5))}
 function releaseCut(o,w,a,L){try{if(a<27)return false;
   const AW=/MVP|최우수|골든글러브|왕|다승|구원|탈삼진|평균자책|세이브|타점|도루|올스타/;if((S.awards||[]).some(x=>x&&x.y>=S.y-1&&AW.test(x.n)&&!/우승$/.test(x.n)))return false;
   const thr=L+knot(a,[29,32.5,36,39],[-11,-6,-2,2]),needW=knot(a,[29,32.5,36,39],[0,.5,1,1.5]);
