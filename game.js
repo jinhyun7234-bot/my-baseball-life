@@ -7048,7 +7048,7 @@ const PERF_ADJ={B:.3,P:0};
    - 계약 기간 최대 6년, 1년 계약은 40세 이후만 */
 function faScaleOffer(c,a){try{if(!c||c.act!=='fa'||!c.arg||!c.arg.tot)return c;const A=c.arg;let y=A.yrs||1,f=1;
   if(y>6){f*=6/y;c.s=c.s.replace(new RegExp('^'+y+'년'),'6년');y=6;A.yrs=6}
-  if(a<40&&y<2&&!A.cheap){f*=2;c.s=c.s.replace(/^1년/,'2년');y=2;A.yrs=2}
+  if(y<2&&!A.cheap){f*=2;/* 12/2: 나이 상관없이 KBO FA 최소 2년 */c.s=c.s.replace(/^1년/,'2년');y=2;A.yrs=2}
   if(a>=35&&a<=39&&y>3&&!A.optY){f*=3/y;c.s=c.s.replace(new RegExp('^'+y+'년'),'3년');y=3;A.yrs=3}
   const cap=knot(a,[30,33,36,38.5,41],[250000,220000,170000,130000,100000])*(.86+R()*.14),per=A.tot*f/y,np=Math.min(cap,per*.8);f*=np/per;
   if(Math.abs(f-1)<.01)return c;const sc=t=>t&&t.replace(/(\d+(?:\.\d+)?)억|([\d,]+)만원/g,(m,e,w)=>money(Math.max(100,Math.round((e?+e*10000:+w.replace(/,/g,''))*f/100)*100)));
@@ -12698,7 +12698,7 @@ kboReturnPer=function(o,w){const base=faValue(o,w),m=mlbStar806(),a=age();if(mlb
     if(prime&&c.arg.yrs<4){if(q.ch.some(x=>isOff(x)&&x!==c&&x.arg.team===c.arg.team&&x.arg.yrs>=4))return;ch.push(conv(c,4,.97));return}
     if(old&&c.arg.yrs>2){ch.push(conv(c,2,1.04));return}ch.push(c)});
   const seen=new Set();ch=ch.filter(c=>{if(!isOff(c))return true;const k=c.arg.team+'-'+c.arg.yrs+'-'+(c.arg.optY||0);if(seen.has(k))return false;seen.add(k);return true});
-  if(old){const top=ch.filter(c=>isOff(c)&&!c.arg.optY).sort((x,z)=>z.arg.tot/z.arg.yrs-x.arg.tot/x.arg.yrs)[0];if(top&&!ch.some(c=>c.arg&&c.arg.optY&&c.arg.team===top.arg.team)){const b=conv(top,1,.95);b._ctv=1;const v=mktOpt1(b);v.t=tn(top)+' · 1+1년';ch.splice(ch.indexOf(top)+1,0,v)}}
+  if(old){const top=ch.filter(c=>isOff(c)&&!c.arg.optY).sort((x,z)=>z.arg.tot/z.arg.yrs-x.arg.tot/x.arg.yrs)[0];if(top&&!ch.some(c=>c.arg&&c.arg.optY&&c.arg.team===top.arg.team)){const b=conv(top,2,.95);b._ctv=1;const v=mktOpt1(b);v.t=tn(top)+' · 2+1년'; /* 12/2 유저: FA 1년(1+1)도 X → 2+1 */ch.splice(ch.indexOf(top)+1,0,v)}}
   q.ch=ch}catch(e){}return q}}
 /* v808: 은퇴 작별 화면은 맨 마지막에 — 남은 경기·가을야구·시상·시즌 결산을 다 보여준 뒤 · 남은 선택 이벤트(연봉 협상 등)는 정리 · 작별 화면 내용은 뜨는 순간 다시 계산(가을야구 기록 포함) */
 {const _fwP808=fwPush;fwPush=function(why,tour){const n0=S.queue.length;_fwP808.apply(this,arguments);try{const k=S.queue.length-n0;if(k<=0)return;const items=S.queue.splice(0,k);
@@ -22407,7 +22407,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     const F = S.faN, d = F.agent === 'big' ? ri(4, 7) : F.agent === 'bou' ? ri(3, 5) : ri(3, 6), from = F.day; F.day += d;
     const N = [];
     /* 늦게 뛰어드는 구단 */
-    F.late.filter(z => !z.done && z.day <= F.day).forEach(z => { z.done = 1; const kz = z.name ? 'mlb' : 'kbo', perB = Math.max(kz === 'mlb' && F.mode !== 'MLB' ? 0 : F.fv, ...act874().filter(x => (x.kind === 'mlb') === (kz === 'mlb')).map(x => x.tot / (x.yrs + (x.optY || 0)))); /* 11/30 버그: 국내 후발 구단이 메이저 제안 금액(10배)을 기준으로 베끼던 것 → 같은 리그 제안만 기준 */ const yrs = Math.max(1, (F.baseYrs || 3) + (R() < .3 ? 1 : 0)); const tot = Math.round(perB * yrs * rn(1.02, .03) / (F.mode === 'MLB' ? 1000 : 10000)) * (F.mode === 'MLB' ? 1000 : 10000); /* 연평균 기준으로 (기간 바꾼 제안을 그대로 베끼던 것) */ F.tm[z.t] = { t: z.t, yrs, tot, start: tot, optY: 0, base: tot, mood: 65, out: false, met: -1, orig: false, name: z.name, kind: z.name ? 'mlb' : 'kbo' }; setMax874(); N.push(`📩 새 제안 도착 — ${T(z.t)} ${off874(F.tm[z.t])}`); faArt(`[단독] ${T(z.t)}, FA ${ME.name} 영입전 가세`, `${T(z.t)}가 ${ME.name} 측에 ${off874(F.tm[z.t])} 수준의 조건을 전달한 것으로 알려졌다.`, 'join'); });
+    F.late.filter(z => !z.done && z.day <= F.day).forEach(z => { z.done = 1; const kz = z.name ? 'mlb' : 'kbo', perB = Math.max(kz === 'mlb' && F.mode !== 'MLB' ? 0 : F.fv, ...act874().filter(x => (x.kind === 'mlb') === (kz === 'mlb')).map(x => x.tot / (x.yrs + (x.optY || 0)))); /* 11/30 버그: 국내 후발 구단이 메이저 제안 금액(10배)을 기준으로 베끼던 것 → 같은 리그 제안만 기준 */ const yrs = Math.max(kz === 'mlb' ? 1 : 2, (F.baseYrs || 3) + (R() < .3 ? 1 : 0)); const tot = Math.round(perB * yrs * rn(1.02, .03) / (F.mode === 'MLB' ? 1000 : 10000)) * (F.mode === 'MLB' ? 1000 : 10000); /* 연평균 기준으로 (기간 바꾼 제안을 그대로 베끼던 것) */ F.tm[z.t] = { t: z.t, yrs, tot, start: tot, optY: 0, base: tot, mood: 65, out: false, met: -1, orig: false, name: z.name, kind: z.name ? 'mlb' : 'kbo' }; setMax874(); N.push(`📩 새 제안 도착 — ${T(z.t)} ${off874(F.tm[z.t])}`); faArt(`[단독] ${T(z.t)}, FA ${ME.name} 영입전 가세`, `${T(z.t)}가 ${ME.name} 측에 ${off874(F.tm[z.t])} 수준의 조건을 전달한 것으로 알려졌다.`, 'join'); });
     /* 경쟁 붙으면 금액 인상 */
     /* 11/30 유저 "기다리면 오르는 빈도·금액 너무 큼" → 한 번 기다릴 때 최대 한 구단만 · 확률 ~27% (11/30 "살짝 높여") · 인상폭 1.5~2.5% · 구단당 최대 2번 */
     const A = act874(); if (A.length >= 2) { const C = A.filter(x => x.tot < x.max * .97 && (x.ups || 0) < (F.med.leak ? 3 : 2)); if (C.length && R() < Math.min(.6, .34 * d / 5 * (F.med.leak ? 1.4 : 1))) { const x = pick(C), up = Math.round(Math.min(x.max, x.tot * rn(1.013, .004)) / 10000) * 10000; if (up > x.tot) { x.ups = (x.ups || 0) + 1; N.push(`📈 ${T(x.t)}, 제안 금액을 ${jo(mN(up), '으로', '로')} 올렸다 (${dlt874(x.tot, up)})`); x.tot = up; } } }
