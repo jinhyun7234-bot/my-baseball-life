@@ -23391,7 +23391,7 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
  const tr=c=>c&&TROLL918.test(String(c.t||''))&&!META918.test(String(c.t||''));/* 화면엔 앞쪽 댓글만 보일 수 있어서(시비 댓글이 잘려 나감) → 바로 앞 댓글이 시비일 때만 남김 */
  const fix=a=>{try{if(!a||!Array.isArray(a.cm))return;a.cm=a.cm.filter((c,i,A)=>!(c&&!c.my&&META918.test(String(c.t||''))&&!tr(A[i-1])))}catch(e){}};
  const RG918=[[/반지 끼고 은퇴하자/g,'반지 하나 더 끼고 은퇴하자'],[/반지 하나 끼고 와라/g,'반지 하나 더 끼고 와라'],[/이번에는 진짜 반지 끼자/g,'이번에도 반지 끼자']];/* 12/2 유저: 이미 우승한 선수한테 '반지 끼고 은퇴하자' 류 → '하나 더' */
- const ring=a=>{try{if(!a||!Array.isArray(a.cm)||!((S.hist&&S.hist.rings)||0))return;const f=t=>RG918.reduce((x,[re,to])=>x.replace(re,to),String(t||''));a.cm.forEach(c=>{if(!c)return;c.t=f(c.t);if(Array.isArray(c.re))c.re.forEach(q=>{if(q)q.t=f(q.t)})})}catch(e){}};
+ const ring=a=>{try{if(!a||!Array.isArray(a.cm))return;if(!((S.hist&&S.hist.rings)||0)){a.cm=a.cm.filter(c=>!(c&&!c.my&&/무관 선수들은 이런 거/.test(String(c.t||''))));return}/* 12/2 시뮬 검사: 본인도 무관인데 '무관 선수들은 이런 거 보고 배워야 함' X */const f=t=>RG918.reduce((x,[re,to])=>x.replace(re,to),String(t||''));a.cm.forEach(c=>{if(!c)return;c.t=f(c.t);if(Array.isArray(c.re))c.re.forEach(q=>{if(q)q.t=f(q.t)})})}catch(e){}};
  const _ar918=article;article=function(){const r=_ar918.apply(this,arguments);try{fix(S&&S.arts&&S.arts[0]);ring(S&&S.arts&&S.arts[0])}catch(e){}return r};
  const _adv918=advance;advance=function(){const r=_adv918.apply(this,arguments);try{(S.arts||[]).slice(0,4).forEach(fix)}catch(e){}return r}}
 
