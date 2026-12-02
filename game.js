@@ -23383,6 +23383,15 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
     a.cm.splice(Math.min(a.cm.length,i*2),0,mkC(z[0],re,{up:ri(2500,16000),must:1,ago:pick(['방금','1분 전','5분 전','12분 전','30분 전'])}))});
  }catch(e){}return r}}
 
+/* 12/2 유저 "WBC 8강 기사 첫 댓글이 '반박은 못 하고 말투만 지적하네' — 이상하다" → 시비 댓글이 없는데 혼자 달린 반응 댓글(말투 지적·분탕 왔네 등)은
+   comments() 말고 나중에 기사에 끼워 넣는 길(댓글 라이브러리·다양화)로도 들어와서 → 기사 단위로 한 번 더 걸러냄 (기사 만들 때 + 반기 넘길 때 최근 기사 4개) */
+{const META918=/분탕 왔네|어그로한테|먹이를 주니|먹이 금지|댓글 수집하러|갈드컵|팬덤끼리 싸우는|기록 가져오니까 갑자기|반박은 못 하고|말투만 지적|관심이 필요한 사람|일부러 욕먹으려고/,
+  TROLL918=/고평가 아니냐|왜 얘만 띄워|빨아줄 성적|거품 같음|풀경기 보면 평가|과대평가|거품|어그로|분탕|까던 놈|실드 치는|트레이드가 답|방출해라|유니폼 환불/;
+ const tr=c=>c&&TROLL918.test(String(c.t||''))&&!META918.test(String(c.t||''));/* 화면엔 앞쪽 댓글만 보일 수 있어서(시비 댓글이 잘려 나감) → 바로 앞 댓글이 시비일 때만 남김 */
+ const fix=a=>{try{if(!a||!Array.isArray(a.cm))return;a.cm=a.cm.filter((c,i,A)=>!(c&&!c.my&&META918.test(String(c.t||''))&&!tr(A[i-1])))}catch(e){}};
+ const _ar918=article;article=function(){const r=_ar918.apply(this,arguments);try{fix(S&&S.arts&&S.arts[0])}catch(e){}return r};
+ const _adv918=advance;advance=function(){const r=_adv918.apply(this,arguments);try{(S.arts||[]).slice(0,4).forEach(fix)}catch(e){}return r}}
+
 /* v897 (12/2 유저 "버튼 누르면 반응이 살짝 느린 느낌 — 누르자마자 바로바로") 
    · 화면·탭이 바뀔 때마다 카드들이 0.5초 동안 아래에서 떠오르고 순서대로 0.3초까지 늦게 나타나던 등장 연출 → 0.15초 짧게, 순서 지연 없음
    · 막대·숫자 올라가는 연출도 짧게 (0.9초 → 0.35초)
@@ -26305,7 +26314,7 @@ function twBothNow() {
   } catch (e) { return true; }
 }
 {
-  const DUAL904 = /로스터|엔트리 (한 자리|하나)|지명타자 자리 하나|연봉 하나로|두 명 몫|1명이 2명|한 명이 두|선발(투수)?(가|이) .{0,12}(홈런|안타|타석|치|이래도)|투수가 .{0,10}(홈런|안타|방망이|타석)|던지고 치|던지고 친|셀프 득점|불펜 한 명 더|벤치가 넉넉|마운드에서도 타석에서도|타석에서도 마운드에서도|규정이닝 규정타석|선발 겸|겸 선발|에이스 겸|겸 4번|4번 겸|라인업 카드에 이름 두 번|타석에서도 무섭고 마운드|투수 연봉 타자 연봉|그만하라던|하나만 하라던|다들 말렸|말린 사람들|무모하다던|포기하라던|하나에 집중해야 된다는|둘 다 본업|쌍검|투타 둘 다|둘 다 한다고|이도류 (처음|말리|반대)/; /* 12/2 유저: 타자만 하는데 '이도류 말리던 사람들 어디 갔냐' 류 X */
+  const DUAL904 = /로스터|엔트리 (한 자리|하나)|지명타자 자리 하나|연봉 하나로|두 명 몫|1명이 2명|한 명이 두|선발(투수)?(가|이) .{0,12}(홈런|안타|타석|치|이래도)|투수가 .{0,10}(홈런|안타|방망이|타석)|던지고 치|던지고 친|셀프 득점|불펜 한 명 더|벤치가 넉넉|마운드에서도 타석에서도|타석에서도 마운드에서도|규정이닝 규정타석|선발 겸|겸 선발|에이스 겸|겸 4번|4번 겸|라인업 카드에 이름 두 번|타석에서도 무섭고 마운드|투수 연봉 타자 연봉|그만하라던|하나만 하라던|다들 말렸|말린 사람들|무모하다던|포기하라던|하나에 집중해야 된다는|둘 다 본업|쌍검|투타 둘 다|둘 다 한다고|이도류 (처음|말리|반대)|꿈이 아니라 현실|야구 게임에서나|이도류가 (꿈|현실)/; /* 12/2 유저: 타자만 하는데 '이도류 말리던 사람들 어디 갔냐' 류 X */
   const _cmDual = comments;
   comments = function (tone, x) {
     let out = _cmDual.apply(this, arguments);
@@ -26328,6 +26337,16 @@ function twBothNow() {
     } catch (e) {}
     return r;
   };
+}
+/* 12/2 유저 "올 시즌 타자 전념 기사에 '진짜 공 끝이 묵직해짐!'·'이도류가 꿈이 아니라 현실이 됐다'" → 한쪽만 하는 해(타자 전념·투수 전념·지명타자 전환)엔 반대쪽 얘기 댓글 X (답글 포함, 은퇴·수상 기사 제외) */
+{
+  const PIT918 = /이닝|투구|평자|ERA|구속|마운드|선발 ?투수|선발로|선발 등판|불펜|볼배합|공 끝|구위|제구|변화구|탈삼진|승리투수|세이브|홀드|직구|슬라이더|포크|커브|체인지업|완봉|완투|퀄리티/;
+  const side = () => { try { if (!ME || !ME.tw || S.stage !== 'pro') return null; if (typeof twDH === 'function' && twDH()) return 'B'; if (S.twSolo && S.twSolo.y === S.y && S.twSolo.side) return S.twSolo.side; } catch (e) {} return null; };
+  const bad = (sd, t) => sd === 'B' ? PIT918.test(t) : (BATW.test(t) && !PIT918.test(t));
+  const clean = (L, sd) => { L = L.filter(c => !(c && !c.my && bad(sd, String(c.t || '')))); L.forEach(c => { if (c && Array.isArray(c.re)) c.re = c.re.filter(q => !(q && bad(sd, String(q.t || '')))); }); return L; };
+  const SKIP = /^(retire|hof|legend|award|tourAnn|tourStop|tourCer)$/;
+  const _c = comments; comments = function (tone, x) { let out = _c.apply(this, arguments); try { const sd = side(); if (sd && Array.isArray(out) && !SKIP.test(String(tone || ''))) out = clean(out, sd); } catch (e) {} return out; };
+  const _a = article; article = function (head, body, tone) { const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _a.apply(this, arguments); try { const sd = side(), a = S.arts && S.arts[0]; if (sd && a && a.id !== id0 && Array.isArray(a.cm) && !SKIP.test(String(tone || ''))) a.cm = clean(a.cm, sd); } catch (e) {} return r; };
 }
 /* 12/2 시뮬 수동 검토: 이도류가 전반기 ERA 1.62인데 타격만 보고 '숫자로 보면 딱 리그 평균이다'·'WAR 보면 그냥 평균 정도'가 붙던 것
    → 올해 마운드(30이닝+ ERA 3.00 이하)나 타석(150타석+ OPS .850 이상) 한쪽이라도 잘하고 있으면 '평균' 평가 말 X */
