@@ -8920,7 +8920,7 @@ try{const T=(id,o)=>{const t=TR.find(x=>x.id===id);if(t)Object.assign(t,o)};
   const good=(typeof mlbW==='function'?mlbW():0)>=3||(lastLgWAR('MLB')||0)>=1.5,p=good?.98:.6;
   const kb=q.ch.filter(c=>c.act==='fa'&&c.arg&&c.arg.ret);if(kb.some(c=>c.arg.team===lt))return q;if(R()>=p)return q;
   let base=kb.slice().sort((a,b)=>(b.arg.tot||0)-(a.arg.tot||0))[0];
-  if(!base){const per=kboReturnPer(o,lastLgWAR('MLB')||w),yrs=age()<=33?4:age()<=36?3:age()<=39?(R()<.5?3:2):1,tot=Math.round(per*yrs*rn(1,.06)/10000)*10000;base={arg:{yrs,tot}}}
+  if(!base){const per=kboReturnPer(o,lastLgWAR('MLB')||w),yrs=age()<=33?4:age()<=36?3:age()<=39?(R()<.5?3:2):2,tot=Math.round(per*yrs*rn(1,.06)/10000)*10000;base={arg:{yrs,tot}}}
   const yrs=base.arg.yrs,tot=Math.round((base.arg.tot||0)*rn(1.05,.03)/10000)*10000,T=TEAMS[lt];
   const c={t:`KBO 복귀: ${T.city} ${T.nick}`,s:`${yrs}년 최대 ${money(tot)}`,d:`계약금 ${money(tot*.4)} · 연봉 ${money(tot*.45/yrs)} · 옵션 ${money(tot*.15)} (WAR 1.5 이상)`,act:'fa',arg:{team:lt,yrs,tot,ret:1}};
   if(!kb.length){try{if(typeof faScaleOffer==='function')faScaleOffer(c,age())}catch(e){}}
@@ -12324,7 +12324,7 @@ function relProb743(w,a){if(a<27)return 0;const d=relNeed743(a)-w,ag=.35+.65*s01
 /* v867t: 레전드(통산 WAR 35+ 또는 MVP·골글·사이영 5개+)는 아직 1인분 하면 쉽게 방출 안 하고, 방출돼도 관심 구단이 더 붙음 (시뮬: 36살 올스타 명예의 전당급이 방출 → 연락 0 → 테스트 탈락 은퇴가 6명 중 5명) */
 function legend867(){try{const tw=careerTot(PRO).w||0,aw=(S.awards||[]).filter(z=>/정규시즌 MVP|골든글러브|골드글러브|사이영|리그 MVP/.test(String(z.n||''))).length;return tw>=35||aw>=5}catch(e){return false}}
 function mlbRelease743(o){const offers=[];TEAMS.forEach((t,i)=>{if(R()<cl((o-(LV.KBO-12))/10,.15,.7)*knot(age(),[35,38,41],[1,.65,.35]))offers.push(i)});
-  const ch=shuffle(offers).slice(0,3).map(t=>({t:`KBO 복귀: ${TEAMS[t].city} ${TEAMS[t].nick}`,s:'1년 계약',act:'fa',arg:{team:t,yrs:1,tot:Math.max(5000,Math.round(fair(o,0)*1.1/100)*100)}}));
+  const ry=age()<=33?3:2;/* 12/3 유저 '로직 맞춰서' — KBO FA는 1년 없음(33살 이하 3년·그 위 2년) 규칙을 메이저 방출 후 KBO 복귀에도 */const ch=shuffle(offers).slice(0,3).map(t=>({t:`KBO 복귀: ${TEAMS[t].city} ${TEAMS[t].nick}`,s:`${ry}년 계약`,act:'fa',arg:{team:t,yrs:ry,tot:Math.max(5000*ry,Math.round(fair(o,0)*1.1*ry/100)*100)}}));
   ch.push({t:'은퇴한다',s:'커리어 종료',act:'retire'});
   return{title:'방출 통보',text:`${jo(S.pro.tname||'구단','이','가')} 방출을 결정했다.${offers.length?' 한국 구단들이 관심을 보이고 있다.':' 아직 연락 온 구단이 없다.'}`,ch}}
 {const _cdR743=contractDec;contractDec=function(rep){try{const p=S&&S.pro;
