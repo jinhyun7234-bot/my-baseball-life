@@ -23946,7 +23946,10 @@ function twGrade(bm, pm) {
       else if (ME && ME.tw && S.stage === 'pro' && !/^(retire|hof|wed|baby|love|bad|psGoat|loss|crit)/.test(String(tone || '')) && !/비판|고개 숙|침묵|부진|패배|석패|대패|방출|이탈/.test(String(head || '')) && R() < .45) { kind = 'gen'; k = 1; } /* 11/30 유저: 이도류 댓글 비율 조금 더 */
       if (!kind || !k) return r;
       if ((kind === 'game_none' || kind === 'game_bat') && /^(ring|ws|psWin|gold)$/.test(String(tone || ''))) return r; /* 우승·축하 기사엔 본인 깎는 겸업 댓글 X */
-      const add = twLines(kind, k).filter(c => !(kind === 'hurt' && /팔 아프면/.test(String(c && c.t || '')) && !/팔꿈치|어깨|팔뚝|손목|굴곡근/.test(String(head || '')))); /* 12/2 시뮬: 햄스트링 기사에 '팔 아프면 타자로만' X */
+      const fit918 = c => { try { if (!/^game_|^praise$/.test(kind) || !x) return true; const t = String(c && c.t || '') + ' ' + ((c && c.re) || []).map(q => String(q && q.t || q || '')).join(' '); const hr = x.gHR || 0, h = x.gH || 0, rbi = x.gRBI || 0, ra = x.ra || 0, win = x.win !== false;
+        if (!hr && /홈런|넘겼|담장/.test(t) && !/홈런(도)? (맞|허용|내줬)|피홈런/.test(t)) return false; if (ra && /무실점|완봉|0점/.test(t)) return false; if (h < 2 && /멀티히트|2안타|3안타/.test(t)) return false;
+        if ((!win || !rbi) && /쳐서 이김|직접 쳤|결승타|셀프 득점|점수 뽑|득점 지원|혼자 이겼|1명한테 짐|한 명한테 졌|한 사람한테 졌/.test(t)) return false; if (!win && /이김|승리 투수|선발승/.test(t)) return false; return true; } catch (e) { return true; } }; /* 12/2 유저 스샷: 그날 기록과 안 맞는 겸업 경기 댓글(홈런 0개인데 홈런, 타점 없는데 '자기가 쳐서 이김') X */
+      const add = twLines(kind, k).filter(fit918).filter(c => !(kind === 'hurt' && /팔 아프면/.test(String(c && c.t || '')) && !/팔꿈치|어깨|팔뚝|손목|굴곡근/.test(String(head || '')))); /* 12/2 시뮬: 햄스트링 기사에 '팔 아프면 타자로만' X */
       add.forEach((c, i) => a.cm.splice(Math.min(a.cm.length, 1 + i * 2), 0, c));
     } catch (e) {}
     return r;
@@ -25060,10 +25063,10 @@ try {
         if (ip >= 15 && ra <= 2 && (hr >= 1 || h >= 2) && x.win !== false) {
           const legend = (ip >= 18 && !ra && k >= 8 && hr >= 2) || (hr >= 3 && ip >= 15 && ra <= 2), n = legend ? 3 : sc >= 5 ? 2 : 1;
           const rr = ra ? `${ra}실점` : '무실점', L = [
-            [`${ipS}이닝 ${k}K ${rr}+홈런 ${hr}개 ㅋㅋㅋ 진짜 만화로 만들어도 개욕먹을 시나리오임`, ['작가가 이렇게 쓰면 편집자가 반려함', '이게 실화냐']],
+            ...(hr >= 1 || (!ra && ip >= 18) ? [[`${ipS}이닝 ${k}K ${rr}+${hr ? '홈런 ' + hr + '개' : h + '안타'} ㅋㅋㅋ 진짜 만화로 만들어도 개욕먹을 시나리오임`, ['작가가 이렇게 쓰면 편집자가 반려함', '이게 실화냐']]] : [[`${ipS}이닝 ${rr}에 ${h}안타까지 오늘 혼자 두 사람 몫 했다`, ['이게 이도류지', '던지고 치고 다 됨']]]), /* 12/2 유저 스샷: 홈런 없는 날 '+홈런 0개 … 만화로 만들어도 개욕먹을' → 홈런 없으면 안타 수로, 크게 띄우는 말은 홈런·무실점 7이닝 이상일 때만 */
             [`타자 ${gn}: ${hr ? hr + '홈런' : h + '안타'}\n투수 ${gn}: ${ipS}이닝 ${k}K ${rr}`, ['둘이 같은 사람이라는 게 함정 ㅋㅋ', '한 명이 두 명 몫']],
-            ['만화도 이렇게 나오면 너무 사기캐라고 욕먹을 텐데 ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ', ['밸런스 패치 시급', '너프 좀 해라 ㅋㅋ']],
-            ['이제 야구 만화 작가들 뭔 짓을 해도 욕 안 먹음', ['현실이 더 만화임', '작가들 아이디어 고갈 ㅋㅋ']],
+            ...(sc >= 3.5 ? [['만화도 이렇게 나오면 너무 사기캐라고 욕먹을 텐데 ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ', ['밸런스 패치 시급', '너프 좀 해라 ㅋㅋ']],
+            ['이제 야구 만화 작가들 뭔 짓을 해도 욕 안 먹음', ['현실이 더 만화임', '작가들 아이디어 고갈 ㅋㅋ']]] : []),
             ['아니 이게 말이 되나… 같은 팀 선수들도 응원을 넘어 경악을 하네', ['덕아웃 표정 박제해야 됨', '동료들도 팬 모드 ㅋㅋ']],
             ['일반인도 느끼지만 야구 선수들 입장에선 진짜 경외심 들 것 같다', ['같은 프로가 봐도 이건 다른 종목', '상대 팀도 박수 쳐야 됨']]];
           if (hr >= 2 && k >= 7) L.push([`유튜브 켜고 ${ipS}이닝 ${k}K ${hr}홈런이라길래 구위는 좋았는데 홈런은 왜 이렇게 많이 맞았지 하고 봤더니 타자로 ${hr}홈런이네 ㅁㅊ ㅋㅋ`, [`애초에 성립하면 안 되는 기록인데 ${gn}만 가능함`, '이게 한 경기 기록이라고?', '나도 똑같이 속음 ㅋㅋ']]);
@@ -26570,6 +26573,16 @@ function twOptCard917(st) {
 
 /* 12/2 시뮬 44차: 이도류가 지명타자 전향을 고르면 '이제 방망이로만 말한다'가 떠서 투수 그만두는 것처럼 읽히던 것 → 이도류는 수비 글러브만 내려놓고 마운드는 그대로라고 */
 { const _dhy918 = ACT.dhyes; ACT.dhyes = function (a) { try { if (ME && ME.tw) { S.dhConv = S.y + 1; news(`${S.y + 1}시즌부터 지명타자 전향 (투수는 그대로).`); try { article(`${ME.name}, 내년부터 지명타자 전향`, `${jo(ME.name, '은', '는')} 수비 부담을 덜고 타석에는 지명타자로 나선다. 마운드는 지금처럼 오른다.`, 'mix', {}); } catch (e) {} return '수비 글러브는 내려놓기로 했다. 타석은 지명타자로, 마운드는 그대로.'; } } catch (e) {} return _dhy918.apply(this, arguments); }; }
+/* 12/2 유저 스샷 '홈런 0개를…' — 겸업 경기 댓글이 그날 기록과 안 맞던 것: 기사 쪽 필터만으론 다른 경로(결산 뒤 보충·마지막 단계 보충)로 새서
+   → twLines 자체에서 지금 쓰는 경기 기사(x) 기준으로 거름 (홈런 없으면 홈런 말 X · 실점했으면 무실점 말 X · 타점 없거나 진 날엔 '쳐서 이김·결승타' X) */
+var _twGX918 = null;
+function twFit918(c, x) {
+  try { if (!x || !(x.ipO > 0 || x.gPA > 0)) return true; const t = String(c && c.t || '') + ' ' + ((c && c.re) || []).map(q => String(q && q.t || q || '')).join(' '); const hr = x.gHR || 0, h = x.gH || 0, rbi = x.gRBI || 0, ra = x.ra || 0, win = x.win !== false;
+    if (!hr && /홈런|넘겼|담장/.test(t) && !/홈런(도)? ?(맞|허용|내줬)|피홈런/.test(t)) return false; if (ra && /무실점|완봉/.test(t)) return false; if (h < 2 && /멀티히트|2안타|3안타/.test(t)) return false;
+    if ((!win || !rbi) && /쳐서 이김|직접 쳤|결승타|셀프 득점|점수 뽑|득점 지원|혼자 이겼|1명한테 짐|한 명한테 졌|한 사람한테 졌/.test(t)) return false; if (!win && /이김|승리 투수|선발승/.test(t)) return false; return true; } catch (e) { return true; }
+}
+{ const _a918g = article; article = function (head, body, tone, x) { const p0 = _twGX918; _twGX918 = x || null; try { return _a918g.apply(this, arguments); } finally { _twGX918 = p0; } };
+  const _tl918g = twLines; twLines = function (kind) { const r = _tl918g.apply(this, arguments); try { if (_twGX918 && Array.isArray(r) && /^(game_|praise$|close_)/.test(String(kind))) return r.filter(c => twFit918(c, _twGX918)); } catch (e) {} return r; }; }
 /* ===== 12/2 버그: 처음 켤 때 세이브 불러오기가 파일 중간(boot)에서 실행돼서, 그 뒤에 추가된 불러오기 보정 9개가 '이어하기'에선 안 돌았음
    (슬롯 메뉴로 불러올 때만 돌았음) → 대표 증상: 리그 환경(타고투저/투고타저) 표시가 빠져서 다시 켜면 통산 WAR가 바뀜 (예: 16.5 → 15.1)
    · 파일 맨 끝(모든 보정이 다 붙은 뒤)에서 표지 화면일 때 한 번 더 불러옴 · 진행 중 커리어 데이터 자체는 그대로 */
