@@ -26545,6 +26545,18 @@ function twOptCard917(st) {
 /* 12/2 버그 수습: 이미 배분 합계가 115로 꼬인 이도류 세이브 → 진행할 때 배분을 다시 계산 */
 { const _adv = advance; advance = function () { try { if (ME && ME.tw && S && S.plan && S.plan.alloc && !(S.queue && S.queue.length) && allocSum() !== 100) { S.plan.brkPlus = 0; ensurePlan(); } } catch (e) {} return _adv.apply(this, arguments); }; }
 
+/* 12/2 시뮬 검사: 시즌 마지막 반기 끝에 뽑힌 랜덤 이벤트는 다음 화면(스프링캠프)에 뜸 → '애매한 판정'·'벤치 클리어링'·'7이닝 던진 날, 9회 동점 타석' 같은 경기 중 장면이 캠프 때 뜨던 것
+   → 후반기 끝(phaseEnd, S.phase 2)에서 뽑을 땐 경기 중 장면 이벤트는 다시 뽑기 (최대 6번, 안 되면 이번엔 이벤트 없음) */
+{
+  const INGAME918 = /9회|8회 |7회 |동점|번트 사인|벤치 클리어링|결정적인 순간|스트라이크 콜|오늘 선발|덕아웃이 나를|덕아웃으로 돌아오는|대타|머리 쪽으로|이닝 던지고|이닝을 던지고|경기 중|타석에서 덕아웃|마운드에 올라|불펜에서 몸/;
+  const _pe = phaseEnd; phaseEnd = function () { const p0 = S && S._pe918; if (S) S._pe918 = S.phase; try { return _pe.apply(this, arguments); } finally { if (S) S._pe918 = p0; } };
+  const _re = randEvent; randEvent = function () {
+    if (!(S && S._pe918 === 2 && S.stage === 'pro')) return _re.apply(this, arguments);
+    for (let i = 0; i < 6; i++) { const e = _re.apply(this, arguments); if (!e) return e; const txt = String(e.title || '') + ' ' + String(e.text || ''); if (!INGAME918.test(txt)) return e; }
+    return null;
+  };
+}
+
 /* ===== 12/2 버그: 처음 켤 때 세이브 불러오기가 파일 중간(boot)에서 실행돼서, 그 뒤에 추가된 불러오기 보정 9개가 '이어하기'에선 안 돌았음
    (슬롯 메뉴로 불러올 때만 돌았음) → 대표 증상: 리그 환경(타고투저/투고타저) 표시가 빠져서 다시 켜면 통산 WAR가 바뀜 (예: 16.5 → 15.1)
    · 파일 맨 끝(모든 보정이 다 붙은 뒤)에서 표지 화면일 때 한 번 더 불러옴 · 진행 중 커리어 데이터 자체는 그대로 */
