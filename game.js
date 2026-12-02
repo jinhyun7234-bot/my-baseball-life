@@ -11071,6 +11071,11 @@ function formInfo(){try{if(!S||S.stage!=='pro'||!S.pro||!ME)return null;const PL
   const k=S.y+'-'+S.phase;if(S._flK===k)return out;
   const badGame=x.gPA!=null?((x.gH||0)===0&&(x.gPA||0)>=3):x.ipO!=null?((x.ra||0)>=3):false;
   const p=half?.55:badGame?.15:0;if(R()>=p)return out;S._flK=k;
+  const lgNow=S.pro.league,moved=!S.rows.some(r=>r.y===S.y-1&&r.lv===lgNow&&((r.b&&r.b.G)||(r.p&&r.p.G)));/* 12/2 유저 스샷: KBO에서 잘하고 메이저 첫해 부진한데 '작년은 플루크였나' → 리그를 옮긴 해엔 적응 얘기로 */
+  if(moved){const gn=giv(ME.name),toM=lgNow==='MLB',L=toM?['KBO랑 메이저는 확실히 다르긴 하다','첫해는 적응기라고 보자',`${gn} 메이저 공에 적응하는 게 먼저다`,'리그 수준 차이 체감 중인 듯','KBO 성적 그대로 기대하면 안 되지 첫해는']:['오래 떠나 있다 와서 아직 감을 못 찾았네','돌아와서 적응 중인 듯 좀 기다려 보자','메이저 다녀오면 다 잘할 줄 알았는데 쉽지 않네'];
+    let t=josaFix(pick(L));if(seenHas(t))t=josaFix(pick(L));if(seenHas(t))return out;seenAdd(t);
+    const pro=toM?['첫해는 다들 고생함','적응 끝나면 다르다','한 시즌은 지켜봐야지']:['곧 돌아온다','감만 찾으면 된다'],con=toM?['이러다 마이너 간다','이대로면 KBO 유턴각']:['이러다 2군 간다','나이 생각하면 걱정되긴 함'];
+    out.splice(Math.min(out.length,ri(0,2)),0,mkC(t,[{nk:pick(NICKS),t:pick(pro),up:ri(60,900)}].concat(R()<.6?[{nk:pick(NICKS),t:pick(con),up:ri(40,700)}]:[]),{up:ri(900,5000)}));return out}
   const gn=giv(ME.name),old=f.a>=36,L=old?[`작년이 마지막 불꽃이었나…`,`에이징 커브 시작인가 ㅠ`,`작년 생각하면 아쉽다 나이는 못 속이나`,`작년 같은 ${gn} 다시 볼 수 있을까`]
     :[`작년은 플루크였나…`,`작년 성적 보고 기대했는데 올해 왜 이럼`,`이렇게 하다 반짝 사라지는 애들 많다`,`상대 팀들이 ${gn} 분석 끝낸 듯`,`작년이 커리어하이로 남을 각인데`,`한 시즌 반짝은 누구나 한다 두 시즌은 해야 진짜지`].concat(f.yr===2?['2년차 징크스 제대로 왔네']:[]);
   let t=josaFix(pick(L));if(seenHas(t))t=josaFix(pick(L));if(seenHas(t))return out;seenAdd(t);
