@@ -23392,7 +23392,11 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
  const fix=a=>{try{if(!a||!Array.isArray(a.cm))return;a.cm=a.cm.filter((c,i,A)=>!(c&&!c.my&&META918.test(String(c.t||''))&&!tr(A[i-1])))}catch(e){}};
  const RG918=[[/반지 끼고 은퇴하자/g,'반지 하나 더 끼고 은퇴하자'],[/반지 하나 끼고 와라/g,'반지 하나 더 끼고 와라'],[/이번에는 진짜 반지 끼자/g,'이번에도 반지 끼자']];/* 12/2 유저: 이미 우승한 선수한테 '반지 끼고 은퇴하자' 류 → '하나 더' */
  const ring=a=>{try{if(!a||!Array.isArray(a.cm))return;if(!((S.hist&&S.hist.rings)||0)){a.cm=a.cm.filter(c=>!(c&&!c.my&&/무관 선수들은 이런 거/.test(String(c.t||''))));return}/* 12/2 시뮬 검사: 본인도 무관인데 '무관 선수들은 이런 거 보고 배워야 함' X */const f=t=>RG918.reduce((x,[re,to])=>x.replace(re,to),String(t||''));a.cm.forEach(c=>{if(!c)return;c.t=f(c.t);if(Array.isArray(c.re))c.re.forEach(q=>{if(q)q.t=f(q.t)})})}catch(e){}};
- const _ar918=article;article=function(){const r=_ar918.apply(this,arguments);try{fix(S&&S.arts&&S.arts[0]);ring(S&&S.arts&&S.arts[0])}catch(e){}return r};
+ /* 12/2 시뮬 검사: 메이저 9년 차 베테랑 결산 기사에 '신인왕 각' 답글 → 그 리그 신인 자격(메이저 이전 시즌까지 130타수·50이닝 미만 / KBO 60타석·30이닝 이하)일 때만 '신인왕' 얘기 (예전 신인왕 얘기는 그대로) */
+ const royOK=()=>{try{if(!S||S.stage!=='pro'||!S.pro)return true;const L=S.pro.league==='MLB'?'MLB':'KBO';let ab=0,pa=0,ip=0;(S.rows||[]).forEach(r=>{if(r.lv!==L||r.y>=S.y)return;ab+=(r.b&&r.b.AB)||0;pa+=(r.b&&r.b.PA)||0;ip+=((r.p&&r.p.outs)||0)/3});return L==='MLB'?(ab<130&&ip<50):(pa<=60&&ip<=30)}catch(e){return true}};
+ const ROY918=/신인왕/,ROYPAST918=/작년 신인왕|신인왕 출신|신인왕 받|신인왕 때|신인왕 시절|신인왕 축하|신인왕인데|신인왕 맞냐|신인왕 연봉|이맘때/;
+ const roy=a=>{try{if(!a||!Array.isArray(a.cm)||royOK())return;const bad=t=>ROY918.test(String(t||''))&&!ROYPAST918.test(String(t||''));a.cm=a.cm.filter(c=>!(c&&!c.my&&bad(c.t)));a.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&bad(q.t)))})}catch(e){}};
+ const _ar918=article;article=function(){const r=_ar918.apply(this,arguments);try{fix(S&&S.arts&&S.arts[0]);ring(S&&S.arts&&S.arts[0]);roy(S&&S.arts&&S.arts[0])}catch(e){}return r};
  const _adv918=advance;advance=function(){const r=_adv918.apply(this,arguments);try{(S.arts||[]).slice(0,4).forEach(fix)}catch(e){}return r}}
 
 /* 12/2 유저 "콜업됐다고 하고 바로 감독 면담 — 부진 탭이 뜬다" — 부진 판정이 시즌 전체 성적(내려가기 전 성적 포함)으로 돼서 올라오자마자 다시 부진 면담·2군 통보
