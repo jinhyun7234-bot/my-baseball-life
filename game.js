@@ -24021,7 +24021,10 @@ const TWEV = [
       const chips = !sp ? '<span class="chip">매일 타석</span><span class="chip">경기 후반 불펜 대기</span>'
         : f5 ? '<span class="chip up">화 선발 + 타석</span><span class="chip">수 휴식</span><span class="chip">목 지명타자</span><span class="chip">금 지명타자</span><span class="chip">토 지명타자</span><span class="chip up">일 선발 + 타석</span>'
         : '<span class="chip up">화 선발 + 타석</span><span class="chip">수 휴식</span><span class="chip">목 지명타자</span><span class="chip">금 지명타자</span><span class="chip">토 지명타자</span>' + (twStaS() >= .5 ? '<span class="chip">일 지명타자</span>' : '<span class="chip">일 휴식</span>');
-      const card = `<div class="card"><div class="row"><span class="lbl sp">이번 로테이션</span><span class="tiny muted">${!sp ? '불펜 대기' : f5 ? '5일 간격' : '6일 간격'}</span></div><div class="row wrap">${chips}</div><div class="tiny muted">${!sp ? '등판하는 날도 타석엔 그대로 들어가요.' : f5 ? '체력이 받쳐줘서 등판 간격을 줄였어요.' : '선발로 나간 날은 내려와도 지명타자로 계속 뛰어요.'}</div></div>`;
+      const so = S.twSolo && S.twSolo.y === S.y ? S.twSolo.side : null; /* 12/2 화면 검사: 타자 전념 시즌인데 '화 선발 + 타석' 로테이션 카드가 뜨던 것 */
+      const card = so === 'B' ? `<div class="card"><div class="row"><span class="lbl sp">이번 로테이션</span><span class="tiny muted">타자 전념</span></div><div class="row wrap"><span class="chip up">매일 타석</span></div><div class="tiny muted">올 시즌은 마운드에 오르지 않아요.</div></div>`
+        : so === 'P' ? `<div class="card"><div class="row"><span class="lbl sp">이번 로테이션</span><span class="tiny muted">투수 전념 · ${!sp ? '불펜 대기' : f5 ? '5일 간격' : '6일 간격'}</span></div><div class="row wrap">${!sp ? '<span class="chip up">경기 후반 불펜 대기</span>' : `<span class="chip up">화 선발</span><span class="chip">수 휴식</span><span class="chip">목 불펜 피칭</span><span class="chip">금 휴식</span><span class="chip">토 휴식</span>${f5 ? '<span class="chip up">일 선발</span>' : '<span class="chip">일 휴식</span>'}`}</div><div class="tiny muted">올 시즌은 타석에 서지 않아요.</div></div>`
+        : `<div class="card"><div class="row"><span class="lbl sp">이번 로테이션</span><span class="tiny muted">${!sp ? '불펜 대기' : f5 ? '5일 간격' : '6일 간격'}</span></div><div class="row wrap">${chips}</div><div class="tiny muted">${!sp ? '등판하는 날도 타석엔 그대로 들어가요.' : f5 ? '체력이 받쳐줘서 등판 간격을 줄였어요.' : '선발로 나간 날은 내려와도 지명타자로 계속 뛰어요.'}</div></div>`;
       try { const p = S.plan, M = menus(); if (p.sub2 && M[p.sub2]) h = h.replace(/(<span class="tiny muted">\+ 서브 [^<]*)(<\/span>)/, `$1 · 서브 ${M[p.sub2].n}$2`); } catch (e) {}
       const j = h.indexOf('class="card trsum"');
       if (j >= 0) { const e = h.indexOf('</button>', j); if (e > 0) h = h.slice(0, e + 9) + card + h.slice(e + 9); }
@@ -24033,7 +24036,7 @@ const TWEV = [
   const _hdTW = typeof header === 'function' ? header : null;
   if (_hdTW) header = function () {
     let h = _hdTW.apply(this, arguments);
-    try { if (ME && ME.tw && S) h = h.replace(/(<div class="meta">)([^<]*)/, (m0, a, t) => a + t.replace(/^[^·]+/, `${ME.ppos === 'SP' ? '선발투수' : '불펜투수'} 겸 ${(S.dhConv && S.y >= S.dhConv) || ME.dh0 ? '지명타자' : POS[ME.bpos] || ''} `) + ' <span class="chip" style="padding:2px 7px;font-size:.7rem;margin-left:4px">투타겸업</span>'); } catch (e) {}
+    try { if (ME && ME.tw && S) h = h.replace(/(<div class="meta">)([^<]*)/, (m0, a, t) => a + (() => { const bn = (S.dhConv && S.y >= S.dhConv) || ME.dh0 ? '지명타자' : POS[ME.bpos] || ''; const seg = t.replace(/^[^·]+/, `${ME.ppos === 'SP' ? '선발투수' : '불펜투수'} 겸 ${bn} `).split('·'); if (seg.length > 1 && bn && seg[1].trim() === bn) seg.splice(1, 1); /* 12/2 화면 검사: '선발투수 겸 유격수 · 유격수 · 우투우타'처럼 포지션 두 번 → 한 번만 */ return seg.join('·'); })() + ' <span class="chip" style="padding:2px 7px;font-size:.7rem;margin-left:4px">투타겸업</span>'); } catch (e) {}
     return h;
   };
 }
@@ -26515,7 +26518,7 @@ function twOptCard917(st) {
 /* 12/2 유저 "투수랑 타자 둘 다 나온 날(주요 경기)에 이도류 언급이 없네" — 겸업 댓글을 넣어도 뒤에 붙는 다른 처리(댓글 정리·개수 제한)에 밀려 빠지던 것
    → 맨 마지막 단계에서: 그 경기에 던지고 친 기사인데 겸업 댓글이 하나도 없으면 1개(큰 경기는 2개) 앞쪽에 다시 넣음 */
 {
-  const _tl = twLines; twLines = function () { const out = _tl.apply(this, arguments); try { (out || []).forEach(c => { if (c) c.tw918 = 1; }); } catch (e) {} return out; };
+  const _tl = twLines; twLines = function (kind) { try { const so = S && S.stage === 'pro' && S.twSolo && S.twSolo.y === S.y ? S.twSolo.side : null; if (so && /^(gen|both|both0|praise|bat|pit|none|game_both|game_mid|game_bat|game_pit|game_none|close_good|close_bad)$/.test(String(kind))) return []; } catch (e) {} /* 12/2 화면 검사: 타자 전념 시즌 결산에 '투웨이는 그냥 정신병의 영역이다' → 한쪽 전념 시즌엔 이도류 평가 댓글 X */ const out = _tl.apply(this, arguments); try { (out || []).forEach(c => { if (c) c.tw918 = 1; }); } catch (e) {} return out; };
   const _a = article; article = function (head, body, tone, x) {
     const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _a.apply(this, arguments);
     try {
