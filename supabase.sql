@@ -9,7 +9,7 @@ create table if not exists public.hof_records (
   owner       text check (owner is null or char_length(owner) <= 12),     -- 플레이어 닉네임(선택)
   team        text check (team is null or char_length(team) <= 24),
   pos         text not null check (pos in ('C','1B','2B','3B','SS','LF','CF','RF','DH','SP','RP')),
-  kind        text not null check (kind in ('B','P')),
+  kind        text not null check (kind in ('B','P','T')),   -- T = 투타겸업(이도류)
   prole       text check (prole is null or prole in ('SP','CL','RP')),
   hof         boolean not null default false,
   years       int  not null default 0 check (years between 0 and 30),
@@ -60,3 +60,7 @@ drop policy if exists "hof insert" on public.hof_records;
 create policy "hof read"   on public.hof_records for select to anon, authenticated using (true);
 create policy "hof insert" on public.hof_records for insert to anon, authenticated with check (true);
 grant select, insert on public.hof_records to anon, authenticated;
+
+-- 12/2 투타겸업(이도류) 정식 출시: 이미 만든 표에 kind 'T' 허용
+alter table public.hof_records drop constraint if exists hof_records_kind_check;
+alter table public.hof_records add constraint hof_records_kind_check check (kind in ('B','P','T'));
