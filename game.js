@@ -171,6 +171,8 @@ function buildMe(cr){
   {const keep=typeof ME!=='undefined'?ME:null;ME=me;for(let it=0;it<8;it++){const d=40-ovrE();if(Math.abs(d)<.05)break;for(const k of keys)me.r[k]=cl(me.r[k]+d,20,60)}if(cr.type==='P'){me.r.velo=cl(me.r.velo,29,52);for(let it=0;it<8;it++){const d=40-ovrE();if(Math.abs(d)<.05)break;for(const k of keys)if(k!=='velo')me.r[k]=cl(me.r[k]+d,20,60)}}ME=keep;}
   for(const k of keys)me.r[k]=cl(me.r[k]+(cr.alloc[k]||0),20,60);
   return me}
+/* 12/2 유저 "변화구 훈련 안 해도 변화구 오르는 걸 조금만 더 · 변화구 훈련(메인·서브) 효율도 그만치 조금만" → 변화구 성장 전부 ×1.12 (기본 배분·메인·서브 똑같이) */
+var BRK916=1.12;
 const DEF_B={con:22,pow:18,eye:12,spd:10,rng:10,fld:10,arm:8,rest:10},DEF_P={velo:20,stf:20,ctl:25,sta:10,brk:15,rest:10};
 function newCareer(cr){
   const me=buildMe(cr);ME=me;
@@ -381,7 +383,7 @@ function trainMonth(rep){
   if(ME.inj){rep.rehab=1;return-8}
   const G=.80*intM/* v882: 훈련 효율 아주 살짝 (.784→.80, +2%) */*effM*ageM*(S.phase===0?1.15:.8);
   for(const k in al){if(k==='rest'||!al[k])continue;const p=al[k]/100;TRN853=k;/* v853: 지금 성장이 훈련 배분에서 온 건지 표시 (메인·서브 메뉴는 그릇 감소 없음) */
-    if(k==='brk'){const f=S.plan.pitch;if(!ME.pt[f]){ME.pt[f]=Math.max(35,cl(20+(ri(40,44)-20)*.75,20,capOf(f)));rep.lines.push(`새 구종 ${LBL[f]} 습득을 시작했다!`)}else grow(f,G*p*(S.plan.main==='brk'?2.1:1.6)*((S.plan.mul||{}).brk||1))}
+    if(k==='brk'){const f=S.plan.pitch;if(!ME.pt[f]){ME.pt[f]=Math.max(35,cl(20+(ri(40,44)-20)*.75,20,capOf(f)));rep.lines.push(`새 구종 ${LBL[f]} 습득을 시작했다!`)}else grow(f,G*p*(S.plan.main==='brk'?2.1:1.6)*BRK916*((S.plan.mul||{}).brk||1))}
     else grow(k,G*p*((S.plan.mul||{})[k]||1)*(k==='pow'||k==='velo'?1+itemSum('pw'):1)*(k==='velo'?.85:1))}
   TRN853=null;
   const cf=typeof cardGrow==='function'?cardGrow(G,PMON[S.phase].length):0;
@@ -1356,7 +1358,7 @@ function toolPools(){const pos=[],neg=[];if(S.stage==='ret')return{pos,neg};cons
 /* ===== 훈련 화면 ===== */
 function vTrainPlan(){ensurePlan();const p=S.plan,M=menus(),al=p.alloc,months=PMON[S.phase].length,a_=age();
   const ageM=ageTrM(a_)*gtM(),effM=(.55+ME.hid.we/80*.75)*(1+itemSum('eff')),G=.784*effM*ageM*(S.phase===0?1.15:.8);
-  const est=k=>{const key=k==='brk'?p.pitch:k,cur=raw(key);if(k==='brk'&&!cur)return-1;const room=cl((ceilAt(key)-cur)/18,0,1)*talentM();let v=G*months*((al[k]||0)/100)*room*(p.mul[k]||1)*(k==='brk'?1.4:k==='pow'||k==='velo'?1+itemSum('pw'):1);if(p.useCard&&p.card&&p.card.w[k])v+=G*months*p.card.w[k]*.35*room;return v};
+  const est=k=>{const key=k==='brk'?p.pitch:k,cur=raw(key);if(k==='brk'&&!cur)return-1;const room=cl((ceilAt(key)-cur)/18,0,1)*talentM();let v=G*months*((al[k]||0)/100)*room*(p.mul[k]||1)*(k==='brk'?1.4*BRK916:k==='pow'||k==='velo'?1+itemSum('pw'):1);if(p.useCard&&p.card&&p.card.w[k])v+=G*months*p.card.w[k]*.35*room;return v};
   const ks=(ME&&ME.tw)?[...BAT,...PIT,'brk']:isP()?[...PIT,'brk']:[...BAT],ests=ks.map(k=>[k,est(k)]).filter(x=>x[1]>=.05||x[1]===-1).sort((a,b)=>b[1]-a[1]);
   const fl=(12.5*(1-al.rest/100)-al.rest*.3+(p.useCard&&p.card?p.card.f/months:0)+(S.phase?14:0))/.58,lv=ME.inj?['재활 중','dn']:fl<25?['낮음','up']:fl<50?['보통','']:fl<65?['높음 · 부상 주의','dn']:['매우 높음 · 장기 부상 위험','dn'];
   const pickSlot=ui.tpick||'main';
@@ -23337,6 +23339,12 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
   const L=[[`손흥민 아버지 화법이면 ${gn}도 아직 월드클래스 아니라고 하겠지 ㅋㅋ`,['이게 월클 아니면 뭐가 월클이냐','그 겸손함이 월클을 만든다']],[`축구엔 손흥민 야구엔 ${gn}`,['국뽕 차오른다','해외 축구 보다가 야구 넘어옴']]].filter(z=>!seenHas(z[0]));if(!L.length)return out;const z=pick(L);seenAdd(z[0]);out.splice(Math.min(2,out.length),0,mkC(z[0],[pick(z[1])],{up:ri(1500,6000)}))}catch(e){}return out}}
 /* 12/2 시뮬 수동 검토: 30대 베테랑 '10년 연속 100안타' 기사에 '베어스는 화수분이라더니 진짜 계속 나오네'(유망주가 계속 나온다는 뜻) → 26살 이하일 때만 */
 {const _cm913=comments;comments=function(tone,x){let out=_cm913.apply(this,arguments);try{if(!Array.isArray(out)||age()<=26)return out;const bad=t=>/화수분|2군에 뭘 숨겨/.test(String(t||''));out=out.filter(c=>!(c&&!c.my&&bad(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&bad(q.t)))})}catch(e){}return out}}
+/* 12/2 유저 "아시안게임 결승에서 졌는데 '내일은 꼭 잘하자 오늘은 봐준다' 애바" — 결승·탈락·시즌 마지막 경기에서 진 기사엔 '내일/다음 경기' 류 댓글 X (답글 포함) */
+{const END916=/(^|[^준])결승|탈락|시즌 마감|최종전|7차전|준우승|우승 실패|마지막 경기/,NEXT916=/내일|낼은|다음 경기|담 경기|다음 주에|오늘은 봐준다|맨날 봐준다/;
+ const _fg916=followGame;followGame=function(o){const p0=S?S._elim916:0;try{if(S)S._elim916=o&&(/지면 탈락|마지막 승부/.test(String(o.sub||''))||/(^|[^준])결승/.test(String(o.title||'')))?1:0}catch(e){}try{return _fg916.apply(this,arguments)}finally{if(S)S._elim916=p0}};
+ const _ar916=article;article=function(head,body,tone,x){const r=_ar916.apply(this,arguments);try{const a=S&&S.arts&&S.arts[0];if(!a||!Array.isArray(a.cm))return r;const t=String(tone||''),fin=!!(x&&(x.last||x.fin))||!!(S&&S._elim916)||END916.test(String(head||''));const lose=/^(psLose|psGoat|bad|loss|intlLose)$/.test(t)||!!(x&&x.win===false)||/석패|패배|졌다|고개 숙|무릎|탈락|준우승/.test(String(head||''));
+  if(fin&&lose){a.cm=a.cm.filter(c=>!(c&&NEXT916.test(String(c.t||''))));a.cm.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(q=>!(q&&NEXT916.test(String(q.t||''))))})}}catch(e){}return r}}
+
 /* v897 (12/2 유저 "버튼 누르면 반응이 살짝 느린 느낌 — 누르자마자 바로바로") 
    · 화면·탭이 바뀔 때마다 카드들이 0.5초 동안 아래에서 떠오르고 순서대로 0.3초까지 늦게 나타나던 등장 연출 → 0.15초 짧게, 순서 지연 없음
    · 막대·숫자 올라가는 연출도 짧게 (0.9초 → 0.35초)
@@ -26259,7 +26267,7 @@ function twBothNow() {
   } catch (e) { return true; }
 }
 {
-  const DUAL904 = /로스터|엔트리 (한 자리|하나)|지명타자 자리 하나|연봉 하나로|두 명 몫|1명이 2명|한 명이 두|선발(투수)?(가|이) .{0,12}(홈런|안타|타석|치|이래도)|투수가 .{0,10}(홈런|안타|방망이|타석)|던지고 치|던지고 친|셀프 득점|불펜 한 명 더|벤치가 넉넉|마운드에서도 타석에서도|타석에서도 마운드에서도|규정이닝 규정타석|선발 겸|겸 선발|에이스 겸|겸 4번|4번 겸|라인업 카드에 이름 두 번|타석에서도 무섭고 마운드|투수 연봉 타자 연봉/;
+  const DUAL904 = /로스터|엔트리 (한 자리|하나)|지명타자 자리 하나|연봉 하나로|두 명 몫|1명이 2명|한 명이 두|선발(투수)?(가|이) .{0,12}(홈런|안타|타석|치|이래도)|투수가 .{0,10}(홈런|안타|방망이|타석)|던지고 치|던지고 친|셀프 득점|불펜 한 명 더|벤치가 넉넉|마운드에서도 타석에서도|타석에서도 마운드에서도|규정이닝 규정타석|선발 겸|겸 선발|에이스 겸|겸 4번|4번 겸|라인업 카드에 이름 두 번|타석에서도 무섭고 마운드|투수 연봉 타자 연봉|그만하라던|하나만 하라던|다들 말렸|말린 사람들|무모하다던|포기하라던|하나에 집중해야 된다는|둘 다 본업|쌍검|투타 둘 다|둘 다 한다고|이도류 (처음|말리|반대)/; /* 12/2 유저: 타자만 하는데 '이도류 말리던 사람들 어디 갔냐' 류 X */
   const _cmDual = comments;
   comments = function (tone, x) {
     let out = _cmDual.apply(this, arguments);
