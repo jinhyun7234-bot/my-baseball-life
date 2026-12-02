@@ -9383,7 +9383,7 @@ try{CM.salary=CM.salary.concat(['이 인상률이면 구단이 진짜 인정한 
   const big841=S.pro&&S.pro.league==='MLB'?sal>=1380000:sal>=50000,pool=SAL.concat(sal>=10000?AMT.filter(t=>big841||!/스타 대우|팀 간판|큰맘 먹은/.test(t)):[]).filter(t=>!seenHas(t)&&!out.some(c=>String(c.t).includes(t)));const need=Math.max(3,Math.min(n0,5));while(out.length<need&&pool.length){const t=pool.splice(Math.floor(R()*pool.length),1)[0];seenAdd(t);out.push(mkC(t,R()<.4?[pick(RE)]:[],{}))}}catch(e){}return out}}
 
 /* ===== 계약 기간 다양화: 같은 구단이 기간 다른 안을 함께 제시 (나이·몸값 반영) ===== */
-function ctMaxY(lg){const a=age();if(lg==='MLB')return a<=26?12:a<=28?10:a<=30?8:a<=32?6:a<=34?4:a<=36?3:a<=39?2:1;return a<=27?8:a<=29?6:a<=31?5:a<=33?4:a<=35?3:a<=37?2:1}
+function ctMaxY(lg){const a=age();if(lg==='MLB')return a<=26?12:a<=28?10:a<=30?8:a<=32?6:a<=34?4:a<=36?3:a<=39?2:1;return a<=27?8:a<=29?6:a<=31?5:a<=33?4:a<=35?3:2}
 function ctLens(lg,y0,aav){const a=age(),mx=ctMaxY(lg),M=lg==='MLB';let L=M?[1,2,3,4,5,6,7,8,10,12]:[1,2,3,4,5,6,8];
   L=L.filter(y=>y!==y0&&y<=mx);if(M){L=L.filter(y=>y<8||aav>=16);L=L.filter(y=>y<10||aav>=24);L=L.filter(y=>y<12||aav>=30)}else{L=L.filter(y=>y<6||aav>=100000);L=L.filter(y=>y<8||aav>=140000)}
   const sh=L.filter(y=>y<y0),lo=L.filter(y=>y>y0),out=[];if(sh.length)out.push(y0>=4&&sh.includes(Math.ceil(y0/2))&&R()<.5?Math.ceil(y0/2):pick(sh));
@@ -9488,7 +9488,7 @@ FEV2.forEach(e=>FEV.push(e));
 /* 전 시즌 WAR 3 이상이면 FA 시장에서 계약 제안이 끊기지 않게: 원 소속팀 재계약(+가끔 타 구단) 보장. 은퇴 선택지는 그대로 */
 {const _feW=faEvent;faEvent=function(o,w,f){const q=_feW(o,w,f);try{const lw=Math.max(+w||0,typeof lastWAR==='function'?(lastWAR()||0):0);if(!q||!q.ch||lw<2.95)return q;
   const has=q.ch.some(c=>c.act==='fa'&&c.arg&&!c.arg.cheap&&!c.arg.ret);if(has)return q;
-  const a=age(),y=a>=40?1:a>=37?(R()<.5?1:2):2,per=Math.max(20000,Math.round((typeof faValue==='function'?faValue(Math.max(o,48),lw):60000)*knot(a,[38,41],[.9,.75])/1000)*1000),cur=S.pro.team;
+  const a=age(),y=2/* 12/2: KBO FA 1년 X */,per=Math.max(20000,Math.round((typeof faValue==='function'?faValue(Math.max(o,48),lw):60000)*knot(a,[38,41],[.9,.75])/1000)*1000),cur=S.pro.team;
   const mk=(t,yy,pp,stay)=>{const tot=Math.round(pp*yy/10000)*10000;return{t:`${TEAMS[t].city} ${TEAMS[t].nick}${stay?' (잔류)':''}`,s:`${yy}년 최대 ${money(tot)}`,d:`계약금 ${money(tot*.4)} · 연봉 ${money(tot*.45/yy)} · 옵션 ${money(tot*.15)} (WAR 1.5 이상 시 연 ${money(tot*.15/yy)})`,act:'fa',arg:{team:t,yrs:yy,tot}}};
   const add=[mk(cur,y,per,true)];if(R()<.55){const o2=shuffle(TEAMS.map((t,i)=>i).filter(i=>i!==cur))[0];add.push(mk(o2,1,Math.round(per*.95/1000)*1000,false))}
   q.ch=q.ch.filter(c=>c.act!=='tryout');const ri2=q.ch.findIndex(c=>c.act==='retire');q.ch.splice(ri2>=0?ri2:q.ch.length,0,...add);
@@ -12193,7 +12193,7 @@ function relayJoin705(L){try{if(!Array.isArray(L))return L;const i0=L.findIndex(
 function domG707(){try{if(!S||!S.pro||!ME)return 0;const L=LV[S.pro.league]||LV.KBO,o=ovrE(),w=typeof lastWAR==='function'?(lastWAR()||0):0;
   const q=Math.max(o-L,(w-2)*2.2);return 1/(1+Math.exp(-(q-11)/3.5))}catch(e){return 0}}
 /* ① 계약 기간 다양화: 잘할수록 더 많은 기간 안(4·6·8·10년 등) · KBO/MLB 공통 */
-ctMaxY=function(lg){const a=age();if(lg==='MLB')return a<=26?12:a<=28?10:a<=30?8:a<=32?6:a<=34?4:a<=36?3:a<=39?2:1;return a<=26?10:a<=28?8:a<=30?6:a<=32?5:a<=34?4:a<=36?3:a<=38?2:1};
+ctMaxY=function(lg){const a=age();if(lg==='MLB')return a<=26?12:a<=28?10:a<=30?8:a<=32?6:a<=34?4:a<=36?3:a<=39?2:1;return a<=26?10:a<=28?8:a<=30?6:a<=32?5:a<=34?4:a<=36?3:2}; /* 12/2 유저: KBO FA 1년 없음 → 최대 연수 하한 2 */
 let _ctK707=2;
 ctLens=function(lg,y0,aav){const M=lg==='MLB',g=domG707(),mx=ctMaxY(lg),soft=1-.35*g;let L=M?[1,2,3,4,5,6,7,8,10,12]:[1,2,3,4,5,6,8,10];
   L=L.filter(y=>y!==y0&&y<=mx&&(y>1||age()>=33||mx<=2));if(M){L=L.filter(y=>y<8||aav>=16*soft);L=L.filter(y=>y<10||aav>=24*soft);L=L.filter(y=>y<12||aav>=30*soft)}else{L=L.filter(y=>y<6||aav>=100000*soft);L=L.filter(y=>y<8||aav>=140000*soft);L=L.filter(y=>y<10||aav>=180000*soft)}
@@ -26552,6 +26552,9 @@ function twOptCard917(st) {
 {
   const INGAME918 = /9회|8회 |7회 |동점|번트 사인|벤치 클리어링|결정적인 순간|스트라이크 콜|오늘 선발|덕아웃이 나를|덕아웃으로 돌아오는|대타|머리 쪽으로|이닝 던지고|이닝을 던지고|경기 중|타석에서 덕아웃|마운드에 올라|불펜에서 몸/;
   const _pe = phaseEnd; phaseEnd = function () { const p0 = S && S._pe918; if (S) S._pe918 = S.phase; try { return _pe.apply(this, arguments); } finally { if (S) S._pe918 = p0; } };
+  /* 후반기 마지막 달에 뽑혀 줄 서 있던 경기 중 장면 이벤트도 캠프로 넘어가면 뺌 (가을야구 관련은 그대로) */
+  const _adv918c = advance; advance = function () { const ph0 = S && S.phase; const r = _adv918c.apply(this, arguments);
+    try { if (ph0 === 2 && S.phase === 0 && S.stage === 'pro' && Array.isArray(S.queue)) S.queue = S.queue.filter(q => !(q && !q.type && Array.isArray(q.ch) && INGAME918.test(String(q.title || '') + ' ' + String(q.text || '')) && !/시리즈|가을|차전|포스트시즌|와일드카드|플레이오프|결승|국가대표|대표팀/.test(String(q.title || '') + ' ' + String(q.text || '')))); } catch (e) {} return r; };
   const _re = randEvent; randEvent = function () {
     if (!(S && S._pe918 === 2 && S.stage === 'pro')) return _re.apply(this, arguments);
     for (let i = 0; i < 6; i++) { const e = _re.apply(this, arguments); if (!e) return e; const txt = String(e.title || '') + ' ' + String(e.text || ''); if (!INGAME918.test(txt)) return e; }
