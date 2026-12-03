@@ -23534,6 +23534,45 @@ try{if(typeof ageDrop==='function'){const ex=()=>{try{const m=agR1203();return m
 if(typeof agingTick==='function'){const _agF=agingTick;agingTick=function(){const v0=ME&&ME.r?ME.r.fld:null;const out=_agF.apply(this,arguments);try{const v1=ME.r.fld;if(typeof v0==='number'&&typeof v1==='number'&&v1<v0)ME.r.fld=v0-(v0-v1)*.96}catch(e){}return out}}
 if(typeof ceilAt==='function'){const _ceF=ceilAt;ceilAt=function(k){const c=_ceF.apply(this,arguments);try{if(k==='fld'&&typeof c==='number'){const cap=capOf(k);if(c<cap)return cap-(cap-c)*.96}}catch(e){}return c}}
 
+/* ===================== 12/3 유저: 실제 유저 선택 통계 (익명) =====================
+   무엇: 선수 만들기(유형·포지션·손·체형·고등학교·이도류), 이벤트 선택지, 상점 구매, 특성, 성장 포인트, 훈련 설정, 광고 보기, 드래프트·대학, FA(어느 팀·잔류/이적·금액 순위), 해외 진출, 해마다 진행 상황, 은퇴
+   어떻게: 기기마다 랜덤 ID · 커리어마다 랜덤 ID만 붙임 (선수 이름·닉네임·로그인 정보 X, 이벤트 문구 속 선수 이름은 '{선수}'로 바꿈)
+   보내기: 모아 두었다가 해가 바뀔 때·은퇴할 때·화면을 닫을 때 한 번에 Supabase play_log 테이블로 (테이블 없으면 조용히 실패) */
+const TL1203={max:300,v:'1'};
+function tlDid1203(){try{let d=localStorage.getItem('mbl_did');if(!d){d=Math.random().toString(36).slice(2,12)+Date.now().toString(36).slice(-4);localStorage.setItem('mbl_did',d)}return d}catch(e){return 'na'}}
+function tlNorm1203(t){try{t=String(t||'');if(ME&&ME.name){t=t.split(ME.name).join('{선수}');const g=typeof giv==='function'?giv(ME.name):'';if(g&&g.length>=2)t=t.split(g).join('{선수}')}return t.replace(/[\d,.]+(억|만원|%|년|세|살|경기|이닝|홈런|승|패)?/g,'#$1').replace(/\s+/g,' ').trim().slice(0,70)}catch(e){return''}}
+function tl1203(o){try{if(!S||!ME||S.me!==ME)return;if(!S._tlc)S._tlc=Math.random().toString(36).slice(2,12);const b=S._tl=S._tl||[];if(b.length>=TL1203.max)return;let a=0;try{a=Math.floor(age())}catch(e){}b.push(Object.assign({y:S.y,a,s:S.stage,l:S.pro&&S.pro.league||null},o))}catch(e){}}
+let _tlBusy1203=false;
+function tlFlush1203(force){try{if(!S||!S._tl||!S._tl.length||_tlBusy1203)return;if(!force&&S._tl.length<40)return;const c=window.HOF_CFG;if(!c||!c.url||!c.key||typeof fetch!=='function')return;
+  const ev=S._tl.slice(0,200),body=JSON.stringify({did:tlDid1203(),cid:S._tlc,v:TL1203.v,ev});_tlBusy1203=true;
+  fetch(c.url+'/rest/v1/play_log',{method:'POST',keepalive:true,headers:{apikey:c.key,Authorization:'Bearer '+c.key,'Content-Type':'application/json',Prefer:'return=minimal'},body}).then(r=>{if(r&&r.ok&&S&&S._tl){S._tl.splice(0,ev.length)}}).catch(()=>{}).finally(()=>{_tlBusy1203=false})}catch(e){_tlBusy1203=false}}
+/* 클릭: 원래 처리보다 먼저(캡처) 본 그대로 기록만 */
+if(typeof document!=='undefined')document.addEventListener('click',e=>{try{const el=e.target&&e.target.closest&&e.target.closest('[data-act]');if(!el||el.disabled)return;const a=el.dataset.act,d=el.dataset;
+  if(a==='start'&&ui&&ui.cr){const cr=ui.cr;setTimeout(()=>{try{tl1203({k:'new',type:cr.type,pos:cr.pos,hand:cr.hand,body:cr.body,school:(SCHOOLS[cr.school]||{}).n||null,tw:cr.type==='T',dh:cr.pos==='DH'});tlFlush1203(true)}catch(x){}},400);return}
+  if(!S||S.stage==='ret'&&a!=='retire')return;
+  if(a==='pick'){const q=typeof nextQ==='function'?nextQ():S.queue&&S.queue[0];const i=+d.i;const c=q&&q.ch&&q.ch[i];if(c)tl1203({k:'p',t:tlNorm1203(q.title),c:tlNorm1203(c.t),i,n:q.ch.length,act:c.act||null});return}
+  if(a==='buy'){tl1203({k:'b',id:d.k});return}
+  if(a==='sk'){tl1203({k:'sk',id:d.k});return}
+  if(a==='unsk'){tl1203({k:'unsk',id:d.k});return}
+  if(a==='spend'){tl1203({k:'sp',st:d.k});return}
+  if(/^(tset|tmenu|tcard|int|autot|budg|preset|wset|tpick|al)$/.test(a)){tl1203({k:'tr',a,v:d.k||d.v||d.i||null});return}
+  if(a==='ad'){tl1203({k:'ad'});return}
+  if(a==='skipsim'){tl1203({k:'skip'});return}
+  if(a==='retire'){tl1203({k:'rtbtn'});return}
+}catch(x){}},true);
+/* 결정 결과 (FA·해외·드래프트·대학) */
+{const W=(n,f)=>{const o=ACT[n];if(!o)return;ACT[n]=function(arg){try{f(arg||{})}catch(e){}return o.apply(this,arguments)}};
+  W('fa',a=>{if(a.cheap)return;let rank=null,n=null;try{const L=S.faN&&S.faN.tm?Object.values(S.faN.tm).filter(z=>z&&!z.out&&z.kind!=='mlb'&&z.yrs>0).map(z=>({t:z.t,p:z.tot/(z.yrs+(z.optY||0))})).sort((x,y)=>y.p-x.p):[];n=L.length;const i=L.findIndex(z=>z.t===a.team);rank=i>=0?i+1:null}catch(e){}
+    tl1203({k:'fa',team:TEAMS[a.team]?TEAMS[a.team].nick:null,from:S.pro&&S.pro.league==='KBO'&&TEAMS[S.pro.team]?TEAMS[S.pro.team].nick:S.pro&&S.pro.league||null,stay:!!(S.pro&&S.pro.league==='KBO'&&S.pro.team===a.team),yrs:a.yrs,tot:a.tot,rank,n,ret:!!a.ret,mlbOff:!!(S.faN&&Object.values(S.faN.tm||{}).some(z=>z&&z.kind==='mlb'&&!z.out))})});
+  W('abroad',a=>tl1203({k:'ab',lg:a.lg,yrs:a.yrs,per:a.per,stay:!!a.stay}));
+  W('draftSign',a=>tl1203({k:'dr',team:TEAMS[a.team]?TEAMS[a.team].nick:null,rd:a.rd,pick:a.pick}));
+  W('univ',()=>tl1203({k:'univ'}));W('mlbDirect',()=>tl1203({k:'mlbDir'}));W('devSign',()=>tl1203({k:'devSign'}));W('posting',()=>tl1203({k:'posting'}));W('mil',a=>tl1203({k:'mil',type:a.type||null}));
+}
+/* 해마다 진행 상황 + 보내기 / 은퇴 */
+{const _nyT=newYear;newYear=function(){const r=_nyT.apply(this,arguments);try{let o=null;try{o=Math.round(DV(ovrE()))}catch(e){}tl1203({k:'yr',ovr:o,tw:!!(ME&&ME.tw&&!ME.twEnd)});tlFlush1203(true)}catch(e){}return r}}
+{const _svT=save;save=function(){const r=_svT.apply(this,arguments);try{if(S&&S.stage==='ret'&&!S._tlRet){S._tlRet=1;const E=S.ended||{};tl1203({k:'ret',why:tlNorm1203(E.why),score:E.score||null,hof:!!E.hof,war:(()=>{try{return Math.round(careerTot(PRO).w*10)/10}catch(e){return null}})(),tw:!!(ME&&ME.tw)});tlFlush1203(true)}else tlFlush1203(false)}catch(e){}return r}}
+if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='hidden')tlFlush1203(true)}catch(e){}});
+
 /* 12/2 유저 "첫 화면이 깔끔하게 안 켜짐" — boot()가 파일 중간에서 render()를 불러서 예전 표지(픽셀 공·큰 제목)가 0.1초쯤 보였다가 새 표지로 바뀜 → 파일 맨 끝에서 같은 순간에 한 번 더 그려서 예전 표지는 화면에 안 나오게 */
 try { if (typeof document !== 'undefined' && document.getElementById('app')) render(); } catch (e) {}
 
@@ -23789,7 +23828,7 @@ function twSPok() { return ME.ppos === 'SP'; }
         /* 피로: 투구 부담 추가 */
         const durF = cl(1 - (ME.hid.dur - 50) / 150, .7, 1.25);
         const load = (((g.pc || 0) * .035 + (g.apps || 0) * .6) * TWK.fatP + TWK.fatTW) * (ME.bpos === 'C' && !ME.dh0 ? .88 : 1) * (typeof twDH === 'function' && twDH() ? 1.06 : 1); /* 포수 겸업은 조금 더 덜어 줌 */ /* 12/3 유저: 지명타자 겸업은 수비가 없어 등판 회복이 너무 좋았음(시즌 147이닝 vs 수비 포지션 130) → 투구 피로 아주 살짝 더 (×1.06) */
-        ME.fat = cl(ME.fat + load * durF * (typeof fatMul === 'function' ? fatMul() : 1) * .45 * (sk('tw_body') ? .8 : 1) * (sk('iron') ? .73 : 1), 0, 100);
+        ME.fat = cl(ME.fat + load * durF * (typeof fatMul === 'function' ? fatMul() : 1) * .45 * (sk('tw_body') ? .8 : 1) * (sk('tw_long') ? .9 : 1) * (sk('iron') ? .73 : 1), 0, 100);
         /* 감독 신뢰·인기: 투구 성적 반영 (타격과 나눠서) */
         const ps = twCtx(1, () => perfScore(g));
         S.rel.coach = cl(S.rel.coach + ps * .6, 0, 100);
@@ -24565,11 +24604,20 @@ const TWSK_T = [
   { id: 'tw_dh', n: '지명타자의 날', c: 30, req: { con: 54 }, d: '선발 안 나가는 날 타석 안타 +1.5%' },
   { id: 'tw_arm', n: '야수의 어깨', c: 35, req: { arm: 60 }, d: '마운드에서 탈삼진 +1%' },
   { id: 'tw_rbi', n: '내가 지킨다', c: 35, req: { men: 54 }, d: '선발 등판한 날 득점권 안타 +3%' },
-  { id: 'tw_rest', n: '회복 루틴', c: 40, req: { we: 58 }, d: '매달 피로 −1.5' }
+  { id: 'tw_rest', n: '회복 루틴', c: 40, req: { we: 58 }, d: '매달 피로 −1.5' },
+  /* 12/3 유저 '이도류 특성 너무 많아 — 이도류만의 특성으로 밸런스 맞게 20개' → 타자·투수 특성 대신 쓰는 양방향 특성 8개 추가 (전부 타석+마운드 한 번에) */
+  { id: 'tw_con', n: '투타 정교함', c: 45, req: { con: 56 }, d: '타석 삼진 −1.4% · 마운드 볼넷 −0.6%' },
+  { id: 'tw_eye', n: '스트라이크존 장악', c: 40, req: { eye: 54 }, d: '타석 볼넷 +0.8% · 마운드 볼넷 −0.4%' },
+  { id: 'tw_k', n: '헛스윙의 양면', c: 55, req: { stf: 56 }, d: '마운드 삼진 +1.4% · 타석 삼진 −0.6%' },
+  { id: 'tw_slug', n: '투타 파워', c: 60, req: { pow: 60 }, d: '타석 홈런 +7.2% · 마운드 삼진 +0.5%' },
+  { id: 'tw_gap', n: '갭 파워 투수', c: 35, req: { pow: 50 }, d: '단타가 2루타로 +4.5% · 피홈런 −3.8%' },
+  { id: 'tw_risp', n: '득점권 양면', c: 45, req: { men: 54 }, d: '득점권 안타 +1.4% · 득점권 피안타 −1.2%' },
+  { id: 'tw_clutch', n: '양방향 클러치', c: 50, req: { men: 56 }, d: '7회 이후 타석 안타 +1.4% · 7회 이후 피안타 −1.4%' },
+  { id: 'tw_long', n: '긴 이닝 이도류', c: 40, req: { sta: 60 }, d: '6회 이후 피안타 −1.4%' }
 ];
 /* 효과는 전체 특성 배율(TR_SCALE)로 줄어들어 들어가니까 설명 숫자도 똑같이 맞춤 (피로 숫자는 배율 안 받음) */
 function twScaleD(d) { if (!/안타|홈런|삼진|볼넷/.test(d)) return d; return d.replace(/([+−-])(\d+(?:\.\d+)?)(%p?)/g, (m, sg, n, u) => { const v = Math.round(parseFloat(n) * TR_SCALE * 10) / 10; return sg + (v % 1 ? v.toFixed(1) : String(v)) + u; }); }
-TWSK_T.forEach(s => { s.d = twScaleD(s.d); });
+TWSK_T.forEach(s => { s.d = twScaleD(s.d); if (s.id === 'tw_long') s.d += ' · 투구로 쌓이는 피로 −10%'; });
 /* 11/30 유저: 특성 목록은 기존처럼 낮은 숫자 → 높은 숫자 순 (전용 특성이 중간에 뭉쳐 들어가던 것) — 같은 숫자면 기존 특성 뒤에 */
 TWSK_T.slice().sort((x, y) => x.c - y.c).forEach(s => { if (SKILLS.some(x => x.id === s.id)) return; let i = SKILLS.findIndex(x => (x.c || 0) > s.c); if (i < 0) i = SKILLS.length; SKILLS.splice(i, 0, { ...s, t: 'T' }); });
 {
@@ -24586,12 +24634,29 @@ TWSK_T.slice().sort((x, y) => x.c - y.c).forEach(s => { if (SKILLS.some(x => x.i
     { id: 'tw_star', n: '이도류 스타', t: 'P', c: 70, req: {}, d: '', a: { hit: -.008, k: .005 }, f: 1, c_: () => true },
     { id: 'tw_dh', n: '지명타자의 날', t: 'B', c: 30, req: {}, d: '', a: { hit: .015 }, f: () => (ME && ME.ppos === 'SP' ? .8 : 1), c_: () => !twg() },
     { id: 'tw_arm', n: '야수의 어깨', t: 'P', c: 35, req: {}, d: '', a: { k: .01 }, f: 1, c_: () => true },
-    { id: 'tw_rbi', n: '내가 지킨다', t: 'B', c: 35, req: {}, d: '', a: { hit: .03 }, f: () => (ME && ME.ppos === 'SP' ? .06 : 0), c_: x => !!(x && x.risp) && twg() }
+    { id: 'tw_rbi', n: '내가 지킨다', t: 'B', c: 35, req: {}, d: '', a: { hit: .03 }, f: () => (ME && ME.ppos === 'SP' ? .06 : 0), c_: x => !!(x && x.risp) && twg() },
+    /* 12/3 양방향 특성 8개 (표시 숫자 = 효과 × TR_SCALE) */
+    { id: 'tw_con', n: '투타 정교함', t: 'B', c: 45, req: {}, d: '', a: { k: -0.0136 }, f: 1, c_: () => true },
+    { id: 'tw_con', n: '투타 정교함', t: 'P', c: 45, req: {}, d: '', a: { bb: -0.006 }, f: 1, c_: () => true },
+    { id: 'tw_eye', n: '스트라이크존 장악', t: 'B', c: 40, req: {}, d: '', a: { bb: 0.008 }, f: 1, c_: () => true },
+    { id: 'tw_eye', n: '스트라이크존 장악', t: 'P', c: 40, req: {}, d: '', a: { bb: -0.004 }, f: 1, c_: () => true },
+    { id: 'tw_k', n: '헛스윙의 양면', t: 'P', c: 55, req: {}, d: '', a: { k: 0.0136 }, f: 1, c_: () => true },
+    { id: 'tw_k', n: '헛스윙의 양면', t: 'B', c: 55, req: {}, d: '', a: { k: -0.0064 }, f: 1, c_: () => true },
+    { id: 'tw_slug', n: '투타 파워', t: 'B', c: 60, req: {}, d: '', a: { hr: 1.072 }, f: 1, c_: () => true },
+    { id: 'tw_slug', n: '투타 파워', t: 'P', c: 60, req: {}, d: '', a: { k: 0.0048 }, f: 1, c_: () => true },
+    { id: 'tw_gap', n: '갭 파워 투수', t: 'B', c: 35, req: {}, d: '', a: { gap: 0.0448 }, f: 1, c_: () => true },
+    { id: 'tw_gap', n: '갭 파워 투수', t: 'P', c: 35, req: {}, d: '', a: { hr: 0.9624 }, f: 1, c_: () => true },
+    { id: 'tw_risp', n: '득점권 양면', t: 'B', c: 45, req: {}, d: '', a: { hit: 0.0136 }, f: .25, c_: x => !!(x && x.risp) },
+    { id: 'tw_risp', n: '득점권 양면', t: 'P', c: 45, req: {}, d: '', a: { hit: -0.012 }, f: .3, c_: x => !!(x && x.risp) },
+    { id: 'tw_clutch', n: '양방향 클러치', t: 'B', c: 50, req: {}, d: '', a: { hit: 0.0136 }, f: .33, c_: x => !!(x && x.late) },
+    { id: 'tw_clutch', n: '양방향 클러치', t: 'P', c: 50, req: {}, d: '', a: { hit: -0.0136 }, f: () => (ME && ME.ppos === 'SP' ? .15 : .5), c_: x => !!(x && x.inn >= 7) },
+    { id: 'tw_long', n: '긴 이닝 이도류', t: 'P', c: 40, req: {}, d: '', a: { hit: -0.0136 }, f: () => (ME && ME.ppos === 'SP' ? .2 : 0), c_: x => !!(x && x.inn >= 6) }
   );
 }
 function twSkillSet() {
   /* 11/30 유저: 특성은 기존 로직 그대로 — 타자 특성 전부 + 투수 특성 전부 + 투타겸업 전용 (예전엔 타자 10·투수 10개만 골라 쪼개 썼음) · 지명타자 겸업은 수비 특성 제외 */
-  const out = new Set(); SKILLS.forEach(s => { if (s.neg) return; if (s.t === 'B' || s.t === 'P' || s.t === 'T' || s.t === 'A') { if (twDH() && /^(glove|laser)$/.test(s.id)) return; out.add(s.id); } });
+  /* 12/3 유저 '이도류 특성 너무 많아' → 이도류는 이도류 전용 특성 20개만 새로 배움 (이미 배운 타자·투수 특성은 그대로 유지·효과 유지) */
+  const out = new Set(TWSK_T.map(x => x.id)); try { (ME.skills || []).forEach(id => out.add(id)); } catch (e) {}
   return out;
 }
 /* 배울 수 있는지: 투타겸업은 위 32개만 (조건은 그대로) */
