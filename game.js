@@ -905,7 +905,7 @@ const ACT={
     else if(a.k==='demand'){if(R()<.5){v=Math.round(v*1.12/100)*100;S.rel.coach-=2;msg=`요구가 받아들여졌다. ${money(v)}.`}else{S.rel.coach-=4;msg=`구단은 꿈쩍하지 않았다. ${money(v)}에 사인.`}}
     else{S.rel.coach-=8;if(R()<.45){v=Math.round(a.f*1.1/100)*100;msg=`연봉조정에서 이겼다! ${money(v)}.`}else{v=Math.round(v*.95/100)*100;msg=`조정에서 졌다. ${money(v)}.`}}
     const old=p.salary;p.salary=Math.max(3300,v);p.years=1;news(`${S.y+1} 연봉 ${money(p.salary)}.`);if(p.salary>=old*1.5&&p.salary>=10000)article(`${ME.name}, 연봉 ${money(p.salary)}… ${Math.round((p.salary/old-1)*100)}% 인상`,(()=>{const r=p.salary/old-1;return r>=3?'구단 역대급 인상률이다.':r>=1.5?'파격적인 인상이다. 구단이 확실하게 대우했다.':r>=.8?'큰 폭의 인상이다. 올해 활약을 그대로 인정받았다.':'기분 좋은 인상이다. 내년 활약이 더 기대된다.'})(),'salary');return msg},
-  fa(a){const p=S.pro,moved=p.league!=='KBO'||p.team!==a.team;p.league='KBO';p.team=a.team;p.years=a.yrs;p.salary=Math.round(a.tot/a.yrs*(a.cheap?1:.45)/100)*100;p.opt=a.cheap?0:Math.round(a.tot*.15/a.yrs/100)*100;
+  fa(a){const p=S.pro,moved=p.league!=='KBO'||p.team!==a.team;p.league='KBO';p.minor=false;/* 12/3: 메이저 마이너 계약 꼬리표가 KBO 복귀 뒤에도 남아 다년계약 중 2군 방출되던 것 */p.team=a.team;p.years=a.yrs;p.salary=Math.round(a.tot/a.yrs*(a.cheap?1:.45)/100)*100;p.opt=a.cheap?0:Math.round(a.tot*.15/a.yrs/100)*100;
     if(!a.cheap){S.money+=Math.round(a.tot*.4);p.lastFA=p.service;(S.faList=S.faList||[]).push({y:S.y+1,team:a.team,yrs:a.yrs,tot:a.tot})}
     if(a.tot>=100000)S.ach.fa100=S.y;if(moved){S.rel.coach=50;S.rel.chem=cl(S.rel.chem-8,25,100);S.rel.fame=cl(S.rel.fame-3,0,100);S.coach=mkName()+' 감독'}
     news(`${TEAMS[a.team].city} ${TEAMS[a.team].nick} ${a.yrs}년 ${money(a.tot)} 계약.`);
@@ -12327,8 +12327,10 @@ function mlbRelease743(o){const offers=[];TEAMS.forEach((t,i)=>{if(R()<cl((o-(LV
   const ry=age()<=33?3:2;/* 12/3 유저 '로직 맞춰서' — KBO FA는 1년 없음(33살 이하 3년·그 위 2년) 규칙을 메이저 방출 후 KBO 복귀에도 */const ch=shuffle(offers).slice(0,3).map(t=>({t:`KBO 복귀: ${TEAMS[t].city} ${TEAMS[t].nick}`,s:`${ry}년 계약`,act:'fa',arg:{team:t,yrs:ry,tot:Math.max(5000*ry,Math.round(fair(o,0)*1.1*ry/100)*100)}}));
   ch.push({t:'은퇴한다',s:'커리어 종료',act:'retire'});
   return{title:'방출 통보',text:`${jo(S.pro.tname||'구단','이','가')} 방출을 결정했다.${offers.length?' 한국 구단들이 관심을 보이고 있다.':' 아직 연락 온 구단이 없다.'}`,ch}}
+/* 12/3 유저 제보: 3년 계약했는데 다음 해 방출 — 방출 판정 래퍼들이 남은 계약 연수를 안 봤음. 보장 다년계약(남은 해 2년+)이면 방출 판정 안 함 (계약 마지막 해 끝에만) */
+function midK1203(){try{const p=S&&S.pro;return !!(p&&p.years>1&&!p.dev&&!(p.minor&&p.league!=='KBO'))}catch(e){return false}}
 {const _cdR743=contractDec;contractDec=function(rep){try{const p=S&&S.pro;
-  if(p&&S.stage==='pro'&&p.debut<=S.y&&!p.dev&&!p.minor&&S.me===ME){const a=age();
+  if(p&&S.stage==='pro'&&p.debut<=S.y&&!p.dev&&!p.minor&&S.me===ME&&!midK1203()){const a=age();
     const AW=/MVP|최우수|골든글러브|왕|다승|구원|탈삼진|평균자책|세이브|타점|도루|올스타|사이영|실버슬러거/;
     if(a>=27&&!(S.awards||[]).some(x=>x&&x.y>=S.y-1&&AW.test(x.n)&&!/우승$/.test(x.n))){
       let w=lastWAR();const cur=S.rows.filter(x=>x.y===S.y&&x.lv===p.league),pa=cur.reduce((s,x)=>s+((x.b&&x.b.PA)||0)+((x.p&&(x.p.O||x.p.outs))||0)/2,0);
@@ -13497,7 +13499,7 @@ const KN840=['','첫','두','세','네','다섯','여섯','일곱','여덟','아
 
 /* ---------- v840: MLB 마이너(트리플A·더블A)에만 머무는 30세 이상 선수도 시즌 끝에 방출 판정 ---------- */
 /* 원래는 메이저 로스터에 있을 때만 방출 판정이 돌아서, 성적이 안 나는 선수가 40대까지 마이너에 남는 일이 있었음 */
-{const _cdM840=contractDec;contractDec=function(rep){try{const p=S&&S.pro;if(p&&S.stage==='pro'&&p.league==='MLB'&&S.me===ME&&!p.dev){const a=age();
+{const _cdM840=contractDec;contractDec=function(rep){try{const p=S&&S.pro;if(p&&S.stage==='pro'&&p.league==='MLB'&&S.me===ME&&!p.dev&&!midK1203()){const a=age();
   const mj=S.rows.filter(r=>r.y===S.y&&r.lv==='MLB'),mn=S.rows.filter(r=>r.y===S.y&&['AAA','AA','A'].includes(r.lv)),P=isP();
   const pa=x=>x.reduce((s,r)=>s+(P?((r.p&&r.p.outs)||0)/3:((r.b&&r.b.PA)||0)),0),inMin=pa(mn)>pa(mj)*1.5&&pa(mn)>=(P?30:120);
   if(a>=30&&inMin){const t=yearTot(S.y,['AAA','AA','A']),perf=P?(t.p.outs>=60?(t.p.R*27/t.p.outs<=3.6?-1:t.p.R*27/t.p.outs>=5.2?1:0):0):(t.b.PA>=150?(opsN(t.b)>=.85?-1:opsN(t.b)<=.68?1:0):0);
@@ -13543,7 +13545,7 @@ function speech840(home){try{const P=isP(),rings=(S.hist&&S.hist.rings)||0,yrs=p
 
 /* ---------- v840: KBO 2군(퓨처스)에만 머무는 24세 이상 선수도 시즌 끝에 방출 판정 ---------- */
 /* 원래는 1군 WAR 곡선으로만 판정해서, 훈련을 안 해 성장이 멈춘 2군 선수가 30대 후반까지 남는 일이 있었음 (육성선수 포함) · 1군급 유망주는 거의 안 걸림 */
-{const _cdK840=contractDec;contractDec=function(rep){try{const p=S&&S.pro;if(p&&S.stage==='pro'&&p.league==='KBO'&&S.me===ME){const a=age(),P=isP();
+{const _cdK840=contractDec;contractDec=function(rep){try{const p=S&&S.pro;if(p&&S.stage==='pro'&&p.league==='KBO'&&S.me===ME&&!midK1203()){const a=age(),P=isP();
   const k1=S.rows.filter(r=>r.y===S.y&&r.lv==='KBO'),fu=S.rows.filter(r=>r.y===S.y&&r.lv==='fut'),pa=x=>x.reduce((s,r)=>s+(P?((r.p&&r.p.outs)||0)/3:((r.b&&r.b.PA)||0)),0),inF=pa(fu)>pa(k1)*2&&pa(fu)>=(P?20:80);
   if(a>=24&&inF&&!(S.awards||[]).some(z=>z&&z.y>=S.y-1&&/퓨처스|MVP|왕/.test(z.n||''))){const t=yearTot(S.y,['fut']),perf=P?(t.p.outs>=60?(t.p.R*27/t.p.outs<=3.5?-1:t.p.R*27/t.p.outs>=5.5?1:0):0):(t.b.PA>=150?(opsN(t.b)>=.85?-1:opsN(t.b)<=.65?1:0):0);
     const ov=ovrE(),prospect=ov>=LV.KBO-2,pr=knot(a,[24,26,28,31,34],[.05,.12,.25,.45,.7])*(perf>0?1.6:perf<0?.4:1)*(prospect?.3:1)*(p.dev?1.3:1);
@@ -13599,7 +13601,7 @@ function cmH840(t){let h=0;const s=String(t||'').replace(/\d+(\.\d+)?/g,'N').rep
   out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!(r&&RX.test(String(r.t||''))))})}catch(e){}return out}}
 
 /* ---------- v840: 2년 연속 마이너스 WAR 주전은 25세부터 방출 확률↑ (못해도 계속 주전으로 남던 것) ---------- */
-{const _cdN840=contractDec;contractDec=function(rep){try{const p=S&&S.pro;if(p&&S.stage==='pro'&&S.me===ME&&!p.dev&&(p.league==='KBO'||p.league==='MLB')){const a=age(),lg=p.league;
+{const _cdN840=contractDec;contractDec=function(rep){try{const p=S&&S.pro;if(p&&S.stage==='pro'&&S.me===ME&&!p.dev&&!midK1203()&&(p.league==='KBO'||p.league==='MLB')){const a=age(),lg=p.league;
   const ys=[S.y,S.y-1].map(y=>S.rows.filter(r=>r.y===y&&r.lv===lg)),w2=ys.map(L=>L.reduce((s,r)=>s+rowWAR(r),0)),pa=ys.flat().reduce((s,r)=>s+((r.b&&r.b.PA)||0)+((r.p&&r.p.outs)||0)/2,0),avg=(w2[0]+w2[1])/2;
   const AW=/MVP|골든글러브|골드글러브|실버슬러거|왕|올스타/;if(a>=25&&pa>=300&&w2[0]<0&&avg<-.3&&!(S.awards||[]).some(z=>z&&z.y>=S.y-1&&AW.test(z.n||''))){const pr=.15+.35*s01((-avg-.3)/1.2)+.15*s01((a-30)/5);
     if(R()<pr){const o=ovrE();S.queue.push(lg==='KBO'?releaseEvent(o):mlbRelease743(o));return}}}}catch(e){}return _cdN840.apply(this,arguments)}}
@@ -22378,7 +22380,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     const p = S.pro, pre = !!(p && S.stage === 'pro' && p.league === 'KBO' && !p.lastFA && p.faReq && p.service === p.faReq - 1 && S._extY !== S.y && !p.dev);
     const r = _cdX874.apply(this, arguments);
     try {
-      if (pre && !S.queue.some(q => q && (q.fa874 || q.ext874))) {
+      if (pre && !S.queue.some(q => q && (q.fa874 || q.ext874 || /방출|세월은 이길 수 없다/.test(q.title || '')))) { /* 12/3: 방출 통보와 비FA 다년계약 제안이 같이 뜨지 않게 */
         const o = ovrE(), w = lastWAR(), rc = rec874(), pp = 1 / (1 + Math.exp(-(rc.avg3 - 3.5) / 1.2));
         if (o >= 50 && age() <= 34 && R() < .15 + .65 * pp) {
           S._extY = S.y; const a = age(), yrs = a <= 29 ? 5 : a <= 32 ? 4 : 3, tot = Math.max(30000, Math.round(faValue(o, w) * yrs * rn(.88, .03) / 10000) * 10000);
