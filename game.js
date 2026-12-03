@@ -25871,10 +25871,11 @@ function twPreseason(b, p, ops, era, bAb, pAb, L) {
       S.queue.unshift({ title: '프로 첫 시즌 보직', text: `스카우팅 리포트: 투수 종합 ${pv}, 타자 종합 ${bv} (1군 평균 ${L}). ${lean}\n${cN}이 불렀다. "프로는 처음이니까 길게 보자. 첫해는 어떻게 시작할래? 둘 다 해도 되고, 한쪽부터 적응해도 된다."`, ch });
       return;
     }
-    if (lastSide918 === 'P' && !pBad) { /* 12/2 유저: "이미 투수만 하고 있는데 시즌 보직 면담에서 '타석은 지금처럼 계속 선다'" → 지난 시즌 마운드만 섰으면 타석도 다시 설지 물어봄 */
+    let lsBr918 = false;
+    if (lastSide918 === 'P' && !pBad) { lsBr918 = true; /* 12/2 유저: "이미 투수만 하고 있는데 시즌 보직 면담에서 '타석은 지금처럼 계속 선다'" → 지난 시즌 마운드만 섰으면 타석도 다시 설지 물어봄 */
       tx = `${cN}이 올 시즌 구상을 묻는다. "작년엔 마운드에만 섰지.${era != null && era < 4.3 ? ' 마운드는 좋았다.' : ''}${bBad ? ' 타석은 한 해 쉬어서 감이 좀 떨어졌을 거다.' : ''} 올해는 타석에도 다시 설래, 아니면 계속 마운드에 집중할래?"`;
       ch = [{ t: '타석에도 다시 서면서 선발로 던지겠다', s: '투타겸업 복귀 · 선발 기회 · 피로↑', act: 'twPlan', arg: { p: 'SP' } }, { t: '타석에도 다시 서면서 불펜으로 짧게 던지겠다', s: '투타겸업 복귀 · 투구 이닝↓ · 피로 조금↑', act: 'twPlan', arg: { p: 'RP' } }, { t: '올해도 투수만 하겠다', s: '피로↓ · 투구에 집중 · 타격 감각은 조금 더 무뎌짐', act: 'twSolo', arg: { side: 'P', k: 'plan' } }]; }
-    else if (lastSide918 === 'B' && !bBad) {
+    else if (lastSide918 === 'B' && !bBad) { lsBr918 = true;
       tx = `${cN}이 올 시즌 구상을 묻는다. "작년엔 타석에만 섰지.${ops != null && ops >= .745 + twPoff() ? ' 방망이는 좋았다.' : ''} 올해는 마운드에도 다시 설래, 아니면 계속 타석에 집중할래?"`;
       ch = [{ t: '마운드에도 다시 서서 선발로 던지겠다', s: '투타겸업 복귀 · 선발 기회 · 피로↑', act: 'twPlan', arg: { p: 'SP' } }, { t: '마운드에도 다시 서서 불펜으로 짧게 던지겠다', s: '투타겸업 복귀 · 투구 이닝↓ · 피로 조금↑', act: 'twPlan', arg: { p: 'RP' } }, { ...Bo, t: '올해도 타자만 하겠다', s: '피로↓ · 타격에 집중 · 투구 감각은 조금 더 무뎌짐' }]; }
     else if (bBad && !(era != null || twProven('P') >= .5)) { tx = `${cN}이 불렀다. "타석이 좀 안 풀렸다. 올해는 어떻게 갈래? 마운드는 아직 1군에서 보여 준 게 적으니까, 던지려면 불펜에서 짧게 시작하자."`; ch = [Bo, RPo, { t: '선발로도 던져 보겠다', s: '선발 기회 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }]; }
@@ -25889,7 +25890,7 @@ function twPreseason(b, p, ops, era, bAb, pAb, L) {
       if (title !== '한 시즌만 쉬어 갈까') {
         const okB = twProven('B') >= .5 || (ops != null && bAb >= L - 3), okP = twProven('P') >= .5;
         if (!okP && ch.length > 2) ch = ch.filter(c => c !== Po);
-        if (okB && !ch.includes(Bo) && !lastSide918) ch.push(Bo); /* 지난 시즌 한쪽만 했으면 위 면담 선택지 그대로 */
+        if (okB && !ch.includes(Bo) && !lsBr918) ch.push(Bo); /* 지난 시즌 한쪽만 했으면 위 면담 선택지 그대로 */
       }
     } catch (e) {}
     S.queue.unshift({ title, text: `${last}${tx}`, ch });
