@@ -24059,6 +24059,9 @@ const TWEV = [
     if (id === 'derby' && !one) return false;
     return true; } catch (x) { return true; } };
   window.__twGate = twGate;
+  /* 12/3 시뮬 52차: 시즌 막판에 뽑힌 '선발 투수 겸 1번 타자' 같은 오늘 경기 장면이 해가 바뀐 뒤(스프링캠프·투수 전념 결정 전)에 뜨던 것 → 해 넘어가면 경기 장면 이도류 이벤트는 버림 */
+  { const SCN = new Set(['next', 'cleanup', 'ice', 'lead', 'tieAB', 'pen', 'derby', 'rival', 'trash', 'guard', 'pEye', 'bEye', 'overlap']);
+    const _nyTW = newYear; newYear = function () { const r = _nyTW.apply(this, arguments); try { if (Array.isArray(S.queue)) S.queue = S.queue.filter(q => !(q && q._twid && SCN.has(q._twid))); } catch (e) {} return r; }; }
   /* 12/2 시뮬: 같은 달에 이벤트가 먼저 뽑히고 그 뒤에 부상이 나면 '그라운드의 쓰레기'(타석 장면) 같은 경기 장면 이벤트가 부상 중에 뜨던 것 → 그 달에 부상이 생기면 경기 장면 이도류 이벤트는 빼기 */
   { const _msTWi = monthStep; monthStep = function () { const n0 = (S && S.queue) ? S.queue.length : 0, inj0 = !!(ME && ME.inj); const r = _msTWi.apply(this, arguments);
     try { if (ME && ME.tw && ME.inj && !inj0 && S.queue.length > n0) { const keep = S.queue.slice(0, n0), add = S.queue.slice(n0).filter(q => !(q && q._twid && !twGate({ id: q._twid }))); S.queue = keep.concat(add); } } catch (e) {} return r; }; }
@@ -25203,7 +25206,7 @@ try {
         let tx, ch;
         if (pBad883 && bBad883) { tx = `${cN}이 불렀다. "솔직히 투타 둘 다 흔들렸다. 올해는 하나만 제대로 하자. 어느 쪽으로 갈래?"`; ch = [Bo, Po]; }
         else if (pBad883) { tx = `${cN}이 불렀다. "${ops != null && ops >= .745 + twPoff() ? '방망이는 좋았는데 마운드가 계속 흔들렸다.' : '마운드가 계속 흔들렸다.'} 올해는 타석에 집중하는 게 어때? 던지고 싶으면 불펜에서 짧게 가 보자."`; ch = [Bo, RPo, { t: '선발에 다시 도전하겠다', s: '선발 기회 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }]; }
-        else if (bBad883) { tx = `${cN}이 불렀다. "마운드는 좋았는데 타석이 안 풀렸다. 올해는 마운드에 집중하는 게 어때?"`; ch = [Po, { t: '그래도 타석에 서면서 선발로 던지겠다', s: '선발 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }, { t: '타석에 서면서 불펜으로 짧게 던지겠다', s: '피로↓ · 투구 이닝↓', act: 'twPlan', arg: { p: 'RP' } }]; }
+        else if (bBad883) { tx = `${cN}이 불렀다. "${era != null && era < 4.3 ? '마운드는 좋았는데 타석이 안 풀렸다. 올해는 마운드에 집중하는 게 어때?' : '타석이 안 풀렸다. 마운드 쪽이 그래도 기대가 되니 올해는 마운드에 집중해 보는 게 어때?'}"`; /* 12/3 시뮬 52차: ERA 4.55인데 '마운드는 좋았는데' */ ch = [Po, { t: '그래도 타석에 서면서 선발로 던지겠다', s: '선발 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }, { t: '타석에 서면서 불펜으로 짧게 던지겠다', s: '피로↓ · 투구 이닝↓', act: 'twPlan', arg: { p: 'RP' } }]; }
         else if (era == null || ops == null) return; /* 12/2: 지난 시즌 한쪽만 했으면 이 옛 면담은 X (시즌 전 보직 면담이 따로 물어봄) */
         else { tx = `${cN}이 올 시즌 구상을 묻는다. "투타 둘 다 괜찮았다. 마운드는 어떻게 쓰고 싶어? 타석은 지금처럼 계속 선다."`; ch = [SPo, RPo]; }
         S.queue.push({ title: '시즌 보직 면담', text: `${last}${tx}`, ch });
