@@ -23562,15 +23562,15 @@ if(typeof document!=='undefined')document.addEventListener('click',e=>{try{const
 }catch(x){}},true);
 /* 결정 결과 (FA·해외·드래프트·대학) */
 {const W=(n,f)=>{const o=ACT[n];if(!o)return;ACT[n]=function(arg){try{f(arg||{})}catch(e){}return o.apply(this,arguments)}};
-  W('fa',a=>{if(a.cheap)return;let rank=null,n=null;try{const L=S.faN&&S.faN.tm?Object.values(S.faN.tm).filter(z=>z&&!z.out&&z.kind!=='mlb'&&z.yrs>0).map(z=>({t:z.t,p:z.tot/(z.yrs+(z.optY||0))})).sort((x,y)=>y.p-x.p):[];n=L.length;const i=L.findIndex(z=>z.t===a.team);rank=i>=0?i+1:null}catch(e){}
-    tl1203({k:'fa',team:TEAMS[a.team]?TEAMS[a.team].nick:null,from:S.pro&&S.pro.league==='KBO'&&TEAMS[S.pro.team]?TEAMS[S.pro.team].nick:S.pro&&S.pro.league||null,stay:!!(S.pro&&S.pro.league==='KBO'&&S.pro.team===a.team),yrs:a.yrs,tot:a.tot,rank,n,ret:!!a.ret,mlbOff:!!(S.faN&&Object.values(S.faN.tm||{}).some(z=>z&&z.kind==='mlb'&&!z.out))})});
+  W('fa',a=>{if(a.cheap)return;let rank=null,n=null,mlbOff=false;try{const snap=S._faSnap1203&&S._faSnap1203.y===S.y?S._faSnap1203:null;const L=S.faN&&S.faN.tm?Object.values(S.faN.tm).filter(z=>z&&!z.out&&z.kind!=='mlb'&&z.yrs>0).map(z=>({t:z.t,p:z.tot/(z.yrs+(z.optY||0))})).sort((x,y)=>y.p-x.p):(snap?snap.L:[]);mlbOff=S.faN?Object.values(S.faN.tm||{}).some(z=>z&&z.kind==='mlb'&&!z.out):!!(snap&&snap.mlb);n=L.length;const i=L.findIndex(z=>z.t===a.team);rank=i>=0?i+1:null}catch(e){}/* 12/3: 협상판에서 사인하면 S.faN이 먼저 지워져서 순위가 비던 것 → 저장할 때마다 받은 제안 스냅샷 */
+    tl1203({k:'fa',team:TEAMS[a.team]?TEAMS[a.team].nick:null,from:S.pro&&S.pro.league==='KBO'&&TEAMS[S.pro.team]?TEAMS[S.pro.team].nick:S.pro&&S.pro.league||null,stay:!!(S.pro&&S.pro.league==='KBO'&&S.pro.team===a.team),yrs:a.yrs,tot:a.tot,rank,n,ret:!!a.ret,mlbOff})});
   W('abroad',a=>tl1203({k:'ab',lg:a.lg,yrs:a.yrs,per:a.per,stay:!!a.stay}));
   W('draftSign',a=>tl1203({k:'dr',team:TEAMS[a.team]?TEAMS[a.team].nick:null,rd:a.rd,pick:a.pick}));
   W('univ',()=>tl1203({k:'univ'}));W('mlbDirect',()=>tl1203({k:'mlbDir'}));W('devSign',()=>tl1203({k:'devSign'}));W('posting',()=>tl1203({k:'posting'}));W('mil',a=>tl1203({k:'mil',type:a.type||null}));
 }
 /* 해마다 진행 상황 + 보내기 / 은퇴 */
 {const _nyT=newYear;newYear=function(){const r=_nyT.apply(this,arguments);try{let o=null;try{o=Math.round(DV(ovrE()))}catch(e){}tl1203({k:'yr',ovr:o,tw:!!(ME&&ME.tw&&!ME.twEnd)});tlFlush1203(true)}catch(e){}return r}}
-{const _svT=save;save=function(){const r=_svT.apply(this,arguments);try{if(S&&S.stage==='ret'&&!S._tlRet){S._tlRet=1;const E=S.ended||{};tl1203({k:'ret',why:tlNorm1203(E.why),score:E.score||null,hof:!!E.hof,war:(()=>{try{return Math.round(careerTot(PRO).w*10)/10}catch(e){return null}})(),tw:!!(ME&&ME.tw)});tlFlush1203(true)}else tlFlush1203(false)}catch(e){}return r}}
+{const _svT=save;save=function(){const r=_svT.apply(this,arguments);try{if(S&&S.faN&&S.faN.tm){const T=Object.values(S.faN.tm);S._faSnap1203={y:S.y,mlb:T.some(z=>z&&z.kind==='mlb'&&!z.out),L:T.filter(z=>z&&!z.out&&z.kind!=='mlb'&&z.yrs>0).map(z=>({t:z.t,p:z.tot/(z.yrs+(z.optY||0))})).sort((x,y)=>y.p-x.p)}}if(S&&S.stage==='ret'&&!S._tlRet){S._tlRet=1;const E=S.ended||{};tl1203({k:'ret',why:tlNorm1203(E.why),score:E.score||null,hof:!!E.hof,war:(()=>{try{return Math.round(careerTot(PRO).w*10)/10}catch(e){return null}})(),tw:!!(ME&&ME.tw)});tlFlush1203(true)}else tlFlush1203(false)}catch(e){}return r}}
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='hidden')tlFlush1203(true)}catch(e){}});
 
 /* 12/2 유저 "첫 화면이 깔끔하게 안 켜짐" — boot()가 파일 중간에서 render()를 불러서 예전 표지(픽셀 공·큰 제목)가 0.1초쯤 보였다가 새 표지로 바뀜 → 파일 맨 끝에서 같은 순간에 한 번 더 그려서 예전 표지는 화면에 안 나오게 */
