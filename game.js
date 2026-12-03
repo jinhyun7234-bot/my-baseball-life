@@ -23640,11 +23640,11 @@ function psGames1203(x){try{const t=String((x&&x.title)||''),m=t.match(/^(.+?) (
     if(kbo){const my=S.pro.team,myN=TEAMS[my].nick,[myPk,myCity]=KS_CITY[myN]||['홈',''],T5=(S._psTop1203&&S._psTop1203.y===S.y)?S._psTop1203.top:null,oi=T5?T5[{'와일드카드 결정전':2,'준플레이오프':1,'플레이오프':0}[sname]]:null,seed=T5?T5.indexOf(my)+1:0;
       const oN=oi!=null&&TEAMS[oi]?TEAMS[oi].nick:null,[oPk,oCity]=oN?(KS_CITY[oN]||['','']):['',''],km=oN?psKm1203(myPk,oPk):0,same=oN&&myPk===oPk,ms=oN&&PS_MASC[oN];
       if(sname==='와일드카드 결정전'){/* 와카: 무게감 살짝 덜게 */
-        L.push(`${myN}, 준플레이오프행 티켓을 손에 넣습니다! 가을야구는 계속됩니다`);if(oN)L.push(same?`짐 쌀 필요도 없습니다! 준플레이오프도 ${myPk}입니다!`:`이제 ${oPk}로 갑니다! ${myN}의 가을은 한 경기 더 이어집니다`);
+        L.push(`${myN}, 준플레이오프행 티켓을 손에 넣습니다! 가을야구는 계속됩니다`);if(oN&&!same)L.push(`이제 ${oPk}로 갑니다! ${myN}의 가을은 한 경기 더 이어집니다`);
         if(seed===5)L.length=0,L.push(`5위 팀이 와일드카드 관문을 뚫어냅니다! 제도 도입 이후 ${psNth1203(psCnt1203('wc5'))}입니다!`)}
       else{if(oN&&!same)L.push(`${jo(PS_ROAR[myN]||myN+'의 함성','이','가')} ${oCity==='서울'?oPk:oCity}까지 닿습니다!`);
-        if(ms)L.push(`${oPk}에서 쉬고 있던 ${ms}${/[가-힣]/.test(ms)&&(ms.charCodeAt(ms.length-1)-44032)%28?'을':'를'} 깨우러 갑니다!`);
-        if(same)L.push(`짐 쌀 필요도 없습니다! ${nxt} 무대도 ${myPk}입니다!`);else if(km>=60)L.push(`${myCity}에서 ${oCity}까지 ${km}km, 이제 그 길을 따라 ${nxt}로 향합니다!`);
+        /* 12/4 유저: '쉬고 있던 ○○ 깨우러 갑니다' 별로 → 삭제 */
+        /* 12/4 유저: '짐 쌀 필요도 없습니다' 별로 → 삭제 */if(!same&&km>=60)L.push(`${myCity}에서 ${oCity}까지 ${km}km, 이제 그 길을 따라 ${nxt}로 향합니다!`);
         if(sname==='플레이오프'){L.push(`${myCity} ${myN}, 한국시리즈에 진출합니다!`);L.push(`보이십니까, 들리십니까! ${myPk}의 함성이 이제 한국시리즈로 향합니다!`);
           }}
       if(sweep&&sname!=='와일드카드 결정전')L.unshift(`${need}전 전승! 한 경기도 내주지 않고 ${nxt}로 갑니다!`);
