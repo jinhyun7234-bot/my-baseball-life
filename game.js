@@ -24018,6 +24018,10 @@ function st0Diff1204(x){try{const st=tl1204(x);if(!st||!st.length)return 0;const
 {const _cm4b1204=comments;comments=function(tone,x){let out=_cm4b1204.apply(this,arguments);try{if(!Array.isArray(out)||!S||!ME||isP())return out;const od=S.order||0;
   const B4=od!==4?/4번 타자 그 자체|왜 4번임|4번 타자입니다|4번 타자 .{1,6}, 4타점/:null,BC=(od<3||od>5)?/중심 ?타선에 .{0,8}있으니까/:null;if(!B4&&!BC)return out;const bad=t=>{t=String(t||'');return(B4&&B4.test(t))||(BC&&BC.test(t))};
   out=out.filter(c=>!(c&&bad(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!bad(r&&r.t!=null?r.t:r))})}catch(e){}return out}}
+/* 12/4 WBC 8강 확정 콜 (김나진 2026 '우리가 마이애미로 갑니다! 이것은 도쿄돔의 기적!' · 정용검 '대한민국이 마이애미로 날아갑니다') — 실제 마지막 8강 2026 + 게임 속 기록으로 'N년 만' */
+{const _wPC1204=wbcPostCm;wbcPostCm=function(g){const r=_wPC1204.apply(this,arguments);try{if(g&&g.win&&S._wbcQ===S.y+''&&S._wbcQFY1204!==S.y){const a=(S.arts||[]).find(x=>x.id===g.aid);if(a&&a.cmQ){const last=S._wbcQFL1204||2026,gap=S.y-last;S._wbcQFY1204=S.y;S._wbcQFL1204=S.y;
+  const L=gap>=8?[`우리가! 우리가 마이애미로 갑니다! 이것은 도쿄돔의 기적! ${gap}년 만에 8강에 진출하는 대한민국입니다!`,`그토록 꿈꿨던 이 순간! 우리 야구 ${gap}년의 꿈, 그 이야기를 드디어 외칩니다! 대한민국이 마이애미로 날아갑니다!`]:[`대한민국이 마이애미로 날아갑니다! 8강 진출, 대한민국입니다!`,`도쿄돔을 넘어 이제 마이애미로! 8강에 진출하는 대한민국입니다!`];
+  a.cm=a.cm||[];a.cm.unshift(mkC(josaFix(`캐스터 "${pick(L)}" ${pick(['새벽에 소리 질렀다','이 콜 듣고 울컥','중계진도 울먹이더라'])}`),[{nk:pick(NICKS),t:'마이애미 가자!!!',up:ri(200,1500)},{nk:pick(NICKS),t:'이 순간 기다렸다',up:ri(100,900)}],{up:ri(6000,14000),must:1}))}}}catch(e){}return r}}
 /* 12/4: 가을·국제대회 기사 캐스터 인용은 최대 2개 (앞쪽=새 진출콜·우승콜 우선) — 시뮬: 한 기사에 캐스터 멘트 4~5개 몰림 */
 {const _cmCap1204=comments;comments=function(tone,x){let out=_cmCap1204.apply(this,arguments);try{if(!Array.isArray(out)||!x||!(x.ps||x.intl))return out;let n=0;out=out.filter(c=>{if(!c||typeof c.t!=='string'||!/^캐스터 "/.test(c.t))return true;n++;return n<=2})}catch(e){}return out}}
 
