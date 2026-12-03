@@ -23432,6 +23432,56 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
    · 폰에서 두 번 탭 확대 판정 때문에 생기는 탭 지연 없앰 (touch-action: manipulation) */
 try { const st = document.createElement('style'); st.textContent = '@keyframes rise{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}#app.enter>*,.enter>*{animation-duration:.15s!important;animation-delay:0s!important}#app.enter *{animation-delay:0s!important}#app.enter .bar>b,#app.enter .cbar{animation-duration:.3s!important}#app.enter .chip.up,#app.enter .chip.dn,#app.enter .feats div{animation-duration:.18s!important}button,a,[data-act],[data-tab],[data-sl],[data-sb],[data-fb],.chip,.choice{touch-action:manipulation;-webkit-tap-highlight-color:transparent}'; document.head.appendChild(st); } catch (e) {}
 
+/* ===================== 12/3 유저: 프랜차이즈 스타 FA 이적 댓글 — 실제 케이스(15년 원클럽 · 우승+KS MVP 직후 · 메이저 타진 뒤 · 8년 장기계약 · 역대급 금액) 공부해서 상황 맞을 때만 ==========
+   인스타(새 팀 공식 계정·팬 계정)·디시(구팀 갤·새 팀 갤·국야갤)·펨코 반응 유형:
+   · 구팀 팬: 마킹 유니폼 처리(잠옷·가방), "피가 ○○색이라더니", 언팔 근황, 응원가 누가 부르냐, 기념 굿즈 마킹, 남은 FA 단속, 영결 논쟁 종결
+   · 새 팀 팬: "꿈인가", "이게 된다고?", 구단주 통 크다·모기업 물건만 쓴다, 외부 FA 대어 얼마 만이냐, 내년 우승, 등번호, 입단 비하인드 영상, N년 뒤 영결 팬픽, 외야 수비 좋아짐
+   · 상황: 우승 퍼레이드 직후 이적, KS MVP가 한 달 만에 다른 유니폼, 메이저 간다더니 국내 이적, N년이면 몇 살까지 사실상 종신, 계약금만으로 건물
+   실명·실제 구단주·실제 기업명은 안 씀 */
+{const _abT1203=ACT.abroadTry;if(_abT1203)ACT.abroadTry=function(){try{S._abY1203=S.y}catch(e){}return _abT1203.apply(this,arguments)}}
+{const _faT1203=ACT.fa;if(_faT1203)ACT.fa=function(a){try{S._faA1203=a&&!a.cheap?{y:S.y,yrs:a.yrs,tot:a.tot,ag:age()}:null}catch(e){}return _faT1203.apply(this,arguments)}}
+{const _c1203=comments;comments=function(tone,x){let out=_c1203.apply(this,arguments);try{
+  if(!Array.isArray(out)||!S||!ME||S.stage!=='pro'||String(tone||'')!=='franMove'||!S._mv||!TEAMS[S._mv.nw]||!TEAMS[S._mv.old]||!once863('fr1203'))return out;
+  const mv=S._mv,gn=giv(ME.name),o=TEAMS[mv.old].nick,n=TEAMS[mv.nw].nick,oLab=TEAMS[mv.old].city+' '+o,P=isP(),F=S._faA1203&&S._faA1203.y===S.y?S._faA1203:null;
+  const K=S.rows.filter(r=>r.lv==='KBO'),oneClub=K.length&&K.every(r=>r.team===oLab)&&!S.rows.some(r=>r.lv==='MLB'||r.lv==='NPB'),oy=mv.oy||0;
+  const ringNow=(S.awards||[]).some(z=>z&&z.y===S.y&&z.n==='한국시리즈 우승')&&K.some(r=>r.y===S.y&&r.team===oLab),ksMVP=ringNow&&(S.awards||[]).some(z=>z&&z.y===S.y&&z.n==='한국시리즈 MVP');
+  const lastW=K.filter(r=>r.y===S.y).reduce((s2,r)=>s2+rowWAR(r),0)/WARK('KBO'),OF=!P&&/^(LF|CF|RF)$/.test(String(ME.bpos||ME.pos||'')),tw=!!(ME.tw&&!ME.twEnd);
+  const A=[],B=[],C=[];
+  A.push([`${gn} 마킹 유니폼 이제 잠옷 확정이다 ㅠ`,['나는 가방 만든다 ㅋㅋ','장롱 깊숙이 넣어 둔다','실착 유니폼은 어떡하냐 진짜']],
+    [`피가 ${o}색이라더니 수혈받고 왔냐 ㅋㅋ`,['피는 원래 빨간색이다 ㅋㅋ','긁히는데 웃기네 ㅋㅋ']],
+    [`벌써 ${gn} 언팔한 사람들 보인다 ㅋㅋ`,['그렇게까지 하냐 ㅋㅋ','나도 방금 함']],
+    [`${gn} 응원가 이제 누가 부르냐`,['응원가는 두고 가라 ㅠ','다른 선수가 물려받겠지']],
+    [`관중 기념 티셔츠도 ${gn} 마킹으로 샀는데 이거 어떡하냐 ㅋㅋ`,['기념품 됐다 그냥','나도 같은 처지']],
+    [`이제 남은 FA라도 잡아라 집토끼 단속 못 하면 진짜 끝이다`,['다음 타자 누구냐 벌써 불안하다','프런트 일해라 제발']],
+    [`야구 보는 이유 하나가 사라졌다`,[]]);
+  B.push([`꿈인가? 우리 팀이 ${jo(gn,'을','를')} 데려온다고?`,['볼 꼬집어 봤는데 아프다','오피셜 맞다 ㄷㄷ']],
+    [`이게 된다고?`,['됐다 ㅋㅋㅋ','구단이 일했다']],
+    [`구단주 통 크다 ㅋㅋ 앞으로 모기업 물건만 쓴다`,['3대가 쓴다 ㅋㅋ','충성충성']],
+    [`외부 FA로 이런 대어 데려온 게 얼마 만이냐`,['기억도 안 난다','이번 스토브리그 승자']],
+    [`아 모르겠고 내년 ${n} 우승이다`,['김칫국 그만 ㅋㅋ','이번엔 진짜다']],
+    [`${n} 이번 겨울 진심이네 얼마나 우승하고 싶으면 ㅋㅋ`,['돈 쓰는 팀이 이긴다','진심 모드 무섭다']],
+    [`등번호 몇 번 다는지부터 궁금하다`,['원래 번호 비어 있나?','번호 양보 미담 나오겠네']],
+    [`구단 유튜브 입단 비하인드 언제 올라오냐 ${gn} 영상 무조건 본다`,['썸네일 벌써 그려진다','조회수 폭발 각']],
+    P?[`선발 한 자리 걱정은 이제 끝났다`,['로테이션 꽉 찼다','에이스 하나 더']]:OF?[`일단 외야 수비부터 확 좋아졌다`,['타구 판단 클래스가 다르다','외야 구멍 메웠다']]:[`타선에 이름 하나 박히니까 무게감이 다르다`,['상대 투수들 피곤하겠네','클린업 완성']]);
+  if(F&&F.yrs>=5)B.push([`${S.y+F.yrs}년쯤 ${n} 유니폼 입고 ${P?'우승 마지막 아웃 잡고':'우승 끝내기 치고'} 영결되는 시나리오 벌써 써 놨다`,['소설 쓰지 마라 ㅋㅋ','눈물 버튼이다']]);
+  if(ringNow)C.push([`우승 퍼레이드 끝나자마자 이적이라니 감정이 복잡하다`,['그래도 우승은 시켜 주고 갔다','우승 반지가 이별 선물이었네']]);
+  if(ksMVP)C.push([`한국시리즈 MVP가 한 달 만에 ${n} 유니폼이다 이게 FA다`,['타이밍이 진짜 잔인하다','MVP 트로피는 두고 가냐 ㅋㅋ']]);
+  if(oneClub&&oy>=10)C.push([`영결 논쟁은 이걸로 종결이다`,['새 팀에서 영결 받으면 되지 ㅋㅋ','이걸로 싸울 일은 없겠네']],[`${oy}년을 ${o}에서만 뛴 선수가 떠난다… 한 시대가 끝났다`,['진짜 실감 안 난다','그동안 고마웠다']]);
+  if(S._abY1203===S.y)C.push([`메이저 간다더니 결국 ${n}행이네 ㅋㅋ`,['미국 쪽 알아본 건 몸값 올리기였나','그래도 시장 평가는 받아 본 거지']]);
+  if(F&&F.yrs>=6&&F.ag+F.yrs>=40)C.push([`${F.yrs}년이면 ${F.ag+F.yrs}살까지다 사실상 종신 계약을 새 팀이랑 한 거다`,['은퇴도 거기서 하겠네','구단이 끝까지 책임진다는 뜻']]);
+  if(F&&F.tot>=2000000)C.push([`${money(F.tot)}이면 계약금만으로 건물 올린다 ㅋㅋ`,['인생 역전 제대로','세금만 얼마냐 ㅋㅋ']]);
+  if(tw)C.push([`투타 다 되는 선수를 보낸다고? ${o} 프런트 제정신이냐`,['돈으로 못 막은 거지','이도류는 대체 불가인데']]);
+  if(lastW>=5)C.push([`리그 최고 선수를 FA 시장에서 그냥 뺏기네`,['올해 성적 보면 더 아프다','잡을 수 있을 때 잡았어야지']]);
+  const ot=out.map(c=>String(c&&c.t||'')+' '+((c&&c.re)||[]).map(r=>String(r&&r.t||'')).join(' ')).join('\n'),dup=[[/마킹 유니폼/,/마킹 유니폼/],[/살까지다 사실상 종신/,/계약 끝나면 \d+살|\d+살까지 보장/],[/우승 퍼레이드/,/우승까지 시켜 주고/],[/응원가 이제 누가/,/응원가/]];/* 기존 이적 댓글과 같은 얘기 두 번 안 나오게 */
+  const fresh=L=>L.filter(z=>z&&!seenHas(z[0])&&!out.some(c=>c&&c.t===z[0])&&!dup.some(([a,b])=>a.test(z[0])&&b.test(ot))).sort(()=>R()-.5);
+  const pk=[...fresh(C).slice(0,2),...fresh(A).slice(0,R()<.5?1:2),...fresh(B).slice(0,R()<.5?1:2)].slice(0,5);
+  pk.forEach((z,i)=>{const t=josaFix(z[0]);seenAdd(z[0]);const c=mkC(t,z[1].length&&R()<.7?[pick(z[1])]:[],{up:ri(600,5000),must:1});out.splice(Math.min(out.length,1+i*2),0,c)});
+}catch(e){}return out}}
+
+/* 12/3 시뮬: 이적·계약 기사에 '좋은 날 나쁜 날 차이가 너무 큼' 같은 경기력 평가 채우기 댓글이 섞여 나옴 → 이적·FA 기사에선 뺌 */
+{const _c1203f=comments;comments=function(tone,x){let out=_c1203f.apply(this,arguments);try{if(!Array.isArray(out)||!/^(move|kmove|franMove|homeBack|faBig|faFair)$/.test(String(tone||'')))return out;
+  const NG=new Set([...(CM.mix||[]),...(CM.anti||[])].filter(t=>typeof t==='string'&&!/\{/.test(t)));const k=out.filter(c=>!(c&&!c.must&&NG.has(String(c.t||''))));if(k.length>=4)out=k}catch(e){}return out}}
+
 /* 12/2 유저 "첫 화면이 깔끔하게 안 켜짐" — boot()가 파일 중간에서 render()를 불러서 예전 표지(픽셀 공·큰 제목)가 0.1초쯤 보였다가 새 표지로 바뀜 → 파일 맨 끝에서 같은 순간에 한 번 더 그려서 예전 표지는 화면에 안 나오게 */
 try { if (typeof document !== 'undefined' && document.getElementById('app')) render(); } catch (e) {}
 
