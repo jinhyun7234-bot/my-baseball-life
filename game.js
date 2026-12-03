@@ -571,7 +571,7 @@ function psPost841(o,G){const sub=String((o&&o.sub)||''),m=/^시리즈 (\d+)승 
   if(!nd)return `시리즈 ${a}승 ${b}패`;if(a>=nd)return `시리즈 ${a}승 ${b}패 · ${fin?'우승 확정':'시리즈 승리'}`;if(b>=nd)return `시리즈 ${a}승 ${b}패 · ${fin?'준우승':'탈락'}`;
   return `시리즈 ${a}승 ${b}패 · ${a===nd-1&&b===nd-1?'최종전으로':a===nd-1?'시리즈 승리까지 1승':b===nd-1?'벼랑 끝':'시리즈 진행 중'}`}catch(e){return sub}}
 function postseason(rep){
-  const st=standings(),top=st.slice(0,5).map(x=>x.i);S.lg.prev=st.map(x=>x.i);
+  const st=standings(),top=st.slice(0,5).map(x=>x.i);S.lg.prev=st.map(x=>x.i);S._psTop1203={y:S.y,top:top.slice()};
   const my=S.pro.team,T=i=>TEAMS[i].nick,playing=ONE.includes(S.prevRole||'')&&!ME.inj&&!psSlump();
   S.champs=S.champs||{};{const BASE=[2025,2019,null,2022,2021,1999,2026,2024,1992,2020],last=S.champs[my]??BASE[my];S.drought=last==null?'never':S.y-last}
   const myRole=S.prevRole;let ksMVP=false;const psB=blankB(),psP=blankP();
@@ -586,6 +586,7 @@ function postseason(rep){
       else{const _w=R()<p;_w?wa++:wb++;if(mine&&typeof psLogOut==='function'){const mA=a===my;psLogOut(name,gn,mA?_w:!_w,mA?wa:wb,mA?wb:wa,T(mA?b:a))}}}
     const win=wa>=need?a:b;if(mine&&playing)serEnd(rep,name,win===my,sB,sP);return win};
   const wc=ser(top[3],top[4],2,1,'와일드카드 결정전'),sp=ser(top[2],wc,3,0,'준플레이오프'),po=ser(top[1],sp,3,0,'플레이오프'),ks=ser(top[0],po,4,0,'한국시리즈');
+  try{S.psH1203=(S.psH1203||[]).filter(h=>h.y!==S.y);S.psH1203.push({y:S.y,top:top.slice(),wc,sp,po,ks})}catch(e){}/* 12/3 가을야구 대진 기록 — '역대 N번째' 업셋 댓글용 */
   addTo(S.post.b,psB);addTo(S.post.p,psP);S.postY=S.postY||{};if(psB.G||psP.G)S.postY[S.y]={lg:'KBO',b:psB,p:psP};
   S.champs[ks]=S.y;
   news(`${S.y} 한국시리즈 우승: ${TEAMS[ks].city} ${T(ks)}`);
@@ -4916,7 +4917,7 @@ function clutchMoments(x){const out=[];(x.pl||[]).forEach(p=>{if(!p.r&&p.t!=='HR
     const fa=fallAvg(),badToday=!P&&(x.gPA||0)>=3&&(x.gH||0)===0;if(!P&&fa!=null&&fa>=.3)out=out.filter(c=>!FALL_NEG.test(c.t)||(badToday&&/오늘/.test(c.t)));
     if(P){const {p}={p:S.post.p||{}};const e=p.outs>=27?p.R*27/p.outs:null;if(e!=null&&e<=3)out=out.filter(c=>!FALL_NEG.test(c.t)||((x.ra||0)>=4&&/오늘/.test(c.t)))}
     /* 3) 결정적 장면 */
-    if(!P){const M=clutchMoments(x),best=M.filter(m=>m.late).pop()||M.pop();if(best){const L=best.late?[`${best.i}회 그 극적인 상황에서 ${best.hit} 치는 게 말이 되냐 ㅋㅋㅋ`,`${best.i}회 ${best.hit} 터지는 순간 소리 질렀다`,`가을야구 ${best.i}회에 ${best.hit}… 이게 스타지`,`${best.i}회 ${best.hit}${best.hr?' 빠던까지 완벽':' 주자 들어올 때 심장 멎는 줄'}`]:[`${best.i}회 ${best.hit}로 흐름 가져온 게 컸다`,`${best.hit} 하나로 분위기 완전 바뀜`];
+    if(!P&&x.win!==false){const M=clutchMoments(x),best=M.filter(m=>m.late).pop()||M.pop();if(best){const L=best.late?[`${best.i}회 그 극적인 상황에서 ${best.hit} 치는 게 말이 되냐 ㅋㅋㅋ`,`${best.i}회 ${best.hit} 터지는 순간 소리 질렀다`,`가을야구 ${best.i}회에 ${best.hit}… 이게 스타지`,`${best.i}회 ${best.hit}${best.hr?' 빠던까지 완벽':' 주자 들어올 때 심장 멎는 줄'}`]:[`${best.i}회 ${best.hit}로 흐름 가져온 게 컸다`,`${best.hit} 하나로 분위기 완전 바뀜`];
       const t=pick(L);add.push(mkC(t,[pick(['ㄹㅇ 그 장면 무한반복 중','현장에서 봤는데 아직도 손 떨림','그 타석 집중력 미쳤다'])],{up:ri(800,3200),must:1}))}}
     /* 3.5) 가을 홈런 → 구장 지진 */
     if(!P&&(x.gHR||0)>=1){const hn=x.home?myTeamNick():(x.opp||''),pk=(S.pro.league==='KBO'&&!x.intl&&typeof PARK2!=='undefined'&&PARK2[hn])||'구장';const L=[`이때 홈런 칠 때 진짜 ${pk} 지진 나는 줄 알았다`,`${pk} 떠나갈 뻔 ㅋㅋㅋ 함성 미쳤다`,`홈런 맞는 순간 전율 흐른다 이게 가을이지`,`중계로 봐도 ${pk} 흔들리는 게 느껴짐 ㄷㄷ`].filter(t=>!seenHas(t));if(L.length){const t=pick(L);seenAdd(t);add.push(mkC(t,[pick(['소름 아직도 안 가라앉음','직관러 부럽다 진짜','뽕 차오른다'])],{up:ri(700,2600)}))}}
@@ -5202,7 +5203,7 @@ function interp(T,x){if(x<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(
   const pct=Math.round((nv/cur-1)*100);q.text=`구단 제시액: ${money(nv)} (현재 ${money(cur)}, ${pct>=0?'+':''}${pct}%). 올해 WAR ${(w0/WARK(S.pro&&S.pro.league)).toFixed(1)}${_rp.sv?` · ${_rp.sv}세이브`:''}${_rp.h?` · ${_rp.h}홀드`:''}.${pct>=150?' 구단이 확실하게 대우해줬다.':pct<0?' 성적이 아쉬워 삭감 통보를 받았다.':q._rebound&&pct>=20?' 지난번 삭감분까지 감안한 반등 인상이다.':''}`}catch(e){}return r}}
 
 /* ===================== 가을야구 대활약 커뮤 반응 (디시 실시간 느낌) — 같은 해 중복 없이 ===================== */
-{const _c90=comments;comments=function(tone,x){let out=_c90(tone,x);try{if(!S||!ME||!x||!x.ps||x.intl)return out;const P=isP(),gn=giv(ME.name),hr=x.gHR||0;
+{const _c90=comments;comments=function(tone,x){let out=_c90(tone,x);try{if(!S||!ME||!x||!x.ps||x.intl||x.win===false)return out;/* 12/4 유저: 진 경기에 대활약 찬양·세로드립 X */const P=isP(),gn=giv(ME.name),hr=x.gHR||0;
   const great=typeof bigGreat==='function'&&bigGreat(x)||(!P&&(hr>=1||(x.gH||0)>=3||(x.gRBI||0)>=3))||(P&&(x.ipO||0)>=18&&(x.ra||0)<=1);if(!great)return out;
   const hn=x.home?myTeamNick():(x.opp||''),kp=S.pro.league==='KBO'&&!x.intl&&typeof PARK2!=='undefined'&&PARK2[hn],pk=(kp||'').replace(/돔$|필드$|파크$/,''),last=gn.slice(-1),add=[];
   const L=['도파민 미쳤다',`ㅋㅋㅋ 스타성으로 샤워한 새끼`,'이 미친 새끼 진짜ㅋㄱㅋㅋㅋㄱ',`대${gn} ㅅㅅㅅ`,'스타성은 진짜 GOAT네 ㅋㅋ','지렸다 ㅋㅋㅋ','도파민 goat네 ㅅㅂ..','진짜 미친놈이다 ㅋㅋㅋㅋㅋㅋㅋㅋㅋ',
@@ -5362,7 +5363,7 @@ function batEval(){if(isP()||!S.pro)return null;const {b}=yearTot(evY(),[S.pro.l
   if(!P&&S.stage==='pro'){try{const yb=yearTot(S.y,[S.pro.league]).b;if((yb.E||0)<=4){const DF=/실책|수비 들어가면 불안|기도부터|수비가 불안|수비 구멍/;const today=x&&x.gErr>=1;if(!today){out=out.filter(c=>!DF.test(c.t));out.forEach(c=>{if(c.re)c.re=c.re.filter(r=>!DF.test(r.t))})}}}catch(e){}}
   /* 5) 빅이닝 */
   if(x&&x.lsc&&cmX('bigInn'+S.y+':'+(x.title||'')+S.m)){const ms=x.mySide,cand=[];[0,1].forEach(s=>x.lsc[s].forEach((r,i)=>{if(r>=5)cand.push({s,i:i+1,r,me:s===ms})}));const b=cand.sort((a,c)=>c.r-a.r)[0];
-    if(b){const L=b.me?[`약속의 ${b.i}회 ㅋㅋㅋㅋ`,`${b.i}회에 무슨 일이 ㄷㄷ`,`${b.i}회만 ${b.r}점 이거 야구 맞냐`,...(x.win!==false?[`${b.i}회 빅이닝 실화냐 타선 폭발`]:[]),`${b.i}회 타자 일순 보고 소리 지름`]:[`${b.i}회 ${b.r}실점은 진짜 악몽이다`,`${b.i}회에 무슨 일이… 채널 돌렸다`,`${b.i}회까지 괜찮았는데 뭔 일이냐`,...(isP()&&(x.ipO||0)>0&&(ME.pos!=='SP'||b.i<=Math.ceil((x.ipO||0)/3))?[]:[`${b.i}회 불펜 방화 보고 잠 다 깼다`]),`${b.i}회는 그냥 기억에서 지운다`];
+    if(b){const L=b.me?[...(x.win!==false&&b.i===8?['약속의 8회 ㅋㅋㅋㅋ']:[]),`${b.i}회에 무슨 일이 ㄷㄷ`,`${b.i}회만 ${b.r}점 이거 야구 맞냐`,...(x.win!==false?[`${b.i}회 빅이닝 실화냐 타선 폭발`]:[]),`${b.i}회 타자 일순 보고 소리 지름`]:[`${b.i}회 ${b.r}실점은 진짜 악몽이다`,`${b.i}회에 무슨 일이… 채널 돌렸다`,`${b.i}회까지 괜찮았는데 뭔 일이냐`,...(isP()&&(x.ipO||0)>0&&(ME.pos!=='SP'||b.i<=Math.ceil((x.ipO||0)/3))?[]:[`${b.i}회 불펜 방화 보고 잠 다 깼다`]),`${b.i}회는 그냥 기억에서 지운다`];
       const C=L.filter(t=>!seenHas(t));if(C.length){const t=pick(C);seenAdd(t);add.push(mkC(t,[pick(b.me?['이게 야구지','상대 투수 멘탈 나갔다 ㅋㅋ','타자 일순 ㄷㄷ']:['감독 교체 타이밍 뭐냐','이런 날도 있는 거지','보다가 TV 끔'])],{up:ri(300,2000)}))}}}
   /* 6) 포지션별 OPS·수비 커뮤 (시즌 후반 1년 1번씩) */
   if(!P&&S.stage==='pro'&&!(x&&(x.intl||x.ps))&&S.m>=8&&!(x&&(x.gPA||0)>=3&&(x.gH||0)===0)){const a=batEval();if(a&&cmX('opsev'+S.y)){const b=a.b,pos=ME.pos,hr=b.HR,sb=b.SB,o=ops(b),L=[`올해 OPS ${o}면 ${POS[pos]||'지명타자'} 기준으로 ${OPST[a.t]}이지`];
@@ -5584,7 +5585,7 @@ function pmPick(arr,n){const y=S.y;S.pmY=S.pmY&&S.pmY.y===y?S.pmY:{y,u:{}};const
   /* 이력·특수 조건 */
   const good=perf==='good',badP=perf==='bad';
   const yr11=proYears()>=11;if(yr11&&rings&&!fin){if(good)B('ring',['유관기운 미쳤다','역시 우승해 본 선수는 다르네','반지 있는 선수는 다르긴 하다','우승 DNA 어디 안 간다']);else if(badP)B('ring',['유관 DNA 어디 갔냐','오늘은 반지의 힘이 안 나오네','유관도 결국 사람이었네'])}
-  else if(yr11&&!rings&&good&&win&&!champ&&!elim&&!fin)B('ring',['드디어 무관 탈출하나','무관기운 끊을 때가 됐다','이번엔 진짜 반지 하나 끼자']);
+  else if(yr11&&!rings&&good&&win&&!champ&&!elim&&!fin)B('ring',['이번엔 손가락에 반지 하나 끼워 주자','기록은 다 가졌는데 반지만 없었다 마지막 퍼즐 맞추자','무관 꼬리표는 이번 가을에 두고 가자']);/* 12/4 유저: 무관 멘트 낭만 있게 */
   if(vet&&age()>=36){if(good)B('real',['역시 경험은 무시 못 한다','이래서 베테랑을 쓰는 거다','젊은 선수들이 보고 배워야 한다','나이 들어도 큰 경기에선 다르네']);else if(badP)B('real',['세월은 못 속이네','이제 체력적으로 힘들어 보인다','그래도 여기까지 고생했다'])}
   else if(vet){if(good)B('real',['역시 경험은 무시 못 한다','큰 경기 경험이 많아서 그런지 침착하다','가을 경험치가 다르네','이래서 경험 많은 선수를 쓰는 거다']);else if(badP)B('real',['경험 많은 선수도 오늘은 안 풀리네','이럴 때일수록 경험으로 버텨줘야지','한 경기로 판단하긴 이르다'])}
   else if(young){if(good)B('fan',['어린 선수가 이 정도면 대박이다','겁이 없네 ㅋㅋ','큰 경기에서 이렇게 해주면 믿음이 생긴다','가을야구 경험치 제대로 먹었다']);else if(badP)B('def',['아직 경험이 부족한 듯','한 번 실패로 너무 몰아가지 말자','큰 경기 경험이 필요하다'])}
@@ -5617,7 +5618,7 @@ vetRing:[["유관기운 어디 안 가네",["우승 경험자의 품격","이런
 extra:[["이걸 {inn}회까지 하고 이긴다고?",["내일 출근 어떻게 하냐","선수들도 죽을 맛이겠네"]],["오늘 불펜 다 갈아 넣었네",["내일 투수 운용 어떡하냐","이겼으니 됐다 하기엔 너무 혹사임"]],["끝까지 집중력 안 놓은 게 대단하다",["이런 경기가 진짜 포스트시즌이지","정신력 차이가 승부 갈랐다"]],["상대팀은 이 경기 지고 멘탈 나갔겠다",["5시간 야구하고 패배 ㅋㅋ","내일 경기 영향 클 듯"]],["오늘 경기 MVP는 체력 코치 줘라",["선수들 다리 풀렸을 듯","회복 훈련부터 제대로 해라"]],["이런 경기 이기면 우승할 것 같은 기분 듦",["근데 내일 지면 도로아미타불","일단 오늘은 즐기자"]]],
 grit:[["저 몸 상태로 저렇게 뛰는 게 맞냐...",["본인이 제일 간절한 듯","더 다칠까 봐 무섭다"]],["팀을 위해 몸 던지는 거 진짜 대단하다",["팬 입장에서는 고맙지만 걱정됨","무리시키지는 말자"]],["저게 진짜 프로 정신이지",["그래도 선수 생명이 먼저다","감독이 관리 좀 해줬으면"]],["지쳤을 텐데 끝까지 해내는 거 보고 소름 돋았다",["오늘은 진짜 인정","끝나고 푹 쉬어라"]],["오늘만큼은 성적보다 저 투혼이 기억에 남는다",["투혼이라는 단어가 어울림","구단 영상에 꼭 들어가겠네"]]],
 firstBlow:[["시작부터 이러면 시리즈 어쩌자는 거냐",["아직 한 경기다 진정해라","근데 분위기가 너무 안 좋음"]],["정규시즌 상위권 맞냐?",["순위표 반납해라","가을에 약한 건 하루 이틀이 아니지"]],["감독이 준비를 하나도 안 한 것 같은데",["투수 교체 타이밍부터 이상했음","타선도 문제임"]],["상대팀한테 기세 완전히 넘겨줬네",["다음 경기까지 영향 갈 듯","초반에 분위기 잡았어야 했는데"]],["오늘은 그냥 빨리 잊는 게 답이다",["잊을 수 있는 점수 차이가 아닌데","내일은 달라지겠지"]],["이러다 업셋 당하는 거 아니냐?",["설마 그렇게까지 되겠냐","야구에서 설마는 없다"]]],
-mugwan:[["드디어 무관 탈출하나 ㅋㅋㅋㅋ",["이번에는 진짜 반지 끼자","올해는 느낌이 다르다"]],["무관기운 이제 빠지는 중이냐?",["오늘은 유관기운 충전 완료","아직 우승한 거 아니니까 설레발 ㄴㄴ"]],["그동안 우승 못 한 게 한이다 진짜",["이번 시즌은 다르다","이 선수 우승하는 거 꼭 보고 싶음"]],["개인 성적은 이미 레전드인데 우승만 없었지",["우승 하나로 평가가 달라지면 안 되는데","그래도 선수 입장에선 중요하지"]],["이 선수가 우승하면 진짜 눈물 날 듯",["커리어 마지막 퍼즐 맞추자","올해가 적기다"]]],
+mugwan:[["돌고 돌아 여기까지 왔다 이번엔 {n} 손가락에 반지 하나 끼워 주자",["가을마다 짐 싸던 거 생각하면 ㅠ","반지 원정대 출발합니다","올해는 하늘도 돕는 것 같다"]],["기록은 다 가졌는데 반지 하나가 없었지 마지막 퍼즐 맞추러 가자",["그 퍼즐 맞추면 영원히 회자된다","우승 하나로 평가 바뀌면 안 되지만 그래도 보고 싶다","퍼즐 맞추고 은퇴식까지 가자"]],["{n} 우승하는 날 나 진짜 운다",["난 이미 울 준비 끝","휴지 미리 사 둔다","우리 아빠가 더 울 듯 ㅋㅋ"]],["무관 꼬리표는 이번 가을에 두고 가자",["설레발 금지 아직 남았다","꼬리표 떼고 반지 달자","조용히 응원하자 부정 탄다 ㅋㅋ"]],["가을 끝날 때마다 혼자 더그아웃에 남아 있던 {n} 표정 이제 그만 보고 싶다",["올해는 웃으면서 끝내자","그 장면 생각하면 아직도 마음 아픔","이번엔 샴페인 맞는 표정 보자"]],["무관기운 이제 빠지는 중이냐?",["오늘은 유관기운 충전 완료","아직 우승한 거 아니니까 설레발 ㄴㄴ","빠지는 중 맞다 느낌 온다"]]],
 loneHero:[["이 선수 데리고도 지는 게 맞냐?",["나머지 타자들 뭐 했냐","혼자 야구하는 것도 한계가 있지"]],["오늘 패배 책임은 얘한테 묻지 마라",["이렇게 하고도 욕먹으면 누가 야구하냐","진짜 억울하겠다"]],["팀은 졌는데 선수 평가는 오히려 올라가네",["이런 경기가 진짜 아쉬움","다른 팀이었으면 이겼을 경기"]],["혼자 멱살 잡고 끌고 가는데 팀이 안 따라오네",["멱살 잡다가 팔 빠지겠다","내일도 이러면 진짜 불쌍함"]],["오늘 경기 끝나고 라커룸에서 무슨 생각할까",["분명히 이기고 싶었을 텐데","다음 경기에서 복수하자"]],["패배했어도 오늘 활약은 인정해야지",["다음 경기에서 또 해주면 된다","오늘은 고생했다"]]],
 kChance:[["아니 저 공을 왜 휘두르냐고",["배트가 공을 따라가질 못하네","오늘 타격감 진짜 심각하다"]],["찬스에서 삼진은 너무 아프다",["이닝 끝나고 덕아웃 표정 봐라","저건 팬도 멘탈 나감"]],["찬스만 오면 작아지는 선수",["정규시즌에는 잘했잖아","포스트시즌 압박이 큰가 봄"]],["삼진 먹고 들어가는 표정이 더 웃기네",["본인도 어이없을 듯","오늘은 진짜 안 풀린다"]],["상대 투수한테 완전히 읽혔네",["변화구만 던져도 헛스윙","다음 타석까지 계속 노릴 듯"]],["그래도 다음 타석은 믿어보자",["믿음도 한계가 있다","한 방 치면 다 용서된다"]]],
 sweep:[["{sw}연승 실화냐 ㅋㅋㅋㅋ 이게 우리 팀이라고?",["시즌 시작할 때 누가 예상했겠냐","지금 기세면 아무도 못 막는다"]],["상대팀 팬들한테는 미안하지만 너무 행복하다",["미안할 게 뭐 있냐 이겨야지","가을은 우리가 접수한다"]],["선수들 전부 표정이 다르네",["팀 분위기 최고조인 듯","라커룸 영상 빨리 올려라"]],["오늘은 진짜 모든 선수가 제 역할 했다",["이게 팀 야구지","한 명한테 의존하지 않는 게 좋다"]],["상대팀 입장에서는 악몽 같은 시리즈였겠네",["매 경기 다른 선수가 터짐","전력 차이가 생각보다 컸다"]],["올해 우승 못 하면 언제 하냐 진짜",["제발 마지막까지 가자","올해는 진짜 느낌이 좋다"]]]
@@ -7868,16 +7869,18 @@ function resignComments(tn,yrs,good){const gn=giv(ME.name),C=[[`${yrs}년 더 ${
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!x||!x.ps||!x.win||!x.clinch||!Array.isArray(out))return out;const t=String(x.title||''),sub=String(x.sub||''),gn=giv(ME.name),nm=ME.name;
   const WS=/월드시리즈/.test(t),KS=/한국시리즈/.test(t),fin=WS||KS,m=sub.match(/(\d)승\s*(\d)패/),wl=m?+m[2]:0,g7=/7차전/.test(t)||(m&&+m[1]===3&&+m[2]===3);
   const city=(()=>{try{return String(S.pro.tname||teamLabel()).replace(/\s*\(.*\)$/,'').split(' ')[0]}catch(e){return''}})(),P=isP();
-  const IV=fin?(WS?[`우리 목표는 처음부터 우승이었습니다`,`이 도시에 우승을 안기려고 한국에서 왔습니다`,`이 도시에게 우승반지를 가져다주러 왔습니다`,`이 반지는 한국에서 새벽에 일어나 응원해준 모든 분들 겁니다`,`어릴 때 TV로만 보던 월드시리즈, 오늘 그 마지막 장면에 제가 있었습니다`,`${city} 팬들이 저를 가족처럼 받아줬습니다. 이 우승으로 갚고 싶었어요`]
-      :[`우리 목표는 처음부터 우승이었습니다`,`이 우승은 끝까지 믿어준 팬들 겁니다`,`오늘 하루만큼은 울어도 될 것 같습니다`,`프로 와서 꿈꾼 단 하나가 이 순간이었습니다`,`힘들 때마다 팬들 함성 생각하면서 버텼습니다`])
-    :[`아직 갈 길이 멉니다. 다음 경기만 생각하겠습니다`,`다음 시리즈도 오늘처럼, 한 경기 한 경기 하겠습니다`,`팬들 함성 덕분에 마지막까지 집중할 수 있었습니다`,`올라갈 수 있는 데까지 올라가 보겠습니다`];
+  /* 12/4 유저: 인터뷰 멘트 구림 → 실제 수훈·MVP 인터뷰 패턴 공부해서 교체 (KS MVP '모두가 MVP'·'당연한 건 없더라'·'팬들께 죄송했다', WBC '살면서 제일 떨렸다'·'출루만 하자'·'모든 기운이 우리에게', 메이저 우승 '새벽 응원') */
+  const yrs0=(()=>{try{return proYears()}catch(e){return 0}})(),rg0=(()=>{try{return(S.hist&&S.hist.rings)||0}catch(e){return 0}})(),lastPS=(()=>{try{return!!(S.postY&&S.postY[S.y-1])}catch(e){return false}})();
+  const IV=fin?(WS?[`어릴 때 새벽에 TV로만 보던 월드시리즈, 오늘 그 마지막 장면에 제가 서 있었습니다`,`이 반지는 한국에서 새벽에 일어나 응원해 주신 분들 겁니다`,`${city} 팬들이 저를 가족처럼 받아 줬습니다. 이걸로 조금은 갚은 것 같습니다`,`반지를 끼어 보니까 왜 다들 우승, 우승 하는지 알겠습니다`,`한국에 있는 후배들도 곧 이 반지 낄 겁니다. 제가 먼저 왔을 뿐입니다`]
+      :[`이 팀 선수 모두가 MVP입니다. 저는 대표로 받았을 뿐입니다`,`야구하면서 당연한 건 하나도 없더라고요. 그래서 오늘이 더 소중합니다`,`${city} 팬 여러분, 여러분이 챔피언입니다`,`오늘은 울어도 될 것 같습니다. 내일부터 다시 내년 우승 준비하겠습니다`,`매일 몸 만들어 주신 트레이닝 파트 선생님들께 이 반지 먼저 보여 드리고 싶습니다`].concat(rg0===0&&yrs0>=8?[`프로 ${yrs0}년, 손가락이 이렇게 무거운 건 처음입니다`,`팬분들께 늘 죄송했습니다. 오늘에서야 조금 갚은 것 같습니다`]:[]))
+    :[`솔직히 살면서 오늘이 제일 떨렸던 것 같습니다`,`오늘은 제가 아니라 우리 팀 전부가 수훈선수입니다`,`모든 기운이 우리 쪽으로 온 것 같습니다. 이 기운 그대로 다음 시리즈 가겠습니다`,`야구가 이렇게 재밌는 거였나 싶습니다. 다음 무대가 더 기대됩니다`].concat(P?[`포수 미트만 보고 던졌습니다. 뒤에 야수들을 믿었습니다`,`마운드 내려올 때 함성 소리에 소름이 돋았습니다`]:[`뒤에 형들이 있으니까 저는 어떻게든 살아 나가자는 생각뿐이었습니다`,`타석에서 아무 생각도 안 났습니다. 그냥 몸이 먼저 나갔습니다`]).concat(lastPS?[]:[]).concat((()=>{try{const q=S.postY&&S.postY[S.y-1];return q?[`작년 가을에 짐 싸면서 많이 울었습니다. 그래서 오늘이 더 간절했습니다`]:[]}catch(e){return[]}})());
   const CS=[],elim=/지면 탈락|마지막 승부/.test(sub);if(elim&&!g7)CS.push(`지면 끝나는 경기, 그 절망의 끝에서 희망을 찾아낸 오늘이었습니다`);
   if(g7)CS.push(`7차전, 모든 것이 걸린 마지막 승부… 결국 웃은 쪽은 ${(()=>{try{return myTeamNick()}catch(e){return'우리 팀'}})()}입니다`);
   if(fin)CS.push(`마지막 아웃카운트! ${jo(nm,'이','가')} 그토록 기다려온 바로 그 순간입니다!`,WS?`${city}가 기다린 우승, 그 한가운데에 한국에서 온 ${jo(nm,'이','가')} 서 있습니다`:`이 팀이 기다려온 우승, 그 중심에 ${jo(nm,'이','가')} 있었습니다`);
-  else CS.push(`이제 다음 무대로 갑니다! 이 팀의 가을은 아직 끝나지 않았습니다`,`${jo(nm,'이','가')} 팀을 다음 시리즈로 이끕니다!`);
+  else CS.push(`이제 다음 무대로 갑니다! 이 팀의 가을은 아직 끝나지 않았습니다`);
   const R1=WS?['현지팬들 난리 났겠는데 ㅋㅋ','좀 감동이다 진짜','이거 듣고 새벽에 울었다','이건 영상으로 평생 소장각']:['소름 돋았다','좀 감동이다','울컥했다 진짜','이거 듣고 눈물 남'];
-  const add=[],put=(s,re)=>{s=josaFix(s);if(seenHas(s))return;seenAdd(s);add.push(mkC(s,re?[{nk:pick(NICKS),t:re,up:ri(80,1200)}]:[],{up:ri(3000,9000),must:1}))};
-  put(`"${pick(IV)}" ${gn} 인터뷰 보소 ${pick(R1)}`,pick(['ㄹㅇ 멘트까지 완벽함','이 선수 진짜 될 놈이었다','인터뷰에서 목소리 떨리는 거 들림 ㅠㅠ']));
+  const add=[],put=(s,re)=>{s=josaFix(s);if(seenHas(s))return;seenAdd(s);const RR=Array.isArray(re)?re:re?[re]:[];add.push(mkC(s,RR.map(r=>({nk:pick(NICKS),t:josaFix(r),up:ri(80,1200)})),{up:ri(3000,9000),must:1}))};
+  {const iv=pick(IV),RV=fin?['인터뷰까지 완벽함 ㄹㅇ','목소리 떨리는 거 들림 ㅠㅠ','이 인터뷰 보고 또 울었다','우승 인터뷰는 몇 번을 봐도 좋다','이 사람 말을 왜 이렇게 잘함']:['인터뷰도 잘하네 ㅋㅋ','말하는 것까지 에이스다','이 멘트 다음 시리즈 가서도 지켜라','오늘 주인공 맞다','인터뷰 보면 볼수록 정감 간다'];put(`"${iv}" ${gn} 인터뷰 보소 ${pick(R1)}`,shuffle(RV.slice()).slice(0,ri(1,3)))}
   put(`캐스터 "${CS[0]}" 이거 듣고 뭉클했다`,pick(['중계진도 울먹이더라','이 멘트 평생 기억날 듯','소름 쫙']));
   if(fin&&CS.length>1&&R()<.7)put(`"${CS[1]}" 이 멘트 나올 때 나도 같이 소리 질렀다`,null);
   out=add.concat(out)}catch(e){}return out}}
@@ -7890,8 +7893,8 @@ function resignComments(tn,yrs,good){const gn=giv(ME.name),C=[[`${yrs}년 더 ${
   /* 결정적 순간: 7회 이후 3점 차 이내에서 내 타점·홈런 / 접전 7회 이후 무실점 투구 / 결승타·끝내기 */
   const pl=x.pl||[],pp=x.pp||[];const bat=!P&&(x._wo||x._dhr||pl.some(p=>p.i>=7&&p.r>0&&Math.abs((p.my-p.r)-p.op)<=2));
   const late=pp.filter(p=>p.i>=7),pit=P&&late.length>=3&&late.every(p=>!p.r)&&late.some(p=>Math.abs(p.my-p.op)<=3);
-  if(bat||pit){const L=P?[`가장 뜨거운 순간, 마운드 위에는 ${jo(nm,'이','가')} 있었습니다`,`승부처마다 ${nm}, 오늘도 그 이름이 경기를 지켜냅니다`,`가장 큰 압박 속에서, ${jo(nm,'은','는')} 흔들리지 않았습니다`]
-    :[`결정적인 순간에는 언제나 ${jo(nm,'이','가')} 있었습니다`,`가장 필요한 순간, 가장 필요한 한 방을 ${jo(nm,'이','가')} 해냅니다`,`이 팀이 가장 필요로 할 때, ${nm}의 방망이가 응답합니다`,`승부처의 남자, 오늘도 ${nm}입니다`];
+  if(bat||pit){const L=P?[`가장 뜨거운 순간, 마운드 위에는 ${jo(nm,'이','가')} 있었습니다`]
+    :[`가장 필요한 순간, 가장 필요한 한 방을 ${jo(nm,'이','가')} 해냅니다`,`승부처의 남자, 오늘도 ${nm}입니다`];
     put(`캐스터 "${pick(L)}" 이 멘트 나올 때 소름 돋았다`,pick(['ㄹㅇ 그 순간 ${nm}밖에 안 보였음'.replace('${nm}',giv(nm)),'중계진도 흥분함 ㅋㅋ','이 장면 하이라이트 1순위']))}
   out=add.concat(out)}catch(e){}return out}}
 /* ===== 의외의 천재성: 프로 투수, 변화구 메인/서브 훈련 누적 3번째 달부터 메인 7%·서브 4% 새 변화구 (능력치 표시 50~60) ===== */
@@ -8812,11 +8815,11 @@ function srecFut(y){const mlb=S.pro&&S.pro.league==='MLB',lvs=mlb?['AAA','AA','A
   const over=(win&&(x.clinch||/이기면 시리즈 승리/.test(sub)))||(!win&&/지면 탈락|마지막 승부/.test(sub));
   const P=isP(),h=x.gH||0,hr=x.gHR||0,rbi=x.gRBI||0,ra=x.ra||0,o=x.ipO||0;
   const pl=Array.isArray(x.pl)?x.pl:[],bb=pl.filter(q=>q.t==='BB').length,clutch=pl.some(q=>['1B','2B','3B','HR','BB'].includes(q.t)&&(q.r>0||(q.i>=7&&Math.abs((q.my||0)-(q.op||0))<=2)));
-  const good=P?((o>=15&&ra<=2)||(o>=3&&o<=9&&ra===0)):(hr>=1||h>=2||rbi>=2||h+bb>=2||clutch);
+  const good=P?((o>=15&&ra<=2)||(o>=3&&o<=9&&ra===0)):(hr>=1||h>=3||(h>=2&&rbi>=1)||rbi>=2||(clutch&&rbi>=1)||!!x._wo);/* 12/4 유저: 1안타 0타점 1볼넷인데 수훈 인터뷰 → 진짜 수훈일 때만 본인 인터뷰 */
   const gn=giv(ME.name);
   if(over){out=out.filter(c=>!NEXTG.test(String(c&&c.t||'')));out.forEach(c=>{if(c&&c.re)c.re=c.re.filter(q=>!NEXTG.test(String(q&&q.t||'')))})}
   if(!good&&/한국시리즈|월드시리즈/.test(String(x.title||'')))out=out.filter(c=>!(c&&new RegExp('^"[^"]+" '+gn+' 인터뷰 보소').test(String(c.t||''))));
-  if(!good)out.forEach(c=>{if(!c)return;const t=String(c.t||'');const m=t.match(/^"([^"]+)" (\S+) 인터뷰 보소/);if(m&&m[2]===gn){c.t=t.replace(`" ${gn} 인터뷰 보소`,`" 감독 인터뷰 보소`);if(c.re)c.re=c.re.filter(q=>!/될 놈|목소리 떨리/.test(String(q&&q.t||'')))}})}catch(e){}return out}}
+  if(!good)out.forEach(c=>{if(!c)return;const t=String(c.t||'');const m=t.match(/^"([^"]+)" (\S+) 인터뷰 보소/);if(m&&m[2]===gn){const MQ=['선수들이 감독을 살렸습니다','오늘은 누구 하나 꼽을 수 없습니다. 모두의 힘이 모였습니다','오늘은 푹 쉬고 내일부터 다음 시리즈 준비하겠습니다','중압감을 이겨 낸 선수들이 존경스럽습니다'];c.t=`"${pick(MQ)}" 감독 인터뷰 보소 `+(t.replace(/^"[^"]+" \S+ 인터뷰 보소\s*/,'')||'');if(c.re)c.re=c.re.filter(q=>!/될 놈|목소리 떨리/.test(String(q&&q.t||'')))}})}catch(e){}return out}}
 
 /* ===================== 경기 화면 스코어보드: 여러 이닝이 한꺼번에 채워질 때 이닝별로 빠르게 차례차례 입력 ===================== */
 function sbAnimate(){try{if(typeof document==='undefined'||!S||ui.simming)return;const q=nextQ();if(!q||q.type!=='game'||!q.g)return;const g=q.g,e=g.ev[Math.min(g.idx,g.ev.length-1)];if(!e||!e.line)return;
@@ -9465,7 +9468,7 @@ FEV2.forEach(e=>FEV.push(e));
     if(!rp&&ipO>=21&&ra<=1)sp.push(`${Math.floor(ipO/3)}이닝 ${ra}실점 ${K}K… 가을 에이스 그 자체`)}
   {const has=re=>out.some(c=>c&&re.test(String(c.t)));for(let i=sp.length-1;i>=0;i--){if((/KK/.test(sp[i])&&has(/KK/))||(/연속 삼진/.test(sp[i])&&has(/연속 삼진/))||(/만루/.test(sp[i])&&has(/만루/)))sp.splice(i,1)}}
   if(sp.length)put(P1(sp),['ㄹㅇ 그 장면 무한 반복 중','현장에서 봤는데 아직도 손 떨림','하이라이트 1순위']);
-  if(cast&&R()<.5)put(`캐스터 ${cast} 이 멘트 나올 때 소름`,['중계진도 흥분함 ㅋㅋ','이 멘트 평생 기억날 듯','목소리 갈라지는 거 들림 ㅋㅋ']);
+  if(cast&&win&&R()<.5)put(`캐스터 ${cast} 이 멘트 나올 때 소름`,['중계진도 흥분함 ㅋㅋ','이 멘트 평생 기억날 듯','목소리 갈라지는 거 들림 ㅋㅋ']);
   /* 3) 흐름 */
   const p2=prev.slice(-2),pb=p2.length>=2&&p2.every(v=>v<0),pg=p2.length>=2&&p2.every(v=>v>0),last=prev.length?prev[prev.length-1]:0;let fl=null;
   if(good&&(pb||(last<0&&prev.filter(v=>v<0).length>=2)))fl=['그동안 마음고생 심했겠다',`${gn} 며칠 동안 잠 못 잤을 텐데 오늘 다 털어냈네`,'욕하던 사람들 다 어디 갔냐 ㅋㅋ','역시 믿고 기다리면 돌아온다','부진할 때 조용히 응원했던 보람이 있다',`그동안 고개 숙이던 ${gn} 오늘은 웃는다`];
@@ -9477,7 +9480,7 @@ FEV2.forEach(e=>FEV.push(e));
   else if(good&&!win)fl=['혼자 다 했는데 졌다 이게 제일 아프다','이렇게 하고 지면 본인은 얼마나 허탈하겠냐'];
   if(fl&&R()<.8)put(P1(fl),good&&win?['ㄹㅇ 그 마음 알 것 같다','이제부터가 진짜다','표정부터 달라졌더라']:good?['진짜 억울하겠다','이 선수 탓은 아니지']:['ㄹㅇ','그래도 응원한다']);
   /* 4) 인터뷰 인용 (확정 경기 아닌 큰 활약) */
-  if(good&&!x.clinch&&(big||sp.length||(fl&&pb))&&R()<.4){const IQ=pb?['그동안 부진해서 죄송했습니다. 오늘로 조금은 갚은 것 같아요','안 맞을 때 동료들이 괜찮다고 해줘서 버틸 수 있었습니다']:['오늘은 그냥 팀을 위해 한 방만 생각했습니다','끝날 때까지 끝난 게 아니니까요. 다음 경기도 오늘처럼 하겠습니다','팬분들 함성이 등을 밀어줬습니다'];if(P)IQ.push('포수 미트만 보고 던졌습니다. 다음 경기도 마운드에서 다 쏟겠습니다');put(`${gn} 인터뷰 "${P1(IQ)}" ㅠㅠ`,['인터뷰까지 완벽함','목소리 떨리는 거 들림 ㅠㅠ'])}
+  if(good&&win&&!x.clinch&&(big||sp.length||(fl&&pb))&&R()<.4){const IQ=pb?['그동안 부진해서 죄송했습니다. 오늘로 조금은 갚은 것 같아요','안 맞을 때 동료들이 괜찮다고 해줘서 버틸 수 있었습니다']:['살면서 오늘이 제일 떨렸던 것 같습니다','뒤에 형들이 있으니까 어떻게든 살아 나가자는 생각뿐이었습니다','모든 기운이 우리 쪽으로 온 것 같습니다. 이 기운 안 놓치겠습니다'];/* 12/4: 진 경기엔 수훈 인터뷰 X · 실제 인터뷰 패턴으로 */if(P)IQ.push('포수 미트만 보고 던졌습니다. 다음 경기도 마운드에서 다 쏟겠습니다');put(`${gn} 인터뷰 "${P1(IQ)}" ㅠㅠ`,['인터뷰까지 완벽함','목소리 떨리는 거 들림 ㅠㅠ'])}
   if(add.length){const A=add.slice(0,4);let pos=0;A.forEach(c=>{pos=Math.min(out.length,pos+ri(0,2));out.splice(pos,0,c);pos++})}}catch(e){}return out}}
 
 /* MLB 경험(또는 현재 MLB) 선수에게 "메이저 가라/메이저 구단이 탐낼" 류 금지 (최종 필터) */
@@ -11307,21 +11310,21 @@ function ringArt681(tone,x){return tone==='ring'||tone==='ws'||!!(x&&x.clinch&&x
 function ageCastL(x,tone){const ag=age(),P=isP(),nm=ME.name,ko=koAge(ag),kbo=S.pro&&S.pro.league==='KBO',tn=kbo?TEAMS[S.pro.team].nick:'',ring=ringArt681(tone,x),ps=!!(x.ps&&!x.intl),intl=!!x.intl,hr=(x.gHR||0)>=1,sv=(x.sv||0)>0,L=[];
   const C=t=>L.push(['캐스터',t]),H=t=>L.push(['해설',t]);
   if(ag>=36){
-    if(P){C(`${ko}의 베테랑, 오늘도 마운드를 굳건히 지켜냅니다!`);C(`세월을 거스르는 투구! ${nm}, 나이는 정말 숫자에 불과합니다!`);C('산전수전 다 겪은 베테랑답게 위기에서도 흔들림이 없습니다!');C(`${ko}, 이 선수의 시계는 거꾸로 갑니다!`);
+    if(P){C(`${ko}, 이 선수의 시계는 거꾸로 갑니다!`);
       H('구속은 예전 같지 않아도 경험으로 던지는 겁니다. 저게 베테랑이에요');H('후배 투수들이 정말 보고 배워야 할 투구입니다');H('타자와의 수 싸움은 이 나이에도 리그 최고 수준입니다');
       if(sv)C(`${ko}의 수호신, 오늘도 경기를 닫습니다!`);if(ag>=40){C('불혹을 넘긴 나이에도 공 끝은 여전히 살아 있습니다!');C(`마흔이 넘어서도 이 공을 던집니다! ${nm}!`)}}
-    else{C(`${ko}의 베테랑이 해냅니다!! 클래스는 영원합니다!`);C('세월도 이 스윙은 막지 못합니다!');H('나이가 들면 배트 스피드는 떨어져도 노림수가 생기거든요. 딱 기다리던 공입니다');H('저 나이에도 타석에서 여유가 느껴집니다. 경험이 무섭습니다');
+    else{H('나이가 들면 배트 스피드는 떨어져도 노림수가 생기거든요. 딱 기다리던 공입니다');H('저 나이에도 타석에서 여유가 느껴집니다. 경험이 무섭습니다');
       if(hr){C(`넘어갑니다!! ${ko} ${nm}의 한 방!!`);C(`담장 밖으로!! 베테랑 ${nm}, 아직 녹슬지 않았습니다!!`)}if(ag>=40)C('불혹의 방망이가 불을 뿜습니다!')}
-    if(ps){C(`${ko} 베테랑의 가을! 큰 경기일수록 더 빛납니다!`);H('이런 큰 경기에선 결국 경험 많은 선수가 해 줍니다')}
+    if(ps)H('이런 큰 경기에선 결국 경험 많은 선수가 해 줍니다')
     if(intl)C(`${ko}, 대표팀 맏형이 앞장섭니다!`);
     if(ring)C(ringsNow841()<=1?`${ko}에 마침내 손에 넣은 첫 우승 반지입니다!`:`${ko}에 다시 정상에 섭니다! 베테랑의 품격입니다!`)}
   else if(ag<=22){
-    if(P){C(`${ko} 청년의 겁 없는 투구! 이 큰 무대에서도 전혀 떨지 않습니다!`);C(`${ko}! 앞으로 10년은 ${tn||'이 팀'} 마운드를 책임질 투수입니다!`);H('저 나이에 저런 경기 운영을 한다는 게 정말 놀랍습니다');H('어린 투수가 자기 공을 믿고 던지네요. 배짱이 대단합니다');if(sv)C(`${ko} 막내가 경기를 끝냅니다!`)}
-    else{C(`${ko} 막내의 한 방!! 겁 없는 신예가 일을 냅니다!`);C(`무서운 신예! ${ko} ${nm}!`);H('어린 선수가 이 압박감 속에서 자기 스윙을 한다는 게 대단한 겁니다');if(hr)C(`넘어갑니다!! ${ko}의 패기가 담장을 넘깁니다!!`)}
-    if(ps)C(`${ko}에 밟는 가을 무대! 오늘 밤은 평생 잊지 못할 겁니다!`);
+    if(P){C(`${ko}! 앞으로 10년은 ${tn||'이 팀'} 마운드를 책임질 투수입니다!`);H('저 나이에 저런 경기 운영을 한다는 게 정말 놀랍습니다');H('어린 투수가 자기 공을 믿고 던지네요. 배짱이 대단합니다');if(sv)C(`${ko} 막내가 경기를 끝냅니다!`)}
+    else{H('어린 선수가 이 압박감 속에서 자기 스윙을 한다는 게 대단한 겁니다');if(hr)C(`넘어갑니다!! ${ko}의 패기가 담장을 넘깁니다!!`)}
+    if(ps&&(()=>{try{const Q=S._psRun,prevY=S.postY&&Object.keys(S.postY).some(y=>+y<S.y);return!prevY&&(!Q||Q.y!==S.y||Q.g<=1)}catch(e){return false}})())C(`${ko}에 처음 밟는 가을 무대! 오늘 밤은 평생 잊지 못할 겁니다!`);/* 12/3 유저: 3차전에 '처음 밟는 가을' 멘트 이상 → 커리어 첫 가을 경기에서만 */
     if(intl)C(`대표팀 막내 ${nm}, ${ko}의 패기로 세계와 맞섭니다!`);
     if(ring)C(`${ko}에 우승 반지! 이 선수의 커리어는 이제 시작입니다!`)}
-  else if(ag>=26&&ag<=33){C(`전성기를 맞은 ${nm}, 지금이 가장 무서운 시기입니다!`);H(`${ag>=30?'서른 줄에 들어서면서':'20대 후반에 들어서면서'} 야구가 완전히 무르익었습니다`)}
+  /* 12/3 유저: 임의로 넣은 밋밋한 '전성기' 멘트 삭제 */
   return L}
 const AGE_RE_V=['캐스터도 나이 얘기 안 할 수가 없지 ㅋㅋ','나이 얘기 나오니까 더 뭉클하다','와 진짜 이 나이에 이게 되네','중계진도 나이 보고 감탄하는 중','이 멘트 듣고 아빠가 저 선수 몇 살이냐고 물어봄 ㅋㅋ','세월 얘기 나오니까 괜히 울컥','이 멘트 듣고 소름 돋았다'];
 const AGE_RE_Y=['저 나이에 저게 된다고?','캐스터 말처럼 10년은 걱정 없다','내가 저 나이 땐 뭐 했나 싶다 ㅋㅋ','중계진도 나이 보고 놀라는 중','이 멘트 나중에 다시 보면 소름일 듯'];
@@ -11393,7 +11396,7 @@ function cm681(a,x,tone){if(!a||!Array.isArray(a.cm)||!ME)return;x=x||{};const P
       if((p.HLD||0)>=15)L.push(`홀드 ${p.HLD}개 ${gn} 홀드왕 가자`);if((p.SV||0)>=20)L.push(`세이브 ${p.SV}개 ${gn} 구원왕 각`);if(ag>=36)L.push(`${ag}살 불펜이 리그에서 제일 믿음직하다니`);
       const t=take(L);if(t)add.push(mkC(t,R()<.5?re(['ㄹㅇ 믿을맨','이 선수 연봉 올려 줘라','언성 히어로 인정'],1):[],{up:ri(800,5000)}))}}
   /* ⑨ 캐스터·해설 나이 멘트 */
-  if(game&&gGood681(x)&&add.length<3&&S.stage==='pro'){const big=ring||!!(x.ps||x.intl),prime=ag>=26&&ag<=33,p=(ring?.55:big?.35:.1)*(prime?.4:1),gap=(S.artId||0)-(S._cstAgeA||-99);
+  if(game&&gGood681(x)&&x.win!==false&&add.length<3&&S.stage==='pro'){const big=ring||!!(x.ps||x.intl),prime=ag>=26&&ag<=33,p=(ring?.55:big?.35:.1)*(prime?.4:1),gap=(S.artId||0)-(S._cstAgeA||-99);
     const has=out.some(c=>/^(캐스터|해설)[: ]+["“]/.test(T(c)));
     if(!has&&gap>=3&&R()<p){const L=ageCastL(x,tone).filter(z=>!seenHas('cst:'+z[1]));if(L.length){const z=pick(L);seenAdd('cst:'+z[1]);S._cstAgeA=S.artId||0;
       const tail=pick(ag>=36?AGE_RE_V:ag<=22?AGE_RE_Y:AGE_RE_P);add.push(mkC(`${z[0]} "${z[1]}" ${tail}`,re(ag>=36?['ㄹㅇ 소름','나이는 숫자다','이 멘트 박제']:ag<=22?['미래가 창창하다','ㄹㅇ 소름','이 멘트 박제']:['ㄹㅇ','이 멘트 박제'],R()<.6?1:0),{up:ri(2000,9000)}))}}}
@@ -14217,7 +14220,7 @@ const ST849={WC:'와카',SPO:'준플',PO:'플옵',KS:'코시',DS:'디비전 시�
       if(s.a===0&&s.need>=3)L.push(`${s.need}연패로 끝났다 아무것도 못 해 보고 졌다 ㅠ`,'한 판도 못 이기고 가을이 끝났다 내년엔 이러지 말자');
       if(s.inns>9)L.push(`연장 ${s.inns}회까지 가서 졌다 이건 너무 잔인하다`,'연장 끝에 탈락 오늘 밤 잠 다 잤다');
       if(P&&(x.ra||0)<=1&&(x.ipO||0)>=15||!P&&(x.gH||0)>=2)L.push(`${gn}는 할 만큼 했다 욕하지 마라`,`${gn} 혼자 가을 내내 버텼다 고생했다`)}
-    if(x.elim&&rg===0&&proYears()>=8&&(typeof lastWAR==='function'?lastWAR():0)>=3)L.push(`${gn} 무관 1년 또 추가 ㅠ 반지 하나만 끼자 제발`,'무관 탈출은 결국 본인이 가을에 해 줘야 한다 내년엔 꼭');/* v842r */
+    if(x.elim&&rg===0&&proYears()>=8&&(typeof lastWAR==='function'?lastWAR():0)>=3)L.push(`${gn} 이번 가을도 반지는 다음으로… 그래도 이 사람 손가락에 반지 끼는 날은 꼭 온다`,`올해도 ${gn} 가을이 먼저 끝났다 내년 가을엔 끝까지 남아 있자`,'반지는 늦게 올수록 더 빛난다 내년에 보자');/* 12/4 낭만 *//* v842r */
     else if(s.kbo&&s.st==='WC')L.push('1승 안고 시작한 게 이럴 때 빛난다 내일 끝내자','어드밴티지 있어서 다행이다 내일 한 판만 이기면 된다','내일 지면 4위가 와카에서 떨어진다 생각만 해도 끔찍하다 ㅠ');/* v842l: 4위가 1차전 짐 */
     else{if(s.b2===s.need-1&&s.a2<s.need-1)L.push('이제 벼랑 끝이다 한 판만 더 지면 끝',s.a2===s.need-2?'아직 안 끝났다 내일 이기면 된다 제발':s.a2===0?`여기서 ${s.need}연승 하면 역스윕이다 기적 한 번 보자`:`${s.need-s.a2}연승이면 된다 아직 안 끝났다`);
       if(s.a2===s.b2)L.push(...(s.a2===1?['원점이다 다시 하자','1승씩 나눠 가졌다 아직 모른다']:['다시 원점이다 끝까지 간다',`${s.a2}승 ${s.b2}패 아직 아무것도 안 끝났다`]));
@@ -23601,6 +23604,141 @@ function mktPf1203(){try{if(!S||!S.rows)return null;const ys=[...new Set(S.rows.
   if(typeof o==='number'&&oW>o)arguments[0]=o=oW}}catch(e){}return _axP1203.apply(this,arguments)}}
 /* 같은 제보: 타자 메이저 제안은 mlbO(포지션 툴 70% + 종합 30%)로 다시 깎여서 위 보정이 30%만 먹힘 → 메이저 소속 + 메이저 2시즌 이상이면 '최근 성적이 보여주는 실력'과 비교해 큰 쪽 */
 {const _mO1203=mlbO;mlbO=function(o){const v=_mO1203.apply(this,arguments);try{if(S&&S.pro&&S.pro.league==='MLB'){const pf=mktPf1203();if(pf!=null){const oW=LV.MLB-6+2.5*pf-Math.max(0,age()-34)*.8;if(oW>v)return oW}}}catch(e){}return v}}
+
+/* ===== 12/3 가을야구 시리즈 진출콜·우승콜·업셋 역사·강행군 피로 (유저 요청, 실제 중계 공부해서) =====
+   실제 패턴: ① 우리 상징 + 다음 상대 연고지 ("사자의 포효가 수원까지 닿습니다" — 2026 PO) ② 직행해서 쉬던 상대 깨우기 ("잠실에 쉬고 있던 곰들을 깨웁니다")
+   ③ 팀 선언 ("○○가 한국시리즈에 진출합니다") ④ 팬 호명 우승콜 ("여러분이 챔피언입니다") ⑤ 메이저: 스윕이면 다음 라운드 자리 '예약', 최종전이면 '막차'
+   와일드카드는 무게감 살짝 덜게. 업셋 기록은 와일드카드 제도 이후 실제 기록(4위 팀 KS 진출 1번·5위 팀 와카 통과 1번·4·5위 우승 0번) + 게임 속 기록으로 셈.
+   가을 최다 경기는 실제 16경기(2013) — KBO 14경기 넘으면 강행군 얘기 늘림 */
+const PS_ROAR={라이온스:'사자의 포효',타이거스:'호랑이의 포효',베어스:'곰의 포효',다이노스:'공룡의 포효',이글스:'독수리의 날갯짓',자이언츠:'거인의 함성',위즈:'마법사의 주문',히어로즈:'영웅들의 함성',트윈스:'쌍둥이 군단의 함성',랜더스:'랜더스의 함성'};
+const PS_MASC={라이온스:'사자',타이거스:'호랑이',베어스:'곰들',다이노스:'공룡',이글스:'독수리',자이언츠:'거인',위즈:'마법사들',히어로즈:'영웅들'};
+const PS_XY={잠실:[37.512,127.072],고척:[37.498,126.867],문학:[37.437,126.693],수원:[37.300,127.010],대전:[36.317,127.429],라팍:[35.841,128.681],광주:[35.168,126.889],사직:[35.194,129.062],창원:[35.222,128.582]};
+function psKm1203(a,b){try{const A=PS_XY[a],B=PS_XY[b];if(!A||!B)return 0;const r=Math.PI/180,dl=(B[0]-A[0])*r,dg=(B[1]-A[1])*r,h=Math.sin(dl/2)**2+Math.cos(A[0]*r)*Math.cos(B[0]*r)*Math.sin(dg/2)**2;return Math.round(6371*2*Math.asin(Math.sqrt(h))*1.25/10)*10}catch(e){return 0}}
+function psTeamI1203(nk){return TEAMS.findIndex(t=>t.nick===nk)}
+/* 홈/원정을 실제 순서로: 와카 전부 4위 홈 · 준PO/PO 1·2·5차전 상위팀 홈 · KS 1·2·6·7차전 상위팀 홈 */
+{const _fgH1203=followGame;followGame=function(o){try{if(o&&!o.intl&&S&&S.pro&&S.pro.league==='KBO'&&S._psTop1203&&S._psTop1203.y===S.y&&o.op&&o.op.ab){const t=String(o.title||''),m=t.match(/^(와일드카드 결정전|준플레이오프|플레이오프|한국시리즈) (\d)차전/);
+  if(m){const top=S._psTop1203.top,me=top.indexOf(S.pro.team),op=top.indexOf(psTeamI1203(o.op.ab));if(me>=0&&op>=0){const gn=+m[2],hi=m[1]==='와일드카드 결정전'?true:m[1]==='한국시리즈'?[1,2,6,7].includes(gn):[1,2,5].includes(gn);o.home=(me<op)===hi}}}}catch(e){}return _fgH1203.apply(this,arguments)}}
+function psCnt1203(kind){try{const H=S.psH1203||[];const base={ks4:1,ks5:0,ch4:0,ch5:0,wc5:1}[kind]||0;let n=0;H.forEach(h=>{const sd=i=>h.top.indexOf(i)+1;if(kind==='ks4'&&sd(h.po)===4)n++;if(kind==='ks5'&&sd(h.po)===5)n++;if(kind==='ch4'&&sd(h.ks)===4)n++;if(kind==='ch5'&&sd(h.ks)===5)n++;if(kind==='wc5'&&sd(h.wc)===5)n++});return base+n}catch(e){return 0}}
+function psNth1203(n){return n<=1?'처음':`${n}번째`}
+/* 올해 가을 우리 팀 경기 수 (기사 기준: 시리즈별 최대 차전 합) */
+function psGames1203(x){try{const t=String((x&&x.title)||''),m=t.match(/^(.+?) (\d)차전/);if(!m)return 0;let Q=S._psG1203;if(!Q||Q.y!==S.y)Q=S._psG1203={y:S.y,s:{}};Q.s[m[1]]=Math.max(Q.s[m[1]]||0,+m[2]);return Object.values(Q.s).reduce((a,b)=>a+b,0)}catch(e){return 0}}
+{const _cmPS1203=comments;comments=function(tone,x){let out=_cmPS1203.apply(this,arguments);try{if(!Array.isArray(out)||!x||!S||!ME||!S.pro||S.stage!=='pro')return out;
+  /* 국제대회 수훈 인터뷰 (WBC 2026 실제 소감 패턴: '이것이 대한민국의 힘'·'살면서 제일 떨렸다'·'솔직히 버거웠다'·'모든 기운이 우리에게') */
+  if(x.intl&&x.win){const P=isP(),gnm=giv(ME.name),great=P?(((x.ipO||0)>=12&&(x.ra||0)<=1)||((x.sv||0)>0)):(((x.gH||0)>=2&&(x.gRBI||0)>=1)||(x.gHR||0)>=1||(x.gRBI||0)>=3);const K=S._ivI1203=S._ivI1203&&S._ivI1203.y===S.y?S._ivI1203:{y:S.y,n:0};
+    if(great&&K.n<2&&R()<.45){const L=['이것이 대한민국의 힘입니다','가슴에 태극마크를 달면 이상하게 힘이 납니다','솔직히 많이 버거웠습니다. 옆에 동료들 보면서 버텼습니다','살면서 오늘이 제일 떨렸던 것 같습니다','모든 기운이 우리한테 온 것 같습니다','새벽에 응원해 주신 국민들께 이 승리 돌려 드리고 싶습니다',P?'포수 사인만 믿고 던졌습니다. 공 하나하나에 나라를 걸었습니다':'어떻게든 살아 나가야겠다는 생각뿐이었습니다'];const t=josaFix(`"${pick(L)}" ${gnm} 인터뷰 보소 ${pick(['국뽕 차오른다','울컥했다','소름 돋음'])}`);
+      if(!seenHas(t)){seenAdd(t);K.n++;out=[mkC(t,shuffle(['태극마크 달면 다른 사람 됨','이 인터뷰 보고 애국가 틀었다 ㅋㅋ','이래서 국대 경기는 못 끊는다','눈빛부터 다르더라','군대 다녀온 사람처럼 말하네 ㅋㅋ 멋있다']).slice(0,ri(2,3)).map(r=>({nk:pick(NICKS),t:r,up:ri(80,1500)})),{up:ri(4000,12000),must:1})].concat(out)}}}
+  if(!x.ps||x.intl)return out;
+  const kbo=S.pro.league==='KBO',t=String(x.title||''),m=t.match(/^(.+?) (\d)차전/);if(!m)return out;const sname=m[1],gn=+m[2],nm=ME.name,gnm=giv(nm),P=isP();
+  const add=[],put=(s,re,up)=>{s=josaFix(s);if(seenHas(s)||out.some(c=>c&&c.t===s)||add.some(c=>c.t===s))return false;seenAdd(s);add.push(mkC(s,(re||[]).map(r=>typeof r==='string'?{nk:pick(NICKS),t:josaFix(r),up:ri(80,1500)}:r),{up:up||ri(2500,9000),must:1}));return true};
+  const sm=String(x.sub||'').match(/(\d)승\s*(\d)패/),wa=sm?+sm[1]:0,wb=sm?+sm[2]:0;
+  const nGames=psGames1203(x);
+  /* ① 시리즈 승리 (최종 우승 제외) */
+  if(x.win&&x.clinch&&!/한국시리즈|월드시리즈/.test(sname)){
+    const need=kbo?(sname==='와일드카드 결정전'?2:3):(/와일드카드/.test(sname)?2:/디비전/.test(sname)?3:4),sweep=wb===0&&!(kbo&&sname==='와일드카드 결정전'),last=wa===need-1&&wb===need-1;
+    const nxt=kbo?{'와일드카드 결정전':'준플레이오프','준플레이오프':'플레이오프','플레이오프':'한국시리즈'}[sname]:{'와일드카드 시리즈':'디비전시리즈','디비전 시리즈':'챔피언십 시리즈','챔피언십 시리즈':'월드시리즈'}[sname];if(!nxt)return out;
+    const L=[];
+    if(kbo){const my=S.pro.team,myN=TEAMS[my].nick,[myPk,myCity]=KS_CITY[myN]||['홈',''],T5=(S._psTop1203&&S._psTop1203.y===S.y)?S._psTop1203.top:null,oi=T5?T5[{'와일드카드 결정전':2,'준플레이오프':1,'플레이오프':0}[sname]]:null,seed=T5?T5.indexOf(my)+1:0;
+      const oN=oi!=null&&TEAMS[oi]?TEAMS[oi].nick:null,[oPk,oCity]=oN?(KS_CITY[oN]||['','']):['',''],km=oN?psKm1203(myPk,oPk):0,same=oN&&myPk===oPk,ms=oN&&PS_MASC[oN];
+      if(sname==='와일드카드 결정전'){/* 와카: 무게감 살짝 덜게 */
+        L.push(`${myN}, 준플레이오프행 티켓을 손에 넣습니다! 가을야구는 계속됩니다`);if(oN)L.push(same?`짐 쌀 필요도 없습니다! 준플레이오프도 ${myPk}입니다!`:`이제 ${oPk}로 갑니다! ${myN}의 가을은 한 경기 더 이어집니다`);
+        if(seed===5)L.length=0,L.push(`5위 팀이 와일드카드 관문을 뚫어냅니다! 제도 도입 이후 ${psNth1203(psCnt1203('wc5'))}입니다!`)}
+      else{if(oN&&!same)L.push(`${jo(PS_ROAR[myN]||myN+'의 함성','이','가')} ${oCity==='서울'?oPk:oCity}까지 닿습니다!`);
+        if(ms)L.push(`${oPk}에서 쉬고 있던 ${ms}${/[가-힣]/.test(ms)&&(ms.charCodeAt(ms.length-1)-44032)%28?'을':'를'} 깨우러 갑니다!`);
+        if(same)L.push(`짐 쌀 필요도 없습니다! ${nxt} 무대도 ${myPk}입니다!`);else if(km>=60)L.push(`${myCity}에서 ${oCity}까지 ${km}km, 이제 그 길을 따라 ${nxt}로 향합니다!`);
+        if(sname==='플레이오프'){L.push(`${myCity} ${myN}, 한국시리즈에 진출합니다!`);L.push(`보이십니까, 들리십니까! ${myPk}의 함성이 이제 한국시리즈로 향합니다!`);
+          }}
+      if(sweep&&sname!=='와일드카드 결정전')L.unshift(`${need}전 전승! 한 경기도 내주지 않고 ${nxt}로 갑니다!`);
+      if(last&&sname!=='와일드카드 결정전')L.unshift(`마지막 승부에서 웃었습니다! ${nxt}행 막차에 올라탑니다!`);
+      if(sname==='플레이오프'){if(seed===4)L.unshift(`와일드카드부터 올라온 4위 팀! 제도 도입 이후 4위 팀의 한국시리즈 진출은 ${psNth1203(psCnt1203('ks4'))}입니다!`);if(seed===5)L.unshift(`5위 팀이 한국시리즈에 오릅니다! 리그 역사상 ${psNth1203(psCnt1203('ks5'))}입니다!`)}
+      /* 캐스터 1~2개 (와카는 1개) */
+      const pickN=sname==='와일드카드 결정전'?1:(R()<.55?2:1),use=[];for(const c of L){if(use.length>=pickN)break;if(!use.includes(c)&&(use.length===0?R()<.9:R()<.6))use.push(c)}if(!use.length&&L.length)use.push(L[0]);
+      const RE=['ㄹㅇ 소름','이 멘트 박제한다','캐스터 오늘 멘트 준비 제대로 해왔네','이거 듣고 소리 질렀다 ㅋㅋ','중계 다시 돌려봄','멘트 맛깔나네','이 멘트 듣고 울컥함'];
+      use.forEach((c,i)=>{const r=shuffle(RE.slice()).slice(0,ri(1,3));put(`캐스터 "${c}" ${i===0?pick(['이거 듣고 뭉클했다','이 멘트 미쳤다','소름 돋음']):pick(['이것도 레전드','이 멘트도 좋았다'])}`,r,ri(4000,12000))});
+      /* 팬 반응 (답글 여러 개) */
+      const F=[];
+      if(oN&&!same)F.push([`${oPk} 원정석 티켓팅 벌써 전쟁이다`,['포도알 하나도 없음 ㅋㅋ','연차 이미 썼다','암표 가격 미쳤더라','취소표 노린다 새로고침 무한']]);
+      if(oN&&km>=150)F.push([`${oCity} 가는 KTX 벌써 매진 각`,['고속버스 타라 ㅋㅋ','차 끌고 간다','첫차 타고 간다 ㅋㅋ','휴게소에서 유니폼 입은 사람 다 우리 팬일 듯']]);
+      if(oN&&sname!=='와일드카드 결정전')F.push([`${oN}는 푹 쉬고 기다렸을 텐데 우린 불펜 다 갈렸다`,['기세는 우리가 위다','쉬면 경기 감각 떨어진다 오히려 우리가 유리함','선발 로테이션 다시 돌아오는 게 관건','올라가는 게 어디냐 즐기자']]);
+      if(ms&&PS_MASC[myN]&&!same)F.push([`${jo(PS_MASC[myN],'이','가')} ${ms} 잡으러 간다`,['동물의 왕국 매치 ㅋㅋ','이건 다큐로 봐야 함','중계 제목 벌써 나옴 ㅋㅋ']]);
+      if(same)F.push([`잠실 더비 가을 버전 성사`,['이건 못 참지','잠실 동네 잔치다 ㅋㅋ','원정석이 원정석이 아님 ㅋㅋ','지하철 2호선 난리 나겠다']]);
+      if(seed>=4&&sname!=='와일드카드 결정전')F.push([`${seed}위가 여기까지 올라오네 ㅋㅋ 업셋 맛집`,['이게 가을야구지','정규시즌 순위 의미 없다','미라클 가자']]);
+      shuffle(F).slice(0,sname==='와일드카드 결정전'?1:2).forEach(f=>put(f[0],shuffle(f[1].slice()).slice(0,ri(2,3)),ri(1500,6000)));
+      if(use.length)out=out.filter(c=>!(c&&typeof c.t==='string'&&/이제 다음 무대로 갑니다! 이 팀의 가을은 아직 끝나지 않았습니다/.test(c.t)))}
+    else{/* 메이저: 스윕 '예약' · 최종전 '막차' */
+      const tn=String(S.pro.tname||'').split(' ')[0]||'우리 팀',L=[];
+      if(sweep)L.push(/와일드카드/.test(sname)?`${nxt} 한 자리, 일찌감치 예약해 둡니다!`:/디비전/.test(sname)?`${nxt} 티켓, 미리 끊어 둡니다! 쉬면서 기다리겠습니다!`:`${nxt} 무대에 가장 먼저 짐을 풉니다!`,`${need}전 전승! ${tn}, ${nxt} 자리 예약 완료입니다!`);
+      else if(last)L.push(`${nxt}행 막차에 탑승합니다!`,`${nxt}로 가는 마지막 열차, ${jo(tn,'이','가')} 잡아탑니다!`);
+      else L.push(`다음 정거장은 ${nxt}입니다!`,`${tn}, ${nxt}로 갑니다!`);
+      const c=pick(L);put(`캐스터 "${c}" ${pick(['ㅋㅋ 멘트 센스 봐라','이 멘트 좋다','소름 돋음'])}`,shuffle(['한국 중계진 멘트 장인이네','새벽에 소리 지름 ㅋㅋ','이 멘트 클립 돈다',sweep?'여유롭다 진짜 ㅋㅋ':last?'심장 터지는 줄 알았다':'다음 상대 누구든 와라']).slice(0,ri(1,3)),ri(4000,12000));
+      if(sweep)put(`${nxt}까지 며칠 쉬네 ㅋㅋ 꿀휴식`,['그 사이에 상대는 피 터지게 싸운다','쉬면 경기 감각 떨어질까 걱정됨','불펜 충전 완료'],ri(1200,5000));
+      }}
+  /* ①-2 직행해서 기다린 쪽 (KBO 상위 시드) 시리즈 1차전: 휴식 vs 경기 감각 */
+  if(kbo&&gn===1&&sname!=='와일드카드 결정전'&&S._psTop1203&&S._psTop1203.y===S.y&&x.opp){const T5=S._psTop1203.top,me=T5.indexOf(S.pro.team),op=T5.indexOf(psTeamI1203(x.opp));if(me>=0&&op>me&&R()<.6){const pk=(KS_CITY[TEAMS[S.pro.team].nick]||[''])[0];
+    if(x.win)put(pick([`푹 쉬고 나오니까 확실히 다르네 ${pk} 1차전 잡았다`,'기다린 보람 있다 1차전부터 깔끔하게 잡았다']),shuffle(['쉰 게 독이 아니라 약이었네','상대는 체력 바닥이다 이대로 가자','홈에서 1차전 잡으면 반은 먹고 들어간다']).slice(0,ri(2,3)),ri(1200,5000));
+    else put(pick(['실전 감각 떨어진 거 티 난다 너무 오래 쉬었다','기다리다 감 다 식었다 방망이가 무겁다']),shuffle(['오래 쉬면 방망이 무거워지는 건 국룰','2차전부터는 감 돌아온다','상대는 기세가 오를 대로 올랐다']).slice(0,ri(2,3)),ri(1200,5000))}}
+  /* ② 오늘 밤 영웅 탄생 — 가을야구에서 내가 충분히 잘하고 이겼을 때 */
+  if(x.win){const great=P?(((x.ipO||0)>=18&&(x.ra||0)<=1)||((x.ipO||0)>=21&&(x.ra||0)<=2)||((x.sv||0)>0&&x.clinch)):(((x.gH||0)>=3&&(x.gRBI||0)>=2)||((x.gHR||0)>=1&&(x.gRBI||0)>=3)||((x.gHR||0)>=2)||(!!x._wo&&(x.gRBI||0)>=1));
+    const K=S._hero1203=S._hero1203&&S._hero1203.y===S.y?S._hero1203:{y:S.y,n:0};
+    if(great&&K.n<(kbo?2:1)&&R()<(x.clinch?.75:.5)){const tn=kbo?myTeamNick():(String(S.pro.tname||'').split(' ')[0]||''),L=[`오늘 밤 ${tn}의 영웅이 탄생합니다! ${nm}!`,`${nm}! ${tn}의 새로운 가을 영웅입니다!`,`이 가을은 ${jo(nm,'이라는','라는')} 이름을 기억할 겁니다!`];
+      if(put(`캐스터 "${pick(L)}" ${pick(['이 멘트 나올 때 소름 돋았다','캐스터도 흥분함 ㅋㅋ','오늘 주인공 맞다'])}`,shuffle([`${gnm} 오늘 미쳤다 진짜`,'이 경기 평생 기억날 듯','가을 사나이 등극','유니폼 마킹 바꾸러 간다','오늘 MVP 고민할 필요도 없음']).slice(0,ri(2,3)),ri(5000,13000)))K.n++}}
+  /* ③ 강행군 피로 (KBO 14경기·메이저 16경기 넘으면 자주) */
+  const lim=kbo?14:16;if(nGames>=lim-4){const pr=nGames>=lim?.6:.15,FK=S._fat1203=S._fat1203&&S._fat1203.y===S.y?S._fat1203:{y:S.y,u:{}};
+    if(R()<pr&&!FK.u[gn+sname]){FK.u[gn+sname]=1;const F=[];
+      F.push([`가을야구만 벌써 ${nGames}경기째다`,['체력 걱정된다 진짜','이쯤 되면 정신력으로 하는 거다','선수들 다리 무거워 보임']]);
+      F.push([x.win?`${nGames}경기째인데 아직 힘이 남아 있네`:`${nGames}경기째라 그런지 방망이가 무겁다`,x.win?['정신력 미쳤다','이게 가을 DNA지','쉬는 날 없이 이긴다 ㅋㅋ']:['지칠 만하다 솔직히','불펜도 다 갈렸다','하루만 쉬었으면']]);
+      F.push(['불펜 투수들 팔 남아나는지 모르겠다',['매일 나오는 사람 또 나옴','한국시리즈 가면 팔 빠지겠다','감독 투수 운용 갈아 넣는 중']]);
+      if(kbo&&nGames===16)F.push([`가을야구 16경기면 역대 최다 경기 타이 기록이다`,['철인들이다 진짜','기록 세우면서 우승까지 가자','이 팀 가을 내내 야구만 함 ㅋㅋ']]);
+      if(kbo&&nGames>=17)F.push([`가을야구 ${nGames}경기 역대 최다 신기록 ㅋㅋ`,['이거 다시는 안 깨진다','선수들 겨울잠 자야 함','기록은 기록이다 박수']]);
+      const f=nGames>=16&&kbo?F[F.length-1]:pick(F);put(f[0],shuffle(f[1].slice()).slice(0,ri(2,3)),ri(800,4000))}}
+  /* ④ 우승콜 (KBO): 팬 호명 · 4·5위 우승 역사 */
+  if(kbo&&x.win&&x.clinch&&sname==='한국시리즈'){const my=S.pro.team,myN=TEAMS[my].nick,[myPk,myCity]=KS_CITY[myN]||['',''],T5=(S._psTop1203&&S._psTop1203.y===S.y)?S._psTop1203.top:null,seed=T5?T5.indexOf(my)+1:0,L=[`보이십니까, ${myCity} 팬 여러분! ${myN}가 한국시리즈 챔피언입니다! 여러분이 챔피언입니다!`];
+    if(seed===4)L.unshift(`정규시즌 4위로 시작한 기적의 가을! 4위 팀의 한국시리즈 우승, 리그 역사에 ${psNth1203(psCnt1203('ch4'))}으로 새겨집니다!`);if(seed===5)L.unshift(`5위에서 정상까지! 이런 가을은 리그 역사상 ${psNth1203(psCnt1203('ch5'))}입니다!`);
+    if(nGames>=14)L.push(`가을에만 ${nGames}경기, 지칠 대로 지친 몸으로 끝내 정상에 섭니다!`);
+    try{const yrs=proYears(),prev=(S.awards||[]).filter(w=>/^(한국시리즈|월드시리즈) 우승$/.test(w.n)&&w.y<S.y).length;if(prev===0&&yrs>=8)L.unshift(`프로 ${yrs}년, 마침내 ${nm}의 손가락에 반지가 끼워집니다!`,`${yrs}년을 기다렸습니다! ${nm}, 드디어 챔피언입니다!`)}catch(e){}
+    put(`캐스터 "${pick(L)}" ${pick(['이 우승콜 평생 돌려 듣는다','우승콜 장원급제','울었다 진짜'])}`,shuffle(['이 콜 들으면서 울었다','중계진도 울먹이더라','이건 박제각','동네 치킨집 전부 매진']).slice(0,ri(2,3)),ri(6000,15000))}
+  if(add.length)out=add.concat(out)}catch(e){}return out}}
+
+/* ===== 12/4 경기 흐름·명장면 밈 (유저 요청 + 공부)
+   · 역전승/역전패를 이닝까지 짚기: '약속의 8회'(2008 베이징 대표팀 8회 역전 밈) · '믿고 있었다구~ (사실 안 믿었음)' · 'N회 홈런 칠 때만 해도 이기는 줄'
+   · 볼배합 극찬: 해설 '타자 입모양' 밈 ("아니 직구를 하나도 안 던지네") · 해설 칭찬하자마자 맞는 '해설 저주'
+   · 수비 극찬을 상대 팬 시점으로: '통곡의 벽'·'또 ○○이야'·'타석에선 우리 팬, 수비에선 상대 팬이 욕하는 선수' (실제 수비 장인 밈)
+   · 한국시리즈/월드시리즈 시리즈 상황: 1차전 승리 팀 우승 확률 70%대(KS 42번 중 31번) · 1패 뒤 3연승 팀 전부 우승 · 3승 1패 뒤집힌 건 딱 한 번 · 메이저 0승 3패 역전은 역사상 한 팀 */
+function tl1204(x){try{const L=x&&x.lsc,me=x&&x.mySide;if(!Array.isArray(L)||!Array.isArray(L[0])||!Array.isArray(L[1])||me==null)return null;const n=Math.max(L[0].length,L[1].length);let s=[0,0];const st=[];
+  for(let i=0;i<n;i++){for(const h of[0,1]){const v=L[h][i];if(v==null||v===''||isNaN(+v))continue;s[h]+=+v;st.push({i:i+1,h,my:s[me],op:s[1-me]})}}return st}catch(e){return null}}
+{const _cmFL1204=comments;comments=function(tone,x){let out=_cmFL1204.apply(this,arguments);try{if(!Array.isArray(out)||!x||!S||!ME||S.stage!=='pro'||S.me!==ME)return out;if(/^(ring|ws)$/.test(String(tone||'')))return out;
+  const game=x.ipO!=null||x.gPA!=null;if(!game)return out;const P=isP(),gn=giv(ME.name),win=x.win===true,lost=x.win===false,big=!!(x.ps||x.intl);
+  const add=[],put=(t,re,up)=>{t=josaFix(t);if(seenHas(t)||out.some(c=>c&&c.t===t))return false;seenAdd(t);add.push(mkC(t,(re||[]).map(r=>({nk:pick(NICKS),t:josaFix(r),up:ri(60,1500)})),{up:up||ri(900,6000)}));return true};
+  const sh=a=>shuffle(a.slice()).slice(0,ri(2,3));
+  /* ① 역전승·역전패 (이닝까지) */
+  const st=tl1204(x);if(st&&st.length&&R()<(big?.75:.35)){let gi=0,lostI=0,maxDef=0,maxLead=0,prevLead=null;
+    st.forEach((z,k)=>{const d=z.my-z.op;if(k<st.length-1){maxDef=Math.max(maxDef,-d);maxLead=Math.max(maxLead,d)}if(d>0&&!(prevLead>0))gi=z.i;if(d<0&&!(prevLead<0))lostI=z.i;prevLead=d});
+    if(win&&maxDef>=1&&gi){const myHit=!P&&(x.pl||[]).some(p=>p.i===gi&&(p.r||0)>0);
+      if(gi===8)put(maxDef>=2?`약속의 8회 ㅋㅋㅋㅋ ${maxDef}점 차를 뒤집네`:'약속의 8회 ㅋㅋㅋㅋ 8회만 되면 뭔가 일어난다',sh(['8회 전에 TV 끄면 안 되는 이유','약속은 지켜졌다','이 팀 8회에 뭐 먹고 나오냐 ㅋㅋ','8회만 되면 상대 불펜이 떨더라']),ri(1500,7000));
+      else if(gi>=6&&maxDef>=2)put(`${maxDef}점 지고 있을 때도 믿고 있었다구~ (사실 안 믿었음)`,sh(['ㅋㅋㅋ 나만 그런 거 아니었네','중간에 채널 돌린 사람 손','끄고 다시 켠 사람만 승리자','난 진짜 믿었다 (거짓말)']),ri(1500,7000));
+      if(myHit&&gi>=5)put(`${gi}회 ${gn} 역전타 터질 때 소리 질렀다 ㅋㅋ`,sh(['옆집에서 벽 침 ㅋㅋ','그 순간 경기장 무너지는 줄','역시 해줄 줄 알았다','오늘 주인공 확정']),ri(1500,7000))}
+    else if(lost&&maxLead>=1&&lostI){const hrL=!P?(x.pl||[]).find(p=>p.t==='HR'&&p.i<lostI&&(()=>{const z=st.filter(q=>q.i===p.i).pop();return z&&z.my>z.op})()):null;
+      if(hrL)put(`${hrL.i}회 ${gn} 홈런 칠 때만 해도 이기는 줄 알았다…`,sh(['그때 치킨 시킨 거 후회 중','설레발 친 내 탓이다 ㅠ','홈런이 아깝다 진짜','그 홈런 하나로는 부족했다']),ri(1500,7000));
+      else if(lostI>=7&&maxLead>=2)put(`${maxLead}점 앞서던 경기를 ${lostI}회에 뒤집혔다… 오늘 잠은 다 잤다`,sh(['불펜 왜 그러냐 진짜','이게 야구의 잔인함이다','내일 생각하자 내일','리드할 때 설레발 친 사람 나와']),ri(1200,6000))}}
+  /* ② 볼배합 극찬 · 해설 저주 */
+  if(P){const o=x.ipO||0,ra=x.ra||0,k=x.gK||0;
+    if(o>=15&&k>=6&&ra<=2&&R()<(big?.45:.2))put(pick([`상대 타자 삼진 먹고 들어가면서 입모양 "아니 직구를 하나도 안 던지네" ㅋㅋㅋ`,`삼진 당한 타자 입모양 보니까 "직구 알고도 못 치겠네" 이러더라 ㅋㅋ`,`타자 입모양 "공이 어디서 나오는지 모르겠다" ㅋㅋㅋ ${gn} 볼배합 미쳤다`]),sh(['볼배합 예술이다','포수랑 수 싸움 완승','직구 노리다 변화구에 다 돌았다 ㅋㅋ','알고도 못 치는 공이 진짜 공','오늘 타자들 머릿속 다 읽고 던짐']),ri(1500,8000));
+    const pp=Array.isArray(x.pp)?x.pp:[],first=pp.filter(p=>p.i<=3);const bad=pp.find(p=>p.i>=4&&(p.r||0)>=2);
+    if(first.length>=6&&first.every(p=>!p.r)&&bad&&ra>=3&&R()<.35)put(`해설이 오늘 ${gn} 공 좋다고 칭찬하자마자 ${bad.i}회에 맞음 ㅋㅋ 해설 저주 실화냐`,sh(['칭찬하면 맞는 국룰','해설 입 좀 막아라 ㅋㅋ','다음부턴 칭찬 금지','중계진 오늘 반성해라 ㅋㅋ']),ri(800,5000))}
+  else if(ME.pos==='C'&&win&&x.lsc&&R()<.15){const st2=tl1204(x),opR=st2&&st2.length?st2[st2.length-1].op:9;if(opR<=2)put(`오늘 볼배합 누가 했냐 ${gn} 리드 극찬한다`,sh(['포수가 경기 설계함','투수가 고개 한 번도 안 흔들더라','이게 안방마님이지']),ri(800,4000))}
+  /* ③ 수비 극찬 — 상대 팬 시점 */
+  if(!P&&(x.gGreat||0)>=1&&R()<(big?.6:.35)){const L=[[`상대 팬들 지금 "또 ${jo(gn,'이야','야')}" 하고 있다 ㅋㅋㅋ`,['상대팬인데 저기로 치지 말라고 몇 번을 말해 ㅠ','상대팬인데 우리 팀 경기만 오면 왜 저래','통곡의 벽 ㅋㅋㅋ']],[`상대 팀 갤 가 봤는데 ${gn} 욕밖에 없음 ㅋㅋ 이게 최고의 칭찬이다`,['상대 팬 욕 = 훈장','적한테 욕먹는 수비가 진짜 수비','그 갤 지금 불타는 중 ㅋㅋ']],[`${gn} 수비는 상대 팬 입장에서 보면 욕 나온다 ㅋㅋ 우리 입장에선 극찬`,['내가 상대 팬이었으면 TV 던졌다','통곡의 벽 그 자체','안타 하나 도둑맞은 기분일 듯']]];
+    if((x.gH||0)===0&&(x.gPA||0)>=3)L.push([`타석에선 우리 팬이, 수비에선 상대 팬이 ${gn} 욕하는 날 ㅋㅋ`,['웃픈데 맞는 말','수비로 밥값은 했다','방망이도 좀 같이 가져와라 ㅋㅋ']]);
+    if(win&&x.lsc){const s2=tl1204(x),f=s2&&s2[s2.length-1];if(f&&f.my-f.op<=2)L.push([`오늘은 그 수비 하나가 경기를 뒤집었다 상대 팬들은 욕 나오겠지만 ㅋㅋ`,['그 타구 빠졌으면 졌다','수비가 홈런만큼 값졌다','투수가 밥 사야 됨']])}
+    const z=pick(L);put(z[0],sh(z[1]),ri(1200,6000))}
+  /* ④ 한국시리즈·월드시리즈 시리즈 상황 */
+  if(x.ps&&!x.intl){const t=String(x.title||''),KS=/^한국시리즈 \d차전/.test(t),WS=/^월드시리즈 \d차전/.test(t);if(KS||WS){const m=String(x.sub||'').match(/(\d)승\s*(\d)패/),a=m?+m[1]+(win?1:0):-1,b=m?+m[2]+(lost?1:0):-1,gno=+(t.match(/(\d)차전/)||[0,0])[1];
+    if(win&&!x.clinch&&a===3&&b<3)put(pick(['반지까지 딱 1승 남았다','우승까지 1승… 손이 떨린다',b===1&&KS?'3승 1패 선점한 팀이 뒤집힌 건 역대 딱 한 번뿐이다':b===0?`${KS?'코시':'월시'} 3연승 이제 마지막 한 판이다`:'우승까지 1승 남았다 내일 끝내자']),sh(['설레발 금지 아직 안 끝났다','반지 사이즈 재러 간다 (부정 탄다 지워)','심장 떨려서 내일 어떻게 보냐','그 한 번이 우리만 아니면 됨 ㅋㅋ','샴페인은 냉장고에만 넣어 둬라']),ri(2000,8000));
+    if(lost&&b===3&&a===0)put(KS?'0승 3패… 코시에서 이걸 뒤집은 팀은 아직 없다더라 그 처음이 되자':'0승 3패… 메이저 역사에 이걸 뒤집은 팀은 딱 한 팀뿐이다 두 번째가 되자',sh(['한 경기씩만 가자','기적은 이럴 때 쓰라고 있는 거다','내일 지면 끝이다 그래도 응원한다']),ri(1500,6000));
+    if(win&&gno===1&&KS)put('코시 1차전 잡은 팀이 우승한 게 열에 일곱이 넘는다던데 ㅋㅋ',sh(['확률은 확률일 뿐 방심 금지','첫 단추 잘 끼웠다','이 기세 그대로 가자']),ri(1200,5000))}}
+  if(add.length){let pos=ri(1,2);add.slice(0,2).forEach(c=>{pos=Math.min(out.length,pos);out.splice(pos,0,c);pos+=ri(1,3)})}}catch(e){}return out}}
+
+/* 12/4: 가을·국제대회 기사 캐스터 인용은 최대 2개 (앞쪽=새 진출콜·우승콜 우선) — 시뮬: 한 기사에 캐스터 멘트 4~5개 몰림 */
+{const _cmCap1204=comments;comments=function(tone,x){let out=_cmCap1204.apply(this,arguments);try{if(!Array.isArray(out)||!x||!(x.ps||x.intl))return out;let n=0;out=out.filter(c=>{if(!c||typeof c.t!=='string'||!/^캐스터 "/.test(c.t))return true;n++;return n<=2})}catch(e){}return out}}
 
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
