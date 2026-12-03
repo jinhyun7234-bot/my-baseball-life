@@ -23691,7 +23691,7 @@ function psGames1203(x){try{const t=String((x&&x.title)||''),m=t.match(/^(.+?) (
       if(kbo&&nGames>=17)F.push([`가을야구 ${nGames}경기 역대 최다 신기록 ㅋㅋ`,['이거 다시는 안 깨진다','선수들 겨울잠 자야 함','기록은 기록이다 박수']]);
       const f=nGames>=16&&kbo?F[F.length-1]:pick(F);put(f[0],shuffle(f[1].slice()).slice(0,ri(2,3)),ri(800,4000))}}
   /* ④ 우승콜 (KBO): 팬 호명 · 4·5위 우승 역사 */
-  if(kbo&&x.win&&x.clinch&&sname==='한국시리즈'){const my=S.pro.team,myN=TEAMS[my].nick,[myPk,myCity]=KS_CITY[myN]||['',''],T5=(S._psTop1203&&S._psTop1203.y===S.y)?S._psTop1203.top:null,seed=T5?T5.indexOf(my)+1:0,L=[`보이십니까, ${myCity} 팬 여러분! ${myN}가 한국시리즈 챔피언입니다! 여러분이 챔피언입니다!`];
+  if(kbo&&x.win&&x.clinch&&sname==='한국시리즈'&&!out.some(c=>c&&/보고 계십니까|보입니다! 들립니다|이제는 말할 수 있습니다/.test(String(c.t||'')))){/* 비슷한 기존 우승콜 있으면 겹치지 않게 */const my=S.pro.team,myN=TEAMS[my].nick,[myPk,myCity]=KS_CITY[myN]||['',''],T5=(S._psTop1203&&S._psTop1203.y===S.y)?S._psTop1203.top:null,seed=T5?T5.indexOf(my)+1:0,L=[`보이십니까, ${myCity} 팬 여러분! ${myN}가 한국시리즈 챔피언입니다! 여러분이 챔피언입니다!`];
     if(seed===4)L.unshift(`정규시즌 4위로 시작한 기적의 가을! 4위 팀의 한국시리즈 우승, 리그 역사에 ${psNth1203(psCnt1203('ch4'))}으로 새겨집니다!`);if(seed===5)L.unshift(`5위에서 정상까지! 이런 가을은 리그 역사상 ${psNth1203(psCnt1203('ch5'))}입니다!`);
     if(nGames>=14)L.push(`가을에만 ${nGames}경기, 지칠 대로 지친 몸으로 끝내 정상에 섭니다!`);
     try{const yrs=proYears(),prev=(S.awards||[]).filter(w=>/^(한국시리즈|월드시리즈) 우승$/.test(w.n)&&w.y<S.y).length;if(prev===0&&yrs>=8)L.unshift(`프로 ${yrs}년, 마침내 ${nm}의 손가락에 반지가 끼워집니다!`,`${yrs}년을 기다렸습니다! ${nm}, 드디어 챔피언입니다!`)}catch(e){}
