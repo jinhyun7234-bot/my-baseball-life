@@ -23709,13 +23709,15 @@ const TWK = { start: 2, batG: 5 / 6, spG: 5 / 6, fatP: .85, fatTW: 1.05, /* 11/3
 function twHsTrB() { try { const k = S.y + ':' + S.phase; if (!S._twHsB || S._twHsB.k !== k) S._twHsB = { k, v: (typeof twDH === 'function' && twDH()) ? .185 + Math.pow(R(), 1.8) * .05 : .2 + R() * .05 }; /* 12/3 유저 '지명타자 훈련효율 살짝만 더 낮추자 · 커리어 내내 말고' → 지명타자 겸업 고교 보너스만 18.5~23.5%로 한 칸 내림 (평균 약 +20.3%) */ /* 12/3 유저 '지명타자만 낮게 뜰 확률 좀 더' → 지명타자 겸업만 곡선으로 아래쪽에 몰리게 (평균 +22.5% → 약 +21.8%, +22.5% 아래로 뜰 확률 50% → 약 68%) · 다른 포지션은 그대로 20~25% 고르게 */ return S._twHsB.v; } catch (e) { return .2; } }
 /* 12/2 유저: 이도류는 24살(훈련 보너스 끝나는 해)에 반기 하나를 랜덤으로 골라 그 반기만 훈련 효율 +20% (한 번 · 비공개 · 캠프 반기에 걸리면 운이 좋은 것) */
 function tw24B() { try { if (!(ME && ME.tw) || ME.twEnd || Math.floor(age()) !== 24) return 1; if (!S._tw24) S._tw24 = { y: S.y, ph: ri(0, 2) }; /* 커리어에 한 번 */ return S._tw24.y === S.y && S._tw24.ph === S.phase ? 1.2 : 1; } catch (e) { return 1; } }
+/* 12/3 유저: 이도류는 가끔 수비 훈련이 튐 — 반기마다 10% 확률로 그 반기 수비 훈련(수비범위·타구처리·어깨) 효율 +30% (비공개 · 지명타자 겸업은 수비가 없어 X) */
+function twDefHot1203(k) { try { if (!(ME && ME.tw) || ME.twEnd || (typeof twDH === 'function' && twDH()) || !TWDH_K.includes(k)) return 1; const key = S.y + ':' + S.phase; if (!S._twDefH || S._twDefH.k !== key) S._twDefH = { k: key, on: R() < .1 }; return S._twDefH.on ? 1.3 : 1; } catch (e) { return 1; } }
 /* ---- 훈련: 교차 성장 (어깨→구속 등) ---- */
 const TWX = {}; /* 묶음 훈련(웨이트=파워·구속, 롱토스=어깨·구속, 러닝=체력·주력)이 교차 성장을 대신함 */
 {
   const _grTW = grow;
   grow = function (k, amt) {
     /* 투타겸업은 키울 능력치가 두 배라 훈련 성장에 배율 (TWK.grow) */
-    if (ME && ME.tw && TRN853 != null && amt > 0 && TWK.grow) arguments[1] = amt = amt * TWK.grow * (1 + (S && S.stage === 'hs' ? twHsTrB() : knot(age(), [23, 24], [.2, 0]))) * tw24B(); /* 11/30 유저: 이도류는 고교~23살 훈련 효율 20% 더 (11/30 밤 30→20) (24살에 곡선으로 줄어듦) */
+    if (ME && ME.tw && TRN853 != null && amt > 0 && TWK.grow) arguments[1] = amt = amt * TWK.grow * (1 + (S && S.stage === 'hs' ? twHsTrB() : knot(age(), [23, 24], [.2, 0]))) * tw24B() * twDefHot1203(k); /* 11/30 유저: 이도류는 고교~23살 훈련 효율 20% 더 (11/30 밤 30→20) (24살에 곡선으로 줄어듦) */
     const r = _grTW.apply(this, arguments);
     try {
       if (ME && ME.tw && TRN853 === k && TWX[k] && amt > 0) {
