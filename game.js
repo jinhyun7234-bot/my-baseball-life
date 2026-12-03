@@ -23647,7 +23647,7 @@ const TWK = { start: 2, batG: 5 / 6, spG: 5 / 6, fatP: .85, fatTW: 1.05, /* 11/3
 /* 선수 만들기 화면: 지명타자 칩 + 투타겸업 버튼 위치 정리는 vCreate 소스에서 처리 */
 
 /* 12/2 유저: 이도류 고교 훈련 효율 보너스 +20% → 반기마다 +20~25% 사이에서 랜덤 (티는 안 나는 살짝 버프) */
-function twHsTrB() { try { const k = S.y + ':' + S.phase; if (!S._twHsB || S._twHsB.k !== k) S._twHsB = { k, v: .2 + R() * .05 }; return S._twHsB.v; } catch (e) { return .2; } }
+function twHsTrB() { try { const k = S.y + ':' + S.phase; if (!S._twHsB || S._twHsB.k !== k) S._twHsB = { k, v: (typeof twDH === 'function' && twDH()) ? .185 + Math.pow(R(), 1.8) * .05 : .2 + R() * .05 }; /* 12/3 유저 '지명타자 훈련효율 살짝만 더 낮추자 · 커리어 내내 말고' → 지명타자 겸업 고교 보너스만 18.5~23.5%로 한 칸 내림 (평균 약 +20.3%) */ /* 12/3 유저 '지명타자만 낮게 뜰 확률 좀 더' → 지명타자 겸업만 곡선으로 아래쪽에 몰리게 (평균 +22.5% → 약 +21.8%, +22.5% 아래로 뜰 확률 50% → 약 68%) · 다른 포지션은 그대로 20~25% 고르게 */ return S._twHsB.v; } catch (e) { return .2; } }
 /* 12/2 유저: 이도류는 24살(훈련 보너스 끝나는 해)에 반기 하나를 랜덤으로 골라 그 반기만 훈련 효율 +20% (한 번 · 비공개 · 캠프 반기에 걸리면 운이 좋은 것) */
 function tw24B() { try { if (!(ME && ME.tw) || ME.twEnd || Math.floor(age()) !== 24) return 1; if (!S._tw24) S._tw24 = { y: S.y, ph: ri(0, 2) }; /* 커리어에 한 번 */ return S._tw24.y === S.y && S._tw24.ph === S.phase ? 1.2 : 1; } catch (e) { return 1; } }
 /* ---- 훈련: 교차 성장 (어깨→구속 등) ---- */
@@ -23768,7 +23768,7 @@ function twSPok() { return ME.ppos === 'SP'; }
         if (S._twPR && !rep.roles.includes(S._twPR)) rep.roles.push(S._twPR);
         /* 피로: 투구 부담 추가 */
         const durF = cl(1 - (ME.hid.dur - 50) / 150, .7, 1.25);
-        const load = (((g.pc || 0) * .035 + (g.apps || 0) * .6) * TWK.fatP + TWK.fatTW) * (ME.bpos === 'C' && !ME.dh0 ? .88 : 1); /* 포수 겸업은 조금 더 덜어 줌 */
+        const load = (((g.pc || 0) * .035 + (g.apps || 0) * .6) * TWK.fatP + TWK.fatTW) * (ME.bpos === 'C' && !ME.dh0 ? .88 : 1) * (typeof twDH === 'function' && twDH() ? 1.06 : 1); /* 포수 겸업은 조금 더 덜어 줌 */ /* 12/3 유저: 지명타자 겸업은 수비가 없어 등판 회복이 너무 좋았음(시즌 147이닝 vs 수비 포지션 130) → 투구 피로 아주 살짝 더 (×1.06) */
         ME.fat = cl(ME.fat + load * durF * (typeof fatMul === 'function' ? fatMul() : 1) * .45 * (sk('tw_body') ? .8 : 1) * (sk('iron') ? .73 : 1), 0, 100);
         /* 감독 신뢰·인기: 투구 성적 반영 (타격과 나눠서) */
         const ps = twCtx(1, () => perfScore(g));
