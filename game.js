@@ -23514,6 +23514,20 @@ function tBid1203(t){try{const Y=S.y;if(!S._tb1203||S._tb1203.y!==Y)S._tb1203={y
 /* 12/3 시뮬 52차: 메이저 기사에 '찐팬이라서 하는 말인데 ○○보다 2군 애들 쓰는 게 낫다' (뒤에 붙는 싸움 댓글은 2군→마이너 변환 뒤에 들어와서 그대로 남음) → 기사 맨 마지막에 한 번 더 */
 {const _arM1203=article;article=function(h,b,t,x){const id0=S&&S.artId||0;const r=_arM1203.apply(this,arguments);try{if(S&&S.pro&&S.pro.league==='MLB'&&!(x&&x.intl)){const a=S.arts&&S.arts[0];if(a&&a.id>id0&&Array.isArray(a.cm)){const fx=s=>(typeof s==='string'&&/2군/.test(s)&&!/KBO|한국|크보|시절/.test(s))?s.replace(/2군/g,'마이너'):s;a.cm.forEach(c=>{if(!c)return;c.t=fx(c.t);(c.re||[]).forEach(z=>{if(z)z.t=fx(z.t)})})}}}catch(e){}return r}}
 
+/* ===================== 12/3 유저: 선수마다 노화 속도 개인차 — 지금 노화의 93%~105% (비공개) =====================
+   · 커리어 시작 때 한 번 정함: 1 + 정규분포(표준편차 3%)를 93~105%로 자름 → 대부분 97~103%, 가끔(약 5%) 95% 아래로 '노화가 덜 오는 선수', 상한 105%
+   · 적용: 달마다 빠지는 능력치·구종(모든 노화 패치·바디케어 거친 최종 하락) · 나이에 따라 내려가는 성장 한계 · 35세부터 경기력 노쇠
+   · 화면엔 표시 안 함 */
+function agR1203(){try{if(!S||!ME||S.me!==ME)return 1;if(typeof S._agR1203!=='number'){const v=1+rn(0,.03);S._agR1203=Math.round(Math.max(.93,Math.min(1.05,v))*1000)/1000}return S._agR1203}catch(e){return 1}}
+if(typeof agingTick==='function'){const _agR=agingTick;agingTick=function(){const m=agR1203();if(m===1)return _agR.apply(this,arguments);const br=ME&&ME.r?{...ME.r}:null,bp=ME&&ME.pt?{...ME.pt}:null;const out=_agR.apply(this,arguments);
+  try{const fx=(o,b)=>{if(!o||!b)return;for(const k in b){const v0=b[k],v1=o[k];if(typeof v0==='number'&&typeof v1==='number'&&v1<v0)o[k]=Math.max(0,v0-(v0-v1)*m)}};fx(ME.r,br);fx(ME.pt,bp)}catch(e){}return out}}
+if(typeof ceilAt==='function'){const _ceR=ceilAt;ceilAt=function(k){const c=_ceR.apply(this,arguments);try{const m=agR1203();if(m!==1&&typeof c==='number'){const cap=capOf(k);if(c<cap)return cap-(cap-c)*m}}catch(e){}return c}}
+try{if(typeof ageDrop==='function'){const ex=()=>{try{const m=agR1203();return m===1?0:ageDrop()*(m-1)}catch(e){return 0}};
+  {const _b=batPA;batPA=function(L,m,gl){return _b(isP()?L:L+ex(),m,gl)}}
+  {const _mb=meBatPA;meBatPA=function(pR,risp){return _mb(isP()?pR:pR+ex(),risp)}}
+  {const _p=pitchGame;pitchGame=function(L,type){return _p(isP()?L+ex():L,type)}}
+  {const _mp=mePitPA;mePitPA=function(bR,risp,tired){return _mp(isP()?bR+ex():bR,risp,tired)}}}}catch(e){}
+
 /* 12/2 유저 "첫 화면이 깔끔하게 안 켜짐" — boot()가 파일 중간에서 render()를 불러서 예전 표지(픽셀 공·큰 제목)가 0.1초쯤 보였다가 새 표지로 바뀜 → 파일 맨 끝에서 같은 순간에 한 번 더 그려서 예전 표지는 화면에 안 나오게 */
 try { if (typeof document !== 'undefined' && document.getElementById('app')) render(); } catch (e) {}
 
