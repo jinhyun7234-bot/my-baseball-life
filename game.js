@@ -748,10 +748,10 @@ function followGame(o){
           if(t==='HR'||r.runs>ahead){mb.R=(mb.R||0)+1;prOn=-1;if(G.prIn)G.prIn.run=1;G._prSc=1}
           else if(t==='GO'&&dOuts===2&&prOn===0)prOn=-1;
           else{const bb=(t==='1B'||t==='BB')?0:t==='2B'?1:t==='3B'?2:-1,occ=[2,1,0].filter(i=>b[i]&&i!==bb),ni=occ[ahead-r.runs];prOn=ni==null?-1:ni}}
-        if(me&&(isB||(S._TWG&&bat===my))){(G.seq=G.seq||[]).push(seqLbl(t,dOuts,r.runs));(G.pl=G.pl||[]).push({i:inn,t,r:r.runs,dp:t==='GO'&&dOuts===2,my:G.R[my],op:G.R[1-my],o:outs});mb.PA++;if(t!=='BB')mb.AB++;if(['1B','2B','3B','HR'].includes(t))mb.H++;if(t==='2B')mb.D++;if(t==='3B')mb.T++;if(t==='HR'){mb.HR++;mb.R++}if(t==='BB')mb.BB++;if(t==='K')mb.K++;mb.RBI+=r.runs;
+        if(me&&(isB||(S._TWG&&bat===my))){(G.seq=G.seq||[]).push(seqLbl(t,dOuts,r.runs));(G.pl=G.pl||[]).push({i:inn,t,r:r.runs,dp:t==='GO'&&dOuts===2,my:G.R[my],op:G.R[1-my],o:outs,bs:pb[0]+pb[1]+pb[2],o0:outs-dOuts});mb.PA++;if(t!=='BB')mb.AB++;if(['1B','2B','3B','HR'].includes(t))mb.H++;if(t==='2B')mb.D++;if(t==='3B')mb.T++;if(t==='HR'){mb.HR++;mb.R++}if(t==='BB')mb.BB++;if(t==='K')mb.K++;mb.RBI+=r.runs;
           snap(`${it} ${name}: ${r.bunt?'기습 번트 안타!':r.inf?'내야안타!':pick(HTXT[t])}${t==='GO'&&dOuts===2?' (병살)':''}${r.d&&r.d.length&&t!=='HR'?' · '+r.d.join(', '):''}${sc}${r.runs?` [${G.ab[0]} ${G.R[0]} : ${G.R[1]} ${G.ab[1]}]`:''}`,r.runs||t==='HR'?'me sc':'me');meIn=true;
           if(['1B','BB'].includes(t)&&b[0]&&!b[1]&&outs<2){const q853=sbTry853(o.L,(o.intl||bigPS)?1.1:1);if(q853){if(q853>0){b=[0,1,b[2]];st.b=b.slice();mb.SB=(mb.SB||0)+1;snap(`${it} ${name}, ${pick(['2루 도루 성공!','과감한 스타트, 여유 있게 2루 세이프! 도루 성공','투수 견제를 뚫고 2루 도루!'])}`,'me')}else{b=[0,b[1],b[2]];outs++;st.b=b.slice();st.outs=Math.min(3,outs);mb.CS=(mb.CS||0)+1;snap(`${it} ${name}, 2루 도루 시도… 포수 송구에 걸려 아웃`,'me bad')}}}}
-        else if(me){(G.pp=G.pp||[]).push({i:inn,t,r:r.runs,my:G.R[my],op:G.R[1-my]});const irS=Math.min(r.runs,irLeft);irLeft-=irS;const myR=r.runs-irS;G._myR=myR;const ueS=Math.min(myR,ueLeft);ueLeft-=ueS;if(G.ent&&irS){G.ent.irs+=irS;if(['1B','2B','3B','HR','BB'].includes(t)||errPA)G.ent.irsH+=irS;else G.ent.irsSF+=irS}{const onB=b[0]+b[1]+b[2];irLeft=Math.min(irLeft,onB);ueLeft=Math.min(ueLeft,Math.max(0,onB-irLeft))}
+        else if(me){(G.pp=G.pp||[]).push({i:inn,t,r:r.runs,my:G.R[my],op:G.R[1-my],bs:pb[0]+pb[1]+pb[2],o0:outs-dOuts,o:outs});/* 12/4: 주자 상황(만루 위기 탈출 멘트용) */const irS=Math.min(r.runs,irLeft);irLeft-=irS;const myR=r.runs-irS;G._myR=myR;const ueS=Math.min(myR,ueLeft);ueLeft-=ueS;if(G.ent&&irS){G.ent.irs+=irS;if(['1B','2B','3B','HR','BB'].includes(t)||errPA)G.ent.irsH+=irS;else G.ent.irsSF+=irS}{const onB=b[0]+b[1]+b[2];irLeft=Math.min(irLeft,onB);ueLeft=Math.min(ueLeft,Math.max(0,onB-irLeft))}
           mp.outs+=dOuts;mp.R+=myR-ueS;mp.UR=(mp.UR||0)+ueS;ra+=myR;if(t==='K')mp.K++;if(t==='BB')mp.BB++;if(['1B','2B','3B','HR'].includes(t)&&!errPA)mp.H++;if(t==='HR')mp.HR++;
           {const ot=['GO','FO','LO'].includes(t);snap(`${it} ${name}, ${t==='K'?pick(['헛스윙 삼진!','루킹 삼진!','삼진을 잡아낸다!','결정구에 헛스윙 삼진!']):t==='BB'?'볼넷 허용':errPA?'수비 실책으로 타자 출루':ot?`${pick(HTXT[t])} 처리${dOuts===2?' (병살!)':''}${t==='FO'&&r.runs?' (희생플라이)':''}`:`${pick(HTXT[t])} 허용`}${sc}${irS?(myR?` (그중 ${irS}점은 앞 투수 책임주자)`:' (앞 투수 책임주자 득점)'):''}${ueS?' · 비자책':''}${r.runs?` [${G.ab[0]} ${G.R[0]} : ${G.R[1]} ${G.ab[1]}]`:''}`,myR?'me bad':t==='K'?'me kk':'me')}meIn=true}
         if(me&&!isB&&pitching&&outs<3){if(G.ibInn!==inn){G.ibInn=inn;G.ib=0;G.hs=0;G.ir=0;G.pin=0;G.onI=0}G.pin=(G.pin||0)+1;const hit=['1B','2B','3B','HR'].includes(t);G.hs=hit?(G.hs||0)+1:t==='BB'?(G.hs||0):0;G.ib+=t==='BB'?1:0;G.ir+=(G._myR!=null?G._myR:r.runs);const big=!!(o.intl||/시리즈|플레이오프|와일드카드|챔피언십|디비전/.test(o.title||''));
@@ -23851,6 +23851,67 @@ function tl1204(x){try{const L=x&&x.lsc,me=x&&x.mySide;if(!Array.isArray(L)||!Ar
     else if(st>=4&&R()<.6)put(`${st+1}년 연속 가을야구 ㄷㄷ`,shuffle(['이게 강팀의 조건','가을이 익숙한 팀','10월에 야구 보는 게 당연해짐 ㅋㅋ','다른 팀 팬들은 부러워 죽는다']).slice(0,ri(2,3)));
     if(me.n>0&&me.g>=4){put(pick([`${gnm} ${me.g}년 만의 가을야구네`,`${nm} 가을 무대 ${me.g}년 만이다`]),shuffle(['그동안 마음고생 많았겠다','이번엔 길게 가자','가을 냄새 맡으니까 눈빛 달라짐','오래 기다렸다 진짜']).slice(0,ri(2,3)));
       if(win&&good&&R()<.7)put(`캐스터 "${me.g}년 만에 다시 선 가을 무대, 그 기다림에 답하는 ${nm}입니다!" ${pick(['캐스터 센스 좋다','이 멘트 좋다'])}`,shuffle(['그 시간 버틴 거 보상받네','이래서 가을이 특별하다','오늘 같은 날 위해 버텼다']).slice(0,ri(2,3)),ri(4000,11000))}}
+  if(add.length)out=add.concat(out)}catch(e){}return out}}
+/* ===== 12/4 유저 레퍼런스(권성욱 나무위키·명멘션 모음) 공부 → 구조만 빌려 우리 선수·구단으로 =====
+   · '무사 만루의 순간 팀은 ○○를 필요로 했고, ○○는 그 필요에 응답했습니다' — 만루·접전 결승타 / 만루 위기 탈출 / 벼랑 끝 선발 (큰 경기일수록 길게)
+   · '○○의 해결사, ○○였습니다' · '오늘의 종결자는 ○○입니다' · '끝내주는 사나이가 오늘도 끝내줍니다'(시즌 두 번째 끝내기부터)
+   · 'It ain't over till it's over, 끝날 때까지 끝난 게 아닙니다'(뒤지다 끝내기) · '굿바이! 굿바이! 굿바이!'(끝내기 홈런) · '1타점! 2타점! 3타점! 4타점! 그랜드 슬램!'
+   · '승부는 원점으로! ○○의 야구는 9회 2아웃에 다시 시작됩니다' · '○○에는 아직 ○○가 있습니다'(35세 이상 결승타) · '저는 이런 역전을 본 적이 없습니다'(6점 차 이상 뒤집기)
+   · '담장 너머로 작별 인사를 건넵니다'(홈런) · 대기록: '이 위대한 순간의 증인이 될 수 있어 행복합니다' / '우리는 ○○의 시대를 함께 살았습니다'
+   · 은퇴: 캐스터 오프닝 멘트 ('슬퍼하지 마십시오, 잊혀지지 않습니다' · '버티는 것의 위대함' · '피우지 못했다고 꽃이 아닌 것은 아닙니다' · '팀이 그를 필요로 할 때마다 그는 응답했습니다') */
+{const _cmNeed1204=comments;comments=function(tone,x){let out=_cmNeed1204.apply(this,arguments);try{if(!Array.isArray(out)||!x||!S||!ME)return out;
+  const nm=ME.name,gnm=giv(nm),P=isP(),add=[];
+  const put=(t,re,up)=>{t=josaFix(t);if(seenHas(t)||out.some(c=>c&&c.t===t)||add.some(c=>c.t===t))return false;seenAdd(t);add.push(mkC(t,shuffle(re.slice()).slice(0,ri(1,3)).map(r=>({nk:pick(NICKS),t:josaFix(r),up:ri(80,1500)})),{up:up||ri(4000,12000),must:1}));return true};
+  const NEED=['팀이 부를 때 대답하는 선수','이래서 돈 주고 데려오는 거다','이게 진짜 해결사','큰 경기에서 이름값 하는 선수','이 멘트 평생 간다','소름 돋아서 다시 돌려봄'];
+  /* 은퇴: 캐스터 은퇴 경기 오프닝 멘트 (권성욱 2026 은퇴 오프닝 구조) */
+  if(tone==='retire'){if(S._retOp1204===S.y)return out;S._retOp1204=S.y;const t=careerTot(PRO),hr=(t.b&&t.b.HR)||0,w=t.w||0,yrs=typeof proYears==='function'?proYears():0,a=age(),hof=!!(S.ach&&S.ach.hof),need=(S._need1204||0);
+    const team=(()=>{try{return S.pro&&S.pro.league==='KBO'?TEAMS[S.pro.team].nick:myTeamNick()}catch(e){return''}})();const L=[];
+    if(hof||w>=60)L.push(`우리는 ${nm}의 시대를 함께 살았습니다. 그 시간은 끝나도, 그 이름은 끝나지 않습니다.`);
+    if(!P&&hr>=250)L.push(`슬퍼하지 마십시오. 잊혀지지 않습니다. ${hr}개의 아치는 이미 우리의 시간 속에 박혀 있습니다. 오늘, ${jo(nm,'이','가')} 그라운드에 작별 인사를 건넵니다.`);
+    if(need>=3)L.push(`팀이 그를 필요로 할 때마다, 그는 늘 응답했습니다. 이제 우리가 응답할 차례입니다. 고마웠습니다, ${nm}.`);
+    if(yrs>=12&&w<45&&!hof)L.push(`비록 슈퍼스타는 아니었지만, 버티는 것의 위대함을 입증한 선수. ${yrs}년의 시간이 우리가 ${jo(nm,'을','를')} 오래 기억할 이유입니다.`);
+    if(yrs<=6||a<=31)L.push(`피우지 못했다고 꽃이 아닌 것은 아닙니다. 짧았지만 뜨거웠던 ${nm}의 야구, 오래 기억하겠습니다.`);
+    if(!L.length)L.push(`매일 사력을 다한 승부는 켜켜이 쌓여 하나의 서사가 됐습니다. ${yrs}년, ${nm}의 야구가 오늘 마지막 페이지를 넘깁니다.`);
+    put(`은퇴 경기 캐스터 오프닝 "${pick(L)}" ${pick(['오프닝부터 울렸다','이 멘트 직접 쓰셨다던데 진심이 느껴진다','중계 시작부터 눈물 바다'])}`,['캐스터님 고맙습니다','이 오프닝 박제','TV 앞에서 혼자 울었다',team?`${team} 팬으로 산 시간이 행복했다`:'이 선수 응원한 시간이 행복했다','마지막까지 멋있다'],ri(6000,15000));
+    if(add.length)out=add.concat(out);return out}
+  if(S.stage!=='pro')return out;const game=x.ipO!=null||x.gPA!=null;if(!game||/^(ring|ws)$/.test(String(tone||'')))return out;
+  const win=x.win===true,ps=!!x.ps,intl=!!x.intl,big=ps||intl,team=intl?'대표팀':(()=>{try{return myTeamNick()}catch(e){return'우리 팀'}})(),sub=String(x.sub||''),elim=/지면 탈락/.test(sub);
+  const C=[];/* [우선순위, 캐스터 멘트, 답글] — 한 기사에 하나만 */
+  const nmE=jo(nm,'을','를'),nmS=jo(nm,'은','는'),nmI=jo(nm,'이','가');
+  const OW=o=>o===0?'무사':o===1?'1사':'2사';
+  const pl=Array.isArray(x.pl)?x.pl:[],pp=Array.isArray(x.pp)?x.pp:[];
+  /* 타자: 결승타·만루·끝내기·동점 */
+  if(pl.length){const pre=z=>(z.my-(z.r||0))-z.op;let ga=null;pl.forEach(z=>{if((z.r||0)>0&&pre(z)<=0&&z.my>z.op)ga=z});
+    const last=pl[pl.length-1],st=tl1204(x),fin=st&&st.length?st[st.length-1]:null;
+    const wo=!!(win&&x.home&&last&&last.i>=9&&(last.r||0)>0&&pre(last)<=0&&last.my>last.op&&fin&&fin.my===last.my&&fin.op===last.op);
+    const gs=pl.find(z=>z.t==='HR'&&(z.r||0)>=4);
+    if(wo){const Q=S._wo1204&&S._wo1204.y===S.y?S._wo1204:(S._wo1204={y:S.y,n:0});if(!Q.k||Q.k!==String(x.title||'')+S.m+(x.opp||'')){Q.k=String(x.title||'')+S.m+(x.opp||'');Q.n++}
+      const back=pre(last)<0,hr=last.t==='HR';
+      if(Q.n>=2)C.push([9,`끝내주는 사나이가 오늘도 끝내줍니다! 시즌 ${Q.n}번째 끝내기! ${nm}입니다!`,['끝내기 장인 ㅋㅋㅋ','9회만 되면 눈빛 달라짐','이쯤 되면 상대 투수가 피해야 한다']]);
+      if(hr)C.push([8,`굿바이! 굿바이! 굿바이! ${nm}의 끝내기 홈런입니다!`,['굿바이 3연발 소름','담장 넘어가는 순간 소리 질렀다','이 콜 벨소리 한다']]);
+      if(back)C.push([8,`It ain't over till it's over! 끝날 때까지 끝난 게 아닙니다! 오늘의 종결자는 ${nm}입니다!`,['끝날 때까지 끝난 게 아니다 ㄹㅇ','중간에 끈 사람 손 ㅋㅋ','야구는 9회 2아웃부터']]);
+      C.push([6,`오늘의 종결자는 ${nm}입니다! ${jo(nm,'이','가')} 경기를 마무리 짓습니다!`,['종결자 인정','마무리는 역시','오늘 MVP 고민할 필요 없음']])}
+    if(gs&&win){const back=pre(gs)<0;C.push([big?9:7,`1타점! 2타점! 3타점! 4타점! 만루 홈런! 그랜드 슬램! ${back?'경기를 뒤집는 ':''}${nm}입니다!`,['타점 세는 거 같이 외쳤다 ㅋㅋ','만루에서 이걸 치네','주자 싹쓸이 ㄷㄷ']])}
+    if(win&&ga&&ga!==gs){const loaded=ga.bs===3,o0=ga.o0!=null?ga.o0:ga.o,late=ga.i>=7;
+      const VB=sit=>big?pick([`${sit}, 팀은 ${nmE} 필요로 했고, ${nmS} 그 필요에 응답했습니다!`,`${sit}, 모두가 ${nmE} 바라봤고, ${nmS} 그 기대에 답했습니다!`]):pick([`${sit}, 팀은 ${nmE} 필요로 했고, ${nmI} 응답합니다!`,`${sit}, 필요한 건 단 한 방이었고, 그 한 방은 ${nm}의 배트에서 나왔습니다!`]);
+      if(loaded&&o0<=2&&(ga.r||0)>=2){C.push([big?9:7,VB(`${OW(o0)} 만루의 순간`),NEED]);S._need1204=(S._need1204||0)+1;if(R()<.35)put(`팀이 ${jo(gnm,'을','를')} 필요로 했고 ${jo(gnm,'은','는')} 응답했다`,['이 문장 그대로 은퇴 영상에 넣자','해결사 인정','만루에서 믿고 보는 타자'],ri(1500,6000))}
+      else if(late&&(big||R()<.3)){const sit=pre(ga)<0?`${ga.i}회, 뒤지고 있던 순간`:`${ga.i}회, 팽팽한 균형의 순간`;C.push([big?8:5,big?`${VB(sit)} 오늘 ${team}의 해결사, ${jo(nm,'이었습니다','였습니다')}!`:VB(sit),NEED]);S._need1204=(S._need1204||0)+1}
+      if(late&&age()>=35)C.push([7,`${team}에는 아직 ${jo(nm,'이','가')} 있습니다! ${team}에는 아직 ${jo(nm,'이','가')} 있습니다!`,['베테랑이 해 주니까 더 울컥한다','나이는 숫자다 진짜','은퇴하지 마라 제발']]);
+      if(ps&&late)C.push([6,`${S.y}년 가을, ${team}의 해결사는 ${jo(nm,'이었습니다','였습니다')}!`,['가을 해결사 인정','이름값 제대로 한다']])}
+    {const tie=pl.find(z=>z.i>=9&&(z.o0!=null?z.o0:-1)===2&&pre(z)<0&&z.my===z.op);if(tie)C.push([big?7:5,`승부는 원점으로! ${team}의 야구는 ${tie.i}회 2아웃에 다시 시작됩니다!`,['2아웃부터 야구 시작 ㅋㅋ','포기한 사람 반성해라','심장 터질 뻔']])}
+    if(!wo&&!gs&&win&&(x.gHR||0)>=1&&R()<(big?.25:.08)){const h=pl.find(z=>z.t==='HR');if(h)C.push([3,`${nm}, 담장 너머로 공에게 작별 인사를 건넵니다! ${h.i}회 ${(h.r||1)>1?h.r+'점':'솔로'} 홈런입니다!`,['작별 인사 ㅋㅋㅋ 멘트 좋다','공아 잘 가라','담장 밖에서 뵙겠습니다 각']])}
+    if(win&&st&&st.length){let md=0;st.forEach((z,k)=>{if(k<st.length-1)md=Math.max(md,z.op-z.my)});if(md>=6)C.push([big?9:7,`저는 이런 역전을 본 적이 없습니다! ${md}점 차를 뒤집어 낸 ${team}입니다!`,['캐스터도 처음 본 역전 ㅋㅋ','중간에 채널 돌린 사람 반성해라','이런 경기 때문에 야구 못 끊음']])}}
+  /* 투수: 만루 위기 탈출 · 벼랑 끝 선발 */
+  if(P&&pp.length){const byI={};pp.forEach(z=>{(byI[z.i]=byI[z.i]||[]).push(z)});let esc=null;
+    Object.keys(byI).forEach(k=>{const A=byI[k],j=A.findIndex(z=>z.bs===3&&(z.o0!=null?z.o0:3)<=1);if(j<0)return;const rest=A.slice(j);if(rest.every(z=>!(z.r>0))&&rest[rest.length-1].o===3)esc=A[j]});
+    if(esc&&(win||big)){const sit=`${OW(esc.o0)} 만루의 위기`,need=3-esc.o0;C.push([big?9:7,big?pick([`${sit}, 팀은 ${nmE} 필요로 했고, ${nmS} 그 필요에 응답했습니다! 실점 없이 ${esc.i}회를 지워 냅니다!`,`${sit}, 필요한 건 아웃카운트 ${need===3?'세':'두'} 개였고, ${nmS} 그 ${need===3?'세':'두'} 개를 직접 지워 냈습니다!`]):pick([`${sit}, 팀은 ${nmE} 필요로 했고, ${nmI} 응답합니다!`,`${sit}, 필요한 건 아웃카운트 ${need===3?'세':'두'} 개! ${nmS} 단 한 점도 주지 않습니다!`]),['만루에서 무실점 미쳤다','심장이 강철이다','이게 진짜 클로저 멘탈']]);S._need1204=(S._need1204||0)+1}
+    if(ps&&elim&&win&&(x.ipO||0)>=15&&(x.ra||0)<=2){C.push([10,`벼랑 끝의 순간, 팀은 에이스를 필요로 했고, ${nmS} 그 필요에 응답했습니다! 극적으로 회생합니다! ${team}의 가을은 아직 끝나지 않았습니다!`,['에이스는 이럴 때 쓰라고 있는 거다','벼랑 끝에서 살려냈다','이게 에이스지']]);S._need1204=(S._need1204||0)+1}}
+  /* 대기록: 기존 '드디어 통산 N 달성했네' 댓글이 붙은 기사 */
+  {const ms=out.find(c=>c&&/^드디어 통산 (\d+)(홈런|안타|승|탈삼진|세이브) 달성했네/.test(String(c.t||'')));if(ms){const m=String(ms.t).match(/통산 (\d+)(홈런|안타|승|탈삼진|세이브)/),n=+m[1],k=m[2];
+    C.push([9,`이 위대한 순간의 증인이 될 수 있어 행복합니다! 통산 ${n}${k}, ${nm}입니다!`,['역사의 현장','이 기록은 아무나 못 세운다','박제한다']]);
+    if((k==='홈런'&&n>=300)||(k==='안타'&&n>=2000)||(k==='승'&&n>=150))C.push([10,`통산 ${n}${k}! 우리는 ${nm}의 시대를 함께 살았습니다!`,['그 시대를 함께 살아서 행복했다','레전드 인증','이 멘트 듣고 울컥']])}}
+  if(C.length){C.sort((a,b)=>b[0]-a[0]);const top=C.filter(c=>c[0]===C[0][0]),c=pick(top);const lim=big?1:(R()<(c[0]>=7?.85:.5)?1:0);
+    if(lim&&put(`캐스터 "${c[1]}" ${pick(['이 멘트 미쳤다','캐스터 멘트 장인','멘트 뽕찬다','이거 듣고 소름'])}`,c[2].concat(['이 멘트 박제한다','중계 다시 돌려봄']))){/* 같은 결의 기존 캐스터 멘트는 빼서 한 기사에 '응답'·'벼랑 끝'이 두 번 나오지 않게 */const K=/벼랑 끝/.test(c[1])?/벼랑 끝|살아남았습니다/:/응답|필요로 했고|기대에 답했|그 한 방은/.test(c[1])?/응답|필요한 순간|필요한 한 방/:null;if(K)out=out.filter(o=>!(o&&typeof o.t==='string'&&/^캐스터 "/.test(o.t)&&K.test(o.t)))}}
   if(add.length)out=add.concat(out)}catch(e){}return out}}
 /* 12/4: 가을·국제대회 기사 캐스터 인용은 최대 2개 (앞쪽=새 진출콜·우승콜 우선) — 시뮬: 한 기사에 캐스터 멘트 4~5개 몰림 */
 {const _cmCap1204=comments;comments=function(tone,x){let out=_cmCap1204.apply(this,arguments);try{if(!Array.isArray(out)||!x||!(x.ps||x.intl))return out;let n=0;out=out.filter(c=>{if(!c||typeof c.t!=='string'||!/^캐스터 "/.test(c.t))return true;n++;return n<=2})}catch(e){}return out}}
