@@ -23634,6 +23634,10 @@ function psGapT1204(t,kind){try{for(let y=S.y-1;y>=2015;y--){if(kind==='ks'){con
 function psStreak1204(t){let n=0;try{for(let y=S.y-1;y>=2015;y--){const o=psYo1204(y);if(!o)break;const i=o.indexOf(t);if(i>=0&&i<5)n++;else break}}catch(e){}return n}
 function psRankAt1204(t,y){const o=psYo1204(y);if(!o)return null;const i=o.indexOf(t);return i<0?null:i+1}
 function psKsGap1204(t){return psGapT1204(t,'ks')}
+/* 정규시즌 1위 마지막 해 (실제: 트윈스 2025·베어스 2019·히어로즈 없음·랜더스 2022·위즈 2026·이글스 1992·라이온스 2015·타이거스 2024·자이언츠 없음·다이노스 2020) + 게임 속 기록(S.rs1H1204) */
+const RS1B1204=[2025,2019,null,2022,2026,1992,2015,2024,null,2020];
+function rs1Gap1204(t){try{let last=RS1B1204[t];const H=S.rs1H1204||{};Object.keys(H).forEach(y=>{y=+y;if(y<S.y&&H[y]===t&&(last==null||y>last))last=y});return last==null?'never':S.y-last}catch(e){return null}}
+
 function myPsGap1204(){try{const ys=Object.keys(S.postY||{}).map(Number).filter(y=>y<S.y&&S.postY[y]&&(((S.postY[y].b||{}).G||0)+((S.postY[y].p||{}).G||0))>0);return ys.length?{n:ys.length,g:S.y-Math.max(...ys)}:{n:0,g:null}}catch(e){return{n:0,g:null}}}
 /* 메이저·아마추어 시절처럼 KBO 시즌을 안 돌린 해는 기록이 비어서 'N년 만'·가뭄이 틀어짐 → 가을 시작할 때 빈 해를 전력 기반으로 조용히 채움 (순위·대진·우승팀) */
 function bf1204(){try{if(!S||!S.lg||!Array.isArray(S.lg.str)||S.lg.str.length<10)return;S.tH874=S.tH874||{};S.psH1203=S.psH1203||[];S.champs=S.champs||{};S.champN840=S.champN840||{};S._chS840=S._chS840||{};
@@ -23641,9 +23645,9 @@ function bf1204(){try{if(!S||!S.lg||!Array.isArray(S.lg.str)||S.lg.str.length<10
   const str=S.lg.str,P=(a,b)=>cl(.62+(str[a]-str[b])*.024,.25,.87),sr=(a,b,need,adv)=>{let wa=adv,wb=0;while(wa<need&&wb<need){R()<P(a,b)?wa++:wb++}return wa>=need?a:b};
   for(let y=k0+1;y<S.y&&y-k0<40;y++){if(S.tH874[y])continue;const ord=[...Array(10).keys()].map(i=>({i,v:(str[i]||50)+(R()+R()+R()-1.5)*9})).sort((a,b)=>b.v-a.v).map(z=>z.i),top=ord.slice(0,5);
     const wc=sr(top[3],top[4],2,1),sp=sr(top[2],wc,3,0),po=sr(top[1],sp,3,0),ks=sr(top[0],po,4,0);
-    S.tH874[y]=[ks].concat(ord.filter(i=>i!==ks));S.psH1203.push({y,top,wc,sp,po,ks,bg:1});
+    S.tH874[y]=[ks].concat(ord.filter(i=>i!==ks));S.psH1203.push({y,top,wc,sp,po,ks,bg:1});S.rs1H1204=S.rs1H1204||{};S.rs1H1204[y]=ord[0];
     if(!(S.champs[ks]>y)){S.champs[ks]=y;S._chS840[ks]=y}S.champN840[ks]=(S.champN840[ks]||0)+1}}catch(e){}}
-{const _psBF1204=postseason;postseason=function(rep){bf1204();return _psBF1204.apply(this,arguments)}}
+{const _psBF1204=postseason;postseason=function(rep){bf1204();try{const st=standings();if(st&&st[0]){S.rs1H1204=S.rs1H1204||{};S.rs1H1204[S.y]=st[0].i}}catch(e){}return _psBF1204.apply(this,arguments)}}
 function psKm1203(a,b){try{const A=PS_XY[a],B=PS_XY[b];if(!A||!B)return 0;const r=Math.PI/180,dl=(B[0]-A[0])*r,dg=(B[1]-A[1])*r,h=Math.sin(dl/2)**2+Math.cos(A[0]*r)*Math.cos(B[0]*r)*Math.sin(dg/2)**2;return Math.round(6371*2*Math.asin(Math.sqrt(h))*1.25/10)*10}catch(e){return 0}}
 function psTeamI1203(nk){return TEAMS.findIndex(t=>t.nick===nk)}
 /* 홈/원정을 실제 순서로: 와카 전부 4위 홈 · 준PO/PO 1·2·5차전 상위팀 홈 · KS 1·2·6·7차전 상위팀 홈 */
@@ -23732,6 +23736,7 @@ function psGames1203(x){try{const t=String((x&&x.title)||''),m=t.match(/^(.+?) (
   if(kbo&&x.win&&x.clinch&&sname==='한국시리즈'&&!out.some(c=>c&&/보고 계십니까|보입니다! 들립니다|이제는 말할 수 있습니다/.test(String(c.t||'')))){/* 비슷한 기존 우승콜 있으면 겹치지 않게 */const my=S.pro.team,myN=TEAMS[my].nick,[myPk,myCity]=KS_CITY[myN]||['',''],T5=(S._psTop1203&&S._psTop1203.y===S.y)?S._psTop1203.top:null,seed=T5?T5.indexOf(my)+1:0,L=[`보이십니까, ${myCity} 팬 여러분! ${myN}가 한국시리즈 챔피언입니다! 여러분이 챔피언입니다!`];
     if(seed===4)L.unshift(`정규시즌 4위로 시작한 기적의 가을! 4위 팀의 한국시리즈 우승, 리그 역사에 ${psNth1203(psCnt1203('ch4'))}으로 새겨집니다!`);if(seed===5)L.unshift(`5위에서 정상까지! 이런 가을은 리그 역사상 ${psNth1203(psCnt1203('ch5'))}입니다!`);
     if(nGames>=14)L.push(`가을에만 ${nGames}경기, 지칠 대로 지친 몸으로 끝내 정상에 섭니다!`);
+    try{const pl6=Array.isArray(x.pl)?x.pl:[],lz6=pl6[pl6.length-1];if(!P&&x.home&&lz6&&lz6.i>=9&&(lz6.r||0)>0&&lz6.my>lz6.op&&(lz6.my-(lz6.r||0))<=lz6.op){const dd=S.drought;L.length=0;L.push(`끝내기! ${myN} 우승! ${jo(nm,'이','가')} 해결사였습니다! ${typeof dd==='number'&&dd>=2?dd+'년 만에 ':''}${jo(myN,'이','가')} 우승을 차지합니다!`);x._ksWO1204=1}}catch(e){}/* 12/4 유저: 나지완 콜 그대로 (한명재 2009 KS 7차전) */
     try{const pp5=Array.isArray(x.pp)?x.pp:[],lp=pp5[pp5.length-1];if(P&&lp&&lp.i>=9&&lp.o===3)L.unshift(`${lp.t==='K'?'스윙 삼진!':'마지막 아웃카운트!'} 이 가을의 마침표를 찍는 ${nm}입니다! ${S.y} 챔피언, ${myCity} ${myN}입니다!`)}catch(e){}
     try{const yrs=proYears(),prev=(S.awards||[]).filter(w=>/^(한국시리즈|월드시리즈) 우승$/.test(w.n)&&w.y<S.y).length;if(prev===0&&yrs>=8)L.unshift(`프로 ${yrs}년, 마침내 ${nm}의 손가락에 반지가 끼워집니다!`,`${yrs}년을 기다렸습니다! ${nm}, 드디어 챔피언입니다!`)}catch(e){}
     /* 구호로 열고 닫는 우승콜 · 우승 시계 · 어차피 우승은 · 팀 정체성 (실제 우승콜 구조) */
@@ -23778,12 +23783,13 @@ function psGames1203(x){try{const t=String((x&&x.title)||''),m=t.match(/^(.+?) (
         if(opp)SP.push(`${myN}, ${opp}에게 작별 인사를 건넵니다! 그리고 ${S.y}년, 가장 높은 곳에 섭니다! 챔피언, ${myCity} ${myN}입니다!`);
         if(typeof d==='number'&&d>=3&&d<10)SP.push(`${S.y} 프로야구 챔피언! ${d}년 만의 우승! ${myCity} ${myN}입니다!`);
         if(N>=2&&!(typeof d==='number'&&d>=10))SP.push(`또 한 번 이어진 ${myCity} 야구의 자부심, 외쳐 드리겠습니다! ${S.y} 챔피언, ${myN}입니다!`);
-        if(opp&&R()<.25)put(`캐스터 "길고 치열했던 ${S.y} 한국시리즈. 가을의 전설은 ${jo(myN,'의','의')} 몫으로 기록될 것입니다. 함께 싸운 경쟁자, ${opp}였습니다." ${pick(['상대 팀까지 챙기는 멘트 품격 있다','이런 마무리 좋다'])}`,['상대 팀도 박수 받을 자격 있다','이런 멘트가 진짜 클래스','멋진 시리즈였다 양 팀 다'],ri(3000,9000))}
+        if(opp&&!x._ksWO1204&&R()<.25)put(`캐스터 "길고 치열했던 ${S.y} 한국시리즈. 가을의 전설은 ${jo(myN,'의','의')} 몫으로 기록될 것입니다. 함께 싸운 경쟁자, ${opp}였습니다." ${pick(['상대 팀까지 챙기는 멘트 품격 있다','이런 마무리 좋다'])}`,['상대 팀도 박수 받을 자격 있다','이런 멘트가 진짜 클래스','멋진 시리즈였다 양 팀 다'],ri(3000,9000))}
       /* 유저 요청: 라이온스 우승엔 '보고 계십니까, 들리십니까' (한명재 2011·2013 삼성 우승콜 오마주) */
       let LN=null;if(myN==='라이온스')LN=last1?`다시 한 번, 보고 계십니까! 들리십니까! 당신이 꿈꿔 온 그 순간! ${S.y} 챔피언, 대구 라이온스입니다!`:`보고 계십니까! 들리십니까! 당신이 꿈꿔 온 바로 그 순간! ${S.y} 챔피언, 대구 라이온스입니다!`;
-      if(LN&&R()<.85){L.length=0;L.push(LN)}else if(SP.length&&R()<.8){L.length=0;L.push(...SP)}
+      if(x._ksWO1204){}else if(LN&&R()<.85){L.length=0;L.push(LN)}else if(SP.length&&R()<.8){L.length=0;L.push(...SP)}
       if(cry&&R()<.7)put(`${cry}!!!`,[`${cry}!!!!`,'우승 확정되고 다 같이 외칠 때 눈물 났다',`${myPk} 전체가 이 구호 외침`,'목 다 쉬었다 ㅋㅋ'],ri(3000,9000))}catch(e){}
     put(`캐스터 "${pick(L)}" ${pick(['이 우승콜 평생 돌려 듣는다','우승콜 장원급제','울었다 진짜'])}`,shuffle(['이 콜 들으면서 울었다','중계진도 울먹이더라','이건 박제각','동네 치킨집 전부 매진']).slice(0,ri(2,3)),ri(6000,15000))}
+  if(x._ksWO1204){add.sort((a,b)=>(/해결사였습니다/.test(String(b.t||''))?1:0)-(/해결사였습니다/.test(String(a.t||''))?1:0));out=out.filter(c=>!(c&&/^캐스터 "/.test(String(c.t||''))&&!/해결사였습니다/.test(String(c.t||''))&&/영웅|기억할 겁니다/.test(String(c.t||''))))}/* 우승 끝내기면 '해결사였습니다' 콜이 맨 앞 */
   if(add.length)out=add.concat(out)}catch(e){}return out}}
 
 /* ===== 12/4 경기 흐름·명장면 밈 (유저 요청 + 공부)
@@ -23852,8 +23858,9 @@ function tl1204(x){try{const L=x&&x.lsc,me=x&&x.mySide;if(!Array.isArray(L)||!Ar
 /* 12/4 유저: 'N년 만의 한국시리즈·N년 만에 맛본 가을야구' — 팀 역사(실제+게임) 기반 + 본인이 오랜만에 가을야구면 그것도
    ① 정규시즌 종료 화면에 한 줄씩  ② 우리 팀 가을 첫 경기·한국시리즈 1차전 기사에 캐스터·팬 댓글 (진 경기엔 캐스터 X, 팬 댓글만 담담하게) */
 {const _rE1204=regEndItem;regEndItem=function(){const q=_rE1204.apply(this,arguments);try{if(q&&q.ok&&S.pro.league==='KBO'){const my=S.pro.team,myN=TEAMS[my].nick,r=+String(q.rank).replace(/\D/g,''),g=psGapT1204(my,'ps'),kg=psGapT1204(my,'ks'),st=psStreak1204(my),me=myPsGap1204(),N=[];
+  if(r===1){const rg=rs1Gap1204(my);if(rg==='never')N.push(`창단 첫 정규시즌 우승! 아무도 아직 외쳐 보지 못했던 이야기`);else if(typeof rg==='number'&&rg>=5)N.push(`지난 ${rg}년 동안 듣고 싶었던 이야기, ${S.y} 정규시즌 우승은 ${myN}`)}
   if(r===1&&kg&&kg>=5)N.push(`${kg}년 만의 한국시리즈 무대가 기다린다`);
-  if(g&&g>=3)N.push(g>=10?`${g}년을 기다린 가을. ${myN}, ${g}년 만의 가을야구`:`${myN}, ${g}년 만에 다시 가을야구로`);else if(st>=2)N.push(`${st+1}년 연속 가을야구`);
+  if(g&&g>=3)N.push(g>=8?`지난 ${g-1}년 동안 ${myN} 팬들이 가장 듣고 싶었던 이야기, ${S.y}년 가을! ${g}년 만의 가을야구`:`${myN}, ${g}년 만에 다시 가을야구로`);else if(st>=2)N.push(`${st+1}년 연속 가을야구`);
   if(me.n===0&&!ME.inj)N.push(`${ME.name}의 생애 첫 가을야구`);else if(me.g&&me.g>=4)N.push(`${ME.name}에게는 ${me.g}년 만의 가을 무대`);
   if(N.length)q.note=N.slice(0,3)}}catch(e){}return q}}
 {const _vRE1204=vRegEnd;vRegEnd=function(q){let h=_vRE1204.apply(this,arguments);try{if(q&&Array.isArray(q.note)&&q.note.length){const k='<div class="srec-card"><div class="srec-sub">';const i=h.lastIndexOf(k);if(i>=0)h=h.slice(0,i)+'<div class="srec-card">'+q.note.map(n=>`<div class="srec-ps gold">› ${esc(n)}</div>`).join('')+'</div>'+h.slice(i)}}catch(e){}return h}}
@@ -23899,15 +23906,17 @@ function nmS1204(n){return jo(n,'은','는')}
     try{const d=S.pro&&S.pro.draft,ot=typeof origTeam==='function'?origTeam():-1;if(d&&ot>=0&&TEAMS[ot]){const sc=S.univ||((typeof SCHOOLS!=='undefined'&&SCHOOLS[S.school]||{}).n)||'',ps=ME.tw?'투타 겸업':P?'투수':({C:'포수',CF:'외야수',LF:'외야수',RF:'외야수',DH:'타자'}[ME.pos]||'내야수');
       L.push(`잠시 시계를 ${d.y}년으로 돌려 보겠습니다. ${TEAMS[ot].nick}, 지명합니다. ${sc?sc+' ':''}${ps} ${nm}. 그리고 오늘, 여러분의 한 시절이 떨어집니다. 그 조각은 시간이 흐를수록 추억이라는 이름으로 ${jo(nm,'을','를')} 더 그립게 만들 겁니다.`)}}catch(e){}
     try{const kr=S.rows.filter(r=>r.lv==='KBO'),tms=[...new Set(kr.map(r=>String(r.team||'').replace(/ 퓨처스$/,'')))],mlb=S.rows.some(r=>r.lv==='MLB');if(!mlb&&tms.length===1&&yrs>=10){const ti=TEAMS.findIndex(t=>tms[0].includes(t.nick)),cty=ti>=0?TEAMS[ti].city:'';if(cty)L.push(`${hof||w>=50?'가장 밝게 빛났던 별, 그리고':'하늘에서 가장 밝은 별은 아니었어도 자신의 빛으로'} ${yrs}년 동안 한 번도 ${cty}의 하늘을 떠난 적 없었던 선수. ${jo(nm,'이','가')} 이제 작별을 고하는 시간입니다.`)}}catch(e){}
+    if(yrs>=10)L.push(`결국 그날이 오고 말았습니다. 정해져 있던 날이지만, 오늘이 이렇게 찾아올 줄은 몰랐습니다. ${nm} 선수의 ${yrs}년 현역 야구 인생을 마무리 짓는 경기, 여러분과 함께하게 되어 영광입니다.`);
     if(yrs>=15)L.push(`${yrs}번의 계절을 지나, 누군가 이제 막 자신의 이름을 야구에 새기기 시작할 때 ${nmS1204(nm)} 오랜 시간 새겨 온 이름을 팬들의 기억 속에 남겨 두고 떠납니다.`);
     if(!L.length)L.push(`매일 사력을 다한 승부는 켜켜이 쌓여 하나의 서사가 됐습니다. ${yrs}년, ${nm}의 야구가 오늘 마지막 페이지를 넘깁니다.`);
     if(yrs>=8){const E=[`${nm}여서 행복했고, ${nm}여서 고마웠습니다. 안녕, 오늘을 끝내는 이 말이 새로운 시작의 단어가 되기를 바랍니다. 안녕, ${nm}. 수고하셨습니다.`];
       try{const kr=S.rows.filter(r=>r.lv==='KBO'),tms=[...new Set(kr.map(r=>String(r.team||'').replace(/ 퓨처스$/,'')))];if(tms.length===1&&(hof||w>=40)&&team)E.push(`낙엽이 지기 시작하는 ${S.y}년 가을, ${team}의 심장은 그라운드에서 멈춥니다. 그러나 이 심장은 이제부터 팬 여러분의 마음속에서 더 크게, 영원히 뛸 겁니다.`)}catch(e){}
+      try{const rg=(S.hist&&S.hist.rings)||0,pt=t.p||{},bt=t.b||{},stat=P?((pt.SV||0)>=100?`${pt.SV}번의 승리를 지켜 낸 마지막 아웃카운트`:`${pt.W||0}번의 승리`):`${bt.HR||0}개의 홈런과 ${bt.H||0}개의 안타`;if(team&&(w>=30||hof))E.push(`아마도 머지않은 시간에, ${jo(team,'은','는')} 다시 정상에 오를 겁니다. 그럴 때 누군가는 기억할 겁니다. ${jo(nm,'이','가')} 남긴 ${stat}, ${rg?'그리고 그와 함께했던 '+rg+'번의 우승을.':'그리고 끝내 닿지 못했던 우승의 꿈까지.'} 고맙습니다, ${nm}.`)}catch(e){}
       put(`은퇴식 엔딩 캐스터 "${pick(E)}" ${pick(['엔딩 멘트에서 무너졌다','이 엔딩 평생 못 잊는다'])}`,['안녕 그동안 행복했다','수고하셨습니다 진심으로','이 선수 응원해서 행복했다','눈물 닦고 박수 친다'],ri(5000,13000))}
     put(`은퇴 경기 캐스터 오프닝 "${pick(L)}" ${pick(['오프닝부터 울렸다','이 멘트 직접 쓰셨다던데 진심이 느껴진다','중계 시작부터 눈물 바다'])}`,['캐스터님 고맙습니다','이 오프닝 박제','TV 앞에서 혼자 울었다',team?`${team} 팬으로 산 시간이 행복했다`:'이 선수 응원한 시간이 행복했다','마지막까지 멋있다'],ri(6000,15000));
     if(add.length)out=add.concat(out);return out}
   if(tone==='gold'){if(S._gold1204===S.y)return out;S._gold1204=S.y;const aw=(S.awards||[]).filter(w=>w.y===S.y&&/금메달$| 우승$/.test(w.n)).pop();if(!aw)return out;const ev=aw.n.replace(/ (금메달|우승)$/,''),gold=/금메달$/.test(aw.n);
-    const L=gold?[`외쳐 드리겠습니다! 대한민국 금메달! 대한민국 금메달! 여러분은 ${ev} 정상의 순간을 함께하셨습니다!`,`누구도 의심하지 않았습니다. 우리가 최강임을 모두가 알고 있었습니다! ${ev}, 대한민국 금메달입니다!`,`대담하게! 한마음으로! 민낯 그대로의 투혼으로! 국민 모두가 기다린 정상! ${ev} 금메달, 대한민국입니다!`]
+    const L=gold?[`외쳐 드리겠습니다! 대한민국 금메달! 대한민국 금메달! 여러분은 ${ev} 정상의 순간을 함께하셨습니다!`,...(/아시안게임/.test(ev)?[`누가 아시안게임 금메달이 쉽고 당연하다고 했습니까! 대한민국 야구의 정상을 다시 한 번 아시아에 외칩니다! 대한민국 금메달!`]:[]),`누구도 의심하지 않았습니다. 우리가 최강임을 모두가 알고 있었습니다! ${ev}, 대한민국 금메달입니다!`,`대담하게! 한마음으로! 민낯 그대로의 투혼으로! 국민 모두가 기다린 정상! ${ev} 금메달, 대한민국입니다!`]
       :[`${ev} 우승, 대한민국! 대한민국이 또 한 번 이 대회의 주인공이 됩니다!`,`지구 반대편에서 잠 못 이룬 여러분께 알려 드립니다! 외쳐 드리겠습니다! ${ev} 우승, 대한민국입니다!`];
     put(`캐스터 "${pick(L)}" ${pick(['이 콜 듣고 애국가 틀었다','새벽에 소리 지름','중계진 멘트 국보급'])}`,['이 맛에 국대 본다','태극마크는 다르다','평생 돌려 볼 장면','중계진도 울컥한 듯'],ri(6000,15000));if(add.length)out=add.concat(out);return out}
   if(S.stage!=='pro')return out;const game=x.ipO!=null||x.gPA!=null;if(!game||/^(ring|ws)$/.test(String(tone||'')))return out;
@@ -23950,6 +23959,9 @@ function nmS1204(n){return jo(n,'은','는')}
   if(ps&&elim&&win&&pl.length){const lz=pl[pl.length-1];if(x.home&&lz.i>=9&&(lz.r||0)>0&&lz.my>lz.op&&(lz.my-(lz.r||0))<=lz.op)C.push([11,`포기하지 않는 팀에게 벼랑 끝에서 ${team==='위즈'?'마법이':'기적이'} 펼쳐집니다! ${nm}의 끝내기! 이 승부의 승자, ${team}입니다!`,['벼랑 끝 끝내기 미쳤다','포기 안 하길 잘했다','이게 가을야구다']])}
   /* 정우영 콜 구조: 끝내기 만루홈런 '야구의 신비' · 한 풀기 '이 환호, 오늘의 ○○에게는 자격이 있습니다' · 9회 2아웃 '영웅이 탄생합니다' · 벼랑 끝 '내일을 향한 바람' · KS '우승 컵을 향해' · '누구 때문에 살고 있습니까' */
   if(pl.length){const pre4=z=>(z.my-(z.r||0))-z.op,lz=pl[pl.length-1],st4=tl1204(x),f4=st4&&st4.length?st4[st4.length-1]:null,wo4=!!(win&&x.home&&lz.i>=9&&(lz.r||0)>0&&pre4(lz)<=0&&lz.my>lz.op&&f4&&f4.my===lz.my&&f4.op===lz.op);
+    if(wo4&&ps&&!x.clinch&&/한국시리즈|월드시리즈/.test(String(x.title||''))){const m7=String(x.sub||'').match(/(\d)승\s*(\d)패/),gn7=(String(x.title||'').match(/(\d)차전/)||[])[1],rem=m7?4-(+m7[1]+1):0;if(rem>0)C.push([10,`${nm}의 끝내기! ${String(x.title||'').replace(/ \d차전.*/,'')} ${gn7}차전, ${jo(team,'이','가')} 가져갑니다! 이런 끝내기가 있군요! 이제 우승까지 ${rem}승만을 남겨 놓게 됩니다!`,['끝내기 소름','반지가 보인다','이런 경기가 있습니다 ㄹㅇ']])}
+    if(wo4&&pre4(lz)<0&&lz.t!=='HR')C.push([7,`드라마를 쓴다고 해도 이렇게는 쓸 수 없습니다! ${nm}의 역전 끝내기!`,['드라마도 이렇게는 못 씀','작가가 욕먹을 전개','ㄹㅇ 각본 없는 드라마']]);
+    {const gz=pl.find(z=>z.i>=9&&(z.o0!=null?z.o0:-1)===2&&pre4(z)<0&&z.my>z.op);if(ps&&win&&gz&&!wo4)C.push([10,`이런 경기를 보셨습니까? 아웃카운트 하나를 남겨 놓고 다시 리드를 찾아오는 ${team}입니다! ${nm}의 역전타!`,['이런 경기를 보셨습니까 ㄹㅇ','아웃카운트 하나 남기고 ㄷㄷ','심장 터짐']])}
     if(wo4&&lz.t==='HR'&&(lz.r||0)>=4)C.push([11,`끝내기 만루 홈런! 오늘 경기의 모든 것을 뒤집는 ${nm}의 그랜드슬램! 오늘 여러분은 야구의 신비를 보셨습니다!`,['야구의 신비 ㄹㅇ','이게 야구다','평생 못 잊을 경기']]);
     const key=pl.filter(z=>(z.r||0)>0&&pre4(z)<=0&&z.my>z.op).pop();
     if(win&&key){const miss=pl.filter(z=>pl.indexOf(z)<pl.indexOf(key)&&(z.bs||0)>=2&&!(z.r>0)&&['K','GO','FO','LO'].includes(z.t)).length;if(miss>=2)C.push([8,`앞선 ${miss}번의 찬스를 놓쳤던 ${nm}, 그 한을 풀 듯 경기를 뒤집습니다! 이 환호, 오늘의 ${nm}에게는 자격이 있습니다!`,['결국 해냈다','욕한 거 취소한다','이게 진짜 품격']])}
