@@ -10576,7 +10576,7 @@ function mktScore(forLg){try{const W=[.5,.3,.2],ys=S.rows.filter(r=>r.lv==='KBO'
   for(let i=0;i<3;i++){const y=S.y-i;if(y<first)continue;const v=mktSeasonV(y,forLg);s+=W[i]*(v==null?0:v);ws+=W[i]}return ws?s/ws:0}catch(e){return 9}}
 function mktLine(a){return knot(a,[30,33,36,38,40,42,44],[-3,-1.2,.3,1.0,1.5,2.0,2.6])}
 function mktCapY(lg,M){const a=age();if(lg==='MLB')return a<37?99:(R()<knot(a,[37,39,41],[.55,.25,.05])*s01((M-.5)/3)?2:1);
-  return a<38?99:(R()<knot(a,[38,40,42],[.9,.35,.1])*(.4+.6*s01((M+.5)/3.5))?2:1)}
+  return a<38?99:2}/* 12/3 시뮬: 38살+ KBO 제안을 1년으로 줄이던 것 → KBO FA·복귀 계약은 1년 없음(최소 2년) 원칙 (메이저 출신 KBO 복귀 '대전 1년 30억') */
 const MKT_TAG=/ · \d+년 (단기·고연봉|단기|장기|초장기)/;
 function mktReYr(c,y){const a=c.arg;if(!a||!(a.yrs>y))return c;
   if(c.act==='fa'&&a.tot){const per=a.tot/a.yrs;
@@ -22599,6 +22599,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
       else if (c.act === 'fa' && c.arg.team != null) { const t = c.arg.team; if (tm[t]) return; tm[t] = { t, kind: 'kbo', yrs: c.arg.yrs, tot: Math.round(c.arg.tot * 1.06 / 10000) * 10000, start: Math.round(c.arg.tot * 1.06 / 10000) * 10000, base: c.arg.tot, optY: 0, mood: 60, out: false, met: -1, orig: false }; }
     });
     const mlbO = Object.values(tm).filter(x => x.kind === 'mlb'), fv = mlbO.length ? mlbO.reduce((a, x) => a + x.tot / x.yrs, 0) / mlbO.length : faValue(o, w);
+    try { const mn = age() <= 33 ? 3 : 2; Object.values(tm).forEach(z => { if (z.kind !== 'kbo' || !(z.yrs > 0) || z.yrs >= mn) return; const per = z.tot / z.yrs; z.yrs = mn; z.tot = z.start = Math.round(per * mn / 10000) * 10000; }); } catch (e) {} /* 12/3 시뮬: 메이저 FA 화면의 KBO 복귀 제안도 최소 2년(33살 이하 3년) */
     const yl = mlbO.map(x => x.yrs), pp = r.rp ? Math.max(1 / (1 + Math.exp(-(r.avg3 - 4) / 1.3)), .2 + .65 * r.lp) : 1 / (1 + Math.exp(-(r.avg3 - 4) / 1.3));
     S.faN = { mode: 'MLB', baseYrs: yl.length ? Math.round(yl.reduce((a, b) => a + b, 0) / yl.length) : 2, y: S.y, day: 1, agent: null, tm, fv, grade: 'MLB', o, w, med: {}, log: [], abroad: false, cur: curKey, late: [], dirty: 0, loyal: 0, fid: 0, pp };
     const used = mlbO.map(x => x.name), rest = wShuf874((ABROAD.MLB || []).filter(n => !used.includes(n) && n !== cur), mStr874, pp), n = Math.max(0, Math.min(2, Math.floor(1.8 * pp + R() - .4)));
