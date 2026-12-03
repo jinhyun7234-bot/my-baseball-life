@@ -16052,7 +16052,7 @@ try{RPMAP856.push([/7회에도 구속 그대로 체력 괴물/,'연투에도 구
 /* 8) W46 점검 추가: ① 불펜 투수 콜업 기사에 'N점대 ERA는 로테이션 지키기 어렵다' (선발 말) X
                     ② 속상한 댓글('1회 3실점에서 이미 끝났다')에 '현장에서 봤다 미쳤음' 같은 신난 답글 X → 같이 속상한 답글로 */
 const RPROT857=/로테이션 지키|로테이션 자리|로테이션 한 자리|선발 한 자리|선발 로테이션 (진입|합류)/;
-const SADP857=/이미 끝났|끝난 경기|망했다|답이 없다|졌다$|대패|오늘은 잊자|보기 힘들다/;
+const SADP857=/이미 끝났|끝난 경기|망했다|답이 없다|팀이 졌다$|결국 졌다$|또 졌다$|불펜이 무너졌다|대패|오늘은 잊자|보기 힘들다/;/* 12/3 시뮬 검사: '졌다$'가 '…아니었으면 그냥 졌다'(이긴 경기)·'잘 던졌다'·'터졌다'까지 잡아서 신나는 답글이 '오늘은 빨리 잊자'로 바뀜 → 진 경기 문장만 */
 const HYPR857=/^(현장에서 봤다 미쳤음|진짜 그 장면 소름|미쳤다 진짜|이거지|소름 아직도 안 가라앉음|심장 아직도 뜀|이 맛에 본다|ㅇㅈ 이게 야구지)$/;
 {const _cmR857=comments;comments=function(tone,x){let out=_cmR857.apply(this,arguments);try{if(Array.isArray(out)&&isP()&&typeof pRole856==='function'&&pRole856()==='RP')out=out.filter(c=>!(c&&typeof c.t==='string'&&!c.must&&RPROT857.test(c.t)));
   if(Array.isArray(out))out.forEach(c=>{if(c&&typeof c.t==='string'&&SADP857.test(c.t)&&Array.isArray(c.re))c.re=c.re.map(r=>{const t=String((r&&r.t)||r||'');if(!HYPR857.test(t))return r;const nt=pick(['ㄹㅇ…','222','하 진짜…','오늘은 빨리 잊자']);return typeof r==='string'?nt:Object.assign({},r,{t:nt})})})}catch(e){}return out}}
@@ -23403,7 +23403,8 @@ try { const st911 = document.createElement('style'); st911.textContent = '.spk-f
 {const META918=/분탕 왔네|어그로한테|먹이를 주니|먹이 금지|댓글 수집하러|갈드컵|팬덤끼리 싸우는|기록 가져오니까 갑자기|반박은 못 하고|말투만 지적|관심이 필요한 사람|일부러 욕먹으려고/,
   TROLL918=/고평가 아니냐|왜 얘만 띄워|빨아줄 성적|거품 같음|풀경기 보면 평가|과대평가|거품|어그로|분탕|까던 놈|실드 치는|트레이드가 답|방출해라|유니폼 환불/;
  const tr=c=>c&&TROLL918.test(String(c.t||''))&&!META918.test(String(c.t||''));/* 화면엔 앞쪽 댓글만 보일 수 있어서(시비 댓글이 잘려 나감) → 바로 앞 댓글이 시비일 때만 남김 */
- const fix=a=>{try{if(!a||!Array.isArray(a.cm))return;a.cm=a.cm.filter((c,i,A)=>!(c&&!c.my&&META918.test(String(c.t||''))&&!tr(A[i-1])))}catch(e){}};
+ const ARG918=/반박은 못 하고|말투만 지적|기록 가져오니까 갑자기/;/* 12/3 시뮬 검사: '반박은 못 하고 말투만 지적하네'는 시비 댓글에 실제로 반박 답글이 붙어 싸움이 난 뒤에만 말이 됨 */
+ const fix=a=>{try{if(!a||!Array.isArray(a.cm))return;a.cm=a.cm.filter((c,i,A)=>{if(!(c&&!c.my&&META918.test(String(c.t||''))))return true;const p=A[i-1];if(!tr(p))return false;if(ARG918.test(String(c.t||''))&&!(Array.isArray(p.re)&&p.re.length))return false;return true})}catch(e){}};
  const RG918=[[/반지 끼고 은퇴하자/g,'반지 하나 더 끼고 은퇴하자'],[/반지 하나 끼고 와라/g,'반지 하나 더 끼고 와라'],[/이번에는 진짜 반지 끼자/g,'이번에도 반지 끼자']];/* 12/2 유저: 이미 우승한 선수한테 '반지 끼고 은퇴하자' 류 → '하나 더' */
  const ring=a=>{try{if(!a||!Array.isArray(a.cm))return;if(!((S.hist&&S.hist.rings)||0)){a.cm=a.cm.filter(c=>!(c&&!c.my&&/무관 선수들은 이런 거/.test(String(c.t||''))));return}/* 12/2 시뮬 검사: 본인도 무관인데 '무관 선수들은 이런 거 보고 배워야 함' X */const f=t=>RG918.reduce((x,[re,to])=>x.replace(re,to),String(t||''));a.cm.forEach(c=>{if(!c)return;c.t=f(c.t);if(Array.isArray(c.re))c.re.forEach(q=>{if(q)q.t=f(q.t)})})}catch(e){}};
  /* 12/2 시뮬 검사: 메이저 9년 차 베테랑 결산 기사에 '신인왕 각' 답글 → 그 리그 신인 자격(메이저 이전 시즌까지 130타수·50이닝 미만 / KBO 60타석·30이닝 이하)일 때만 '신인왕' 얘기 (예전 신인왕 얘기는 그대로) */
