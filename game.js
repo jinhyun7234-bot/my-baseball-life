@@ -12383,10 +12383,12 @@ function focusEv744(){const P=isP(),pro=S.stage==='pro',mlb=pro&&S.pro&&S.pro.le
     if(R()<p&&S._fcK744!==S.y+'-'+S.phase){S._fcK744=S.y+'-'+S.phase;const q=focusEv744();if(q){q.ch=q.ch.filter(c=>{try{const cost=c.fx&&c.fx.money<0?-c.fx.money:0;return !(cost&&S.money<cost)}catch(e){return true}});if(q.ch.length>=2)S.queue.push(q)} /* v857: 돈 모자라는 선택지는 아예 안 보임 (예전 '(학교 지원)/(구단 지원)' 대체 선택지 X · 유저 요청) · 남는 선택지 2개 미만이면 이벤트 X */}}}catch(e){}return r}}
 /* v744: 개인 은퇴 한계 나이 37~43 — 33세 때 멘탈+내구성+워크에식 합(곡선)과 운을 반반 섞어 정함 (설명 노노)
    한계 2년 전부터 노화 가속 → WAR 하락 → 방출 곡선 / 한계 나이에 시즌 끝나면 은퇴 */
+/* 12/3 유저 "기록 좋은 선수는 WAR에 맞춰 은퇴 조건 살짝만 완화": 통산 WAR 40부터 곡선으로 올라 100에서 최대(스무스스텝) */
+function warL1203(){try{const w=careerTot(PRO).w||0,t=Math.max(0,Math.min(1,(w-40)/60));return t*t*(3-2*t)}catch(e){return 0}}
 function limT744(){try{if(S._T744==null){if(age()<33)return 43;const u=s01((hidSum744()-130)/150);S._T744=Math.max(37,Math.min(43,Math.round(37+6*(.5*u+.5*R()))))}return S._T744}catch(e){return 43}}
-{const _agL744=agingTick;agingTick=function(){const a=age(),b={...ME.r};_agL744();try{if(a<33)return;const T=limT744(),x=1+2.5*s01((a-(T-2))/2);if(x<=1.001)return;
+{const _agL744=agingTick;agingTick=function(){const a=age(),b={...ME.r};_agL744();try{if(a<33)return;const T=limT744()+.6*warL1203(),x=1+2.5*s01((a-(T-2))/2);if(x<=1.001)return;
   for(const k in b){if(typeof b[k]==='number'&&typeof ME.r[k]==='number'&&ME.r[k]<b[k])ME.r[k]=cl(b[k]-(b[k]-ME.r[k])*x,20,99)}}catch(e){}}}
-{const _cdL744=contractDec;contractDec=function(rep){try{if(S&&S.stage==='pro'&&S.pro&&S.me===ME&&age()>=33&&age()>=limT744())return S.queue.push({title:'세월은 이길 수 없다',text:`만 ${age()}세. 아침마다 몸이 먼저 대답한다. 이제는 내려놓을 때가 됐다.`,ch:[{t:'은퇴를 선언한다',act:'retire'}]})}catch(e){}return _cdL744.apply(this,arguments)}}
+{const _cdL744=contractDec;contractDec=function(rep){try{if(S&&S.stage==='pro'&&S.pro&&S.me===ME&&age()>=33&&age()>=limT744()&&!(()=>{try{if(age()>limT744())return false;if(S._T744y==null)S._T744y=R()<.6*warL1203()?1:0;return S._T744y===1}catch(e){return false}})())return S.queue.push({title:'세월은 이길 수 없다',text:`만 ${age()}세. 아침마다 몸이 먼저 대답한다. 이제는 내려놓을 때가 됐다.`,ch:[{t:'은퇴를 선언한다',act:'retire'}]})}catch(e){}return _cdL744.apply(this,arguments)}}
 /* v746: 댓글 조사 최종 보정 — 이름 뒤 은/는·이/가 등 하드코딩된 조사를 모든 댓글·답글에 한 번 더 맞춤 */
 {const _mkJ746=mkC;mkC=function(t,re,o){try{if(typeof t==='string')t=josaFix(t);if(Array.isArray(re))re=re.map(r=>typeof r==='string'?josaFix(r):(r&&typeof r.t==='string'?{...r,t:josaFix(r.t)}:r))}catch(e){}return _mkJ746(t,re,o)}}
 {const _cJ746=comments;comments=function(tone,x){const out=_cJ746.apply(this,arguments);try{if(Array.isArray(out))out.forEach(c=>{if(!c)return;if(typeof c.t==='string')c.t=josaFix(c.t);(c.re||[]).forEach(r=>{if(r&&typeof r.t==='string')r.t=josaFix(r.t);(r&&r.re||[]).forEach(z=>{if(z&&typeof z.t==='string')z.t=josaFix(z.t)})})})}catch(e){}return out}}
@@ -13554,13 +13556,13 @@ function speech840(home){try{const P=isP(),rings=(S.hist&&S.hist.rings)||0,yrs=p
 /* ---------- v840: 방출 선수 영입 제의를 실력·최근 성적에 맞게 (못하는 선수에게 구단 3곳이 줄 서던 것 수정) ---------- */
 {const _reK840=releaseEvent;releaseEvent=function(o){const q=_reK840.apply(this,arguments);try{if(!q||!Array.isArray(q.ch))return q;const a=age();
   const ys=[S.y,S.y-1].map(y=>S.rows.filter(r=>r.y===y&&r.lv==='KBO').reduce((s,r)=>s+rowWAR(r),0)),w=(ys[0]+ys[1])/2,k1=S.rows.filter(r=>r.y>=S.y-1&&r.lv==='KBO').reduce((s,r)=>s+((r.b&&r.b.PA)||0)+((r.p&&r.p.outs)||0)/3,0);
-  const base=cl((o-(LV.KBO-4))/14,0,.4)*knot(a,[30,34,37,40],[1,.8,.55,.3])*(k1<100?.5:w<-.5?.2:w<0?.4:w<.8?.8:1.15)*(legend867()&&w>=0?1.6:1);
+  const base=cl((o-(LV.KBO-4))/14,0,.4)*knot(a,[30,34,37,40],[1,.8,.55,.3])*(k1<100?.5:w<-.5?.2:w<0?.4:w<.8?.8:1.15)*(legend867()&&w>=0?1.6:1)*(1+.3*warL1203());
   const keep=q.ch.filter(c=>c.act!=='fa'||R()<Math.min(.85,base*2.2));q.ch=keep;
   if(!q.ch.some(c=>c.act==='fa')){if(!q.ch.some(c=>c.act==='tryout'))q.ch.unshift({t:'입단 테스트를 받는다',s:'성공 확률 낮음',act:'tryout'});q.text='구단이 재계약 불가를 통보했다. 아직 연락 온 구단이 없다.'}}catch(e){}return q}}
 
 /* ---------- v840: 방출 뒤 입단 테스트 합격률 — 나이·최근 성적 반영 (30대 중반 부진 선수가 해마다 붙던 것 수정) ---------- */
 {const _toK840=ACT.tryout;if(_toK840)ACT.tryout=function(){try{if(S&&S.stage==='pro'){const o=ovrE(),a=age(),w=S.rows.filter(r=>r.y>=S.y-1&&r.lv==='KBO').reduce((s,r)=>s+rowWAR(r),0)/2;
-  const p0=cl((o-(LV.KBO-12))/20,.05,.45),p1=cl((o-(LV.KBO-6))/20,.03,.42)*knot(a,[28,32,36,39],[1,.75,.45,.3])*(w<-.5?.35:w<0?.6:1)*(legend867()?1.4:1);
+  const p0=cl((o-(LV.KBO-12))/20,.05,.45),p1=cl((o-(LV.KBO-6))/20,.03,.42)*knot(a,[28,32,36,39],[1,.75,.45,.3])*(w<-.5?.35:w<0?.6:1)*(legend867()?1.4:1)*(1+.35*warL1203());
   if(p1<p0&&R()>p1/p0){retire('입단 테스트 탈락 후 은퇴');return'테스트에 떨어졌다. 유니폼을 벗기로 했다.'}}}catch(e){}return _toK840.apply(this,arguments)}}
 
 /* ---------- v840: 고교·대학 기사에 프로 레전드급 오버 (명전 예약·영구결번·MVP 확정) 거르기 ---------- */
@@ -23576,6 +23578,17 @@ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()
 
 /* 12/2 유저 "첫 화면이 깔끔하게 안 켜짐" — boot()가 파일 중간에서 render()를 불러서 예전 표지(픽셀 공·큰 제목)가 0.1초쯤 보였다가 새 표지로 바뀜 → 파일 맨 끝에서 같은 순간에 한 번 더 그려서 예전 표지는 화면에 안 나오게 */
 try { if (typeof document !== 'undefined' && document.getElementById('app')) render(); } catch (e) {}
+
+/* 12/3 유저 "가끔 노화 덜 되는 반기 — 내구성 조건으로": 반기마다 확률로 그 반기 노화(능력치 하락·나이 부진)가 절반만 진행.
+   확률은 내구성 곡선: 내구성 50 이하 3% → 70 약 9% → 90 이상 15% (스무스스텝). 숨은 요소라 화면엔 안 띄움. 성장 한계(ceilAt)는 안 건드림(반기 끝나고 한계가 출렁이지 않게) */
+function agHalf1203(){try{if(!S||!ME||S.me!==ME||S.stage!=='pro')return 1;if(age()<30)return 1;const key=S.y+':'+S.phase;if(!S._agHf||S._agHf.k!==key){const d=DV((ME.hid&&ME.hid.dur)||50),t=Math.max(0,Math.min(1,(d-50)/40)),p=.03+.12*t*t*(3-2*t);S._agHf={k:key,on:R()<p}}return S._agHf.on?.5:1}catch(e){return 1}}
+if(typeof agingTick==='function'){const _agHf=agingTick;agingTick=function(){const m=agHalf1203();if(m===1)return _agHf.apply(this,arguments);const br=ME&&ME.r?{...ME.r}:null,bp=ME&&ME.pt?{...ME.pt}:null;const out=_agHf.apply(this,arguments);
+  try{const fx=(o,b)=>{if(!o||!b)return;for(const k in b){const v0=b[k],v1=o[k];if(typeof v0==='number'&&typeof v1==='number'&&v1<v0)o[k]=v0-(v0-v1)*m}};fx(ME.r,br);fx(ME.pt,bp)}catch(e){}return out}}
+try{if(typeof ageDrop==='function'){const exH=()=>{try{const m=agHalf1203();return m===1?0:ageDrop()*(m-1)}catch(e){return 0}};
+  {const _b=batPA;batPA=function(L,m,gl){return _b(isP()?L:L+exH(),m,gl)}}
+  {const _mb=meBatPA;meBatPA=function(pR,risp){return _mb(isP()?pR:pR+exH(),risp)}}
+  {const _p=pitchGame;pitchGame=function(L,type){return _p(isP()?L+exH():L,type)}}
+  {const _mp=mePitPA;mePitPA=function(bR,risp,tired){return _mp(isP()?bR+exH():bR,risp,tired)}}}}catch(e){}
 
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
