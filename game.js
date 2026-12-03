@@ -4524,7 +4524,7 @@ let _dfK='',_dfV=0;function dOvr(){const k=(S&&S.y)+'-'+(S&&S.m)+'-'+(ME&&ME.nam
 /* 2) 메이저 1년차: 이동이 많아 피로↑ */
 {const _ms=monthStep;monthStep=function(rep){_ms(rep);try{if(mlbRookie()&&S.m>=3&&S.m<=9)ME.fat=cl(ME.fat+1.1,0,100)}catch(e){}}}
 /* 3) MLB 제안: 전반적으로 조금 줄이고, 약한 툴(D 이하)이 있으면 제안 없음/마이너 계약 */
-{const _ao=abroadOffers;abroadOffers=function(o){let out=_ao(o);try{const w=weakTools().length;
+{const _ao=abroadOffers;abroadOffers=function(o){let out=_ao(o);try{let w=weakTools().length;/* 12/3 DM 제보: 메이저에서 이미 성적 낸 선수는 툴보다 최근 WAR로 평가 — 최근 메이저 WAR 1→3에서 툴 감점이 곡선으로 사라짐 */try{if(w&&typeof mktPf1203==='function'){const pf=mktPf1203();if(pf!=null&&R()<s01((pf-1)/2))w=0}}catch(e){}
   out=out.filter(c=>{if(!(c.arg&&c.arg.lg==='MLB')||c.arg.stay)return true;if(R()<.12)return false;if(w>=2&&R()<.75)return false;if(w>=1&&R()<.3)return false;return true});
   out.forEach(c=>{if(c.arg&&c.arg.lg==='MLB'&&!c.arg.stay&&w>=1){c.arg.per=Math.round(c.arg.per*.8/1000)*1000;c.arg.noMinor=false;c.arg.toolsWeak=w;if(c.d)c.d=c.d.replace(/마이너 거부권 [^·]*/,'마이너 거부권 없음 (툴 보완 전엔 마이너에서 시작) ');if(c.s&&!/툴/.test(c.s))c.s+=' · 툴 보완 필요'}})}catch(e){}return out}}
 /* 4) 메이저 소속인데 약한 툴이 있으면 마이너에서 성장 (반기마다 결정) */
@@ -23589,6 +23589,17 @@ try{if(typeof ageDrop==='function'){const exH=()=>{try{const m=agHalf1203();retu
   {const _mb=meBatPA;meBatPA=function(pR,risp){return _mb(isP()?pR:pR+exH(),risp)}}
   {const _p=pitchGame;pitchGame=function(L,type){return _p(isP()?L+exH():L,type)}}
   {const _mp=mePitPA;mePitPA=function(bR,risp,tired){return _mp(isP()?bR+exH():bR,risp,tired)}}}}catch(e){}
+
+/* 12/3 유저 DM 제보: "당해 WAR 5.4 실버슬러거 유격수(만 35)가 메이저 계약을 하나도 못 받음" — 메이저 FA는 숨은 능력치(ovr)만 보고 제안해서,
+   나이로 ovr이 깎이면 WAR가 좋아도 0곳(시험: WAR 5.7·ovr 53~56 → 25~33% 확률로 메이저 제안 0).
+   → 메이저 구단은 최근 성적을 본다: 최근 메이저 WAR(올해 70% + 작년 30%)로 '시장이 보는 실력'을 계산해 ovr보다 높으면 그걸로 협상 (35세부터 나이 할인 살짝). 계약 기간은 그대로(35세 이상 1~2년) */
+function mktPf1203(){try{if(!S||!S.rows)return null;const ys=[...new Set(S.rows.filter(r=>r.lv==='MLB'&&(((r.b&&r.b.PA)||0)>=100||((r.p&&r.p.outs)||0)>=90)).map(r=>r.y))].sort((a,b)=>b-a);if(ys.length<2)return null;const t=ys.slice(0,2),yw=t.map(y=>S.rows.filter(r=>r.y===y&&r.lv==='MLB').reduce((s,r)=>s+rowWAR(r),0)*WARK('MLB'));return .7*yw[0]+.3*yw[1]}catch(e){return null}}/* 메이저 2시즌 이상 뛴 선수의 '최근 메이저 성적'(올해 70%·작년 30%) */
+{const _axP1203=abroadExpire;abroadExpire=function(o,w){try{if(S&&S.pro&&S.pro.league==='MLB'&&S.rows.some(r=>r.lv==='MLB'&&r.y<S.y+1)){
+  const pf=mktPf1203()||0;
+  const oW=LV.MLB-6+2.5*pf-Math.max(0,age()-34)*.8;
+  if(typeof o==='number'&&oW>o)arguments[0]=o=oW}}catch(e){}return _axP1203.apply(this,arguments)}}
+/* 같은 제보: 타자 메이저 제안은 mlbO(포지션 툴 70% + 종합 30%)로 다시 깎여서 위 보정이 30%만 먹힘 → 메이저 소속 + 메이저 2시즌 이상이면 '최근 성적이 보여주는 실력'과 비교해 큰 쪽 */
+{const _mO1203=mlbO;mlbO=function(o){const v=_mO1203.apply(this,arguments);try{if(S&&S.pro&&S.pro.league==='MLB'){const pf=mktPf1203();if(pf!=null){const oW=LV.MLB-6+2.5*pf-Math.max(0,age()-34)*.8;if(oW>v)return oW}}}catch(e){}return v}}
 
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
