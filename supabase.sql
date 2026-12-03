@@ -64,3 +64,20 @@ grant select, insert on public.hof_records to anon, authenticated;
 -- 12/2 투타겸업(이도류) 정식 출시: 이미 만든 표에 kind 'T' 허용
 alter table public.hof_records drop constraint if exists hof_records_kind_check;
 alter table public.hof_records add constraint hof_records_kind_check check (kind in ('B','P','T'));
+
+-- 12/3: 익명 플레이 통계 (선택지·구매·FA 등) — 기기/커리어 랜덤 ID만, 이름·닉네임·로그인 정보 없음
+create table if not exists public.play_log (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  did         text check (did is null or char_length(did) <= 40),
+  cid         text check (cid is null or char_length(cid) <= 40),
+  v           text check (v is null or char_length(v) <= 8),
+  ev          jsonb not null check (jsonb_typeof(ev) = 'array' and pg_column_size(ev) < 60000)
+);
+create index if not exists play_log_created_idx on public.play_log (created_at desc);
+alter table public.play_log enable row level security;
+drop policy if exists "play_log insert" on public.play_log;
+drop policy if exists "play_log read" on public.play_log;
+create policy "play_log insert" on public.play_log for insert to anon, authenticated with check (true);
+create policy "play_log read"   on public.play_log for select to anon, authenticated using (true);
+grant select, insert on public.play_log to anon, authenticated;
