@@ -23618,7 +23618,7 @@ function psTeamI1203(nk){return TEAMS.findIndex(t=>t.nick===nk)}
 /* 홈/원정을 실제 순서로: 와카 전부 4위 홈 · 준PO/PO 1·2·5차전 상위팀 홈 · KS 1·2·6·7차전 상위팀 홈 */
 {const _fgH1203=followGame;followGame=function(o){try{if(o&&!o.intl&&S&&S.pro&&S.pro.league==='KBO'&&S._psTop1203&&S._psTop1203.y===S.y&&o.op&&o.op.ab){const t=String(o.title||''),m=t.match(/^(와일드카드 결정전|준플레이오프|플레이오프|한국시리즈) (\d)차전/);
   if(m){const top=S._psTop1203.top,me=top.indexOf(S.pro.team),op=top.indexOf(psTeamI1203(o.op.ab));if(me>=0&&op>=0){const gn=+m[2],hi=m[1]==='와일드카드 결정전'?true:m[1]==='한국시리즈'?[1,2,6,7].includes(gn):[1,2,5].includes(gn);o.home=(me<op)===hi}}}}catch(e){}return _fgH1203.apply(this,arguments)}}
-function psCnt1203(kind){try{const H=S.psH1203||[];const base={ks4:1,ks5:0,ch4:0,ch5:0,wc5:1}[kind]||0;let n=0;H.forEach(h=>{const sd=i=>h.top.indexOf(i)+1;if(kind==='ks4'&&sd(h.po)===4)n++;if(kind==='ks5'&&sd(h.po)===5)n++;if(kind==='ch4'&&sd(h.ks)===4)n++;if(kind==='ch5'&&sd(h.ks)===5)n++;if(kind==='wc5'&&sd(h.wc)===5)n++});return base+n}catch(e){return 0}}
+function psCnt1203(kind){try{const H=S.psH1203||[];const base={ks4:1,ks5:0,ch4:0,ch5:0,wc5:1}[kind]||0;let n=1;H.forEach(h=>{if(h.y===S.y)return;const sd=i=>h.top.indexOf(i)+1;if(kind==='ks4'&&sd(h.po)===4)n++;if(kind==='ks5'&&sd(h.po)===5)n++;if(kind==='ch4'&&sd(h.ks)===4)n++;if(kind==='ch5'&&sd(h.ks)===5)n++;if(kind==='wc5'&&sd(h.wc)===5)n++});return base+n}catch(e){return 0}}
 function psNth1203(n){return n<=1?'처음':`${n}번째`}
 /* 올해 가을 우리 팀 경기 수 (기사 기준: 시리즈별 최대 차전 합) */
 function psGames1203(x){try{const t=String((x&&x.title)||''),m=t.match(/^(.+?) (\d)차전/);if(!m)return 0;let Q=S._psG1203;if(!Q||Q.y!==S.y)Q=S._psG1203={y:S.y,s:{}};Q.s[m[1]]=Math.max(Q.s[m[1]]||0,+m[2]);return Object.values(Q.s).reduce((a,b)=>a+b,0)}catch(e){return 0}}
@@ -23717,16 +23717,16 @@ function tl1204(x){try{const L=x&&x.lsc,me=x&&x.mySide;if(!Array.isArray(L)||!Ar
       else if(gi>=6&&maxDef>=2)put(`${maxDef}점 지고 있을 때도 믿고 있었다구~ (사실 안 믿었음)`,sh(['ㅋㅋㅋ 나만 그런 거 아니었네','중간에 채널 돌린 사람 손','끄고 다시 켠 사람만 승리자','난 진짜 믿었다 (거짓말)']),ri(1500,7000));
       if(myHit&&gi>=5)put(`${gi}회 ${gn} 역전타 터질 때 소리 질렀다 ㅋㅋ`,sh(['옆집에서 벽 침 ㅋㅋ','그 순간 경기장 무너지는 줄','역시 해줄 줄 알았다','오늘 주인공 확정']),ri(1500,7000))}
     else if(lost&&maxLead>=1&&lostI){const hrL=!P?(x.pl||[]).find(p=>p.t==='HR'&&p.i<lostI&&(()=>{const z=st.filter(q=>q.i===p.i).pop();return z&&z.my>z.op})()):null;
-      if(hrL)put(`${hrL.i}회 ${gn} 홈런 칠 때만 해도 이기는 줄 알았다…`,sh(['그때 치킨 시킨 거 후회 중','설레발 친 내 탓이다 ㅠ','홈런이 아깝다 진짜','그 홈런 하나로는 부족했다']),ri(1500,7000));
+      const fin2=st[st.length-1];if(hrL&&hrL.i>=4&&fin2&&fin2.op-fin2.my<=3)put(`${hrL.i}회 ${gn} 홈런 칠 때만 해도 이기는 줄 알았다…`,sh(['그때 치킨 시킨 거 후회 중','설레발 친 내 탓이다 ㅠ','홈런이 아깝다 진짜','그 홈런 하나로는 부족했다']),ri(1500,7000));
       else if(lostI>=7&&maxLead>=2)put(`${maxLead}점 앞서던 경기를 ${lostI}회에 뒤집혔다… 오늘 잠은 다 잤다`,sh(['불펜 왜 그러냐 진짜','이게 야구의 잔인함이다','내일 생각하자 내일','리드할 때 설레발 친 사람 나와']),ri(1200,6000))}}
   /* ② 볼배합 극찬 · 해설 저주 */
   if(P){const o=x.ipO||0,ra=x.ra||0,k=x.gK||0;
     if(o>=15&&k>=6&&ra<=2&&R()<(big?.45:.2))put(pick([`상대 타자 삼진 먹고 들어가면서 입모양 "아니 직구를 하나도 안 던지네" ㅋㅋㅋ`,`삼진 당한 타자 입모양 보니까 "직구 알고도 못 치겠네" 이러더라 ㅋㅋ`,`타자 입모양 "공이 어디서 나오는지 모르겠다" ㅋㅋㅋ ${gn} 볼배합 미쳤다`]),sh(['볼배합 예술이다','포수랑 수 싸움 완승','직구 노리다 변화구에 다 돌았다 ㅋㅋ','알고도 못 치는 공이 진짜 공','오늘 타자들 머릿속 다 읽고 던짐']),ri(1500,8000));
     const pp=Array.isArray(x.pp)?x.pp:[],first=pp.filter(p=>p.i<=3);const bad=pp.find(p=>p.i>=4&&(p.r||0)>=2);
-    if(first.length>=6&&first.every(p=>!p.r)&&bad&&ra>=3&&R()<.35)put(`해설이 오늘 ${gn} 공 좋다고 칭찬하자마자 ${bad.i}회에 맞음 ㅋㅋ 해설 저주 실화냐`,sh(['칭찬하면 맞는 국룰','해설 입 좀 막아라 ㅋㅋ','다음부턴 칭찬 금지','중계진 오늘 반성해라 ㅋㅋ']),ri(800,5000))}
+    if(lost&&first.length>=6&&first.every(p=>!p.r)&&bad&&ra>=3&&R()<.35)put(`해설이 오늘 ${gn} 공 좋다고 칭찬하자마자 ${bad.i}회에 맞음 ㅋㅋ 해설 저주 실화냐`,sh(['칭찬하면 맞는 국룰','해설 입 좀 막아라 ㅋㅋ','다음부턴 칭찬 금지','중계진 오늘 반성해라 ㅋㅋ']),ri(800,5000))}
   else if(ME.pos==='C'&&win&&x.lsc&&R()<.15){const st2=tl1204(x),opR=st2&&st2.length?st2[st2.length-1].op:9;if(opR<=2)put(`오늘 볼배합 누가 했냐 ${gn} 리드 극찬한다`,sh(['포수가 경기 설계함','투수가 고개 한 번도 안 흔들더라','이게 안방마님이지']),ri(800,4000))}
   /* ③ 수비 극찬 — 상대 팬 시점 */
-  if(!P&&(x.gGreat||0)>=1&&R()<(big?.6:.22)){const L=[[`상대 팬들 지금 "또 ${jo(gn,'이야','야')}" 하고 있다 ㅋㅋㅋ`,['상대팬인데 저기로 치지 말라고 몇 번을 말해 ㅠ','상대팬인데 우리 팀 경기만 오면 왜 저래','통곡의 벽 ㅋㅋㅋ']],[`상대 팀 갤 가 봤는데 ${gn} 욕밖에 없음 ㅋㅋ 이게 최고의 칭찬이다`,['상대 팬 욕 = 훈장','적한테 욕먹는 수비가 진짜 수비','그 갤 지금 불타는 중 ㅋㅋ']],[`${gn} 수비는 상대 팬 입장에서 보면 욕 나온다 ㅋㅋ 우리 입장에선 극찬`,['내가 상대 팬이었으면 TV 던졌다','통곡의 벽 그 자체','안타 하나 도둑맞은 기분일 듯']]];
+  if(!P&&win&&(x.gGreat||0)>=1&&R()<(big?.6:.22)){const L=[[`상대 팬들 지금 "또 ${jo(gn,'이야','야')}" 하고 있다 ㅋㅋㅋ`,['상대팬인데 저기로 치지 말라고 몇 번을 말해 ㅠ','상대팬인데 우리 팀 경기만 오면 왜 저래','통곡의 벽 ㅋㅋㅋ']],[`상대 팀 갤 가 봤는데 ${gn} 욕밖에 없음 ㅋㅋ 이게 최고의 칭찬이다`,['상대 팬 욕 = 훈장','적한테 욕먹는 수비가 진짜 수비','그 갤 지금 불타는 중 ㅋㅋ']],[`${gn} 수비는 상대 팬 입장에서 보면 욕 나온다 ㅋㅋ 우리 입장에선 극찬`,['내가 상대 팬이었으면 TV 던졌다','통곡의 벽 그 자체','안타 하나 도둑맞은 기분일 듯']]];
     if((x.gH||0)===0&&(x.gPA||0)>=3)L.push([`타석에선 우리 팬이, 수비에선 상대 팬이 ${gn} 욕하는 날 ㅋㅋ`,['웃픈데 맞는 말','수비로 밥값은 했다','방망이도 좀 같이 가져와라 ㅋㅋ']]);
     if(win&&x.lsc){const s2=tl1204(x),f=s2&&s2[s2.length-1];if(f&&f.my-f.op<=2)L.push([`오늘은 그 수비 하나가 경기를 뒤집었다 상대 팬들은 욕 나오겠지만 ㅋㅋ`,['그 타구 빠졌으면 졌다','수비가 홈런만큼 값졌다','투수가 밥 사야 됨']])}
     const z=pick(L);put(z[0],sh(z[1]),ri(1200,6000))}
