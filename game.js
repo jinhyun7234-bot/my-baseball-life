@@ -23530,6 +23530,10 @@ try{if(typeof ageDrop==='function'){const ex=()=>{try{const m=agR1203();return m
   {const _p=pitchGame;pitchGame=function(L,type){return _p(isP()?L+ex():L,type)}}
   {const _mp=mePitPA;mePitPA=function(bR,risp,tired){return _mp(isP()?bR+ex():bR,risp,tired)}}}}catch(e){}
 
+/* 12/3 유저: 타구처리(fld)는 노화 아주아주 조금 덜 — 달마다 빠지는 타구처리 하락·나이에 따른 성장 한계 하락 ×0.96 */
+if(typeof agingTick==='function'){const _agF=agingTick;agingTick=function(){const v0=ME&&ME.r?ME.r.fld:null;const out=_agF.apply(this,arguments);try{const v1=ME.r.fld;if(typeof v0==='number'&&typeof v1==='number'&&v1<v0)ME.r.fld=v0-(v0-v1)*.96}catch(e){}return out}}
+if(typeof ceilAt==='function'){const _ceF=ceilAt;ceilAt=function(k){const c=_ceF.apply(this,arguments);try{if(k==='fld'&&typeof c==='number'){const cap=capOf(k);if(c<cap)return cap-(cap-c)*.96}}catch(e){}return c}}
+
 /* 12/2 유저 "첫 화면이 깔끔하게 안 켜짐" — boot()가 파일 중간에서 render()를 불러서 예전 표지(픽셀 공·큰 제목)가 0.1초쯤 보였다가 새 표지로 바뀜 → 파일 맨 끝에서 같은 순간에 한 번 더 그려서 예전 표지는 화면에 안 나오게 */
 try { if (typeof document !== 'undefined' && document.getElementById('app')) render(); } catch (e) {}
 
