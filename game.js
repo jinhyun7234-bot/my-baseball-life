@@ -15200,7 +15200,7 @@ try{if(typeof buildSeasonRecap==='function'){const _bsC853=buildSeasonRecap;buil
   const C=L.filter(z=>!seenHas(z[0]));if(!C.length||R()>.65)return q;const z=pick(C);seenAdd(z[0]);q.cm.splice(Math.min(q.cm.length,2),0,mkC(z[0],shuffle(z[1].slice()).slice(0,ri(1,2)),{up:ri(500,3000)}))}catch(e){}return q}}}catch(e){}
 /* KBO 골든글러브 수상 기사 (펨코 '골글' 쓰임): 5회↑ "골글 N회 ㄷㄷㄷ" · 격년 수상 "퐁당퐁당" (작년엔 주전으로 뛰고도 못 받았을 때만) */
 {const _cmG853=comments;comments=function(tone,x){let out=_cmG853.apply(this,arguments);try{if(tone!=='award'||!Array.isArray(out)||!S||!ME||!S.pro||S.pro.league!=='KBO')return out;
-  const A=S.awards||[],has=y=>A.some(a=>a.y===y&&/^골든글러브/.test(a.n||''));if(!has(S.y))return out;const n=A.filter(a=>/^골든글러브/.test(a.n||'')).length,gn=typeof g849==='function'?g849():ME.name,L=[];
+  const A=S.awards||[],has=y=>A.some(a=>a.y===y&&/^골든글러브/.test(a.n||''));if(!has(S.y))return out;{const la=A[A.length-1];if(!(la&&la.y===S.y&&/^골든글러브/.test(la.n||'')))return out}/* 12/3 시뮬: 같은 해 골글 받은 뒤 나온 MVP 기사에도 '골글 5회 ㄷㄷㄷ'가 붙음 → 방금 받은 상이 골글일 때(골글 기사)만 */const n=A.filter(a=>/^골든글러브/.test(a.n||'')).length,gn=typeof g849==='function'?g849():ME.name,L=[];
   if([5,7,10,13].includes(n))L.push([`골글 ${n}회 ㄷㄷㄷ`,[`이 포지션은 그냥 ${gn} 자리다`,'은퇴 전에 몇 개까지 갈지 궁금하다']]);/* EV57: 5회부터 해마다 붙어서 5·7·10·13회만 */
   let reg1=false;try{const t=yearTot(S.y-1,['KBO']);reg1=isP()?((t.p&&t.p.outs)||0)>=300:((t.b&&t.b.PA)||0)>=446}catch(e){}
   if(has(S.y-2)&&!has(S.y-1)&&reg1)L.push(['퐁당퐁당 골글 ㅋㅋ 격년제 수상',['작년에 쉬어서 올해 받는 거냐 ㅋㅋ','퐁당퐁당론대로면 내년은 쉬는 해다']]);
