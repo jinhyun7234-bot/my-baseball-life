@@ -23653,7 +23653,7 @@ function psGames1203(x){try{const t=String((x&&x.title)||''),m=t.match(/^(.+?) (
         /* 12/4 유저: '짐 쌀 필요도 없습니다' 별로 → 삭제 */if(!same&&km>=60)L.push(`${myCity}에서 ${oCity}까지 ${km}km, 이제 그 길을 따라 ${nxt}로 향합니다!`);
         if(sname==='플레이오프'){const cry=PS_CRY[myN],gp=psKsGap1204(my);L.push(`${myCity} ${myN}, 한국시리즈에 진출합니다!`);L.push(`보이십니까, 들리십니까! ${myPk}의 함성과 함께 한국시리즈로 갑니다! ${myCity} ${myN}입니다!`);if(cry)L.push(`${cry}! 한국시리즈로 가는 팀, ${PS_ID[myN]}의 ${myN}입니다!`);if(gp&&gp>=5)L.push(`${gp}년 만의 한국시리즈! 마지막 무대에 서는 팀, ${myCity} ${myN}입니다!`);
           }}
-      if(oN&&!same)L.push(`이제 ${oCity==='서울'?oPk:oCity}${/[가-힣]/.test((oCity==='서울'?oPk:oCity).slice(-1))&&(((oCity==='서울'?oPk:oCity).slice(-1).charCodeAt(0)-44032)%28)&&(((oCity==='서울'?oPk:oCity).slice(-1).charCodeAt(0)-44032)%28)!==8?'으로':'로'} 가는 ${myN}입니다!`);
+      if(oN&&!same)L.splice(R()<.4?0:L.length,0,`이제 ${oCity==='서울'?oPk:oCity}${/[가-힣]/.test((oCity==='서울'?oPk:oCity).slice(-1))&&(((oCity==='서울'?oPk:oCity).slice(-1).charCodeAt(0)-44032)%28)&&(((oCity==='서울'?oPk:oCity).slice(-1).charCodeAt(0)-44032)%28)!==8?'으로':'로'} 가는 ${myN}입니다!`);
       if(!x.home&&x.opp&&PS_SWIRL[myN]){const hp=(KS_CITY[x.opp]||[''])[0];if(hp&&R()<.7)L.unshift(`거대한 ${jo(PS_SWIRL[myN],'이','가')} ${jo(hp,'을','를')} 휘감습니다! 원정에서 시리즈를 끝내는 ${myN}입니다!`)}
       if(sweep&&sname!=='와일드카드 결정전')L.unshift(`${need}전 전승! 한 경기도 내주지 않고 ${nxt}로 갑니다!`);
       if(last&&sname!=='와일드카드 결정전')L.unshift(`마지막 승부에서 웃었습니다! ${nxt}행 막차에 올라탑니다!`);
@@ -23713,7 +23713,7 @@ function psGames1203(x){try{const t=String((x&&x.title)||''),m=t.match(/^(.+?) (
       /* 12/4 실제 우승콜 공부(한명재 2011·2013·2017·2024, 정우영 2016·2018, 김나진 2026) — 구조만 빌려 우리 구단으로 */
       if(typeof d==='number'&&d>=10)SP.push(`지난 ${d}년 동안 이곳 ${myCity}에서는 아무도 듣지 못했던 이야기! ${jo(myN,'이','가')} ${S.y}년 정상에 오릅니다!`);
       if(typeof d==='number'&&d>=5&&d<10)SP.push(`${d}년간의 긴 기다림이 오늘에서야 끝이 났습니다! 이 순간을 얼마나 기다리셨습니까? ${S.y} 챔피언, ${myN}입니다!`);
-      if(typeof d==='number'&&d>=5)SP.push(`${d}년 만에 ${myCity}를 향해 외쳐 드리겠습니다! ${S.y} 프로야구 챔피언! ${myN}입니다!`);
+      if(typeof d==='number'&&d>=5)SP.push(`${d}년 만에 ${jo(myCity,'을','를')} 향해 외쳐 드리겠습니다! ${S.y} 프로야구 챔피언! ${myN}입니다!`);
       if(d==='never')SP.push(`아무도 아직 외쳐 보지 못했던 이야기! ${jo(myN,'이','가')} 창단 첫 정상에 오릅니다! ${S.y} 챔피언, ${myN}입니다!`);
       if(TCNT840[my]>=5&&typeof d==='number'&&d>=8)SP.push(`가장 찬란했던 왕조가 돌아옵니다! 지난 ${d}년, 당신은 무엇을 꿈꿔 왔습니까? ${N}번째 우승, ${S.y} 챔피언 ${myN}입니다!`);
       if(swp)SP.push(`4전 전승! 이보다 더 완벽할 수는 없습니다! ${S.y} 챔피언, ${myN}입니다!`);
@@ -23783,6 +23783,8 @@ function tl1204(x){try{const L=x&&x.lsc,me=x&&x.mySide;if(!Array.isArray(L)||!Ar
   /* 가을 부진 깨는 홈런 */
   if(ps&&win&&!P&&(x.gHR||0)>=1){const Q=S._psRun;if(Q&&Q.y===S.y){const pa0=(Q.pa||0)-(x.gPA||0),h0=(Q.h||0)-(x.gH||0);if(pa0>=10&&h0/Math.max(1,pa0)<.18){const pk=(KS_CITY[x.home?(kbo?myTeamNick():''):(x.opp||'')]||[''])[0]||'가을';put(`캐스터 "${jo(nm,'이','가')} ${pk}에서 깨어났습니다!" ${pick(['드디어 터졌다','이 멘트 기다렸다'])}`,RE.concat(['그동안 마음고생 심했겠다','역시 믿고 기다리면 된다']))}}}
   if(add.length)out=add.concat(out)}catch(e){}return out}}
+/* 12/4 시뮬: 시리즈 통과·우승 확정 기사 캐스터 멘트 밑에 '스탯 보고 말하자'·'아직 설레발은 이르다' 같은 반박·설레발 답글 X */
+{const _cmClr1204=comments;comments=function(tone,x){let out=_cmClr1204.apply(this,arguments);try{if(!Array.isArray(out)||!x||!x.win||!(x.clinch||/^(ring|ws)$/.test(String(tone||''))))return out;const BAD=/스탯 보고 말하자|설레발은 이르다|아직 설레발|설레발 금지|김칫국/;out.forEach(c=>{if(c&&Array.isArray(c.re)&&/^캐스터 "|인터뷰 보소|!!!$/.test(String(c.t||'')))c.re=c.re.filter(r=>!BAD.test(String((r&&r.t)||r||'')))})}catch(e){}return out}}
 /* 12/4: 가을·국제대회 기사 캐스터 인용은 최대 2개 (앞쪽=새 진출콜·우승콜 우선) — 시뮬: 한 기사에 캐스터 멘트 4~5개 몰림 */
 {const _cmCap1204=comments;comments=function(tone,x){let out=_cmCap1204.apply(this,arguments);try{if(!Array.isArray(out)||!x||!(x.ps||x.intl))return out;let n=0;out=out.filter(c=>{if(!c||typeof c.t!=='string'||!/^캐스터 "/.test(c.t))return true;n++;return n<=2})}catch(e){}return out}}
 
