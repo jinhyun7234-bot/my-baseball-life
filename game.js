@@ -23867,7 +23867,7 @@ function tl1204(x){try{const L=x&&x.lsc,me=x&&x.mySide;if(!Array.isArray(L)||!Ar
    · '승부는 원점으로! ○○의 야구는 9회 2아웃에 다시 시작됩니다' · '○○에는 아직 ○○가 있습니다'(35세 이상 결승타) · '저는 이런 역전을 본 적이 없습니다'(6점 차 이상 뒤집기)
    · '담장 너머로 작별 인사를 건넵니다'(홈런) · 대기록: '이 위대한 순간의 증인이 될 수 있어 행복합니다' / '우리는 ○○의 시대를 함께 살았습니다'
    · 은퇴: 캐스터 오프닝 멘트 ('슬퍼하지 마십시오, 잊혀지지 않습니다' · '버티는 것의 위대함' · '피우지 못했다고 꽃이 아닌 것은 아닙니다' · '팀이 그를 필요로 할 때마다 그는 응답했습니다') */
-{const _cmNeed1204=comments;comments=function(tone,x){let out=_cmNeed1204.apply(this,arguments);try{if(!Array.isArray(out)||!x||!S||!ME)return out;
+{const _cmNeed1204=comments;comments=function(tone,x){let out=_cmNeed1204.apply(this,arguments);try{if(!Array.isArray(out)||!S||!ME)return out;x=x||{};/* 12/4 시뮬: 은퇴 기사는 x 없이 불려서 오프닝 멘트가 0번 → x 없어도 진행 */
   const nm=ME.name,gnm=giv(nm),P=isP(),add=[];
   const put=(t,re,up)=>{t=josaFix(t);if(seenHas(t)||out.some(c=>c&&c.t===t)||add.some(c=>c.t===t))return false;seenAdd(t);add.push(mkC(t,shuffle(re.slice()).slice(0,ri(1,3)).map(r=>({nk:pick(NICKS),t:josaFix(r),up:ri(80,1500)})),{up:up||ri(4000,12000),must:1}));return true};
   const NEED=['팀이 부를 때 대답하는 선수','이래서 돈 주고 데려오는 거다','이게 진짜 해결사','큰 경기에서 이름값 하는 선수','이 멘트 평생 간다','소름 돋아서 다시 돌려봄'];
