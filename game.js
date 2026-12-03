@@ -1915,7 +1915,7 @@ abroadExpire=function(o,w){const p=S.pro,L=LV[p.league],ch=[],lw=lastLgWAR(p.lea
 /* abroad 계약: 옵션·마이너 거부권 저장 + 대형 계약 연출 */
 {const _ab=ACT.abroad;ACT.abroad=function(a){const r=_ab(a),p=S.pro;p.noMinor=!!a.noMinor;p.opt=a.opt||0;const tot=a.per*a.yrs;
   if(a.lg==='MLB'&&tot>=50*USDM){const usdT=tot/USDM;news(`${usd2(usdT)} 초대형 계약 — 한국인 역대급 대우.`);article(`[속보] ${ME.name}, ${jo(p.tname,"과","와")} ${a.yrs}년 ${usd2(usdT)} 천문학적 계약!`,`연평균 ${usd2(a.per/USDM)}. ${usdT>=100?pick(['"1억 달러 사나이"가 탄생했다.','1억 달러의 벽을 넘었다. 한국 야구의 새 역사다.']):pick(['메이저리그가 그의 가치를 인정했다.',a.yrs>=4?'구단은 "팀의 중심이 되어 달라"며 장기 계약을 안겼다.':'짧고 굵은 계약이다. 구단은 당장의 전력 보강을 택했다.','현지 언론은 "이번 스토브리그에서 손꼽히는 계약"이라고 평가했다.'])}${a.noMinor?' 마이너 거부권까지 포함됐다.':''}`,'mlbBig',{tot:usd2(usdT),yrs:a.yrs})}return r}}
-{const _fa=ACT.fa;ACT.fa=function(a){if(a.ret){S.retKBO=S.y+1}const id0b=S.artId||0;const r=_fa(a);const dropB=()=>{try{const i=(S.arts||[]).findIndex(z=>z&&z.id>id0b&&/(와|과) \d+년 .+ (이적|잔류|계약… KBO 복귀)$/.test(String(z.head||'')));if(i>=0){S.arts.splice(i,1);if(S._mvBack)S._mvBack.done=0}}catch(e){}};/* v867q: 복귀·역대급 계약은 기사 하나로 (시뮬: '라이온스와 4년 132억 이적' + ''레전드의 귀환'… KBO 복귀' 두 개 → 복귀 댓글이 앞 기사에 다 쓰이고 복귀 기사엔 잡담만) */if(!a.cheap&&a.tot>=1500000){dropB();news(`KBO 역대급 계약: ${a.yrs}년 ${money(a.tot)}.`);article(`[단독] ${ME.name}, ${a.yrs}년 ${money(a.tot)} 천문학적 계약… ${a.ret?retTitle():'FA 시장 역사 새로 썼다'}`,`${a.ret?'메이저리그에서 증명한 그가 돌아왔다. ':''}총액 ${money(a.tot)}은 KBO 역사에 남을 숫자다.`,'faBig',{tot:money(a.tot),yrs:a.yrs,bonus:money(a.tot*.25),endAge:age()+a.yrs})}else if(a.ret&&(dropB(),1))article(`'${retTitle()}' ${ME.name}, ${a.yrs}년 ${money(a.tot)}에 KBO 복귀`,`해외 무대를 경험한 그가 다시 KBO ${isP()?'마운드':'타석'}에 선다. ${pick(['"한국 팬들 앞에서 다시 뛸 수 있어 행복하다"는 소감을 남겼다.','구단은 "경험이 팀에 큰 힘이 될 것"이라고 기대했다.','입단식에는 팬 수백 명이 몰렸다.','"미국에서 배운 걸 후배들과 나누겠다"고 했다.'])}`,'faBig',{tot:money(a.tot),yrs:a.yrs,bonus:money(a.tot*.25),endAge:age()+a.yrs});return r}}
+{const _fa=ACT.fa;ACT.fa=function(a){if(a.ret){S.retKBO=S.y+1}const id0b=S.artId||0;const r=_fa(a);const dropB=()=>{try{const i=(S.arts||[]).findIndex(z=>z&&z.id>id0b&&/(와|과) \d+년 .+ (이적|잔류|계약… KBO 복귀)$/.test(String(z.head||'')));if(i>=0){S.arts.splice(i,1);if(S._mvBack)S._mvBack.done=0}}catch(e){}};/* v867q: 복귀·역대급 계약은 기사 하나로 (시뮬: '라이온스와 4년 132억 이적' + ''레전드의 귀환'… KBO 복귀' 두 개 → 복귀 댓글이 앞 기사에 다 쓰이고 복귀 기사엔 잡담만) */if(!a.cheap&&a.tot>=1500000*(typeof infl1203==='function'?infl1203():1)){dropB();news(`KBO 역대급 계약: ${a.yrs}년 ${money(a.tot)}.`);article(`[단독] ${ME.name}, ${a.yrs}년 ${money(a.tot)} 천문학적 계약… ${a.ret?retTitle():'FA 시장 역사 새로 썼다'}`,`${a.ret?'메이저리그에서 증명한 그가 돌아왔다. ':''}총액 ${money(a.tot)}은 KBO 역사에 남을 숫자다.`,'faBig',{tot:money(a.tot),yrs:a.yrs,bonus:money(a.tot*.25),endAge:age()+a.yrs})}else if(a.ret&&(dropB(),1))article(`'${retTitle()}' ${ME.name}, ${a.yrs}년 ${money(a.tot)}에 KBO 복귀`,`해외 무대를 경험한 그가 다시 KBO ${isP()?'마운드':'타석'}에 선다. ${pick(['"한국 팬들 앞에서 다시 뛸 수 있어 행복하다"는 소감을 남겼다.','구단은 "경험이 팀에 큰 힘이 될 것"이라고 기대했다.','입단식에는 팬 수백 명이 몰렸다.','"미국에서 배운 걸 후배들과 나누겠다"고 했다.'])}`,'faBig',{tot:money(a.tot),yrs:a.yrs,bonus:money(a.tot*.25),endAge:age()+a.yrs});return r}}
 /* MLB: 마이너 강등/콜업 (마이너 거부권이면 강등 없음) */
 {const _dr2=decideRole;decideRole=function(){let r=_dr2();if(S.stage==='pro'&&S.pro&&S.pro.league==='MLB'&&S.pro.noMinor&&(r==='fB'||r==='fP'))r=isP()?'MR':'bench';return r}}
 {const _lv=lvOf;lvOf=function(role){if(S.stage==='pro'&&S.pro&&S.pro.league==='MLB'&&(role==='fB'||role==='fP')){const now=S.y*12+S.m;if(S._aaM===now)return'AA';if(S._aaM===now-1||S._aaChk===now)return'AAA';S._aaChk=now;if(R()<.6*sg(((LV.MLB-9)-selScore())/1.2)){S._aaM=now;return'AA'}return'AAA'}return _lv(role)}}
@@ -5495,7 +5495,7 @@ CM.franMove=['오피셜 떴다 ㄷㄷ','스토브리그 최대 이슈 터졌다'
     if(a.team!==old){const oy=old>=0&&ty[old]?ty[old].size:0,back=a.team===o||(ty[a.team]&&ty[a.team].size>=3);ctx={old,nw:a.team,oy,back,orig:a.team===o,from,ny:ty[a.team]?ty[a.team].size:0,last:ty[a.team]?Math.max(...ty[a.team]):0}}}}catch(e){}
   try{if(ctx&&ctx.from==='abroad')S._mvBack={y:S.y,team:ctx.nw,orig:ctx.orig,last:ctx.nw===lastKBOTeam(),w:mlbW()}}catch(e){}
   const id0m=S.artId||0;const r=_fa9(a);try{if(ctx){S._mv=ctx;const N=i=>i>=0?TEAMS[i].nick:'',nn=N(ctx.nw),on=N(ctx.old);
-    if(ctx.from!=='abroad'&&!a.cheap){try{const big=a.tot>=1500000;S.arts=(S.arts||[]).filter(z=>!(z&&z.id>id0m&&(/(와|과) \d+년 .+ (이적|잔류|계약… KBO 복귀)$/.test(String(z.head||''))||/^\[단독\] .+ 천문학적 계약/.test(String(z.head||'')))));S._mvTerm867=`${a.yrs}년 ${money(a.tot)} 계약${big?', KBO 역대급 규모다':''}. `}catch(e){}}/* v867q: KBO 안 이적도 기사 하나로 ([오피셜] 기사에 계약 규모) */
+    if(ctx.from!=='abroad'&&!a.cheap){try{const big=a.tot>=1500000*(typeof infl1203==='function'?infl1203():1);S.arts=(S.arts||[]).filter(z=>!(z&&z.id>id0m&&(/(와|과) \d+년 .+ (이적|잔류|계약… KBO 복귀)$/.test(String(z.head||''))||/^\[단독\] .+ 천문학적 계약/.test(String(z.head||'')))));S._mvTerm867=`${a.yrs}년 ${money(a.tot)} 계약${big?', KBO 역대급 규모다':''}. `}catch(e){}}/* v867q: KBO 안 이적도 기사 하나로 ([오피셜] 기사에 계약 규모) */
     if(ctx.from==='abroad'){}
     else if(a.cheap){}/* v868n: 방출 뒤 1년 계약은 '방출 아픔 딛고' 기사 하나만 (시뮬: 같은 겨울에 'FA 이적' 오피셜이랑 '방출 아픔 딛고' 기사가 같이 나옴) */
     else if(ctx.back)article(ctx.orig?`[오피셜] 친정 복귀! ${ME.name}, ${S.y+1-ctx.last}년 만에 ${nn} 유니폼`:`[오피셜] ${ME.name}, ${jo(nn,'으로','로')} 돌아간다`,ctx.from==='abroad'?`해외 무대를 거친 ${jo(ME.name,'이','가')} 다시 ${nn} 품에 안겼다.`:`${on}에서 뛰던 ${jo(ME.name,'이','가')} 옛 팀 ${jo(nn,'으로','로')} 돌아간다.`,'homeBack',{});
@@ -15522,7 +15522,7 @@ function ctxBad854(t,x){try{if(!x||x.gPA==null||!(x.ps||x.intl)||isP())return fa
 /* ===== 가을에 잘 치다가 한 경기 못 했을 때 (유저 지적 11/16 23:55: 올가을 .381 4홈런인데 '정규시즌 MVP가 가을엔 왜 이러냐') =====
    올가을(또는 통산 가을) 성적이 좋으면 '가을엔 왜 이러냐'·'큰 경기만 오면 작아진다' 같은 가을 약체 말은 빼고 '잘하다가 오늘은 왜 그럼' 쪽으로 */
 function psForm854(){try{const P=isP(),Q=S._psRun&&S._psRun.y===S.y?S._psRun:null;let good=false,line='',career=false;
-  if(Q&&!P&&Q.pa>=12){const avg=Q.h/Math.max(1,Q.pa-Q.bb);if(avg>=.3||Q.hr>=3||Q.rbi>=8){good=true;line=`올가을 타율 ${avg.toFixed(3).replace(/^0/,'')}${Q.hr?` ${Q.hr}홈런`:''}`}}
+  if(Q&&!P&&Q.pa>=12){const avg=Q.h/Math.max(1,Q.pa-Q.bb);if(avg>=.3||Q.hr>=3||Q.rbi>=8){good=true;line=avg>=.3?`올가을 타율 ${avg.toFixed(3).replace(/^0/,'')}${Q.hr?` ${Q.hr}홈런`:''}`:Q.hr>=3?`올가을 ${Q.hr}홈런 ${Q.rbi}타점`:`올가을 ${Q.rbi}타점`}}/* 12/3 시뮬: 타율 .225 1홈런인데 '…인데 오늘은 왜 그러냐' → 잘한 지표로 문구 */
   if(Q&&P&&Q.outs>=12){const e=Q.ra*27/Q.outs;if(e<=2.5){good=true;line=`올가을 ERA ${e.toFixed(2)}`}}
   const cb=S.post&&S.post.b,cp=S.post&&S.post.p;
   if(!P&&cb&&cb.AB>=40){const o=(cb.H+(cb.BB||0))/Math.max(1,cb.AB+(cb.BB||0))+(cb.H+(cb.D||0)+2*(cb.T||0)+3*(cb.HR||0))/cb.AB;if(o>=.85)career=true}
@@ -22136,7 +22136,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     const r = rec874(), cur = S.pro.team, tm = {};
     (q0.ch || []).filter(c => c.act === 'fa' && c.arg && !c.arg.cheap && !c.arg.optY).forEach(c => {
       const a = c.arg; if (tm[a.team]) return;
-      const t0 = Math.round(a.tot * 1.06 / 10000) * 10000; /* 11/30: 처음부터 높게 · 이후 인상은 조금씩 */ tm[a.team] = { t: a.team, yrs: a.yrs, tot: t0, start: t0, optY: 0, base: a.tot, mood: 60, out: false, met: -1, orig: a.team === cur, seen: 1 };
+      const tb = (typeof tBid1203 === 'function' && !a._tb1203) ? tBid1203(a.team) * infl1203() : 1, t0 = Math.round(a.tot * tb * 1.06 / 10000) * 10000; /* 11/30: 처음부터 높게 · 이후 인상은 조금씩 */ /* 12/3 유저: 구단마다 그해 지갑 사정 조금씩 (tBid1203) */ tm[a.team] = { t: a.team, yrs: a.yrs, tot: t0, start: t0, optY: 0, base: Math.round(a.tot * tb), mood: 60, out: false, met: -1, orig: a.team === cur, seen: 1 };
     });
     try { const st = standings(); Object.values(tm).forEach(z => { if (z.orig) return; const rk = st.findIndex(y => y.i === z.t); z.tight = R() < .18 + (rk >= 7 ? .12 : 0); }); } catch (e) {}
     const fv = faValue(o, w), n = Object.keys(tm).length, grade = r.age >= 35 ? 'C' : (S.pro.salary || 0) >= 30000 ? 'A' : 'B';
@@ -23481,6 +23481,35 @@ try { const st = document.createElement('style'); st.textContent = '@keyframes r
 /* 12/3 시뮬: 이적·계약 기사에 '좋은 날 나쁜 날 차이가 너무 큼' 같은 경기력 평가 채우기 댓글이 섞여 나옴 → 이적·FA 기사에선 뺌 */
 {const _c1203f=comments;comments=function(tone,x){let out=_c1203f.apply(this,arguments);try{if(!Array.isArray(out)||!/^(move|kmove|franMove|homeBack|faBig|faFair)$/.test(String(tone||'')))return out;
   const NG=new Set([...(CM.mix||[]),...(CM.anti||[])].filter(t=>typeof t==='string'&&!/\{/.test(t)));const k=out.filter(c=>!(c&&!c.must&&NG.has(String(c.t||''))));if(k.length>=4)out=k}catch(e){}return out}}
+
+/* ===================== 12/3 유저: FA 금액 구단별로 조금 더 튀게 + 해가 갈수록 시장 살짝 과열(인플레이션) + 관련 댓글 — 전부 '티 안 날 정도로 조금만' =====================
+   · 인플레이션: 2026년 기준 해마다 1%씩 복리(곡선) → 10년 뒤 약 +10%, 20년 뒤 약 +22%
+   · 구단별 제시액: 그해 구단마다 지갑 사정이 조금씩 다름(표준편차 5%) + 가끔(약 12%) "우리는 살아야 한다" 올인 구단(+8~15%) · 같은 겨울엔 같은 구단 같은 배율
+   · 댓글(실제 기사·커뮤 논점): 몇 년 전 계약은 혜자였다 · 물가처럼 몸값도 오른다 · 이 금액도 몇 년 뒤엔 평범 · 중계권료·관중 늘어 지갑 두꺼워짐 · 경쟁균형세 상한 · 모기업 지갑 닫히는 건 한순간
+     다른 팀 오퍼 알려지며 값이 뜀 · 에이전트 일 잘했다 · 오버페이 논란 · 제일 많이 준 팀이 아닌데 간 경우 */
+function infl1203(){try{return Math.pow(1.01,Math.max(0,(S.y||2026)-2026))}catch(e){return 1}}
+function tBid1203(t){try{const Y=S.y;if(!S._tb1203||S._tb1203.y!==Y)S._tb1203={y:Y,f:{}};const F=S._tb1203.f;if(F[t]==null){let f=1+rn(0,.05);if(R()<.12)f+=.08+R()*.07;F[t]=Math.round(Math.max(.88,Math.min(1.25,f))*1000)/1000}return F[t]}catch(e){return 1}}
+/* 인플레이션은 구단 제시액에 바로 곱함 (협상판 시작 start874 · 협상판 없는 경로는 아래 faEvent 래퍼) */
+{const _feB1203=faEvent;faEvent=function(){const q=_feB1203.apply(this,arguments);try{if(!q||!Array.isArray(q.ch))return q;let mx=0;
+  q.ch.forEach(c=>{if(!c||c.act!=='fa'||!c.arg||c.arg.cheap||c.arg.ret||!(c.arg.tot>0)||c.arg.team==null)return;
+    if(!c._tb1203){const a=c.arg,y=a.yrs||1,o0=a.tot,f=tBid1203(a.team)*infl1203(),n=Math.max(10000,Math.round(o0*f/10000)*10000);
+      const rep=(str)=>{if(typeof str!=='string')return str;const pairs=[[o0,n],[o0*.4,n*.4],[o0*.45/y,n*.45/y],[o0*.15,n*.15],[o0*.15/y,n*.15/y]];pairs.forEach(([x,z])=>{const ms=money(x);if(ms!==money(z))str=str.split(ms).join(money(z))});return str};
+      c.s=rep(c.s);c.d=rep(c.d);a.tot=n;c._tb1203=1}
+    mx=Math.max(mx,c.arg.tot/(c.arg.yrs||1))});
+  S._fb1203={y:S.y,mx}}catch(e){}return q}}
+{const _faB1203=ACT.fa;if(_faB1203)ACT.fa=function(a){try{if(a&&!a.cheap&&a.team!=null&&a.tot>0){const f=S._tb1203&&S._tb1203.y===S.y?S._tb1203.f[a.team]:null,per=a.tot/(a.yrs||1);let mx=S._fb1203&&S._fb1203.y===S.y?S._fb1203.mx:0;try{if(S.faN&&S.faN.tm)Object.values(S.faN.tm).forEach(z=>{if(z&&z.kind!=='mlb'&&!z.out&&z.yrs>0&&z.t!==a.team)mx=Math.max(mx,z.tot/(z.yrs+(z.optY||0)))})}catch(e){}
+    S._fbP1203={y:S.y,over:f!=null&&f>=1.1,disc:mx>0&&per<mx*.93,tot:a.tot}}else S._fbP1203=null}catch(e){}const id0=S.artId||0;const r=_faB1203.apply(this,arguments);
+  try{const nw=(S.arts||[]).filter(z=>z&&z.id>id0),lg=nw.find(z=>/^'레전드 대우'/.test(String(z.head||''))),dk=nw.find(z=>/^\[단독\] .+ 천문학적 계약/.test(String(z.head||'')));if(lg&&dk)S.arts=S.arts.filter(z=>z!==dk)}catch(e){}/* 12/3 시뮬: 같은 재계약으로 ''레전드 대우' 재계약' + '[단독] … 천문학적 계약' 두 개 → 하나만 */
+  return r}}
+{const _cI1203=comments;comments=function(tone,x){let out=_cI1203.apply(this,arguments);try{
+  if(!Array.isArray(out)||!S||!ME||S.stage!=='pro'||!/^(faBig|faFair|move|kmove|franMove)$/.test(String(tone||''))||!once863('in1203'))return out;
+  const P=S._fbP1203&&S._fbP1203.y===S.y?S._fbP1203:null,yrs=Math.max(0,S.y-2026),tn=S.pro&&TEAMS[S.pro.team]?TEAMS[S.pro.team].nick:'',L=[];
+  if(P&&P.over)L.push([`다른 팀 오퍼 알려지니까 몸값이 확 뛰었다 에이전트 일 잘했네`,['에이전트 시대 실감','경쟁 붙으면 이렇게 된다']],[`${tn} 이번엔 "우리는 살아야 한다" 모드네 ㅋㅋ 다른 팀보다 확 질렀다`,['오버페이 아니냐','성적 급하면 이렇게 쓴다']]);
+  else if(P&&P.disc)L.push([`제일 많이 부른 팀은 아니었다던데 돈보다 마음이 갔나 보네`,['이런 선택 좋다','몇 억 덜 받아도 맞는 팀이 낫지']]);
+  if(yrs>=5&&R()<Math.min(.75,.15+yrs*.03)){L.push([`요즘 FA 시세 보면 몇 년 전 계약들은 다 혜자였다`,['그땐 그게 비싸다고 난리였는데 ㅋㅋ','시장은 계속 오른다']],[`물가 오르는 만큼 FA 몸값도 오르는 거지 뭐`,['월급만 안 오르지 ㅠ','인플레이션 체감']],[`이 금액도 몇 년 뒤엔 평범한 계약 소리 듣는다`,['기준선이 계속 올라감','다음 FA는 또 신기록 나오겠지']],[`관중 늘고 중계권료 오르니까 구단 지갑이 두꺼워지긴 했다`,['그 돈이 다 선수 몸값으로 감','리그가 커지면 몸값도 오른다']],[`경쟁균형세 상한 올라가니까 다들 돈 쓰는 거 보소`,['상한 올린 게 신호탄이었지','어차피 다 쓸 돈이었다']],[`이러다 모기업 지갑 닫히는 건 한순간이다`,['그건 진짜 걱정됨','한 번 닫히면 겨울이 조용해진다']]);
+    if(P&&P.tot>=1000000)L.push([`예전엔 100억이 상징이었는데 이제는 대어 기본값이 됐네`,['100억 클럽 이제 꽤 많다','숫자 감각이 무뎌짐 ㅋㅋ']])}
+  const C=L.filter(z=>!seenHas(z[0])&&!out.some(c=>c&&c.t===z[0]));if(!C.length)return out;const sp=(P&&(P.over||P.disc))?C.slice(0,P.over?2:1).filter(z=>/오퍼 알려|살아야 한다|제일 많이 부른/.test(z[0])):[];if(sp.length?R()>.75:R()>.5)return out;const z=pick(sp.length?sp:C);seenAdd(z[0]);
+  out.splice(Math.min(out.length,ri(2,4)),0,mkC(josaFix(z[0]),R()<.65?[pick(z[1])]:[],{up:ri(400,3000)}))}catch(e){}return out}}
 
 /* 12/2 유저 "첫 화면이 깔끔하게 안 켜짐" — boot()가 파일 중간에서 render()를 불러서 예전 표지(픽셀 공·큰 제목)가 0.1초쯤 보였다가 새 표지로 바뀜 → 파일 맨 끝에서 같은 순간에 한 번 더 그려서 예전 표지는 화면에 안 나오게 */
 try { if (typeof document !== 'undefined' && document.getElementById('app')) render(); } catch (e) {}
