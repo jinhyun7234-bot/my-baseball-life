@@ -23511,6 +23511,9 @@ function tBid1203(t){try{const Y=S.y;if(!S._tb1203||S._tb1203.y!==Y)S._tb1203={y
   const C=L.filter(z=>!seenHas(z[0])&&!out.some(c=>c&&c.t===z[0]));if(!C.length)return out;const sp=(P&&(P.over||P.disc))?C.slice(0,P.over?2:1).filter(z=>/오퍼 알려|살아야 한다|제일 많이 부른/.test(z[0])):[];if(sp.length?R()>.75:R()>.5)return out;const z=pick(sp.length?sp:C);seenAdd(z[0]);
   out.splice(Math.min(out.length,ri(2,4)),0,mkC(josaFix(z[0]),R()<.65?[pick(z[1])]:[],{up:ri(400,3000)}))}catch(e){}return out}}
 
+/* 12/3 시뮬 52차: 메이저 기사에 '찐팬이라서 하는 말인데 ○○보다 2군 애들 쓰는 게 낫다' (뒤에 붙는 싸움 댓글은 2군→마이너 변환 뒤에 들어와서 그대로 남음) → 기사 맨 마지막에 한 번 더 */
+{const _arM1203=article;article=function(h,b,t,x){const id0=S&&S.artId||0;const r=_arM1203.apply(this,arguments);try{if(S&&S.pro&&S.pro.league==='MLB'&&!(x&&x.intl)){const a=S.arts&&S.arts[0];if(a&&a.id>id0&&Array.isArray(a.cm)){const fx=s=>(typeof s==='string'&&/2군/.test(s)&&!/KBO|한국|크보|시절/.test(s))?s.replace(/2군/g,'마이너'):s;a.cm.forEach(c=>{if(!c)return;c.t=fx(c.t);(c.re||[]).forEach(z=>{if(z)z.t=fx(z.t)})})}}}catch(e){}return r}}
+
 /* 12/2 유저 "첫 화면이 깔끔하게 안 켜짐" — boot()가 파일 중간에서 render()를 불러서 예전 표지(픽셀 공·큰 제목)가 0.1초쯤 보였다가 새 표지로 바뀜 → 파일 맨 끝에서 같은 순간에 한 번 더 그려서 예전 표지는 화면에 안 나오게 */
 try { if (typeof document !== 'undefined' && document.getElementById('app')) render(); } catch (e) {}
 
@@ -25234,7 +25237,7 @@ try {
         const Bo = { t: '이번 시즌은 타자만 하겠다', s: '피로↓ · 타격에 집중 · 마운드는 내년에 다시', act: 'twSolo', arg: { side: 'B', k: 'plan' } }, Po = { t: '이번 시즌은 투수만 하겠다', s: '피로↓ · 투구에 집중 · 타석은 내년에 다시', act: 'twSolo', arg: { side: 'P', k: 'plan' } };
         let tx, ch;
         if (pBad883 && bBad883) { tx = `${cN}이 불렀다. "솔직히 투타 둘 다 흔들렸다. 올해는 하나만 제대로 하자. 어느 쪽으로 갈래?"`; ch = [Bo, Po]; }
-        else if (pBad883) { tx = `${cN}이 불렀다. "${ops != null && ops >= .745 + twPoff() ? '방망이는 좋았는데 마운드가 계속 흔들렸다.' : '마운드가 계속 흔들렸다.'} 올해는 타석에 집중하는 게 어때? 던지고 싶으면 불펜에서 짧게 가 보자."`; ch = [Bo, RPo, { t: '선발에 다시 도전하겠다', s: '선발 기회 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }]; }
+        else if (pBad883) { tx = `${cN}이 불렀다. "${ops != null && ops >= .745 + twPoff() ? '방망이는 좋았는데 마운드가 계속 흔들렸다.' : '마운드가 계속 흔들렸다.'} 올해는 타석에 집중하는 게 어때? 던지고 싶으면 불펜에서 짧게 가 보자."`; ch = [Bo, RPo, { t: ((S.rows || []).some(z => (z.lv === 'KBO' || z.lv === 'MLB') && z.p && (z.p.GS || 0) > 0) ? '선발에 다시 도전하겠다' : '그래도 선발로 던져 보겠다'), s: '선발 기회 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }]; }
         else if (bBad883) { tx = `${cN}이 불렀다. "${era != null && era < 4.3 ? '마운드는 좋았는데 타석이 안 풀렸다. 올해는 마운드에 집중하는 게 어때?' : '타석이 안 풀렸다. 마운드 쪽이 그래도 기대가 되니 올해는 마운드에 집중해 보는 게 어때?'}"`; /* 12/3 시뮬 52차: ERA 4.55인데 '마운드는 좋았는데' */ ch = [Po, { t: '그래도 타석에 서면서 선발로 던지겠다', s: '선발 유지 · 감독 신뢰 조금↓ · 피로↑', act: 'twPlan', arg: { p: 'SP' }, fx: { coach: -2 } }, { t: '타석에 서면서 불펜으로 짧게 던지겠다', s: '피로↓ · 투구 이닝↓', act: 'twPlan', arg: { p: 'RP' } }]; }
         else if (era == null || ops == null) return; /* 12/2: 지난 시즌 한쪽만 했으면 이 옛 면담은 X (시즌 전 보직 면담이 따로 물어봄) */
         else { tx = `${cN}이 올 시즌 구상을 묻는다. "투타 둘 다 괜찮았다. 마운드는 어떻게 쓰고 싶어? 타석은 지금처럼 계속 선다."`; ch = [SPo, RPo]; }
