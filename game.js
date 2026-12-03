@@ -14240,7 +14240,7 @@ const ST849={WC:'와카',SPO:'준플',PO:'플옵',KS:'코시',DS:'디비전 시�
   /* 우승콜: 짧고 굵게 · 그 우승만의 이야기 하나 */
   const C=[];
   if(kbo&&d==='never')C.push(`창단 이래 처음입니다! ${nick}의 이름이 마침내 우승 트로피에 새겨집니다!`,`보고 계십니까! ${city} 팬 여러분! 창단 첫 우승! ${nick}입니다!`);
-  else if(kbo&&typeof d==='number'&&d>=10)C.push(`${d}년을 기다렸습니다! 이제는 말할 수 있습니다! ${S.y} 챔피언, ${nick}!`,`보입니다! 들립니다! ${d}년 만에 ${jo(city,'이','가')} 웁니다! ${nick} 우승!`,`보고 계십니까! ${d}년의 기다림이 오늘 끝났습니다! ${nick}, 정상입니다!`);
+  else if(kbo&&typeof d==='number'&&d>=10)C.push(`${d}년을 기다렸습니다! 이제는 말할 수 있습니다! ${S.y} 챔피언은 ${nick}입니다!`,`보입니다! 들립니다! ${d}년 만에 ${jo(city,'이','가')} 웁니다! ${nick} 우승!`,`보고 계십니까! ${d}년의 기다림이 오늘 끝났습니다! ${nick}, 정상입니다!`);
   else if(kbo&&st>=2)C.push(`또 ${nick}입니다! ${st}년 연속 정상, 이 시대의 주인은 ${nick}입니다!`,`${st}연패! 왕조는 아직 끝나지 않았습니다!`);
   if(kbo&&seed>=3)C.push(`정규시즌 ${seed}위의 반란! 아무도 예상하지 못한 우승을 ${jo(nick,'이','가')} 해냅니다!`);
   if(g7)C.push(`7차전! 마지막 승부의 끝에 ${jo(nick,'이','가')} 서 있습니다!`);
@@ -23650,11 +23650,11 @@ function psGames1203(x){try{const t=String((x&&x.title)||''),m=t.match(/^(.+?) (
       else{if(oN&&!same)L.push(`${jo(PS_ROAR[myN]||myN+'의 함성','이','가')} ${oCity==='서울'?oPk:oCity}까지 닿습니다!`);
         /* 12/4 유저: '쉬고 있던 ○○ 깨우러 갑니다' 별로 → 삭제 */
         /* 12/4 유저: '짐 쌀 필요도 없습니다' 별로 → 삭제 */if(!same&&km>=60)L.push(`${myCity}에서 ${oCity}까지 ${km}km, 이제 그 길을 따라 ${nxt}로 향합니다!`);
-        if(sname==='플레이오프'){const cry=PS_CRY[myN],gp=psKsGap1204(my);L.push(`${myCity} ${myN}, 한국시리즈에 진출합니다!`);L.push(`보이십니까, 들리십니까! ${myPk}의 함성이 이제 한국시리즈로 향합니다!`);if(cry)L.push(`${cry}! ${PS_ID[myN]}의 ${jo(myN,'이','가')} 한국시리즈로 갑니다!`);if(gp&&gp>=5)L.push(`${gp}년 만의 한국시리즈! ${myCity}의 가을이 마지막 무대에 섭니다!`);
+        if(sname==='플레이오프'){const cry=PS_CRY[myN],gp=psKsGap1204(my);L.push(`${myCity} ${myN}, 한국시리즈에 진출합니다!`);L.push(`보이십니까, 들리십니까! ${myPk}의 함성과 함께 한국시리즈로 갑니다! ${myCity} ${myN}입니다!`);if(cry)L.push(`${cry}! 한국시리즈로 가는 팀, ${PS_ID[myN]}의 ${myN}입니다!`);if(gp&&gp>=5)L.push(`${gp}년 만의 한국시리즈! 마지막 무대에 서는 팀, ${myCity} ${myN}입니다!`);
           }}
       if(sweep&&sname!=='와일드카드 결정전')L.unshift(`${need}전 전승! 한 경기도 내주지 않고 ${nxt}로 갑니다!`);
       if(last&&sname!=='와일드카드 결정전')L.unshift(`마지막 승부에서 웃었습니다! ${nxt}행 막차에 올라탑니다!`);
-      if(sname==='플레이오프'){const ks=L.filter(c=>/한국시리즈에 진출합니다|보이십니까, 들리십니까|한국시리즈로 갑니다!|년 만의 한국시리즈/.test(c));const rest=L.filter(c=>!ks.includes(c));L.length=0;L.push(pick(ks),...rest);/* KS 진출콜은 늘 앞에 */if(seed===4)L.unshift(`와일드카드부터 올라온 4위 팀! 제도 도입 이후 4위 팀의 한국시리즈 진출은 ${psNth1203(psCnt1203('ks4'))}입니다!`);if(seed===5)L.unshift(`5위 팀이 한국시리즈에 오릅니다! 리그 역사상 ${psNth1203(psCnt1203('ks5'))}입니다!`)}
+      if(sname==='플레이오프'){const ks=L.filter(c=>/한국시리즈에 진출합니다|보이십니까, 들리십니까|한국시리즈로 가는 팀|년 만의 한국시리즈/.test(c));const rest=L.filter(c=>!ks.includes(c));L.length=0;L.push(pick(ks),...rest);/* KS 진출콜은 늘 앞에 */if(seed===4)L.unshift(`와일드카드부터 올라온 4위 팀! 제도 도입 이후 4위 팀의 한국시리즈 진출은 ${psNth1203(psCnt1203('ks4'))}입니다!`);if(seed===5)L.unshift(`5위 팀이 한국시리즈에 오릅니다! 리그 역사상 ${psNth1203(psCnt1203('ks5'))}입니다!`)}
       /* 캐스터 1~2개 (와카는 1개) */
       const pickN=sname==='와일드카드 결정전'?1:(R()<.55?2:1),use=[];for(const c of L){if(use.length>=pickN)break;if(!use.includes(c)&&(use.length===0?R()<.9:R()<.6))use.push(c)}if(!use.length&&L.length)use.push(L[0]);
       const RE=['ㄹㅇ 소름','이 멘트 박제한다','캐스터 오늘 멘트 준비 제대로 해왔네','이거 듣고 소리 질렀다 ㅋㅋ','중계 다시 돌려봄','멘트 맛깔나네','이 멘트 듣고 울컥함'];
@@ -23703,10 +23703,10 @@ function psGames1203(x){try{const t=String((x&&x.title)||''),m=t.match(/^(.+?) (
     try{const yrs=proYears(),prev=(S.awards||[]).filter(w=>/^(한국시리즈|월드시리즈) 우승$/.test(w.n)&&w.y<S.y).length;if(prev===0&&yrs>=8)L.unshift(`프로 ${yrs}년, 마침내 ${nm}의 손가락에 반지가 끼워집니다!`,`${yrs}년을 기다렸습니다! ${nm}, 드디어 챔피언입니다!`)}catch(e){}
     /* 구호로 열고 닫는 우승콜 · 우승 시계 · 어차피 우승은 · 팀 정체성 (실제 우승콜 구조) */
     try{const cry=PS_CRY[myN],idw=PS_ID[myN],N=teamTitles840(my)+((S._chS840&&S._chS840[my]===S.y)?0:1),d=S.drought,last1=S.champs&&S.champs[my]===S.y-1,swp=/3승\s*0패/.test(String(x.sub||'')),SP=[];
-      if(seed===1&&(swp||last1))SP.push(`어차피 우승은 ${myN}입니다! ${S.y} 한국시리즈 챔피언, ${myN}!`);
-      if(cry)SP.push(`${cry}! ${myCity} ${myN}, ${S.y} 한국시리즈 챔피언입니다! ${cry}!`);
-      if(N>=2)SP.push(`우승 시계의 ${N}번째 눈금이 새겨집니다! ${idw}의 ${myN}, V${N}!`);
-      if(d==='never'||(typeof d==='number'&&d>=10))SP.push(`${d==='never'?'창단 이후 한 번도 닿지 못했던 자리':d+'년의 기다림'}! ${idw}의 ${jo(myN,'이','가')} 마침내 정상에 섭니다!`);
+      if(seed===1&&(swp||last1))SP.push(`어차피 우승은 ${myCity} ${myN}입니다!`);
+      if(cry)SP.push(`${cry}! ${S.y} 한국시리즈 챔피언, ${myCity} ${myN}입니다!`);
+      if(N>=2)SP.push(`우승 시계의 ${N}번째 눈금이 새겨집니다! V${N}, ${idw}의 ${myN}입니다!`);
+      if(d==='never'||(typeof d==='number'&&d>=10))SP.push(`${d==='never'?'창단 이후 한 번도 닿지 못했던 자리':d+'년의 기다림이 끝났습니다'}! 마침내 정상에 선 팀, ${idw}의 ${myN}입니다!`);
       if(SP.length&&R()<.7){L.length=0;L.push(...SP)}
       if(cry&&R()<.7)put(`${cry}!!!`,[`${cry}!!!!`,'우승 확정되고 다 같이 외칠 때 눈물 났다',`${myPk} 전체가 이 구호 외침`,'목 다 쉬었다 ㅋㅋ'],ri(3000,9000))}catch(e){}
     put(`캐스터 "${pick(L)}" ${pick(['이 우승콜 평생 돌려 듣는다','우승콜 장원급제','울었다 진짜'])}`,shuffle(['이 콜 들으면서 울었다','중계진도 울먹이더라','이건 박제각','동네 치킨집 전부 매진']).slice(0,ri(2,3)),ri(6000,15000))}
