@@ -23495,7 +23495,8 @@ function twTset(p, v, s) {
     /* v874: 투수도 하는 선수라 시작할 때 어깨(arm)만 조금 강하게 (11/29 유저) — 투수 능력치는 그대로 */
     if ('arm' in b.r) b.r.arm = cl(b.r.arm + 5, 20, 62);
     /* 12/2 유저 "체력 이도류 보너스 조금만 더 (지금 시작할 때 +2~+4, 구종 많으면 +2·적으면 +4)" → 그 위에 +1 더 (+3~+5 · 구종 수에 따른 차이는 그대로) */
-    if ('sta' in b.r) b.r.sta = cl(b.r.sta + 1, 20, 61);
+    if ('sta' in b.r) { const np = Object.keys(b.pt || {}).filter(k => (b.pt[k] || 0) > 0).length, dv = np <= 2 ? 4 : np === 3 ? 3 : 2; /* 12/3 유저 재확인: 구종 수에 따라 다르게 — 화면 숫자 기준 구종 2개 +4 · 3개 +3 · 4개 이상 +2 (원값으로 ×0.75) */
+      b.r.sta = cl(b.r.sta + dv * .75, 20, 63); b.twStaB = dv; }
     if (p.slot) b.slot = p.slot; /* 12/1 유저: 이도류도 투구폼(오버·스리쿼터·사이드암·언더) */
     b.tw = true; b.type = 'B'; b.bpos = bpos; b.pos = bpos; b.ppos = 'SP'; b.dh0 = cr.pos === 'DH';
     try { cr.al858 = { ...crB.al858, ...crP.al858 }; } catch (e) {}
