@@ -23774,9 +23774,10 @@ function tl1204(x){try{const L=x&&x.lsc,me=x&&x.mySide;if(!Array.isArray(L)||!Ar
   const RE=['ㄹㅇ 소름','이 멘트 박제한다','중계 다시 돌려봄','캐스터 멘트 준비 제대로 해왔네','이거 듣고 소리 질렀다 ㅋㅋ'];
   const st=tl1204(x);if(!st||!st.length)return out;const fin=st[st.length-1];let lc=0,pv=0,maxDef=0;st.forEach((z,k)=>{const d=z.my-z.op,sg=d>0?1:d<0?-1:0;if(sg&&pv&&sg!==pv)lc++;if(sg)pv=sg;if(k<st.length-1)maxDef=Math.max(maxDef,-d)});
   const sub=String(x.sub||''),lastG=/마지막 승부|최종전/.test(sub),t=String(x.title||'');
-  /* 최종전 동점 홈런 */
-  if(ps&&lastG&&!P){const th=(x.pl||[]).find(p=>p.t==='HR'&&p.i>=8&&p.my===p.op);if(th){let nx='';try{if(kbo&&S._psTop1203&&S._psTop1203.y===S.y){const T5=S._psTop1203.top,ni={'와일드카드 결정전':2,'준플레이오프':1,'플레이오프':0}[t.replace(/ ?\d차전.*/,'')];if(ni!=null)nx=(KS_CITY[TEAMS[T5[ni]].nick]||[''])[0]}}catch(e){}
-    put(`캐스터 "${th.i}회, 이 타구가 동점을 향해 뻗어 갑니다! ${nm}! 이제, 다시 ${nx||'다음 무대'}까지의 거리가 같아집니다!" ${pick(['이 멘트 평생 간다','소름 돋았다'])}`,RE.concat(['그 순간 심장 멎는 줄','이 멘트 듣고 울었다']))}}
+  /* 시리즈 동률 만든 승리: "이제, 다시 ○○까지의 거리가 같아집니다!" (2018 PO 5차전 오마주 · 12/4 유저: 시리즈 동률일 때) */
+  if(ps&&win&&!x.clinch){const m2=sub.match(/(\d)승\s*(\d)패/),sn=t.replace(/ ?\d차전.*/,'');if(m2&&+m2[1]+1===+m2[2]&&/준플레이오프|플레이오프|한국시리즈|디비전 시리즈|챔피언십 시리즈|월드시리즈/.test(sn)){const a=+m2[1]+1;let goal='';
+    try{if(/한국시리즈|월드시리즈/.test(sn))goal='우승';else if(kbo&&S._psTop1203&&S._psTop1203.y===S.y){const T5=S._psTop1203.top,ni={'준플레이오프':1,'플레이오프':0}[sn];if(ni!=null)goal=(KS_CITY[TEAMS[T5[ni]].nick]||[''])[0]}else goal={'디비전 시리즈':'챔피언십 시리즈','챔피언십 시리즈':'월드시리즈'}[sn]||''}catch(e){}
+    if(goal&&R()<.75)put(`캐스터 "${a}승 ${a}패! 이제, 다시 ${goal}까지의 거리가 같아집니다!" ${pick(['소름 돋았다','이 멘트 딱이다'])}`,RE.concat(['원점이다 다시 시작','이제부터 한 판 한 판이 결승','시리즈 끝까지 간다']))}}
   if(win&&lc>=3)put(`캐스터 "이런 경기가 있습니다! 뒤집고 또 뒤집힌 끝에 웃는 쪽은 ${kbo?myTeamNick():(String(S.pro.tname||'').split(' ')[0]||'우리 팀')}입니다!" ${pick(['오늘 경기 레전드','이 멘트 딱이다'])}`,RE.concat(['오늘 역전만 몇 번이냐 ㅋㅋ','심장 약한 사람은 못 본다']));
   else if(ps&&win&&maxDef>=4)put(`캐스터 "기적을 믿으십니까? ${maxDef}점 차를 뒤집어 냅니다!" ${pick(['소름 돋음','이 멘트 미쳤다'])}`,RE.concat(['믿었다 (거짓말)','중간에 TV 끈 사람 손']));
   else if(ps&&win&&(x._wo||st.filter(z=>z.my>z.op).every(z=>z.i>=9)))put(`캐스터 "여러분은 오늘 가을야구의 진수를 목격하셨습니다!" ${pick(['ㄹㅇ 진수 맞다','이 멘트 딱이다'])}`,RE.concat(['이래서 가을야구 본다','직관 간 사람들 평생 자랑하겠다']));
