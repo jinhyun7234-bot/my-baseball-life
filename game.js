@@ -27494,6 +27494,17 @@ TWEV.forEach(e => {
   };
 }
 
+/* 12/4 유저: 이도류는 낮은 능력치(60 이하)를 훈련하면 효율 조금 더 — 곡선 (60 ≈ +7% · 55 ≈ +11% · 50 이하 ≈ +12% · 63 ≈ +3%) · 지명타자 이도류는 제외 */
+{
+  const _tmLow = trainMonth;
+  trainMonth = function (rep) {
+    let on = false; try { on = !!(ME && ME.tw && !ME.twEnd && !ME.inj && !(typeof twDH === 'function' && twDH())); } catch (e) {}
+    if (!on) return _tmLow.apply(this, arguments);
+    const _g = grow;
+    grow = function (k, amt) { try { if (ME.r && typeof ME.r[k] === 'number' && amt > 0) amt *= 1 + .12 / (1 + Math.exp((ME.r[k] - 61) / 2.5)); } catch (e) {} return _g(k, amt); };
+    try { return _tmLow.apply(this, arguments); } finally { grow = _g; }
+  };
+}
 /* 이름 바꾼 복귀 창도 반기 중간에 바로 뜨게 */
 { const _mhV = midHit; midHit = function (q) { try { if (q && !q.type && /^📞 메이저 복귀$/.test(String(q.title || ''))) return true; } catch (e) {} return _mhV.apply(this, arguments); }; }
 /* ===== 12/4 유저: 메이저에서 오래 뛴 베테랑이 다시 올라갈 땐 '콜업'(첫 부름 느낌) 대신 '메이저 복귀' ===== */
