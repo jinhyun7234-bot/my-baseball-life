@@ -24032,12 +24032,12 @@ function st0Diff1204(x){try{const st=tl1204(x);if(!st||!st.length)return 0;const
 {const _cmCap1204=comments;comments=function(tone,x){let out=_cmCap1204.apply(this,arguments);try{if(!Array.isArray(out)||!x||!(x.ps||x.intl))return out;let n=0;out=out.filter(c=>{if(!c||typeof c.t!=='string'||!/^캐스터 "/.test(c.t))return true;n++;return n<=2})}catch(e){}return out}}
 /* 12/4 유저: 이벤트 선택 결과에 '뭐가 올랐고 뭐가 내렸는지' 칩으로 보여 주기 (능력치·구종·워크에식·멘탈·감독 신뢰·팀 분위기·인기·돈·피로·컨디션·성장 포인트) */
 let RESD1204=null;
-{const snap=()=>{try{return{r:{...(ME.r||{})},pt:{...(ME.pt||{})},we:ME.hid&&ME.hid.we,men:ME.hid&&ME.hid.men,coach:S.rel&&S.rel.coach,chem:S.rel&&S.rel.chem,fame:S.rel&&S.rel.fame,money:S.money,fat:ME.fat,xp:ME.xp,form:ME.form,me:ME}}catch(e){return null}};
- const NM={we:'워크에식',men:'멘탈',coach:'감독 신뢰',chem:'팀 분위기',fame:'인기',fat:'피로',form:'컨디션',xp:'성장 포인트'};
+{const snap=()=>{try{return{r:{...(ME.r||{})},pt:{...(ME.pt||{})},we:ME.hid&&ME.hid.we,men:ME.hid&&ME.hid.men,dur:ME.hid&&ME.hid.dur,coach:S.rel&&S.rel.coach,chem:S.rel&&S.rel.chem,fame:S.rel&&S.rel.fame,money:S.money,fat:ME.fat,xp:ME.xp,form:ME.form,me:ME}}catch(e){return null}};
+ const NM={we:'워크에식',men:'멘탈',dur:'내구성',coach:'감독 신뢰',chem:'팀 분위기',fame:'인기',fat:'피로',form:'컨디션',xp:'성장 포인트'};/* 12/5 유저 버그: 내구성 변화가 결과 칩에서 빠져 있었음 */
  const _chD=choose;choose=function(i){const b=snap();const r=_chD.apply(this,arguments);RESD1204=null;
   try{const a=snap();if(!b||!a||b.me!==a.me)return r;const L=[];
    for(const g of['r','pt'])for(const k in a[g]){const d=Math.floor(a[g][k]||0)-Math.floor(b[g][k]||0);if(d&&LBL[k])L.push({t:LBL[k],d,good:d>0})}
-   for(const k of['we','men','coach','chem','fame','form']){if(typeof a[k]!=='number'||typeof b[k]!=='number')continue;const d=Math.round(a[k]-b[k]);if(d)L.push({t:NM[k],d,good:d>0})}
+   for(const k of['we','men','dur','coach','chem','fame','form']){if(typeof a[k]!=='number'||typeof b[k]!=='number')continue;const d=Math.round(a[k]-b[k]);if(d)L.push({t:NM[k],d,good:d>0})}
    if(typeof a.fat==='number'&&typeof b.fat==='number'){const d=Math.round(a.fat-b.fat);if(d)L.push({t:'피로',d,good:d<0})}
    if(typeof a.xp==='number'&&typeof b.xp==='number'){const d=Math.round((a.xp-b.xp)*10)/10;if(d>=.5||d<=-.5)L.push({t:'성장 포인트',d:Math.round(d),good:d>0})}
    if(typeof a.money==='number'&&typeof b.money==='number'){const d=a.money-b.money;if(Math.abs(d)>=1)L.push({t:'돈',d,money:1,good:d>0})}
@@ -28035,7 +28035,7 @@ function clubCardFromState() {
   return {
     id: S.cid || ('c' + Date.now().toString(36)), name: ME.name, hand: ME.hand || '', kind: c.kind, bpos, role: c.pit ? c.pit.role : null,
     y0: yrs.length ? Math.min(...yrs) : S.y, y1: yrs.length ? Math.max(...yrs) : S.y, ovr: c.ovr, bovr: c.bat ? Math.round(c.bat.ovr) : null, povr: c.pit ? Math.round(c.pit.ovr) : null,
-    br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pboost: c.pit ? Math.round(c.pit.boost * 10) / 10 : 0, pts, skills: sk, look: (typeof lookOf === 'function' ? lookOf(ME) : ME.look) || null, body: ME.body, num: ME.num || '', age: pk.ageAt || 28, hof: !!(S.ended && S.ended.hof), made: Date.now(), v: 1,
+    br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pboost: c.pit ? Math.round(c.pit.boost * 10) / 10 : 0, pts, skills: sk, look: (typeof lookOf === 'function' ? lookOf(ME) : ME.look) || null, body: ME.body, num: ME.num || '', age: pk.ageAt || 28, hof: !!(S.ended && S.ended.hof), made: Date.now(), v: 2, lg: ['KBO', 'NPB', 'MLB'].filter(l => (S.rows || []).some(r => r.lv === l && ((r.b && r.b.PA) || (r.p && r.p.outs)))),
     tlx: (() => { try { const mean = a => a && a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null, rc = {};
       [c.bat, c.pit].forEach(sd => { const r = sd && sd._ && sd._.rc; if (r) for (const k in r) rc[k] = mean(r[k]); });
       let ww = null; try { ww = Math.round(hofWar().w * 10) / 10; } catch (e) {}
@@ -28253,7 +28253,7 @@ function vClubField(o) {
     const [x, y] = CLUB_XY[k], c = C[s[k]], lab = k === 'SP1' ? 'SP' : k;
     if (!c) { h += `<button class="mc em" style="left:${x}%;top:${y}%" data-club="slot" data-k="${k}" aria-label="${esc(CLUB_PN[k] || '선발')} 자리 채우기"><span class="p">${lab}</span><span class="pl">+</span></button>`; continue; }
     const ov = Math.round(clubSlotOvr(c, k)), tc = clubTC(ov), tr = cardTier(ov).en;
-    h += `<button class="mc t-${tr.replace(/[ +]/g, '').toLowerCase()}${ov >= 105 ? ' rbw' : ''}" style="left:${x}%;top:${y}%;--a:${tc[0]};--b:${tc[1]};--d:${tc[2]};--e:${tc[3]}" data-club="det" data-id="${esc(c.id)}" data-k="${k}" aria-label="${esc(CLUB_PN[k] || '선발')} ${esc(c.name)} OVR ${ov}"><span class="mi"><span class="p">${lab}</span>${k !== 'SP1' && c.bpos && c.bpos !== k ? `<span class="q">${esc(c.bpos)}</span>` : ''}<span class="fc">${clubFace(c, 64, t)}</span><span class="n">${esc(c.name)}</span><span class="o">${ov}</span></span></button>`;
+    h += `<button class="mc t-${tr.replace(/[ +]/g, '').toLowerCase()}${ov >= 94 ? ' rbw' : ''}" style="left:${x}%;top:${y}%;--a:${tc[0]};--b:${tc[1]};--d:${tc[2]};--e:${tc[3]}" data-club="det" data-id="${esc(c.id)}" data-k="${k}" aria-label="${esc(CLUB_PN[k] || '선발')} ${esc(c.name)} OVR ${ov}"><span class="mi"><span class="p">${lab}</span>${k !== 'SP1' && c.bpos && c.bpos !== k ? `<span class="q">${esc(c.bpos)}</span>` : ''}<span class="fc">${clubFace(c, 64, t)}</span><span class="n">${esc(c.name)}</span><span class="o">${ov}</span></span></button>`;
   }
   return h + '</div>';
 }
@@ -28293,6 +28293,7 @@ function vClub() {
   return h + `<div class="hint">선수 카드나 ≡를 끌어서 자리·타순을 바꿀 수 있어요 · 빈 자리는 0점 · 내야는 내야끼리, 외야는 외야끼리 옮길 수 있어요 · 지명타자는 누구나 설 수 있어요</div></div>`;
 }
 function vClubCard(c, t) {
+  if (typeof ccCard === 'function') { ccCss(); return `<button class="clcard2" data-club="det" data-id="${esc(c.id)}" aria-label="${esc(c.name)} OVR ${c.ovr}">${ccCard(c, 'S', t)}</button>`; }
   const tr = cardTier(c.ovr).en, tc = CLUB_TIER_C[tr], two = c.kind === 'T' && c.bovr != null && c.povr != null;
   const pos = two ? (c.bpos || '') : (c.kind === 'P' ? c.role : c.bpos) || '';
   return `<button class="clcard t-${tr.replace(/[ +]/g, '').toLowerCase()}${c.ovr >= 105 ? ' rbw' : ''}" style="--a:${tc[0]};--b:${tc[1]};--d:${tc[2]};--e:${tc[3]}" data-club="det" data-id="${esc(c.id)}"><span class="in"><span class="ph">${clubFace(c, 96, t)}</span><span class="lt"><span class="ov">${two ? c.bovr : c.ovr}</span><span class="ps">${esc(pos)}</span>${two ? `<span class="ov2">${c.povr}</span><span class="ps">${esc(c.role || 'P')}</span>` : ''}</span><span class="bt"><b>${esc(c.name)}</b><small>${tr}</small></span></span></button>`;
@@ -28308,6 +28309,7 @@ function clubDetBody(o, c, slot) { const id = c.id;
   const bar = (k, v, d) => { const w = Math.max(4, Math.min(100, v)), col = CLUB_TIER_C[cardTier(v).en][1]; return `<div class="b"><span>${CLUB_LB[k]}</span><i><u style="width:${w}%;background:${col}"></u></i><em>${d || ''}</em><b class="${v >= 100 ? 'x' : ''}">${v}</b></div>`; };
   const dd = k => mv && R && c.br && R[k] !== c.br[k] ? `−${c.br[k] - R[k]}` : '';
   let h = `<div class="cldet"><div class="hd${c.ovr >= 105 ? ' rbw' : ''}" style="border-color:${tc[1]}"><span class="fc">${clubFace(c, 96, t)}</span><div style="min-width:0"><b>${esc(c.name)}</b><small>${esc([c.bpos ? CLUB_PN[c.bpos] : '', c.role ? CLUB_PN[c.role] : ''].filter(Boolean).join(' · '))} · ${esc(c.hand || '')} · ${c.y0}–${c.y1}</small><span class="tr" style="color:${tc[3]}">${tr.en}</span></div><div class="o" style="color:${tc[3]}">${c.kind === 'T' && c.bovr != null && c.povr != null ? `${c.bovr}<small style="display:block">타자 · 투수 ${c.povr}</small>` : c.ovr}${mv && Math.round(clubSlotOvr(c, mv)) !== (c.bovr != null ? c.bovr : c.ovr) ? `<small style="display:block">${esc(CLUB_PN[mv] || mv)} ${Math.round(clubSlotOvr(c, mv))}</small>` : ''}</div></div>`;
+  if (typeof ccCard === 'function') { ccCss(); const so = mv ? Math.round(clubSlotOvr(c, mv)) : null; h = `<div class="cldet"><div class="ccdet" data-club="replay" data-id="${esc(id)}">${ccCard(c, 'L', t)}</div>${so != null && so !== (c.bovr != null ? c.bovr : c.ovr) ? `<div class="hint" style="margin-top:8px">${esc(CLUB_PN[mv] || mv)}로 뛰면 OVR ${so}</div>` : ''}`; }
   if (c.br) { const r = c.br; h += `<div class="bx"><div class="h">타격</div>${['con', 'pow', 'eye', 'vis', 'clu'].map(k => bar(k, r[k])).join('')}${c.bpos === 'DH' ? `<div class="h">주루</div>${bar('spd', r.spd)}` : `<div class="h">수비 · 주루${mv && mv !== 'DH' && R !== c.br ? ` <small>${esc(CLUB_PN[mv] || mv)}로 뛸 때 · 원래 ${esc(CLUB_PN[c.bpos] || c.bpos)}</small>` : ''}</div>${['rng', 'fld', 'arm', 'spd'].map(k => bar(k, R[k], dd(k))).join('')}`}${c.pr ? '' : `<div class="h">몸 · 성격</div>${['dur', 'men', 'we'].map(k => bar(k, r[k])).join('')}`}</div>`; }
   if (c.pr) { const r = c.pr; h += `<div class="bx"><div class="h">투구</div>${['velo', 'stf', 'ctl', 'pcl', 'brk', 'sta', 'clu'].map(k => bar(k, r[k])).join('')}<div class="h">몸 · 성격</div>${['dur', 'men', 'we'].map(k => bar(k, r[k])).join('')}</div>`; }
   if (c.pts && c.pts.length && c.pr) h += `<div class="bx"><div class="h">구종</div>${c.pts.map(p => `<div class="b"><span>${esc(LBL[p.k] || p.k)}</span><i><u style="width:${Math.min(100, p.v + 8 + (c.pboost || 0))}%;background:${CLUB_TIER_C[cardTier(Math.round(cardSoft(p.v + 8 + (c.pboost || 0)))).en][1]}"></u></i><em></em><b>${Math.round(cardSoft(p.v + 8 + (c.pboost || 0)))}</b></div>`).join('')}</div>`;
@@ -28438,6 +28440,7 @@ if (typeof document !== 'undefined') {
       case 'rview': u.other = true; CLUBR.view = null; clubRankView(b.getAttribute('data-u')); break;
       case 'odet': u.det = id; u.detSlot = null; break;
       case 'oback': u.other = false; u.det = null; CLUBR.view = null; break;
+      case 'replay': { const cc = o.cards[id] || (o.pend || []).find(x => x && x.id === id); if (cc && typeof ccReveal === 'function') { u.det = null; render(); ccReveal(cc); } return; }
       case 'noop': return;
     }
     render();
