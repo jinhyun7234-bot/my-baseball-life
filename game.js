@@ -25805,7 +25805,7 @@ try {
     if (!sd) { S.rel.coach = cl(S.rel.coach + 2, 0, 100); ME.fat = cl((ME.fat || 0) + 2, 0, 100); S.twSolo = { y: S.y, side: null, no: 1 }; return '"둘 다 하겠습니다." 감독이 고개를 끄덕였다. 대신 몸 관리는 더 철저히 하기로 했다.'; }
     S.twSolo = { y: S.y, side: sd }; ME.fat = cl((ME.fat || 0) - (a.k === 'fat' ? 22 : 15), 0, 100); /* 12/2 유저: 한쪽에 집중하는 선택은 피로 더 낮게 (8→15 · 피로 면담 14→22) */ S.rel.chem = cl(S.rel.chem + 1, 0, 100);
     if (a.k === 'dem') { ME.ppos = 'SP'; S.twBad = 0; if (sd === 'P') S.rel.coach = cl(S.rel.coach + 1, 0, 100); } /* 보직 변경 통보에서 고른 경우: 선발 보직은 유지(투수만이면 선발로 재도전) */
-    const sk = sd === 'B' ? ['pfs', 'stf', 'ctl'] : ['con', 'pow', 'eye']; sk.forEach(k => { if (ME.r && typeof ME.r[k] === 'number') ME.r[k] = Math.max(20, ME.r[k] - .6); });
+    const sk = sd === 'B' ? ['velo', 'stf', 'ctl'] : ['con', 'pow', 'eye']; sk.forEach(k => { if (ME.r && typeof ME.r[k] === 'number') ME.r[k] = Math.max(20, ME.r[k] - .6); });
     const rk = twRookie(); /* 12/1 유저: 한 경기도 안 뛴 신인이면 '관리 차원·성적 보면 정답' 같은 말 X → 신인 첫 시즌 적응 기사·댓글 */
     try { if (rk) article(sd === 'B' ? `신인 ${ME.name}, 프로 첫 시즌은 타석부터… "마운드는 적응 뒤에"` : `신인 ${ME.name}, 프로 첫 시즌은 마운드부터… "방망이는 적응 뒤에"`, `프로에 갓 입단한 ${jo(ME.name, '이', '가')} 첫 시즌을 ${sd === 'B' ? '타자' : '투수'}로 시작한다. 구단은 "프로 적응이 먼저"라고 설명했다.`, 'mix', { tw: 1, twSolo: sd, twRk: 1 });
       else article(sd === 'B' ? `${ME.name}, 올 시즌 마운드 내려놓고 타석 전념… "내년엔 다시 던진다"` : `${ME.name}, 올 시즌은 투수에 집중… "방망이는 잠시 내려놓는다"`, `${jo(ME.name, '이', '가')} 올 시즌 ${sd === 'B' ? '타자' : '투수'}로만 뛴다. 구단은 "한 시즌 관리 차원"이라고 설명했다.`, 'mix', { tw: 1, twSolo: sd }); } catch (e) {}
@@ -27267,6 +27267,258 @@ TWEV.forEach(e => {
       if (!(fin && lose)) return r;
       a.cm = a.cm.filter(c => !(c && !c.my && NX.test(String(c.t || '')))); a.cm.forEach(c => { if (c && Array.isArray(c.re)) c.re = c.re.filter(q => !(q && NX.test(String(typeof q === 'string' ? q : q.t || '')))); });
     } catch (e) {} return r; }; }
+/* ===== 12/4 유저: 이도류 마운드·보직 손질
+   ① 유격수로 잘 치는데 투수 기록 때문에 가을 엔트리 탈락 X — 타자로 1군 몫을 하면 가을엔 타자로 (마운드는 평균자책 보고 따로)
+   ② 마운드가 너무 안 되면(예: 54이닝 9.50) 반기 중간에 감독 면담 '남은 시즌은 타자만 해라' — 이닝·평균자책 곡선 확률(높게), 버티겠다고 했는데 또 무너지면 감독이 결정
+   ③ 한쪽만 하다 돌아올 때: 선발로 돌아오면 가장 아쉬운 투구 능력 하나↑ · 타석으로 돌아오면 가장 아쉬운 타격 능력 하나↑
+   ④ 고교→MLB 직행·육성 계약 신인도 프로 첫 시즌 보직 고르기
+   ⑤ 첫 시즌 보직에 '2군(마이너)에서 투타겸업' — 전반기는 2군에서 투타 다, 실전 경험·훈련 효율 조금↑ */
+{
+  const sg = z => 1 / (1 + Math.exp(-z)), s01 = x => Math.max(0, Math.min(1, x));
+  const yr1 = () => { const b = blankB(), p = blankP(); (S.rows || []).filter(z => z.y === S.y && ONE_LV(z.lv)).forEach(z => { addTo(b, z.b); addTo(p, z.p); }); return { b, p }; };
+  const posN = () => { try { return (typeof twDH === 'function' && twDH()) ? '지명타자' : (POS[ME.bpos] || '타자'); } catch (e) { return '타자'; } };
+  const batOK = b => b.PA >= 60 && opsN(b) >= .58 + twPoff();
+  const ipS = p => `${Math.floor(p.outs / 3)}${p.outs % 3 ? '.' + (p.outs % 3) : ''}`;
+
+  /* ① 가을 엔트리: 투수 기록이 나빠도 타자로 1군 몫을 했으면 엔트리엔 듦 (투수 전념 시즌은 그대로) */
+  const _psS = psSlump;
+  psSlump = function () {
+    try {
+      if (ME && ME.tw && !ME.twEnd && S.pro && !(S.twSolo && S.twSolo.y === S.y && S.twSolo.side === 'P')) {
+        const { b } = yr1(); if (batOK(b)) return false;
+      }
+    } catch (e) {}
+    return _psS.apply(this, arguments);
+  };
+
+  /* ② 시즌 중 마운드 컷 면담 (전반기 4월~ · 후반기 9월까지 — 남은 경기가 있을 때만) */
+  const CUT_T = '📋 감독 면담 — 마운드';
+  const _msCut = monthStep;
+  monthStep = function (rep) {
+    const r = _msCut.apply(this, arguments);
+    try {
+      if (!(ME && ME.tw) || ME.twEnd || S.stage !== 'pro' || !S.pro || S.pro.dev || ME.inj) return r;
+      if (S.twSolo && S.twSolo.y === S.y && S.twSolo.side) return r;
+      if (!((S.phase === 1 && S.m >= 4) || (S.phase === 2 && S.m <= 9))) return r;
+      if (S._tourRet === S.y) return r;
+      const { b, p } = yr1();
+      if (p.outs < 45 || !batOK(b)) return r;
+      const era = eraN(p), cN = S.coach || '감독', pn = posN();
+      /* 버티겠다고 한 뒤에도 계속 무너지면 감독이 결정 */
+      if (S.twCutNo && S.twCutNo.y === S.y) {
+        if (p.outs >= S.twCutNo.o + 18 && era >= 7.0 && !S.queue.some(q => q && q.title === CUT_T)) {
+          S.twSolo = { y: S.y, side: 'B', cut: 1, forced: 1 }; S.twCutY = S.y; S.twCutNo = null; S.twMidEvY = S.y;
+          S.rel.coach = cl((S.rel.coach || 50) - 2, 0, 100);
+          news(`${S.y}년 ${S.m}월 남은 시즌 타자 전념 (감독 결정).`);
+          try { article(`${ME.name}, 결국 마운드 내려놓는다… ${cN} "남은 시즌은 ${pn}로만"`, `한 번 더 기회를 받았지만 마운드는 끝내 살아나지 않았다. 올 시즌 ${ipS(p)}이닝 평균자책 ${era.toFixed(2)}. ${cN}은 ${jo(ME.name, '을', '를')} 남은 시즌 ${pn}로만 쓰기로 했다.`, 'mix', { tw: 1, twCut: 2, era: era.toFixed(2), pn }); } catch (e) {}
+          S.queue = (S.queue || []).filter(q => !(q && !q.type && /^부진 면담$|^보직 변경 통보$|^투수 보직 면담$/.test(String(q.title || ''))));
+          S.queue.push({ title: CUT_T, text: `올 시즌 마운드 ${ipS(p)}이닝, 평균자책 ${era.toFixed(2)}.\n${cN}이 불렀다. "기회는 줬다. 여기까지다. 남은 시즌은 ${pn}만 해라. 이건 내가 정한 거다."`, ch: [{ t: '받아들인다', s: '', act: 'lifeok' }] });
+        }
+        return r;
+      }
+      if (S.twCutY === S.y) return r;
+      if ((S.queue || []).some(q => q && !q.type && /감독 면담 — |2군행 통보|트리플A행 통보|🚑|한 시즌만|쉬어 갈까/.test(String(q.title || '')))) return r;
+      /* 곡선 확률: 평균자책 6.3 기준 · 이닝이 쌓일수록 ↑ · 30이닝 넘게 8점대 이상이면 사실상 무조건 */
+      let pC = sg((era - 6.3) / .5) * (.6 + .35 * s01((p.outs - 45) / 90));
+      if (p.outs >= 90 && era >= 8) pC = 1;
+      if (R() >= Math.min(.97, pC)) return r;
+      const pOnlyQ = q => q && !q.type && ((q.title === '부진 면담' && /마운드 평균자책/.test(String(q.text || '')) && !/타석 OPS/.test(String(q.text || ''))) || /^보직 변경 통보$|^투수 보직 면담$/.test(String(q.title || '')));
+      if ((S.queue || []).some(q => q && !q.type && q.title === '부진 면담' && !pOnlyQ(q))) return r;
+      S.twCutY = S.y; S.twMidEvY = S.y;
+      S.queue = (S.queue || []).filter(q => !pOnlyQ(q));
+      const ops = opsN(b), good = ops >= .70 + twPoff();
+      const sp = ME.ppos === 'SP';
+      const ch = [{ t: '남은 시즌은 타자만 하겠다', s: `${pn} 자리에 집중 · 피로↓ · 남은 시즌 등판 없음`, act: 'twCut', arg: { c: 'B' } }];
+      if (sp) ch.push({ t: '불펜에서 짧게 던지며 다시 만들겠다', s: '투구 이닝↓ · 감독 신뢰 조금↓ · 또 흔들리면 감독이 결정', act: 'twCut', arg: { c: 'RP' } });
+      ch.push({ t: sp ? '선발 자리를 지키겠다고 한다' : '지금처럼 계속 던지겠다고 한다', s: sp ? '선발 유지 · 감독 신뢰↓ · 또 흔들리면 감독이 결정' : '등판 유지 · 감독 신뢰↓ · 또 흔들리면 감독이 결정', act: 'twCut', arg: { c: 'keep' } });
+      S.queue.push({ title: CUT_T, text: `올 시즌 마운드 ${ipS(p)}이닝, 평균자책 ${era.toFixed(2)}. 타석에선 OPS ${ops.toFixed(3).replace(/^0/, '')}.\n${cN}이 불렀다. "${good ? `${pn}로는 잘해 주고 있다.` : `${pn}로는 제 몫을 하고 있다.`} 근데 마운드는 지금 안 된다. 남은 시즌은 타자만 해라."`, ch });
+    } catch (e) {}
+    return r;
+  };
+  ACT.twCut = function (a) {
+    const c = a && a.c, cN = S.coach || '감독', pn = posN();
+    const { p } = yr1(), era = eraN(p);
+    if (c === 'B') {
+      S.twSolo = { y: S.y, side: 'B', cut: 1 }; S.twCutNo = null;
+      ME.fat = cl((ME.fat || 0) - 10, 0, 100); S.rel.coach = cl((S.rel.coach || 50) + 2, 0, 100);
+      ['velo', 'stf', 'ctl'].forEach(k => { if (ME.r && typeof ME.r[k] === 'number') ME.r[k] = Math.max(20, ME.r[k] - .3); });
+      try { article(`${ME.name}, 남은 시즌 타자 전념… ${cN} "마운드는 겨울에 다시"`, `올 시즌 마운드에서 ${ipS(p)}이닝 평균자책 ${era.toFixed(2)}로 흔들린 ${jo(ME.name, '이', '가')} 남은 시즌은 ${pn}로만 뛴다. ${cN}은 "${pn}로는 팀에 꼭 필요한 선수다. 마운드는 겨울에 다시 만들면 된다"고 말했다.`, 'mix', { tw: 1, twCut: 1, era: era.toFixed(2), pn }); } catch (e) {}
+      return `"알겠습니다." 투수 글러브는 가방 깊숙이 넣어 뒀다. 남은 시즌은 ${pn}로만 뛴다.`;
+    }
+    S.twCutNo = { y: S.y, o: p.outs };
+    if (c === 'RP') { ME.ppos = 'RP'; S.rel.coach = cl((S.rel.coach || 50) - 2, 0, 100); return `"짧게 던지면서 다시 만들어 와라. 그래도 안 되면 그땐 내가 정한다."`; }
+    S.rel.coach = cl((S.rel.coach || 50) - 5, 0, 100);
+    return `"…좋다. 대신 또 이러면 그땐 내가 정한다." ${cN}의 표정이 굳었다.`;
+  };
+  /* 컷 기사 댓글 (디시·펨코 '투타겸업 접고 타자 전념' 글 반응 패턴: 진작 했어야 · 수비 잘하는데 마운드 욕심 · 겨울에 다시 · 이도류 포기 아님) */
+  const _cmCut = comments;
+  comments = function (tone, x) {
+    if (!(x && x.twCut)) return _cmCut.apply(this, arguments);
+    try {
+      const e = x.era || '', pn = x.pn || '유격수', g = giv(ME.name);
+      const L = [
+        [`평자 ${e}면 오히려 감독이 오래 참아 준 거다`, ['진작 했어야', 'ㅇㅇ 이닝 너무 많이 줬다']],
+        [`${pn} 수비 되는데 마운드 욕심 내다 둘 다 놓칠 뻔`, ['방망이까지 같이 무너지기 전에 잘 끊었다', '하나라도 살리는 게 맞음']],
+        ['이도류 포기 아니고 남은 시즌만이다 오해 ㄴㄴ', ['겨울에 투구폼부터 다시 만들자', '내년 캠프 보고 판단하면 됨']],
+        [`${pn}로는 1군 몫 확실히 한다 이게 맞다`, ['타석이라도 살리자', '팀 입장에선 당연한 결정']],
+        ['투수는 하루아침에 안 된다 겨울에 제대로 만들어 와라', ['불펜 피칭부터 다시', '구위는 있는데 제구가 문제']],
+        ['오타니도 몸 때문에 타자만 한 시즌 있었다', ['쉬어 가는 것도 과정이다', '그건 수술이고 이건 부진이잖아']],
+        ...(x.twCut === 2 ? [['한 번 더 달라더니 결국 이렇게 됐네', ['고집도 숫자 앞에선 어쩔 수 없다', '그래도 도전은 리스펙']], ['감독이 기회 줄 만큼 줬다', ['이번엔 감독 말이 맞음', '할 말이 없다']]] : [])
+      ].filter(z => !seenHas(z[0]));
+      const out = shuffle(L).slice(0, 3).map(([t, re]) => { seenAdd(t); return mkC(t, [{ nk: pick(NICKS), t: pick(re), up: ri(30, 700) }], { up: ri(500, 3000) }); });
+      return out.concat(shuffle([`${g} 타석에서 화이팅`, '마운드는 내년에 보자', '타자로라도 가을야구 가자', `${pn} ${g} 응원한다`]).slice(0, 2).map(t => mkC(t, [], { up: ri(100, 1200) })));
+    } catch (e) { return _cmCut.apply(this, arguments); }
+  };
+
+  /* ① 가을 경기 불펜 등판(선발 차례 아닐 때 마무리)도 올해 평균자책이 나쁘면 X — 9점대 투수가 가을 마무리로 나오던 것 */
+  const _fgCut = followGame;
+  followGame = function (o) {
+    try {
+      if (ME && ME.tw && !ME.twEnd && o && !o.intl && TWP !== 1 && S.stage === 'pro') {
+        const { p } = yr1();
+        if (p.outs >= 45 && eraN(p) >= 5.6 && !(S.twSolo && S.twSolo.y === S.y && S.twSolo.side)) {
+          const d0 = S.twDemY; S.twDemY = S.y; /* 위 판단에서 '불펜 강등된 해'로 보고 선발·불펜 등판 둘 다 막음 — 이 경기 동안만 */
+          try { return _fgCut.apply(this, arguments); } finally { S.twDemY = d0; }
+        }
+      }
+    } catch (e) {}
+    return _fgCut.apply(this, arguments);
+  };
+
+  /* ③④⑤ 시즌 전 보직 면담 손질 */
+  const PK = ['velo', 'stf', 'ctl', 'sta'], BK = ['con', 'pow', 'eye'];
+  const lastSide = () => {
+    try {
+      if (S.twSolo && S.twSolo.y === S.y - 1 && S.twSolo.side) return S.twSolo.side;
+      if (S._twForceSide && S._twForceSide.y === S.y - 1) return S._twForceSide.side;
+      if (twRookie()) return null;
+      const b = blankB(), p = blankP(); (S.rows || []).filter(z => z.y === S.y - 1 && ONE_LV(z.lv)).forEach(z => { addTo(b, z.b); addTo(p, z.p); });
+      if ((b.PA || 0) < 30 && (p.outs || 0) >= 60) return 'P';
+      if ((p.outs || 0) < 15 && (b.PA || 0) >= 150) return 'B';
+    } catch (e) {}
+    return null;
+  };
+  const _tpre = twPreseason;
+  twPreseason = function () {
+    const q0 = (S.queue || []).length, r = _tpre.apply(this, arguments);
+    try {
+      const q = S.queue && S.queue[0]; if (!q || !Array.isArray(q.ch) || S.queue.length < q0) return r;
+      const mlb = S.pro && S.pro.league === 'MLB';
+      if (q.title === '프로 첫 시즌 보직') {
+        if (mlb) q.text = q.text.replace(/1군 평균/g, '메이저 평균');
+        const fm = mlb ? '마이너' : '2군';
+        if (!q.ch.some(c => c && c.act === 'twFarm')) q.ch.splice(Math.min(1, q.ch.length), 0, { t: `${fm}에서 투타겸업으로 시작하겠다`, s: `투타 실전 경험↑ · 훈련 효율 조금↑ · 전반기는 ${fm}에서`, act: 'twFarm' });
+        return r;
+      }
+      const ls = lastSide(); if (!ls) return r;
+      if (S.twSolo && S.twSolo.y === S.y - 1 && S.twSolo.cut && ls === 'B') q.text = q.text.replace('작년엔 타석에만 섰지.', '작년엔 시즌 중간부터 타석에만 섰지.');
+      q.ch.forEach(c => {
+        if (!c || c.act !== 'twPlan' || !c.arg) return;
+        if (ls === 'B' && c.arg.p === 'SP') { c.arg = { ...c.arg, back: 'P' }; if (!/투구 능력/.test(c.s || '')) c.s = (c.s ? c.s + ' · ' : '') + '가장 아쉬운 투구 능력↑'; }
+        else if (ls === 'P') { c.arg = { ...c.arg, back: 'B' }; if (!/타격 능력/.test(c.s || '')) c.s = (c.s ? c.s + ' · ' : '') + '가장 아쉬운 타격 능력↑'; }
+      });
+    } catch (e) {}
+    return r;
+  };
+  const _tplan = ACT.twPlan;
+  ACT.twPlan = function (a) {
+    let add = '';
+    try {
+      if (a && (a.back === 'P' || a.back === 'B')) {
+        const ks = (a.back === 'P' ? PK : BK).filter(k => ME.r && typeof ME.r[k] === 'number');
+        if (ks.length) {
+          const k = ks.reduce((m, x) => ME.r[x] < ME.r[m] ? x : m, ks[0]), cap = typeof capOf === 'function' ? capOf(k) : 99, v0 = ME.r[k];
+          ME.r[k] = Math.min(cap, v0 + 3); const d = Math.floor(ME.r[k]) - Math.floor(v0);
+          if (d > 0) add = `\n겨우내 ${LBL[k] || k} 보완에 매달렸다. (${LBL[k] || k} +${d})`;
+        }
+      }
+    } catch (e) {}
+    return _tplan.apply(this, arguments) + add;
+  };
+
+  /* ⑤ 2군(마이너)에서 투타겸업 */
+  ACT.twFarm = function () {
+    const mlb = S.pro && S.pro.league === 'MLB', fm = mlb ? '마이너' : '2군';
+    S.twFarm = { y: S.y }; S.twSolo = { y: S.y, side: null, no: 1 }; ME.ppos = 'SP';
+    S.rel.coach = cl((S.rel.coach || 50) + 1, 0, 100);
+    try { news(`${S.y}년 프로 첫 시즌은 ${fm}에서 투타겸업으로 시작.`); } catch (e) {}
+    return `"좋다. 전반기는 ${fm}에서 마음껏 던지고 쳐 봐라. 거기서 보여 주면 부른다."`;
+  };
+  const farmOn = () => !!(ME && ME.tw && !ME.twEnd && S.twFarm && S.twFarm.y === S.y && S.stage === 'pro');
+  const _drF = decideRole;
+  decideRole = function () {
+    const r = _drF.apply(this, arguments);
+    try { if (farmOn() && S.phase === 1 && !ME.inj && ONE.includes(r)) return TWP === 1 ? 'fP' : 'fB'; } catch (e) {}
+    return r;
+  };
+  const _tmF = trainMonth;
+  trainMonth = function (rep) {
+    const on = farmOn() && /^f/.test(String(S.role || ''));
+    if (!on) return _tmF.apply(this, arguments);
+    const _g = grow; grow = function (k, amt) { return _g(k, amt * 1.12); };
+    try { return _tmF.apply(this, arguments); } finally { grow = _g; }
+  };
+  const _pxF = phaseXP;
+  phaseXP = function (rep) {
+    const r = _pxF.apply(this, arguments);
+    try {
+      if (farmOn() && S.phase >= 1 && rep && rep.games) {
+        const gs = Object.values(rep.games), fb = gs.some(g => g && g.kind !== 'P' && !PRO.includes(g.lvk) && g.m && g.m.PA > 0), fp = gs.some(g => g && g.kind === 'P' && !PRO.includes(g.lvk) && g.m && g.m.outs > 0);
+        if (fb && fp) { const x = XPS(4); ME.xp = (ME.xp || 0) + x; rep.lines.push(`${S.pro.league === 'MLB' ? '마이너' : '2군'}에서 마운드와 타석 모두 실전 경험을 쌓았다 (성장 포인트 +${x})`); }
+      }
+    } catch (e) {}
+    return r;
+  };
+  /* 2군 투타겸업 기간엔 MLB 콜업 창이 따로 뜨지 않게 (전반기) */
+  const _msF = monthStep;
+  monthStep = function (rep) {
+    const r = _msF.apply(this, arguments);
+    try { if (farmOn() && S.phase === 1) S.queue = (S.queue || []).filter(q => !(q && q.title === '📞 콜업!')); } catch (e) {}
+    return r;
+  };
+
+  /* ④ 고교→MLB 직행 · 육성 계약 신인도 첫 시즌 보직 고르기 (예전엔 육성/마이너 신분이면 시즌 전 면담 자체를 건너뜀) */
+  const _nsDev = newSeason;
+  newSeason = function () {
+    const r = _nsDev.apply(this, arguments);
+    try {
+      if (!(ME && ME.tw) || ME.twEnd || S.stage !== 'pro' || !S.pro || !S.pro.dev || ME.inj) return r;
+      if (S.twRoleEvY === S.y || !twRookie()) return r;
+      if ((S.queue || []).some(q => q && !q.type && /보직|한 시즌만|쉬어 갈까/.test(String(q.title || '')))) return r;
+      const L = LV[S.pro.league] || 51, bAb = twCtx(0, () => ovrE()), pAb = twCtx(1, () => ovrE());
+      twPreseason(blankB(), blankP(), null, null, bAb, pAb, L);
+      const q = S.queue && S.queue[0];
+      if (q && q.title === '프로 첫 시즌 보직') q.text = q.text.replace(/"프로는 처음이니까/, S.pro.league === 'MLB' ? '"미국 생활도 야구도 처음이니까' : '"육성 선수로 시작하지만 길게 보자. 프로는 처음이니까');
+    } catch (e) {}
+    return r;
+  };
+}
+
+/* 이름 바꾼 복귀 창도 반기 중간에 바로 뜨게 */
+{ const _mhV = midHit; midHit = function (q) { try { if (q && !q.type && /^📞 메이저 복귀$/.test(String(q.title || ''))) return true; } catch (e) {} return _mhV.apply(this, arguments); }; }
+/* ===== 12/4 유저: 메이저에서 오래 뛴 베테랑이 다시 올라갈 땐 '콜업'(첫 부름 느낌) 대신 '메이저 복귀' ===== */
+{
+  const vetM = () => { try { if (!(S.pro && S.pro.league === 'MLB')) return false; const ys = new Set((S.rows || []).filter(z => z.lv === 'MLB' && ((z.b && z.b.PA >= 200) || (z.p && z.p.outs >= 150))).map(z => z.y)); return ys.size >= 2 || (ys.size >= 1 && age() >= 31); } catch (e) { return false; } };
+  const _msV = monthStep;
+  monthStep = function (rep) {
+    const n0 = rep && rep.lines ? rep.lines.length : 0, nn = S && S.news ? S.news.length : 0, a0 = S && S.artId;
+    const r = _msV.apply(this, arguments);
+    try {
+      if (!vetM()) return r;
+      for (let i = n0; i < rep.lines.length; i++) rep.lines[i] = String(rep.lines[i]).replace('메이저리그 콜업!', '메이저 복귀!');
+      (S.news || []).slice(0, 6).forEach(n => { if (n && n.y === S.y && typeof n.t === 'string' && /메이저리그 콜업\.$/.test(n.t)) n.t = n.t.replace('메이저리그 콜업.', '메이저리그 복귀.'); });
+      (S.queue || []).forEach(q => {
+        if (!q || q.title !== '📞 콜업!') return;
+        q.title = '📞 메이저 복귀';
+        q.text = String(q.text || '').replace('"짐 싸라. 내일부터 메이저다."', pick(['"짐 싸라. 다시 올라간다."', '"위에서 부른다. 네 자리 다시 찾아와라."'])).replace('빅리그에 자리가 났다. 기회를 잡아야 한다.', '빅리그에 다시 자리가 났다. 이번엔 안 내려온다.');
+        (q.ch || []).forEach(c => { if (c && c.t === '메이저 무대로!') c.t = '다시 메이저로!'; });
+      });
+      (S.arts || []).slice(0, 4).forEach(a => { if (a && a.id > (a0 || 0) && typeof a.head === 'string' && /, 빅리그 콜업$/.test(a.head)) a.head = a.head.replace(/빅리그 콜업$/, '빅리그 복귀'); });
+    } catch (e) {}
+    return r;
+  };
+}
+
 /* ===== 12/2 버그: 처음 켤 때 세이브 불러오기가 파일 중간(boot)에서 실행돼서, 그 뒤에 추가된 불러오기 보정 9개가 '이어하기'에선 안 돌았음
    (슬롯 메뉴로 불러올 때만 돌았음) → 대표 증상: 리그 환경(타고투저/투고타저) 표시가 빠져서 다시 켜면 통산 WAR가 바뀜 (예: 16.5 → 15.1)
    · 파일 맨 끝(모든 보정이 다 붙은 뒤)에서 표지 화면일 때 한 번 더 불러옴 · 진행 중 커리어 데이터 자체는 그대로 */
