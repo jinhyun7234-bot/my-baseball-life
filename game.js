@@ -5316,7 +5316,7 @@ function psFlush(final){try{const B=S._psFlow;if(!B||!B.lines.length||!B.quiet)r
 {const _ps=postseason;postseason=function(rep){S._psFlow={lines:[],quiet:0};S._psSer={};const r=_ps(rep);psFlush(true);S._psSer=null;return r}}
 {const _mp2=mlbPost;mlbPost=function(rep){S._psFlow={lines:[],quiet:0};S._psSer={};const r=_mp2(rep);psFlush(true);S._psSer=null;return r}}
 function vPsFlow(q){let h='';q.lines.forEach(l=>{if(l.h)h+=`<div class="srec-k" style="margin-top:8px">${esc(l.t)} <span class="tiny muted">${esc(l.s)}</span></div>`;else h+=`<div class="ipath ${l.w?'w':'l'}"><span class="ip-r">${esc(l.t)}</span><span class="ip-t">${l.me} · ${l.st}</span><b>${l.w?'승':'패'} ${l.sc}</b></div>`});
-  return`<div class="srec"><div class="srec-ey">POSTSEASON · ${S.y}</div><h1 class="srec-tt">가을야구 흐름</h1><div class="srec-team">${esc(teamLabel())} · ${q.final?'남은 경기 결과':'내가 쉬는 동안'}</div><div class="srec-card">${h}</div></div>`}
+  return`<div class="srec"><div class="srec-ey">POSTSEASON · ${q.y||(S.phase===0?S.y-1:S.y)}</div><h1 class="srec-tt">가을야구 흐름</h1><div class="srec-team">${esc(teamLabel())} · ${q.final?'남은 경기 결과':'내가 쉬는 동안'}</div><div class="srec-card">${h}</div></div>`}
 {const _rd12=_render;_render=function(app,nav,bar,ov){try{if(S&&!ui.simming&&ui.screen!=='title'&&ui.recap==null&&ui.res==null){const q=nextQ();if(q&&q.type==='psflow'){ME=S.me;ui.sheet=null;full(app,nav,bar,ov,vPsFlow(q),' dark');bar.innerHTML=`<button class="btn pri glow" data-act="psflowok">${q.final?'확인 ▶':'다음 경기 ▶'}</button>`;ov.innerHTML='';return}}}catch(e){}return _rd12(app,nav,bar,ov)}}
 if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="psflowok"]');if(!b||!S)return;e.stopPropagation();const q=nextQ();if(q&&q.type==='psflow'){S.queue.shift();save();afterQueue();ui.anim=true;render();window.scrollTo(0,0)}},true);
 /* 내가 엔트리에 없을 때(부상·2군 등)도 가을야구 결과를 보여줌 */
@@ -6718,7 +6718,7 @@ vPsFlow=(function(_v){return function(q){let h='',i=0;
     const m=String(l.sc||'').match(/(\d+)\s*:\s*(\d+)/),a=m?+m[1]:0,b=m?+m[2]:0;
     h+=`<div class="psf-row ${l.w?'w':'l'}" data-i="${i++}" data-a="${a}" data-b="${b}"><div class="psf-top"><span class="psf-t">${esc(l.t)}</span><span class="psf-res">${l.w?'승':'패'}</span></div><div class="psf-mid"><span class="psf-sc"><b class="psf-a">0</b><i>:</i><b class="psf-b">0</b></span><span class="psf-me">${esc(l.me||'')}</span></div><div class="psf-st">${esc(l.st||'')}</div></div>`});
   const why=q.why?`<div class="srec-card"><div class="srec-k">🚑 출전하지 못한 이유</div><div class="srec-sub">${esc(q.why)}</div></div>`:'';
-  return`<div class="srec"><div class="srec-ey">POSTSEASON · ${S.y}</div><h1 class="srec-tt">가을야구 흐름</h1><div class="srec-team">${esc(teamLabel())} · ${q.why?'엔트리 제외 · 팀의 가을야구':q.final?'남은 경기 결과':'내가 쉬는 동안'}</div>${why}<div class="srec-card psf">${h}</div></div>`}})(vPsFlow);
+  return`<div class="srec"><div class="srec-ey">POSTSEASON · ${q.y||(S.phase===0?S.y-1:S.y)}</div><h1 class="srec-tt">가을야구 흐름</h1><div class="srec-team">${esc(teamLabel())} · ${q.why?'엔트리 제외 · 팀의 가을야구':q.final?'남은 경기 결과':'내가 쉬는 동안'}</div>${why}<div class="srec-card psf">${h}</div></div>`}})(vPsFlow);
 function psfAnimate(){try{const rows=[...document.querySelectorAll('.psf-row')];if(!rows.length)return;clearTimeout(ui.psfT);const q=nextQ();const key=q&&q.lines?JSON.stringify(q.lines).length+':'+q.lines.length:'';
   const fin=r=>{r.classList.add('on','done');r.querySelector('.psf-a').textContent=r.dataset.a;r.querySelector('.psf-b').textContent=r.dataset.b};
   if(ui.psfSkip===key){rows.forEach(fin);psfBar(true);return}
@@ -24042,6 +24042,8 @@ let RESD1204=null;
  const _rdD=_render;_render=function(app,nav,bar,ov){_rdD(app,nav,bar,ov);try{if(ui.res==null){RESD1204=null;return}if(!RESD1204)return;const ey=[...ov.querySelectorAll('.sheet .ey')].find(e=>e.textContent==='결과');if(!ey)return;const sh=ey.closest('.sheet');if(!sh||sh.querySelector('[data-resd]'))return;const p=sh.querySelector('p');const w=document.createElement('div');w.setAttribute('data-resd','1');w.innerHTML=chips();(p||ey).after(w)}catch(e){}}}
 /* 12/4 유저 "가을야구 엔트리에 빠졌는데 '생애 첫 가을야구'" — 정규시즌 종료 화면의 본인 가을 문구(생애 첫·N년 만의 가을 무대)는 실제로 가을 엔트리에 들어 경기에 나갔을 때만 (가을 경기는 같은 달에 미리 진행됨) */
 {const ME_RE=/의 생애 첫 가을야구$|에게는 \d+년 만의 가을 무대$/;const _msPN=monthStep;monthStep=function(rep){const r=_msPN.apply(this,arguments);try{if(S&&S.stage==='pro'&&S.m===10&&S.regEndY===S.y&&Array.isArray(S.queue)){const py=S.postY&&S.postY[S.y],played=!!(py&&(((py.b||{}).G||0)+((py.p||{}).G||0))>0);if(!played)S.queue.forEach(q=>{if(q&&q.type==='regend'&&Array.isArray(q.note)){q.note=q.note.filter(n=>!ME_RE.test(String(n)));if(!q.note.length)delete q.note}})}}catch(e){}return r}}
+/* 12/4 시뮬: 가을야구 흐름 화면이 해가 넘어간 뒤(스토브리그)에 보여서 'POSTSEASON · 다음 해'로 찍히던 것 → 만들어질 때 그해를 박아 둠 */
+{const _msPY=monthStep;monthStep=function(rep){const r=_msPY.apply(this,arguments);try{(S.queue||[]).forEach(q=>{if(q&&q.type==='psflow'&&!q.y)q.y=S.y})}catch(e){}return r}}
 
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
