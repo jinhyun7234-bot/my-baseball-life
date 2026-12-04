@@ -27568,8 +27568,16 @@ try {
     if (s && s.v === 2) { S = s; ME = S.me; ME.lb = ME.lb || {}; }
   }
 } catch (e) {}
-/* 12/4 카드 보정표 (cal/fit.js · 최신 빌드 시뮬 + 실제 유저 은퇴 점수 분포) */
-var CARD_FIT = {"r":{},"o":{"B":[[66.7,50],[68.7,60],[70.7,70],[72.6,78],[74.9,84],[76.5,88],[78.3,91],[80.4,94],[83,97],[85.5,99.6]],"SP":[[68,50],[70.3,60],[72.2,70],[74,78],[75.4,84],[76.6,88],[77.9,91],[79.3,94],[81.2,97],[83.1,99.6]],"RP":[[73.3,50],[75,60],[76.3,70],[77.4,78],[78.5,84],[79.8,88],[80.9,91],[82.4,94],[84.2,97],[86.4,99.6]],"T":[[58.4,50],[63.4,60],[67.4,70],[70.8,78],[74.9,84],[78.1,88],[80.8,91],[85.1,94],[89,97],[92,99.6]]},"pos":{"2B":0.4,"3B":1.3,"SS":0.6,"CF":0,"C":0.1,"DH":0.7,"1B":-0.5,"RF":0.2,"LF":-0.4}};
+
+/* 12/4 시뮬 버그: 대학 → 메이저 직행 선수가 KBO 구단과 FA 계약할 때 "'레전드의 귀환' ○○, 3년 111억에 KBO 복귀"
+   (KBO에서 뛴 적 없음 · 11/30 수정은 해외 계약 만료 선택지만 고쳐서 다른 경로의 FA 제의는 그대로였음)
+   → KBO·2군 기록이 없으면 '복귀' 대신 '입단'으로 처리 (기사 제목·본문은 11/30 입단 처리 그대로 탐) */
+{ const _fa1204 = ACT.fa; ACT.fa = function (a) {
+  try { if (a && a.ret && S && Array.isArray(S.rows) && !S.rows.some(r => r && (r.lv === 'KBO' || r.lv === 'fut'))) a = { ...a, ret: 0, kboNew: 1 }; } catch (e) {}
+  return _fa1204.call(this, a);
+}; }
+/* 12/4 카드 보정표 (cal/fit.js · 최신 빌드 시뮬 + 명예의 전당 2248명 + 실제 은퇴 유저 WAR 분포) */
+var CARD_FIT = {"r":{},"o":{"B":[[59.5,50],[66.8,60],[70.5,70],[73,78],[75.7,84],[77.5,88],[79,91],[80.6,94],[82.4,97],[85.1,99.6]],"SP":[[61.1,50],[65.5,60],[69.6,70],[73.3,78],[76.4,84],[78.2,88],[79.8,91],[82.1,94],[84.7,97],[87.6,99.6]],"RP":[[65.8,50],[71,60],[76.3,70],[78.7,78],[82.1,84],[84.1,88],[85.6,91],[87.7,94],[89.4,97],[91.8,99.6]],"T":[[49,50],[56.2,60],[62.3,70],[67.4,78],[74,84],[79.1,88],[83.6,91],[86.7,94],[91.2,97],[98.1,99.6]]},"pos":{"2B":1.5,"3B":-0.5,"SS":0.7,"CF":1.5,"C":-0.4,"DH":0.9,"1B":-0.5,"RF":-0.9,"LF":-0.4}};
 /* ===================== 12/4 유저: 클럽하우스 카드 능력치 엔진 (순수 함수 — 게임/시뮬 공용) =====================
    근거 공부: MLB The Show 26 역산식(공개 프로젝트, 실제 기록→능력치), OOTP 레이팅 구조, 컴투스프로야구·마구마구 카드 구성
    원칙: 능력치 = 누적 50% + 전성기 50% (비율 능력치는 통산 비율 50% + 전성기 비율 50%) · 표본 적으면 평균 쪽으로 당김
@@ -27730,17 +27738,22 @@ function cardCalc(d) {
     const DW = { C: [.3, .4, .3], SS: [.45, .35, .2], '2B': [.45, .4, .15], CF: [.55, .2, .25], '3B': [.3, .4, .3], RF: [.35, .25, .4], LF: [.4, .35, .25], '1B': [.25, .6, .15], DH: [.34, .33, .33] }[pos] || [.4, .35, .25];
     const def = DW[0] * B.rng + DW[1] * B.fld + DW[2] * B.arm;
     const DWT = { C: .2, SS: .2, CF: .18, '2B': .17, '3B': .15, RF: .13, LF: .1, '1B': .08, DH: 0 }[pos] ?? .12;
-    let ovr = (1 - DWT - .07) * hit + DWT * def + .04 * B.spd + .03 * B.dur;
+    let ovr = (1 - DWT - .04) * hit + DWT * def + .04 * B.spd; /* 12/4 유저: 내구성·멘탈·워크에식은 OVR에서 뺌 (카드에 표시만) */
     ovr += { C: 2, SS: 1.5, CF: 1, '2B': .5, '3B': 0, RF: 0, LF: -.5, '1B': -1, DH: -1 }[pos] || 0;
     ovr = ovr * 1.06 - 2; const raw = ovr + ((CARD_FIT.pos || {})[pos] || 0); /* 포지션별 레전드 OVR이 고르게 (시뮬로 맞춘 보정) */ ovr = cardPchip(CARD_FIT.o.B, raw);
-    out.bat = { pos, ovr, raw, r: { con: S1(B.con), pow: S1(B.pow), eye: S1(B.eye), vis: S1(B.vis), clu: S1(B.clu), rng: S1(B.rng), fld: S1(B.fld), arm: S1(B.arm), spd: S1(B.spd), dur: S1(B.dur), men: S1(men), we: S1(we) }, _: B._ };
+    /* 12/4 유저 '능력치도 같이 올려주기': OVR을 편 만큼 경기 능력치도 같이 (OVR이랑 능력치 숫자가 맞게) · 내구성·멘탈·워크에식은 그대로 */
+    const db = (ovr - raw) / 1.06, U = x => S1(x + db);
+    out.bat = { pos, ovr, raw, boost: db, r: { con: U(B.con), pow: U(B.pow), eye: U(B.eye), vis: U(B.vis), clu: U(B.clu), rng: U(B.rng), fld: U(B.fld), arm: U(B.arm), spd: U(B.spd), dur: S1(B.dur), men: S1(men), we: S1(we) },
+      r0: { con: S1(B.con), pow: S1(B.pow), eye: S1(B.eye), vis: S1(B.vis), clu: S1(B.clu), rng: S1(B.rng), fld: S1(B.fld), arm: S1(B.arm), spd: S1(B.spd) }, _: B._ };
   }
   if (Pp) {
     const role = Pp.starter ? 'SP' : (Pp.sv >= 60 ? 'CL' : 'RP');
     let ovr = role === 'SP' ? .14 * Pp.velo + .24 * Pp.stf + .18 * Pp.ctl + .16 * Pp.pcl + .13 * Pp.brk + .1 * Pp.sta + .05 * Pp.clu
       : .2 * Pp.velo + .27 * Pp.stf + .16 * Pp.ctl + .12 * Pp.pcl + .13 * Pp.brk + .12 * Pp.clu;
     ovr = ovr * 1.07 - 3; const raw = ovr; ovr = cardPchip(CARD_FIT.o[role === 'SP' ? 'SP' : 'RP'], raw);
-    out.pit = { role, ovr, raw, r: { velo: S1(Pp.velo), stf: S1(Pp.stf), ctl: S1(Pp.ctl), pcl: S1(Pp.pcl), brk: S1(Pp.brk), sta: S1(Pp.sta), clu: S1(Pp.clu), dur: S1(Pp.dur), men: S1(men), we: S1(we) }, _: Pp._ };
+    const dp = (ovr - raw) / 1.07, U = x => S1(x + dp);
+    out.pit = { role, ovr, raw, boost: dp, r: { velo: U(Pp.velo), stf: U(Pp.stf), ctl: U(Pp.ctl), pcl: U(Pp.pcl), brk: U(Pp.brk), sta: U(Pp.sta), clu: U(Pp.clu), dur: S1(Pp.dur), men: S1(men), we: S1(we) },
+      r0: { velo: S1(Pp.velo), stf: S1(Pp.stf), ctl: S1(Pp.ctl), pcl: S1(Pp.pcl), brk: S1(Pp.brk), sta: S1(Pp.sta), clu: S1(Pp.clu) }, _: Pp._ };
   }
   const ob = out.bat ? out.bat.ovr : 0, op = out.pit ? out.pit.ovr : 0;
   let ovr = Math.max(ob, op);
@@ -27830,7 +27843,7 @@ function clubCardFromState() {
   return {
     id: S.cid || ('c' + Date.now().toString(36)), name: ME.name, hand: ME.hand || '', kind: c.kind, bpos, role: c.pit ? c.pit.role : null,
     y0: yrs.length ? Math.min(...yrs) : S.y, y1: yrs.length ? Math.max(...yrs) : S.y, ovr: c.ovr, bovr: c.bat ? Math.round(cardSoft(c.bat.ovr)) : null, povr: c.pit ? Math.round(cardSoft(c.pit.ovr)) : null,
-    br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pts, skills: sk, look: (typeof lookOf === 'function' ? lookOf(ME) : ME.look) || null, body: ME.body, num: ME.num || '', age: pk.ageAt || 28, hof: !!(S.ended && S.ended.hof), made: Date.now(), v: 1,
+    br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pboost: c.pit ? Math.round(c.pit.boost * 10) / 10 : 0, pts, skills: sk, look: (typeof lookOf === 'function' ? lookOf(ME) : ME.look) || null, body: ME.body, num: ME.num || '', age: pk.ageAt || 28, hof: !!(S.ended && S.ended.hof), made: Date.now(), v: 1,
     tlx: (() => { try { const mean = a => a && a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null, rc = {};
       [c.bat, c.pit].forEach(sd => { const r = sd && sd._ && sd._.rc; if (r) for (const k in r) rc[k] = mean(r[k]); });
       let ww = null; try { ww = Math.round(hofWar().w * 10) / 10; } catch (e) {}
@@ -27982,6 +27995,7 @@ function clubCss() {
 .cldet .b b.x{background:linear-gradient(90deg,#f5d76e,#fff7d1,#f5d76e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .cldet .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .cldet .chips span{font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;background:#2c2c35}
+.cldet .clnote{margin-top:12px;font-size:12px;line-height:1.55;color:#c4c4cc;background:#1a1a20;border-radius:12px;padding:10px 12px}
 .cldet .acts{display:flex;gap:8px;margin-top:14px}
 .cldet .acts button{flex:1;height:48px;border-radius:14px;border:0;font:700 14px 'Noto Sans KR',sans-serif;background:#2c2c35;color:#f4f4f5}
 .cldet .acts button.pri{background:#3182f6;color:#fff}
@@ -28028,7 +28042,7 @@ function vClub() {
     const L = Object.values(o.cards).sort((a, b) => b.ovr - a.ovr);
     h += `<div class="tabs"><button data-club="tab" data-v="field">라인업</button><button class="on" data-club="tab" data-v="cards">내 카드 ${L.length}</button><button data-club="tab" data-v="rank">팀 순위</button></div>`;
     if (!L.length) h += `<div class="hint" style="padding:30px 0">아직 카드가 없어요.<br>선수가 은퇴하면 여기 카드가 생겨요.</div>`;
-    else h += `<div class="grid">${L.map(c => vClubCard(c, t)).join('')}</div>`;
+    else h += `<div class="grid">${L.map(c => vClubCard(c, t)).join('')}</div><div class="hint">능력치는 통산 누적 기록과 전성기 3시즌(가장 잘한 해 기준)을 함께 반영해요. KBO와 MLB는 리그 수준 차이를 보정했어요.</div>`;
     return h + '</div>';
   }
   if (u.tab === 'rank') return h + `<div class="tabs"><button data-club="tab" data-v="field">라인업</button><button data-club="tab" data-v="cards">내 카드 ${Object.keys(o.cards).length}</button><button class="on" data-club="tab" data-v="rank">팀 순위</button></div>` + vClubRank() + '</div>';
@@ -28055,8 +28069,9 @@ function vClubDet(id, slot) {
   let h = `<div class="cldet"><div class="hd" style="border-color:${tc[1]}"><span class="fc">${clubFace(c, 96, t)}</span><div style="min-width:0"><b>${esc(c.name)}</b><small>${esc([c.bpos ? CLUB_PN[c.bpos] : '', c.role ? CLUB_PN[c.role] : ''].filter(Boolean).join(' · '))} · ${esc(c.hand || '')} · ${c.y0}–${c.y1}</small><span class="tr" style="color:${tc[3]}">${tr.en}</span></div><div class="o" style="color:${tc[3]}">${c.kind === 'T' && c.bovr != null && c.povr != null ? `${c.bovr}<small style="display:block">타자 · 투수 ${c.povr}</small>` : c.ovr}</div></div>`;
   if (c.br) { const r = c.br; h += `<div class="bx"><div class="h">타격</div>${['con', 'pow', 'eye', 'vis', 'clu'].map(k => bar(k, r[k])).join('')}${c.bpos === 'DH' ? `<div class="h">주루</div>${bar('spd', r.spd)}` : `<div class="h">수비 · 주루</div>${['rng', 'fld', 'arm', 'spd'].map(k => bar(k, r[k])).join('')}`}${c.pr ? '' : `<div class="h">몸 · 성격</div>${['dur', 'men', 'we'].map(k => bar(k, r[k])).join('')}`}</div>`; }
   if (c.pr) { const r = c.pr; h += `<div class="bx"><div class="h">투구</div>${['velo', 'stf', 'ctl', 'pcl', 'brk', 'sta', 'clu'].map(k => bar(k, r[k])).join('')}<div class="h">몸 · 성격</div>${['dur', 'men', 'we'].map(k => bar(k, r[k])).join('')}</div>`; }
-  if (c.pts && c.pts.length && c.pr) h += `<div class="bx"><div class="h">구종</div>${c.pts.map(p => `<div class="b"><span>${esc(LBL[p.k] || p.k)}</span><i><u style="width:${Math.min(100, p.v + 14)}%;background:${CLUB_TIER_C[cardTier(p.v + 14).en][1]}"></u></i><b>${Math.round(cardSoft(p.v + 14))}</b></div>`).join('')}</div>`;
+  if (c.pts && c.pts.length && c.pr) h += `<div class="bx"><div class="h">구종</div>${c.pts.map(p => `<div class="b"><span>${esc(LBL[p.k] || p.k)}</span><i><u style="width:${Math.min(100, p.v + 8 + (c.pboost || 0))}%;background:${CLUB_TIER_C[cardTier(Math.round(cardSoft(p.v + 8 + (c.pboost || 0)))).en][1]}"></u></i><b>${Math.round(cardSoft(p.v + 8 + (c.pboost || 0)))}</b></div>`).join('')}</div>`;
   if (c.skills && c.skills.length) h += `<div class="chips">${c.skills.map(s => `<span>${esc(s)}</span>`).join('')}</div>`;
+  h += `<div class="clnote">능력치는 통산 누적 기록과 전성기 3시즌(가장 잘한 해 기준)을 함께 반영해요. KBO와 MLB는 리그 수준 차이를 보정했어요.</div>`;
   const inRoster = CLUB_SLOTS.some(k => (t.slots || {})[k] === id);
   h += `<div class="acts"><button data-club="recap" data-id="${esc(id)}">리캡 보기</button>${slot ? `<button data-club="out" data-k="${esc(slot)}">빼기</button><button class="pri" data-club="slot" data-k="${esc(slot)}">바꾸기</button>` : (inRoster ? '' : `<button class="pri" data-club="put" data-id="${esc(id)}">자리 넣기</button>`)}</div></div>`;
   return h;
