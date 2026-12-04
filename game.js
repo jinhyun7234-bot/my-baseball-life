@@ -23553,7 +23553,7 @@ if(typeof ceilAt==='function'){const _ceF=ceilAt;ceilAt=function(k){const c=_ceF
    보내기: 모아 두었다가 해가 바뀔 때·은퇴할 때·화면을 닫을 때 한 번에 Supabase play_log 테이블로 (테이블 없으면 조용히 실패) */
 const TL1203={max:300,v:'1'};
 function tlDid1203(){try{let d=localStorage.getItem('mbl_did');if(!d){d=Math.random().toString(36).slice(2,12)+Date.now().toString(36).slice(-4);localStorage.setItem('mbl_did',d)}return d}catch(e){return 'na'}}
-function tlNorm1203(t){try{t=String(t||'');if(ME&&ME.name){t=t.split(ME.name).join('{선수}');const g=typeof giv==='function'?giv(ME.name):'';if(g&&g.length>=2)t=t.split(g).join('{선수}')}return t.replace(/[\d,.]+(억|만원|%|년|세|살|경기|이닝|홈런|승|패)?/g,'#$1').replace(/\s+/g,' ').trim().slice(0,70)}catch(e){return''}}
+function tlNorm1203(t){try{t=String(t||'');if(ME&&ME.name&&ME.name.length>=2){t=t.split(ME.name).join('{선수}');const g=typeof giv==='function'?giv(ME.name):'';if(g&&g.length>=2)t=t.split(g).join('{선수}')}return t.replace(/[\d,.]+(억|만원|%|년|세|살|경기|이닝|홈런|승|패)?/g,'#$1').replace(/\s+/g,' ').trim().slice(0,70)}catch(e){return''}}
 function tl1203(o){try{if(!S||!ME||S.me!==ME)return;if(!S._tlc)S._tlc=Math.random().toString(36).slice(2,12);const b=S._tl=S._tl||[];if(b.length>=TL1203.max)return;let a=0;try{a=Math.floor(age())}catch(e){}b.push(Object.assign({y:S.y,a,s:S.stage,l:S.pro&&S.pro.league||null},o))}catch(e){}}
 let _tlBusy1203=false;
 function tlFlush1203(force){try{if(!S||!S._tl||!S._tl.length||_tlBusy1203)return;if(!force&&S._tl.length<40)return;const c=window.HOF_CFG;if(!c||!c.url||!c.key||typeof fetch!=='function')return;
