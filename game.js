@@ -28017,6 +28017,8 @@ function clubCss() {
 .cldet .b i u{display:block;height:8px;border-radius:4px}
 .cldet .b b{font:italic 900 18px/1 'Saira Condensed','Barlow Condensed',sans-serif;text-align:right}
 .cldet .b b.x{background:linear-gradient(90deg,#f5d76e,#fff7d1,#f5d76e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cldet .b u.rb{background:linear-gradient(90deg,#ff7a7a,#ffc24b,#7ee08a,#5fb4ff,#b48cff)}
+.cldet .b b.rb{background:linear-gradient(90deg,#ff7a7a,#ffc24b 30%,#7ee08a 55%,#5fb4ff 78%,#b48cff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0}
 .cldet .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .cldet .chips span{font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;background:#2c2c35}
 .cldet .clnote{margin-top:12px;font-size:12px;line-height:1.55;color:#c4c4cc;background:#1a1a20;border-radius:12px;padding:10px 12px}
@@ -28109,7 +28111,8 @@ function vClubDet(id, slot) {
 }
 function clubDetBody(o, c, slot) { const id = c.id;
   const t = o.team, tc = CLUB_TIER_C[cardTier(c.ovr).en], tr = cardTier(c.ovr);
-  const bar = (k, v) => { const w = Math.max(4, Math.min(100, v)), col = CLUB_TIER_C[cardTier(v).en][1]; return `<div class="b"><span>${CLUB_LB[k]}</span><i><u style="width:${w}%;background:${col}"></u></i><b class="${v >= 100 ? 'x' : ''}">${v}</b></div>`; };
+  /* 12/4 유저: 100~104는 금색 · 105 넘으면 알록달록 */
+  const bar = (k, v) => { const w = Math.max(4, Math.min(100, v)), rb = v >= 105, col = CLUB_TIER_C[cardTier(v).en][1]; return `<div class="b"><span>${CLUB_LB[k]}</span><i><u class="${rb ? 'rb' : ''}" style="width:${w}%;${rb ? '' : `background:${col}`}"></u></i><b class="${rb ? 'rb' : v >= 100 ? 'x' : ''}">${v}</b></div>`; };
   let h = `<div class="cldet"><div class="hd" style="border-color:${tc[1]}"><span class="fc">${clubFace(c, 96, t)}</span><div style="min-width:0"><b>${esc(c.name)}</b><small>${esc([c.bpos ? CLUB_PN[c.bpos] : '', c.role ? CLUB_PN[c.role] : ''].filter(Boolean).join(' · '))} · ${esc(c.hand || '')} · ${c.y0}–${c.y1}</small><span class="tr" style="color:${tc[3]}">${tr.en}</span></div><div class="o" style="color:${tc[3]}">${c.kind === 'T' && c.bovr != null && c.povr != null ? `${c.bovr}<small style="display:block">타자 · 투수 ${c.povr}</small>` : c.ovr}</div></div>`;
   if (c.br) { const r = c.br; h += `<div class="bx"><div class="h">타격</div>${['con', 'pow', 'eye', 'vis', 'clu'].map(k => bar(k, r[k])).join('')}${c.bpos === 'DH' ? `<div class="h">주루</div>${bar('spd', r.spd)}` : `<div class="h">수비 · 주루</div>${['rng', 'fld', 'arm', 'spd'].map(k => bar(k, r[k])).join('')}`}${c.pr ? '' : `<div class="h">몸 · 성격</div>${['dur', 'men', 'we'].map(k => bar(k, r[k])).join('')}`}</div>`; }
   if (c.pr) { const r = c.pr; h += `<div class="bx"><div class="h">투구</div>${['velo', 'stf', 'ctl', 'pcl', 'brk', 'sta', 'clu'].map(k => bar(k, r[k])).join('')}<div class="h">몸 · 성격</div>${['dur', 'men', 'we'].map(k => bar(k, r[k])).join('')}</div>`; }
