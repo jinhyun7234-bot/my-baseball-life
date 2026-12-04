@@ -27752,8 +27752,8 @@ EV.push({ c: () => S.stage === 'pro' && inSeason() && !ME.inj && !ME.tw && typeo
 { const _lbDH = limitBreak; limitBreak = function (rep) {
   let keep = null; try { if (typeof twDH === 'function' && twDH() && !isP() && ME) { ME.lb = ME.lb || {}; keep = {}; for (const k of TWDH_K) { keep[k] = ME.lb[k]; ME.lb[k] = 1; } } } catch (e) {}
   try { return _lbDH.apply(this, arguments); } finally { try { if (keep) for (const k of TWDH_K) { if (keep[k] == null) delete ME.lb[k]; else ME.lb[k] = keep[k]; } } catch (e) {} } }; }
-/* 12/4 카드 보정표 (cal/fit.js · 최신 빌드 시뮬 + 명예의 전당 2248명 + 실제 은퇴 유저 WAR 분포) */
-var CARD_FIT = {"r":{},"o":{"B":[[59.5,50],[66.8,60],[70.5,70],[73,78],[75.7,84],[77.5,88],[79,91],[80.6,94],[82.4,97],[85.1,99.6]],"SP":[[61.1,50],[65.5,60],[69.6,70],[73.3,78],[76.4,84],[78.2,88],[79.8,91],[82.1,94],[84.7,97],[87.6,99.6]],"RP":[[65.8,50],[71,60],[76.3,70],[78.7,78],[82.1,84],[84.1,88],[85.6,91],[87.7,94],[89.4,97],[91.8,99.6]],"T":[[49,50],[56.2,60],[62.3,70],[67.4,78],[74,84],[79.1,88],[83.6,91],[86.7,94],[91.2,97],[98.1,99.6]]},"pos":{"2B":1.5,"3B":-0.5,"SS":0.7,"CF":1.5,"C":-0.4,"DH":0.9,"1B":-0.5,"RF":-0.9,"LF":-0.4}};
+/* 12/5 카드 보정표 v2 (cal/fit2.js · 최신 시뮬 분포로 위쪽 등급·세부 스탯 촘촘하게) */
+var CARD_FIT = {"r":{"B.con":[[53.5,50],[58.5,60],[63.5,70],[66.9,78],[70.2,84],[73.3,88],[75.4,91],[78.2,94],[83.3,97],[87.7,100]],"B.pow":[[36,50],[42.5,60],[49,70],[53.3,78],[57.6,84],[62.4,88],[66,91],[71.7,94],[82.1,97],[92.8,100]],"B.eye":[[52.4,50],[56.6,60],[60.7,70],[63.4,78],[66.2,84],[68.3,88],[70,91],[71.9,94],[74.3,97],[77.7,100]],"B.vis":[[58.9,50],[62.5,60],[66.1,70],[68.5,78],[70.9,84],[73.4,88],[75.3,91],[77.5,94],[81.3,97],[84.9,100]],"B.clu":[[46.5,50],[54.1,60],[61.6,70],[66.6,78],[71.6,84],[74.3,88],[77.9,91],[82.6,94],[88.1,97],[94.2,100]],"B.spd":[[18.2,50],[28.3,60],[38.5,70],[45.2,78],[52,84],[57.1,88],[60.7,91],[64.4,94],[69.6,97],[75.7,100]],"P.velo":[[40.1,50],[45.4,60],[50.7,70],[54.3,78],[57.8,84],[60.4,88],[63.7,91],[70.4,94],[75.7,97],[80.5,100]],"P.stf":[[41.5,50],[46.1,60],[50.6,70],[53.7,78],[56.7,84],[59.9,88],[62.7,91],[65.5,94],[71.2,97],[74.6,100]],"P.ctl":[[32.7,50],[37.7,60],[42.6,70],[46,78],[49.3,84],[53.3,88],[56,91],[58.8,94],[62.5,97],[66.7,100]],"P.pcl":[[52.9,50],[54.5,60],[56.2,70],[57.3,78],[58.5,84],[60.6,88],[61.9,91],[63.6,94],[66,97],[68.3,100]],"P.brk":[[47.3,50],[51.3,60],[55.4,70],[58.1,78],[60.8,84],[62.7,88],[64.6,91],[69.9,94],[74.6,97],[80.1,100]],"P.sta.S":[[55.8,50],[59.3,60],[62.8,70],[65.2,78],[67.5,84],[70.3,88],[72.7,91],[75.8,94],[84.8,97],[90.7,100]],"P.clu.S":[[43.9,50],[52.3,60],[60.7,70],[66.4,78],[72,84],[73.2,88],[76.7,91],[79.1,94],[83.8,97],[87.8,100]],"P.sta.R":[[67.4,50],[68.6,60],[69.8,70],[70.6,78],[70.9,84],[71.3,88],[71.8,91],[83.1,94],[92.7,97],[94,100]],"P.clu.R":[[60.2,50],[63,60],[65.8,70],[67.7,78],[69.6,84],[74.8,88],[77.4,91],[81.9,94],[84.2,97],[87.4,100]],"B.rng":[[56.3,50],[58.9,60],[61.5,70],[63.2,78],[64.9,84],[65.2,88],[65.5,91],[67,94],[70,97],[71.6,100]],"B.fld":[[27.5,50],[39.8,60],[52.1,70],[60.4,78],[68.6,84],[72.4,88],[74.3,91],[76,94],[78.7,97],[85.5,100]],"B.arm":[[61.1,50],[62.3,60],[63.5,70],[64.3,78],[65,84],[65.3,88],[65.6,91],[67.6,94],[69.5,97],[70.9,100]]},"o":{"B":[[66.4,50],[73.6,60],[80.8,70],[85.7,78],[90.5,84],[93.4,88],[95.3,91],[97,94],[99,97],[100.7,100]],"SP":[[91.5,50],[93.4,60],[95.2,70],[96.4,78],[97.7,84],[99.2,88],[99.9,91],[100.7,94],[101.7,97],[103.6,100]],"RP":[[97.6,50],[98.8,60],[100,70],[100.8,78],[101.5,84],[101.8,88],[102.6,91],[104.9,94],[111,97],[111.9,100]],"T":[[53.8,50],[59.5,60],[65.1,70],[68.9,78],[72.6,84],[78.9,88],[82.2,91],[85.9,94],[91.2,97],[95.6,100]]},"pos":{"DH":-2.8,"C":-1.6,"1B":1.5,"2B":-0.2,"3B":-0.2,"SS":-1.6,"CF":-1.1,"LF":1.5,"RF":0.3}};
 /* ===================== 12/4 유저: 클럽하우스 카드 능력치 엔진 (순수 함수 — 게임/시뮬 공용) =====================
    근거 공부: MLB The Show 26 역산식(공개 프로젝트, 실제 기록→능력치), OOTP 레이팅 구조, 컴투스프로야구·마구마구 카드 구성
    원칙: 능력치 = 누적 50% + 전성기 50% (비율 능력치는 통산 비율 50% + 전성기 비율 50%) · 표본 적으면 평균 쪽으로 당김
@@ -27789,7 +27789,7 @@ function cardPchip(P, x) { /* 단조 3차 곡선 (계단 없이 부드럽게) ·
 const cardF = (k, x, rc) => { if (rc) (rc[k] = rc[k] || []).push(x); return cardPchip(CARD_FIT.r[k], x); };
 function cardTier(o) {
   const T = [[100, 'ETERNAL', '이터널'], [97, 'LEGEND', '레전드'], [94, 'GRAND MASTER', '그랜드마스터'], [91, 'MASTER', '마스터'], [88, 'DIAMOND+', '다이아+'], [84, 'DIAMOND', '다이아'], [78, 'PLATINUM', '플래티넘'], [70, 'GOLD', '골드'], [60, 'SILVER', '실버'], [0, 'BRONZE', '브론즈']];
-  const t = T.find(z => o >= z[0]); return { en: t[1], ko: t[2], min: t[0] };
+  const t = T.find(z => o >= z[0]) || T[T.length - 1]; return { en: t[1], ko: t[2], min: t[0] };
 }
 function cardCalc(d) {
   const PRO = ['KBO', 'MLB', 'NPB'], rows = (d.rows || []).filter(r => PRO.includes(r.lv));
@@ -27825,16 +27825,24 @@ function cardCalc(d) {
     /* 점수 환산 (MLB 더쇼식 + 같은 눈금) */
     const sAVG = a => 430 * (a - .25) + 60, sK = k => 121.3 - 2.55 * k, sBB = b => 4.86 * b + 17.2, sHR = h => 48 + 1.04 * h, sISO = i => 250 * i + 27.5,
       sSLG = s => 200 * (s - .40) + 72, sOBP = o => 300 * (o - .33) + 72, sSB = (s, t) => 42 + 1.25 * s + 2.2 * Math.min(t, 8);
+    /* 12/5 유저 v2 '누적·전성기 싹 다 골고루': 개수 기록은 통산 개수 50 + 전성기 시즌 평균 개수 50, 비율 기록은 통산 비율 50 + 전성기 비율 50
+       컨택 = 안타 개수(크게) + 타율 + 삼진 덜 당하는 비율(조금) · 파워 = 홈런 개수 + 장타율 · 선구안 = 볼넷 개수 + 볼넷% + 볼넷/삼진
+       동체시력 = 삼진% + 타율 · 주력 = 도루 개수 + 3루타 + 전성기 주력 */
+    const nW = Math.max(1, (best ? best.win : []).filter(y => ys[y].PA >= 150).length || (best ? best.win.length : 1)), per = v => v / nW; /* 전성기 시즌 평균 */
     const cH = cardLog(H, 1000, 60, 4000, 99), cHR = cardLog(HR, 200, 62, 800, 99), cSB = cardLog(SB, 100, 60, 900, 99), cBB = cardLog(BB, 500, 60, 2000, 99);
+    const tP = Math.min(1, P.PA / 1500), sea = (v, base) => cardMix(base, v, tP); /* 전성기 표본(3시즌 1500타석) 적으면 평균 쪽 */
+    const pH = sea(cardLog(per(P.H), 140, 62, 220, 99), 60), pHR = sea(cardLog(per(P.HR), 20, 62, 50, 99), 60), pBB = sea(cardLog(per(P.BB), 60, 62, 130, 99), 58), pSB = sea(cardLog(per(P.SB), 20, 60, 70, 99), 50);
+    const nH = .5 * cH + .5 * pH, nHR = .5 * cHR + .5 * pHR, nBB = .5 * cBB + .5 * pBB, nSB = .5 * cSB + .5 * pSB;
+    const bbkC = aK ? aBB / aK : .5, bbkP = P.K ? P.BB / P.K : .5, sBBK = x => 42 + 42 * Math.min(1.6, x);
     const rAVG = both(sAVG(avgC), sAVG(avgP), 60), rK = both(sK(kC), sK(kP), 70), rBB = both(sBB(bbC), sBB(bbP), 55), rHR = both(sHR(hr600C), sHR(hr600), 60),
-      rISO = both(sISO(isoC), sISO(isoP), 62), rSLG = both(sSLG(slgC), sSLG(slgP), 65), rOBP = both(sOBP(obpC), sOBP(obpP), 66), rSB = both(sSB(sb600C, t600), sSB(sb600, t600), 50);
-    const rc = { con: [rAVG], pow: [rHR, rISO], eye: [rBB], vis: [rK], spd: [rSB] };
-    const con = cardLegend(cH, .40, .45 * rAVG + .15 * rK, .60);                         /* 컨택: 누적 안타 40 · 타율 45 · 삼진 15 */
-    const pow = cardLegend(cHR, .40, .25 * rHR + .20 * rISO + .15 * rSLG, .60);          /* 파워: 누적 홈런 40 · 홈런 비율 25 · 순장타 20 · 장타율 15 */
-    const eye = .25 * cBB + .50 * rBB + .15 * rOBP + .10 * rK;                            /* 선구안: 누적 볼넷 25 · 볼넷% 50 · 출루율 15 · 삼진 10 */
-    const vis = .65 * rK + .15 * rAVG + .10 * cH + .10 * rBB;                             /* 동체시력: 삼진% 65 · 타율 15 · 누적 안타 10 · 볼넷% 10 */
-    const spdR = pk.spd || rr.spd ? peakR('spd') : null;
-    const spd = spdR ? cardLegend(cSB, .35, .30 * rSB + .35 * spdR, .65) : cardLegend(cSB, .45, .55 * rSB, .55); /* 주력: 누적 도루 35 · 도루·3루타 비율 30 · 전성기 주력 35 */
+      rISO = both(sISO(isoC), sISO(isoP), 62), rSLG = both(sSLG(slgC), sSLG(slgP), 65), rOBP = both(sOBP(obpC), sOBP(obpP), 66), rSB = both(sSB(sb600C, t600), sSB(sb600, t600), 50), rBBK = both(sBBK(bbkC), sBBK(bbkP), 60);
+    const rc = { con: [rAVG], pow: [rSLG], eye: [rBB], vis: [rK], spd: [rSB] };
+    const con = cardLegend(nH, .60, .25 * rAVG + .15 * rK, .40);                            /* 컨택: 안타 개수 60 (통산 30 · 전성기 30) · 타율 25 · 삼진 15 */
+    const pow = cardLegend(nHR, .55, .45 * rSLG, .45);                                      /* 파워: 홈런 개수 55 · 장타율 45 */
+    const eye = .40 * nBB + .35 * rBB + .25 * rBBK;                                      /* 선구안: 볼넷 개수 40 · 볼넷% 35 · 볼넷/삼진 25 */
+    const vis = .70 * rK + .30 * rAVG;                                                    /* 동체시력: 삼진% 70 · 타율 30 */
+    const spdR = pk.spd || rr.spd ? peakR('spd') : null, r3 = both(42 + 6 * Math.min(8, PA ? T3 / PA * 600 : 2), 42 + 6 * Math.min(8, t600), 55);
+    const spd = spdR ? .45 * nSB + .15 * r3 + .40 * spdR : .75 * nSB + .25 * r3;        /* 주력: 도루 개수 45 · 3루타 15 · 전성기 주력 40 */
     /* 수비: 전성기 수비 능력치 + 실책률 (골든글러브는 WAR로 뽑는 상이라 안 넣음) */
     const gg = cnt(/골든글러브|골드글러브/), ePerG = G ? E / G : .02;
     const posE = { C: .017, '1B': .020, '2B': .026, '3B': .037, SS: .044, LF: .014, CF: .014, RF: .012, DH: .012 }[d.bpos || d.pos] ?? .02;
@@ -27852,7 +27860,9 @@ function cardCalc(d) {
     /* 내구성: 시즌당 경기 비율 + 부상 횟수 + 숨은 내구성 */
     const seasons = Math.max(1, Object.keys(ys).length), gpS = G / seasons;
     const dur = 50 + 38 * Math.min(1.1, gpS / 135) - 2.2 * (d.injN || 0) + (hid.dur != null ? .25 * (hid.dur - 50) : 0) + Math.min(8, seasons * .45);
-    return { con, pow, eye, vis, clu, rng, fld, arm, spd, dur, _: { H, HR, SB, BB, PA, avgP, hr600, bbP, kP, gg, seasons, rc } };
+    /* 12/5 유저 '세부 스탯도 촘촘히': 능력치마다 표본 분포로 편 보정표 (card_fit · 없으면 그대로) */
+    const raw = { con, pow, eye, vis, clu, rng, fld, arm, spd }, F = k => cardPchip(CARD_FIT.r['B.' + k], raw[k]);
+    return { con: F('con'), pow: F('pow'), eye: F('eye'), vis: F('vis'), clu: F('clu'), rng: F('rng'), fld: F('fld'), arm: F('arm'), spd: F('spd'), dur, _: { H, HR, SB, BB, PA, avgP, hr600, bbP, kP, gg, seasons, rc, raw } };
   };
   /* ---------- 투수 ---------- */
   const pit = (force) => {
@@ -27883,33 +27893,40 @@ function cardCalc(d) {
     const cK = cardLog(Kt, starter ? 1000 : 500, 70, starter ? 4000 : 1500, 99), cIP = cardLog(OE / 3, starter ? 1000 : 500, 68, starter ? 4000 : 1500, 99), cW = cardLog(W, starter ? 100 : 50, 62, starter ? 300 : 150, 99);
     const rKp = both(sKp(k9C), sKp(k9P), 62), rH9 = both(sH9(h9C), sH9(h9P), 62), rHR9 = both(sHR9(hr9C), sHR9(hr9P), 62), rBB9 = both(sBB9(bb9C), sBB9(bb9P), 68),
       rWHIP = both(sWHIP(whipC), sWHIP(whipP), 64), rKBB = both(sKBB(kbbC), sKBB(kbbP), 70), rERA = both(sERA(eraC), sERA(eraP), 60);
-    const rc = { kr: [rKp], stf: [rH9, rHR9], ctl: [rBB9, rWHIP], pcl: [rERA] };
-    const kRate = rKp;
+    const rc = { kr: [rKp], stf: [rERA, rH9, rHR9], ctl: [rBB9, rWHIP], pcl: [rKBB] };
+    /* 12/5 유저 v2 '누적·전성기 골고루': 개수 기록 = 통산 개수 50 + 전성기 시즌 평균 50 · 비율 기록 = 통산 50 + 전성기 50
+       볼배합 = 삼진/볼넷 비율(크게) + 볼넷 + 피안타(조금) · 구위 = 탈삼진 개수 + 평균자책 + 피안타 + 피홈런 · 제구 = 볼넷 + WHIP
+       구속 = 전성기 구속 + 탈삼진 · 변화구 = 구종 능력치 + 구종 수 + 탈삼진 · 체력 = 이닝 개수 + 선발당 이닝 + 완투 */
+    const nWp = Math.max(1, (best ? best.win : []).filter(y => ys[y].O >= 90).length || (best ? best.win.length : 1)), perP = v => v / nWp;
+    const tPp = Math.min(1, ipP / (starter ? 450 : 180)), seaP = (v, base) => cardMix(base, v, tPp);
+    const pK = seaP(starter ? cardLog(perP(P.K), 150, 62, 280, 99) : cardLog(perP(P.K), 60, 62, 120, 99), 60), pIP = seaP(starter ? cardLog(perP(P.O / 3), 150, 60, 230, 99) : cardLog(perP(P.O / 3), 55, 60, 90, 99), 60);
+    const nK = .5 * cK + .5 * pK, nIP = .5 * cIP + .5 * pIP;
     const veloR = pk.velo || rr.velo ? peakR('velo') + 14 : null;
-    const velo = veloR ? .55 * veloR + .30 * rKp + .15 * cK : .70 * rKp + .30 * cK;          /* 구속: 전성기 구속 55 · 탈삼진률 30 · 누적 탈삼진 15 */
-    const stf = cardLegend(cK, .35, .25 * rH9 + .20 * rHR9 + .20 * rKp, .65);               /* 구위: 누적 탈삼진 35 · 피안타 25 · 피홈런 20 · 탈삼진률 20 */
-    const ctl = .50 * rBB9 + .30 * rWHIP + .20 * rKBB;                                       /* 제구: 9이닝 볼넷 50 · WHIP 30 · 삼진/볼넷 20 */
-    const pcl = .55 * rERA + .15 * rWHIP + .10 * rHR9 + .10 * cW + .10 * cIP;              /* 볼배합: ERA 55 · WHIP 15 · 피홈런 10 · 누적 승 10 · 누적 이닝 10 */
-    /* 변화구: 보유 구종(직구 외) 상위 2개 능력치 50 · 탈삼진률 25 · 구종 수 15 · 누적 탈삼진 10 */
+    const velo = veloR ? .60 * veloR + .25 * rKp + .15 * nK : .70 * rKp + .30 * nK;          /* 구속: 전성기 구속 60 · 탈삼진률 25 · 탈삼진 개수 15 */
+    const stf = cardLegend(nK, .30, .30 * rERA + .20 * rH9 + .20 * rHR9, .70);              /* 구위: 탈삼진 개수 30 · 평균자책 30 · 피안타 20 · 피홈런 20 */
+    const ctl = .60 * rBB9 + .40 * rWHIP;                                                    /* 제구: 9이닝 볼넷 60 · WHIP 40 */
+    const pcl = .60 * rKBB + .20 * rBB9 + .20 * rH9;                                         /* 볼배합: 삼진/볼넷 60 · 볼넷 20 · 피안타 20 */
+    /* 변화구: 보유 구종(직구 외) 상위 2개 능력치 50 · 탈삼진률 25 · 구종 수 15 · 탈삼진 개수 10 */
     const pt = me.pt || {}, sec = Object.keys(pt).filter(k => !['FB', 'TS'].includes(k)).map(k => pt[k]).sort((a, b) => b - a);
-    const brk = sec.length ? .50 * (((sec[0] || 40) + (sec[1] || sec[0] || 40)) / 2 + 14) + .25 * rKp + .15 * (60 + 6 * Math.min(4, sec.length)) + .10 * cK : .6 * rKp + .3 * 70 + .1 * cK;
+    const brk = sec.length ? .50 * (((sec[0] || 40) + (sec[1] || sec[0] || 40)) / 2 + 14) + .25 * rKp + .15 * (60 + 6 * Math.min(4, sec.length)) + .10 * nK : .6 * rKp + .3 * 70 + .1 * nK;
     const ipGS = GS ? Math.min(ipC, ipC * (GS / Math.max(1, Gp))) / GS : 0;
-    const sta = starter ? cardLegend(cIP, .40, .50 * (40 + 8 * ipGS) + .10 * (60 + Math.min(40, CG * .6)), .60)  /* 체력(선발): 누적 이닝 40 · 선발당 이닝 50 · 완투 10 */
-      : .6 * (35 + Math.min(20, Gp / 40)) + .4 * cIP;                                        /* 체력(불펜): 등판 수 60 · 누적 이닝 40 */
+    const sta = starter ? cardLegend(nIP, .45, .40 * (40 + 8 * ipGS) + .15 * (60 + Math.min(40, CG * .6)), .55)  /* 체력(선발): 이닝 개수 45 · 선발당 이닝 40 · 완투 15 */
+      : .5 * (35 + Math.min(20, Gp / 40)) + .5 * nIP;                                        /* 체력(불펜): 등판 수 50 · 이닝 개수 50 */
     const seasons = Math.max(1, Object.keys(ys).length);
     let clu = 72 + Math.min(10, cnt(/시리즈 MVP|한국시리즈 MVP|포스트시즌 MVP/) * 3.5) + Math.min(6, cnt(/우승/) * 1.2) + (starter ? 0 : cardLog(SV, 100, 4, 500, 16));
     const ps = d.ps && d.ps.p && d.ps.p.outs ? d.ps.p : null;
     if (ps) clu += cardMix(0, 6 * (r9(aRr, ipC) - r9(ps.R, ps.outs / 3)), Math.min(1, ps.outs / 150));
     const ipS = ipC / seasons;
     const dur = 48 + (starter ? 30 * Math.min(1.15, ipS / 170) : 30 * Math.min(1.15, Gp / seasons / 60)) - 2.2 * (d.injN || 0) + (hid.dur != null ? .25 * (hid.dur - 50) : 0) + Math.min(8, seasons * .45);
-    return { velo, stf, ctl, pcl, brk, sta, clu, dur, starter, sv: SV, hld: HLD, _: { ipC, k9P, eraP, eraC, bb9P, h9P, hr9P, Kt, W, SV, rc } };
+    const raw = { velo, stf, ctl, pcl, brk, sta, clu }, F = k => cardPchip(CARD_FIT.r['P.' + k + (k === 'sta' || k === 'clu' ? (starter ? '.S' : '.R') : '')], raw[k]);
+    return { velo: F('velo'), stf: F('stf'), ctl: F('ctl'), pcl: F('pcl'), brk: F('brk'), sta: F('sta'), clu: F('clu'), dur, starter, sv: SV, hld: HLD, _: { raw, ipC, k9P, eraP, eraC, bb9P, h9P, hr9P, Kt, W, SV, rc } };
   };
   let B = (d.type === 'B' || d.tw) ? bat() : null, Pp = (d.type === 'P' || d.tw) ? pit() : null;
   if (d.tw && !B && !Pp) { /* 이도류인데 양쪽 다 기록이 거의 없으면 많이 뛴 쪽으로 */ const pa = rows.reduce((s, r) => s + ((r.b && r.b.PA) || 0), 0), ou = rows.reduce((s, r) => s + ((r.p && r.p.outs) || 0), 0); if (ou * 1.3 > pa) Pp = pit(1); else B = bat(1); }
   const men = hid.men != null ? 40 + .6 * hid.men : 70, we = hid.we != null ? 40 + .6 * hid.we : 70;
   const S1 = x => Math.round(cardSoft(x));
   if (B) {
-    const pos = d.dh ? 'DH' : (d.bpos || d.pos);
+    const pos = (d.dh || d.tw) ? 'DH' : (d.bpos || d.pos); /* 12/5 유저: 지명타자·이도류 카드는 수비 능력치 없음 (이도류 타격은 지명타자 자리) */
     const hit = .27 * B.con + .27 * B.pow + .15 * B.eye + .15 * B.vis + .16 * B.clu;
     const DW = { C: [.3, .4, .3], SS: [.45, .35, .2], '2B': [.45, .4, .15], CF: [.55, .2, .25], '3B': [.3, .4, .3], RF: [.35, .25, .4], LF: [.4, .35, .25], '1B': [.25, .6, .15], DH: [.34, .33, .33] }[pos] || [.4, .35, .25];
     const def = DW[0] * B.rng + DW[1] * B.fld + DW[2] * B.arm;
@@ -27924,6 +27941,7 @@ function cardCalc(d) {
     const db = ovr - KB.reduce((t, k) => t + B[k], 0) / KB.length, U = x => S1(x + db), tgt = ovr;
     out.bat = { pos, ovr, tgt, raw, boost: db, r: { con: U(B.con), pow: U(B.pow), eye: U(B.eye), vis: U(B.vis), clu: U(B.clu), rng: U(B.rng), fld: U(B.fld), arm: U(B.arm), spd: U(B.spd), dur: S1(B.dur), men: S1(men), we: S1(we) },
       r0: { con: S1(B.con), pow: S1(B.pow), eye: S1(B.eye), vis: S1(B.vis), clu: S1(B.clu), rng: S1(B.rng), fld: S1(B.fld), arm: S1(B.arm), spd: S1(B.spd) }, _: B._ };
+    if (pos === 'DH') for (const k of ['rng', 'fld', 'arm']) { delete out.bat.r[k]; delete out.bat.r0[k]; }
     out.bat.ovr = KB.reduce((t, k) => t + out.bat.r[k], 0) / KB.length;
   }
   if (Pp) {
@@ -28557,6 +28575,316 @@ if (typeof document !== 'undefined') {
   /* 끌고 난 직후 클릭(상세 열기)은 무시 */
   document.addEventListener('click', e => { if (Date.now() - noClick < 400 && e.target.closest && e.target.closest('.club')) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
+/* ===================== 12/5 유저: 카드 디자인 v2 · 은퇴 카드 공개 연출 · 사인볼 카드 뽑기 연출 =====================
+   참고한 연출: FC 얼티밋 팀 워크아웃(빛 기둥 → 포지션 → 리그 순서로 단서 → 카드 공개), 마구마구·컴프야 카드 오픈(뒷면 → 뒤집기 → 등급 빛),
+   스포츠 카드 '리프랙터/프리즘' 패럴렐(높은 등급일수록 무지개 반사 · 움직이는 빛 띠)
+   · 등급별: 브론즈~다이아 = 단색 테두리 · 다이아+·마스터 = 은은한 빛 띠가 지나감 · 그마 = 무지개 테두리 · 레전드 = 무지개 + 반짝이 · 이터널 = 검정·금 + 무지개 반사 + 반짝이
+   · 화면 어디든 누르면 건너뛰기 · '동작 줄이기' 설정이면 애니메이션 없이 바로 */
+const CC_TIERN = { BRONZE: 0, SILVER: 1, GOLD: 2, PLATINUM: 3, DIAMOND: 4, 'DIAMOND+': 5, MASTER: 6, 'GRAND MASTER': 7, LEGEND: 8, ETERNAL: 9 };
+const CC_PT = { FB: '직구', TS: '투심', SL: '슬라이더', CB: '커브', CH: '체인지업', FK: '포크', CT: '커터', SW: '스위퍼', SPL: '스플리터', SK: '싱커' };
+function ccTier(o) { const t = cardTier(o || 0); return { ...t, n: CC_TIERN[t.en] || 0, c: CLUB_TIER_C[t.en], cls: 't-' + t.en.replace(/[ +]/g, '').toLowerCase() + (t.en === 'DIAMOND+' ? 'p' : '') }; }
+/* 카드 앞면에 보이는 능력치 6개 */
+function ccStats(c) {
+  const b = c.br || {}, p = c.pr || {}, L = (k, v) => ({ k, v: v == null ? null : Math.round(v) });
+  if (c.kind === 'T' && c.br && c.pr) return [L('컨택', b.con), L('파워', b.pow), L('선구안', b.eye), L('구속', p.velo), L('구위', p.stf), L('제구', p.ctl)];
+  if (c.pr && (c.kind === 'P' || !c.br)) return [L('구속', p.velo), L('구위', p.stf), L('제구', p.ctl), L('볼배합', p.pcl), L('변화구', p.brk), c.role === 'SP' ? L('체력', p.sta) : L('클러치', p.clu)];
+  if (c.bpos === 'DH' || b.rng == null) return [L('컨택', b.con), L('파워', b.pow), L('선구안', b.eye), L('동체시력', b.vis), L('주력', b.spd), L('클러치', b.clu)];
+  return [L('컨택', b.con), L('파워', b.pow), L('선구안', b.eye), L('주력', b.spd), L('수비', (b.rng + b.fld) / 2), L('어깨', b.arm)];
+}
+function ccPos(c) { if (c.kind === 'T' && c.br && c.pr) return 'TWP'; if (c.kind === 'P' || (!c.br && c.pr)) return c.role || 'P'; return c.bpos || ''; }
+function ccPosKo(c) { if (c.kind === 'T' && c.br && c.pr) return '이도류'; return (typeof CLUB_PN !== 'undefined' && CLUB_PN[ccPos(c)]) || ''; }
+function ccPitches(c, n) { return (c.pts || []).slice().sort((a, b) => b.v - a.v).slice(0, n || 4).map(p => CC_PT[p.k] || (typeof LBL !== 'undefined' && LBL[p.k]) || p.k); }
+/* 카드 한 장 (size: 'L' 공개·상세 · 'S' 카드함) */
+function ccCard(c, size, team) {
+  const T = ccTier(c.ovr), tc = T.c, two = c.kind === 'T' && c.bovr != null && c.povr != null, st = ccStats(c), pts = c.pr ? ccPitches(c, size === 'L' ? 4 : 2) : [];
+  const t = team || (typeof clubGet === 'function' ? clubGet().team : { c1: '#1e40af', c2: '#fff' });
+  const face = typeof clubFace === 'function' ? clubFace(c, size === 'L' ? 160 : 96, t) : '';
+  const lg = (c.lg || []).join(' · ');
+  const fx = T.n >= 5 ? `<i class="cc-sheen"></i>` : '', sp = T.n >= 8 ? `<i class="cc-spark"></i>` : '';
+  const ovr = two ? `<b class="cc-o">${c.bovr}</b><span class="cc-p">타자</span><b class="cc-o cc-o2">${c.povr}</b><span class="cc-p">투수</span>` : `<b class="cc-o">${c.ovr}</b><span class="cc-p">${esc(ccPos(c))}</span>`;
+  if (size !== 'L') return `<span class="cc cc-S ${T.cls}" style="--a:${tc[0]};--b:${tc[1]};--d:${tc[2]};--e:${tc[3]}"><span class="cc-in">${fx}${sp}<span class="cc-face">${face}</span><span class="cc-lt">${ovr}</span><span class="cc-bt"><b class="cc-nm">${esc(c.name)}</b>${pts.length ? `<small class="cc-pt">${esc(pts.join(' · '))}</small>` : `<small class="cc-tr">${T.en}</small>`}</span></span></span>`;
+  return `<div class="cc cc-L ${T.cls}" style="--a:${tc[0]};--b:${tc[1]};--d:${tc[2]};--e:${tc[3]}"><div class="cc-in">${fx}${sp}
+    <div class="cc-face">${face}</div>
+    <div class="cc-lt">${ovr}</div>
+    ${c.hof ? '<div class="cc-hof">HALL OF FAME</div>' : ''}
+    <div class="cc-bt"><div class="cc-nm">${esc(c.name)}</div><div class="cc-meta">${esc(ccPosKo(c))}${c.hand ? ' · ' + esc(c.hand) : ''} · ${c.y0}–${c.y1}${lg ? ' · ' + esc(lg) : ''}</div>
+      <div class="cc-st">${st.map(s => `<span><b>${s.v == null ? '-' : s.v}</b><small>${s.k}</small></span>`).join('')}</div>
+      ${pts.length ? `<div class="cc-pts">${pts.map(p => `<span>${esc(p)}</span>`).join('')}</div>` : ''}
+      <div class="cc-tier">${T.en}</div></div></div></div>`;
+}
+function ccCss() {
+  if (document.getElementById('cc-css')) return; const s = document.createElement('style'); s.id = 'cc-css';
+  s.textContent = `
+.cc{--r:14px;position:relative;display:block;border-radius:var(--r);padding:3px;background:linear-gradient(150deg,var(--b),var(--a) 55%,var(--b));box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.28);color:#f8f8fa;isolation:isolate}
+.cc-in{position:relative;display:block;height:100%;border-radius:calc(var(--r) - 3px);overflow:hidden;background:radial-gradient(120% 80% at 70% 18%,color-mix(in srgb,var(--a) 42%,transparent),transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--d) 78%,#000),var(--d) 55%,#07070a);box-shadow:inset 0 0 0 1px rgba(0,0,0,.55)}
+.cc-in::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px);pointer-events:none}
+.cc-face{position:absolute;right:-4%;top:6%;width:74%;height:58%;display:flex;justify-content:center;align-items:flex-end;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
+.cc-face img,.cc-face svg{height:100%!important;width:auto!important;image-rendering:pixelated}
+.cc-lt{position:absolute;left:8%;top:6%;display:flex;flex-direction:column;align-items:flex-start;z-index:2}
+.cc-o{font:italic 900 34px/.9 'Saira Condensed','Barlow Condensed',sans-serif;color:var(--e);letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.cc-o2{font-size:24px;margin-top:6px}
+.cc-p{font:italic 800 13px/1.1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.06em;color:#fff;opacity:.92;margin-top:2px}
+.cc-bt{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8% 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55) 22%,rgba(0,0,0,.72));z-index:2}
+.cc-nm{font:400 22px/1.1 'Black Han Sans','Noto Sans KR',sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.cc-meta{font:500 11.5px/1.3 'Noto Sans KR',sans-serif;color:#d9d9e0;text-align:center}
+.cc-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;width:100%;margin-top:2px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--b) 45%,transparent)}
+.cc-st span{display:flex;align-items:baseline;justify-content:center;gap:5px}
+.cc-st b{font:italic 900 20px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.cc-st small{font:600 11px/1 'Noto Sans KR',sans-serif;color:#cfcfd8}
+.cc-pts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.cc-pts span{font:700 10.5px/1 'Noto Sans KR',sans-serif;padding:4px 7px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#f1f1f5}
+.cc-tier{font:italic 900 12px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.24em;color:var(--e);padding-left:.24em}
+.cc-hof{position:absolute;right:6%;top:4.5%;z-index:2;font:italic 900 10px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.14em;color:#1a1406;background:linear-gradient(90deg,#f5d76e,#fff3c4,#f5d76e);padding:4px 6px 4px 7px;border-radius:5px}
+.cc-L{width:min(78vw,300px);aspect-ratio:5/7}
+.cc-L .cc-face{top:4%;height:54%}
+.cc-S{width:100%;aspect-ratio:3/4;--r:11px;padding:2.5px}
+.cc-S .cc-o{font-size:25px}.cc-S .cc-o2{font-size:17px;margin-top:3px}.cc-S .cc-p{font-size:10.5px}
+.cc-S .cc-face{top:9%;height:64%;width:80%;right:-8%}
+.cc-S .cc-bt{gap:2px;padding:6px 6% 7px}
+.cc-S .cc-nm{font-size:13px}
+.cc-S .cc-tr,.cc-S .cc-pt{font:italic 800 9px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.1em;color:var(--e);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-S .cc-pt{font:700 9px/1 'Noto Sans KR',sans-serif;letter-spacing:0;color:#e4e4ea}
+/* 다이아+ 이상: 빛 띠 · 그마 이상: 무지개 테두리 · 레전드 이상: 반짝이 · 이터널: 검정·금 + 무지개 반사 */
+.cc-sheen{position:absolute;inset:-40%;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.22) 48%,rgba(255,255,255,.05) 52%,transparent 60%);transform:translateX(-60%);animation:ccSheen 4.2s cubic-bezier(.45,.05,.25,1) infinite}
+@keyframes ccSheen{0%{transform:translateX(-60%)}55%,100%{transform:translateX(60%)}}
+.cc.t-grandmaster,.cc.t-legend,.cc.t-eternal{background:conic-gradient(from var(--ang,0deg),#ff6b6b,#ffd166,#7bed9f,#4dabf7,#b197fc,#ff6b6b);animation:ccSpin 6s linear infinite}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes ccSpin{to{--ang:360deg}}
+.cc.t-grandmaster .cc-sheen,.cc.t-legend .cc-sheen,.cc.t-eternal .cc-sheen{background:linear-gradient(105deg,transparent 36%,rgba(255,120,120,.16) 42%,rgba(255,230,120,.2) 46%,rgba(130,255,170,.18) 50%,rgba(120,190,255,.2) 54%,rgba(200,150,255,.16) 58%,transparent 64%)}
+.cc.t-eternal .cc-in{background:radial-gradient(110% 70% at 70% 15%,rgba(245,215,110,.28),transparent 60%),linear-gradient(180deg,#121014,#050507 60%,#000)}
+.cc.t-eternal .cc-o,.cc.t-eternal .cc-tier{background:linear-gradient(100deg,#f5d76e,#fff7d1 40%,#f5d76e 60%,#c99a2e);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.cc-spark{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.6px),radial-gradient(circle,#fff 0 .8px,transparent 1.3px),radial-gradient(circle,rgba(255,240,180,.9) 0 1px,transparent 1.6px);background-size:83px 97px,61px 53px,109px 71px;background-position:11px 7px,37px 29px,5px 41px;animation:ccTw 2.6s ease-in-out infinite alternate;opacity:.55}
+@keyframes ccTw{0%{opacity:.15}100%{opacity:.7}}
+button.clcard2{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;font-family:inherit;color:inherit;transition:transform .15s}
+button.clcard2:active{transform:scale(.97)}
+.ccdet{display:flex;justify-content:center;padding:4px 0 2px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.cc,.cc-sheen,.cc-spark{animation:none!important}}
+/* ---------- 공개 연출 ---------- */
+.ccrv{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:hidden;-webkit-tap-highlight-color:transparent;color:#fff;font-family:'Noto Sans KR',sans-serif}
+.ccrv-bg{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 45%,color-mix(in srgb,var(--a) 30%,#0b0b10),#050507 70%);opacity:0;animation:ccFade .5s ease forwards}
+.ccrv-beam{position:absolute;left:50%;top:-10%;width:42vmin;height:120%;transform:translateX(-50%) scaleX(.2);background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--b) 55%,transparent) 30%,color-mix(in srgb,var(--b) 25%,transparent) 70%,transparent);filter:blur(18px);opacity:0}
+.ccrv.s1 .ccrv-beam{animation:ccBeam 1.1s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes ccBeam{0%{opacity:0;transform:translateX(-50%) scaleX(.15)}60%{opacity:.95}100%{opacity:.7;transform:translateX(-50%) scaleX(1)}}
+.ccrv-rays{position:absolute;left:50%;top:45%;width:160vmax;height:160vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--b) 22%,transparent) 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 46%);mask-image:radial-gradient(circle,#000 8%,transparent 46%);opacity:0}
+.ccrv.s4 .ccrv-rays{animation:ccRays 1s ease forwards,ccRot 24s linear infinite}
+@keyframes ccRays{to{opacity:.8}}@keyframes ccRot{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.ccrv.hi .ccrv-rays{background:repeating-conic-gradient(from 0deg,rgba(255,107,107,.22) 0 5deg,transparent 5deg 12deg,rgba(255,209,102,.22) 12deg 17deg,transparent 17deg 24deg,rgba(123,237,159,.2) 24deg 29deg,transparent 29deg 36deg,rgba(77,171,247,.22) 36deg 41deg,transparent 41deg 48deg,rgba(177,151,252,.22) 48deg 53deg,transparent 53deg 60deg)}
+.ccrv-top{position:relative;z-index:2;font:italic 800 12px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.32em;color:#d4d4dc;opacity:0;animation:ccFade .6s .2s ease forwards}
+.ccrv-stage{position:relative;z-index:2;perspective:1100px}
+.ccrv-flip{position:relative;width:min(78vw,300px);aspect-ratio:5/7;transform-style:preserve-3d;transform:translateY(40px) rotateY(180deg) scale(.86);transition:transform .85s cubic-bezier(.2,.9,.25,1.12)}
+.ccrv-stage{opacity:0;transition:opacity .5s ease}.ccrv.s1 .ccrv-stage{opacity:1}
+.ccrv.s1 .ccrv-flip{transform:translateY(0) rotateY(180deg) scale(.92);animation:ccFloat 2.4s ease-in-out infinite alternate}
+.ccrv.s4 .ccrv-flip{transform:rotateY(0) scale(1);animation:none}
+@keyframes ccFloat{from{translate:0 -4px}to{translate:0 6px}}
+.ccrv-front,.ccrv-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ccrv-front .cc{width:100%;height:100%}
+.ccrv-back{transform:rotateY(180deg);border-radius:14px;padding:3px;background:linear-gradient(150deg,#d4d4dc,#6b6b78 55%,#d4d4dc);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.ccrv-back i{position:absolute;inset:3px;border-radius:11px;background:radial-gradient(60% 45% at 50% 45%,color-mix(in srgb,var(--tc1) 70%,#000),#0a0a0e 75%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ccrv-back i::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 10px)}
+.ccrv-back em{position:relative;font:italic 900 22px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.3em;color:rgba(255,255,255,.85);padding-left:.3em;text-align:center}
+.ccrv-back em small{display:block;font:700 11px/1.6 'Noto Sans KR',sans-serif;letter-spacing:.1em;color:rgba(255,255,255,.6);margin-top:8px}
+.ccrv-glow{position:absolute;inset:-14%;border-radius:40px;background:radial-gradient(closest-side,color-mix(in srgb,var(--b) 70%,transparent),transparent);filter:blur(10px);opacity:0;z-index:-1}
+.ccrv.s3 .ccrv-glow{animation:ccPulse .9s ease-in-out infinite alternate}
+.ccrv.s4 .ccrv-glow{opacity:.75;animation:none;transition:opacity .4s}
+@keyframes ccPulse{from{opacity:.25}to{opacity:.85}}
+.ccrv-flash{position:absolute;inset:0;z-index:3;background:radial-gradient(circle at 50% 45%,#fff,color-mix(in srgb,var(--b) 60%,transparent) 30%,transparent 60%);opacity:0;pointer-events:none}
+.ccrv.s4 .ccrv-flash{animation:ccFlash .7s ease-out}
+@keyframes ccFlash{0%{opacity:0}15%{opacity:.95}100%{opacity:0}}
+.ccrv-clue{position:relative;z-index:2;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ccrv-clue span{font:400 20px/1.1 'Black Han Sans','Noto Sans KR',sans-serif;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.ccrv-clue small{font:600 12px/1.2 'Noto Sans KR',sans-serif;color:#d4d4dc;opacity:0;transition:opacity .35s .1s}
+.ccrv-clue.ccon span{opacity:1;transform:none}.ccrv-clue.ccon small{opacity:1}
+.ccrv-act{position:relative;z-index:2;display:flex;gap:8px;width:min(86vw,340px);opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s;pointer-events:none}
+.ccrv.s5 .ccrv-act{opacity:1;transform:none;pointer-events:auto}
+.ccrv-act button{flex:1;height:50px;border-radius:14px;border:0;font:700 15px 'Noto Sans KR',sans-serif;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.ccrv-act button.pri{background:#3182f6}
+.ccrv-skip{position:absolute;z-index:2;bottom:max(18px,env(safe-area-inset-bottom,0px));font:600 12px 'Noto Sans KR',sans-serif;color:#c4c4cc;opacity:.9}
+.ccrv.s5 .ccrv-skip{display:none}
+.ccrv-sp{position:absolute;left:50%;top:45%;z-index:3;width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);opacity:0;pointer-events:none}
+.ccrv.s4 .ccrv-sp{animation:ccSp 1.3s cubic-bezier(.15,.7,.3,1) forwards;animation-delay:var(--dl)}
+@keyframes ccSp{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.3)}}
+.ccrv .cc-st,.ccrv .cc-pts,.ccrv .cc-tier,.ccrv .cc-meta{opacity:0;transition:opacity .5s}
+.ccrv.s5 .cc-st,.ccrv.s5 .cc-pts,.ccrv.s5 .cc-tier,.ccrv.s5 .cc-meta{opacity:1}
+.ccrv.s5 .cc-st{transition-delay:.05s}.ccrv.s5 .cc-pts{transition-delay:.2s}
+/* 사인볼 */
+.ccrv-ball{position:absolute;left:50%;top:45%;z-index:4;width:min(46vw,180px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none}
+.ccrv.b1 .ccrv-ball{animation:ccBallIn .7s cubic-bezier(.2,.9,.3,1.25) forwards}
+.ccrv.b2 .ccrv-ball{animation:ccShake .5s ease-in-out 2}
+.ccrv.b3 .ccrv-ball{animation:ccBurst .45s ease-in forwards}
+@keyframes ccBallIn{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes ccShake{0%,100%{opacity:1;transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(-50%,-50%) rotate(-9deg) scale(1.03)}75%{transform:translate(-50%,-50%) rotate(9deg) scale(1.03)}}
+@keyframes ccBurst{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.8);filter:brightness(3) blur(4px)}}
+.ccrv-ball svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 24px rgba(0,0,0,.6))}
+.ccrv-ball .seam{stroke-dasharray:3 4}
+.ccrv.b2 .ccrv-ball .glow{opacity:1}
+.ccrv-ball .glow{opacity:0;transition:opacity .4s}
+.ccrv-ball .ccsig{stroke-dasharray:260;stroke-dashoffset:260}
+.ccrv.b1 .ccrv-ball .ccsig{animation:ccSig .9s .35s ease-out forwards}
+@keyframes ccSig{to{stroke-dashoffset:0}}
+.ccrv.ccball .ccrv-flip{transition-delay:0s}
+.ccrv.ccball:not(.s1) .ccrv-beam{opacity:0}
+@keyframes ccFade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ccrv *,.ccrv{animation:none!important;transition:none!important}}`;
+  document.head.appendChild(s);
+}
+/* ---------- 공개 연출 ---------- */
+let _ccRv = null;
+function ccReveal(c, opt) {
+  try {
+    opt = opt || {}; ccCss(); if (typeof clubCss === 'function') clubCss(); ccClose(true);
+    const T = ccTier(c.ovr), tc = T.c, t = (typeof clubGet === 'function' ? clubGet().team : null) || { c1: '#1e40af', name: '' }, hi = T.n >= 7, two = c.kind === 'T' && c.bovr != null && c.povr != null;
+    const el = document.createElement('div'); el.className = 'ccrv' + (hi ? ' hi' : '') + (opt.ball ? ' ccball' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '카드 공개');
+    el.style.cssText = `--a:${tc[0]};--b:${tc[1]};--d:${tc[2]};--e:${tc[3]};--tc1:${t.c1 || '#1e40af'}`;
+    const lgTxt = (c.lg || []).join(' → ') || 'KBO';
+    const nSp = T.n >= 8 ? 34 : T.n >= 6 ? 22 : T.n >= 4 ? 12 : 0, cols = hi ? ['#ff6b6b', '#ffd166', '#7bed9f', '#4dabf7', '#b197fc'] : [tc[1], tc[3], '#ffffff'];
+    let sp = ''; for (let i = 0; i < nSp; i++) { const a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 170; sp += `<i class="ccrv-sp" style="--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;--c:${cols[i % cols.length]};--dl:${(Math.random() * .25).toFixed(2)}s"></i>`; }
+    const ball = opt.ball ? `<div class="ccrv-ball"><svg viewBox="0 0 100 100"><defs><radialGradient id="ccbg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#ecebe4"/><stop offset="1" stop-color="#c9c6ba"/></radialGradient></defs><circle class="glow" cx="50" cy="50" r="56" fill="none" stroke="${tc[1]}" stroke-width="6" opacity="0" style="filter:blur(6px)"/><circle cx="50" cy="50" r="46" fill="url(#ccbg)"/><path d="M22 14 C38 32 38 68 22 86" fill="none" stroke="#d64545" stroke-width="1.6" class="seam"/><path d="M78 14 C62 32 62 68 78 86" fill="none" stroke="#d64545" stroke-width="1.6" class="seam"/><path class="ccsig" d="M30 56 C34 46 38 62 42 52 S50 44 52 56 S60 60 64 50 S70 48 72 54" fill="none" stroke="#1d3fb8" stroke-width="2.4" stroke-linecap="round"/></svg></div>` : '';
+    el.innerHTML = `<div class="ccrv-bg"></div><div class="ccrv-rays"></div><div class="ccrv-beam"></div><div class="ccrv-flash"></div>${sp}${ball}
+      <div class="ccrv-top">${opt.pack ? 'PLAYER CARD' : opt.ball ? 'SIGNED BALL · CARD DRAW' : 'CAREER CARD'}</div>
+      <div class="ccrv-stage"><div class="ccrv-glow"></div><div class="ccrv-flip"><div class="ccrv-back"><i><em>MY BASEBALL<br>LIFE<small>${esc(opt.pack ? '선수 카드' : opt.ball ? '사인볼 카드' : '은퇴 기념 카드')}</small></em></i></div><div class="ccrv-front">${ccCard(c, 'L', t)}</div></div></div>
+      <div class="ccrv-clue"><span></span><small></small></div>
+      <div class="ccrv-act">${opt.acts || `<button data-ccrv="close">닫기</button><button class="pri" data-ccrv="club">클럽하우스에서 보기</button>`}</div>
+      <div class="ccrv-skip">화면을 누르면 건너뛰어요</div>`;
+    document.body.appendChild(el);
+    const o = el.querySelector('.cc-o'), o2 = el.querySelector('.cc-o2'), clue = el.querySelector('.ccrv-clue'), cs = clue.querySelector('span'), cm = clue.querySelector('small');
+    const fin = two ? c.bovr : c.ovr; if (o) o.textContent = String(Math.max(40, fin - 30)); if (o2) o2.textContent = String(Math.max(40, c.povr - 30));
+    const st = { el, c, tm: [], done: false, opt };
+    const at = (ms, f) => st.tm.push(setTimeout(() => { if (!st.done || f.always) f(); }, ms));
+    const setClue = (a, b) => { clue.classList.remove("ccon"); st.tm.push(setTimeout(() => { cs.textContent = a; cm.textContent = b || ''; clue.classList.add("ccon"); }, 160)); };
+    const count = () => { const t0 = performance.now(), D = 950, a0 = Math.max(40, fin - 30), b0 = two ? Math.max(40, c.povr - 30) : 0;
+      const step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); if (o) o.textContent = String(Math.round(a0 + (fin - a0) * e)); if (o2) o2.textContent = String(Math.round(b0 + (c.povr - b0) * e)); if (k < 1 && !st.done) requestAnimationFrame(step); else { if (o) o.textContent = String(fin); if (o2) o2.textContent = String(c.povr); } };
+      requestAnimationFrame(step); };
+    const flip = () => { el.classList.add('s4'); try { haptic(T.n >= 6 ? 30 : 14); } catch (e) {} count(); setClue(T.en, T.ko + (c.hof ? ' · 명예의 전당' : '')); };
+    const end = () => { el.classList.add('s1', 's3', 's4', 's5'); st.done = true; };
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let t0 = 0;
+    if (opt.ball) { at(60, () => el.classList.add('b1')); at(1300, () => el.classList.add('b2')); at(2350, () => { el.classList.add('b3'); try { haptic(12); } catch (e) {} }); t0 = 2600; }
+    at(t0 + 80, () => el.classList.add('s1'));
+    at(t0 + 700, () => setClue(ccPosKo(c) || ccPos(c), c.hand || ''));
+    at(t0 + 1500, () => setClue(lgTxt, `${c.y0}–${c.y1}`));
+    if (T.n >= 4) at(t0 + 2300, () => { el.classList.add('s3'); setClue(T.n >= 8 ? '…!' : '…', ''); });
+    at(t0 + (T.n >= 4 ? 3000 : 2300), flip);
+    at(t0 + (T.n >= 4 ? 4300 : 3600), () => el.classList.add('s5'));
+    el.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('[data-ccrv]');
+      if (b) { const a = b.getAttribute('data-ccrv'); e.stopPropagation(); e.preventDefault(); if (a === 'close') ccClose(); else if (a === 'club') { ccClose(); try { clubOpen(); } catch (x) {} } else if (opt.onAct) opt.onAct(a); return; }
+      if (!st.done) { e.stopPropagation(); st.tm.forEach(clearTimeout); st.tm = []; el.classList.add('s1', 's4', 's5'); el.classList.remove('b1', 'b2'); if (opt.ball) el.classList.add('b3'); cs.textContent = T.en; cm.textContent = T.ko + (c.hof ? ' · 명예의 전당' : ''); clue.classList.add("ccon"); if (o) o.textContent = String(fin); if (o2) o2.textContent = String(c.povr); st.done = true; }
+    }, true);
+    if (reduce) { st.tm.forEach(clearTimeout); st.tm = []; end(); if (o) o.textContent = String(fin); if (o2) o2.textContent = String(c.povr); cs.textContent = T.en; cm.textContent = T.ko; clue.classList.add("ccon"); }
+    _ccRv = st; return st;
+  } catch (e) { return null; }
+}
+function ccClose(quiet) { try { if (!_ccRv) return; _ccRv.tm.forEach(clearTimeout); const el = _ccRv.el; _ccRv = null; if (quiet) { el.remove(); return; } el.style.transition = 'opacity .25s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 260); } catch (e) {} }
+/* 사인볼로 카드 뽑기 연출 (뽑을 카드는 부르는 쪽에서 정함) — ccDraw(card, {acts}) */
+function ccDraw(c, opt) { return ccPackOpen([c], opt); }
+
+/* ---------- 은퇴하면 한 번: 카드 공개 ---------- */
+if (typeof CLUB_ON !== 'undefined' && CLUB_ON && typeof document !== 'undefined') {
+  const _vrRv = vRetired;
+  vRetired = function () {
+    const h = _vrRv.apply(this, arguments);
+    try {
+      if (S && S.stage === 'ret' && S.ended && !S._ccRv && !(S.queue && S.queue.length) && !(ui && (ui.hof || ui.club)) && !window.__noCardReveal) {
+        const o = clubGet(), id = S.cid, c = (id && (o.cards[id] || (o.pend || []).find(x => x && x.id === id))) || clubAddCurrent();
+        if (c) { S._ccRv = 1; try { save(); } catch (e) {} setTimeout(() => ccReveal(c), 350); }
+      }
+    } catch (e) {}
+    return h;
+  };
+}
+/* 12/5: 카드 계산 v2로 바뀌기 전에 만든 카드(v1)는 이 기기에 은퇴 기록이 있으면 새 기준으로 다시 계산 (이름·id·만든 날은 그대로) */
+function ccMigrate() {
+  try { const o = clubGet(); const old = Object.values(o.cards).concat(o.pend || []).filter(c => c && !(c.v >= 2)); if (!old.length) return 0;
+    const m = slotsGet(), want = new Set(old.map(c => c.id)); let n = 0;
+    for (const it of (m.list || [])) { const raw = localStorage.getItem('bb_slot_' + it.id); if (!raw) continue; let snap; try { snap = migrate(JSON.parse(raw)); } catch (e) { continue; }
+      if (!snap || !want.has(snap.cid) || snap.stage !== 'ret') continue; const c2 = clubFromSnap(snap); if (!c2) continue;
+      const put = (c1) => { const keep = { id: c1.id, made: c1.made, tl: c1.tl, pend: c1.pend }; Object.assign(c1, c2, keep); if (!keep.pend) delete c1.pend; };
+      if (o.cards[snap.cid]) put(o.cards[snap.cid]); else { const p = (o.pend || []).find(x => x && x.id === snap.cid); if (p) put(p); } n++; }
+    for (const c of old) if (!(c.v >= 2)) c.v = 1.5; /* 기록이 없는 카드는 그대로 두고 다시 찾지 않음 */
+    clubSet(o); return n; } catch (e) { return 0; }
+}
+if (typeof CLUB_ON !== 'undefined' && CLUB_ON) { const _ciM = clubImportLocal; clubImportLocal = function () { const r = _ciM.apply(this, arguments); try { ccMigrate(); } catch (e) {} return r; }; }
+/* 12/5: 카드 기울이기 — 상세·공개 화면에서 손가락(마우스)을 따라 살짝 기울고 빛이 따라옴 (요즘 카드 앱 느낌) · 동작 줄이기 설정이면 X */
+if (typeof document !== 'undefined') {
+  const lim = 9; let cur = null;
+  const tgt = e => e.target && e.target.closest && e.target.closest('.ccdet .cc, .ccrv.s5 .ccrv-front .cc');
+  const mv = e => { const c = tgt(e); if (!c) { if (cur) { cur.style.transform = ''; cur.style.removeProperty('--gx'); cur = null; } return; }
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = c.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, x = (p.clientX - r.left) / r.width - .5, y = (p.clientY - r.top) / r.height - .5;
+    cur = c; c.style.transition = 'transform .08s'; c.style.transform = `perspective(700px) rotateY(${(x * lim * 2).toFixed(2)}deg) rotateX(${(-y * lim * 2).toFixed(2)}deg)`;
+    c.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%'); c.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%'); };
+  const out = () => { if (cur) { cur.style.transition = 'transform .4s cubic-bezier(.2,.8,.2,1)'; cur.style.transform = ''; cur.style.removeProperty('--gx'); cur = null; } };
+  document.addEventListener('pointermove', mv, { passive: true }); document.addEventListener('touchmove', mv, { passive: true });
+  document.addEventListener('pointerleave', out); document.addEventListener('touchend', out); document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') out(); });
+  const st = document.createElement('style'); st.textContent = `.cc-in::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 45%);mix-blend-mode:overlay}.cc[style*="--gx"] .cc-in::after{opacity:1}`; document.head.appendChild(st);
+}
+/* ===================== 12/5 유저: 카드팩 뜯기 (포켓몬 카드 게임 포켓처럼 팩 윗부분을 가로로 그어서 뜯음) =====================
+   · 팩 윗단 점선을 손가락으로 왼→오(또는 오→왼) 그으면 찢어지는 선이 따라오고, 70% 넘으면 윗단이 날아가며 카드가 올라옴 → 카드 공개 연출로 이어짐
+   · 그을 때 '바스락' 소리(짧은 잡음)와 진동 · 소리는 손가락을 댄 뒤에만 남 (브라우저 규칙)
+   · 재화: 골드볼(동전 그림) · 선수 뽑기권(티켓) · 팩(파랑 일반 · 금색 고급) 그림은 assets/ */
+const CC_ASSET = { ball: 'assets/goldball_s.png', tg: 'assets/ticket_gold_s.png', tp: 'assets/ticket_purple_s.png', pb: 'assets/pack_blue_s.png', pg: 'assets/pack_gold_s.png' };
+let _ccAud = null;
+function ccRustle(v) { /* v: 0~1 세기 */ try { if (!_ccAud) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; _ccAud = new A(); } const a = _ccAud; if (a.state === 'suspended') a.resume();
+  const n = Math.floor(a.sampleRate * .05), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2) * (Math.random() < .3 ? 1 : .35);
+  const s = a.createBufferSource(); s.buffer = b; const f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2200 + Math.random() * 2500; const g = a.createGain(); g.gain.value = .05 + .16 * Math.min(1, v);
+  s.connect(f); f.connect(g); g.connect(a.destination); s.start(); } catch (e) {} }
+function ccPackCss() {
+  if (document.getElementById('ccpk-css')) return; const s = document.createElement('style'); s.id = 'ccpk-css';
+  s.textContent = `.ccpk{position:fixed;inset:0;z-index:10040;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(70% 55% at 50% 45%,#1b1b26,#050507 72%);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;font-family:'Noto Sans KR',sans-serif;opacity:0;animation:ccFade .35s ease forwards;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.ccpk-top{font:italic 800 12px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.32em;color:#d4d4dc}
+.ccpk-wrap{position:relative;width:min(62vw,240px);aspect-ratio:365/400;animation:ccPkIn .7s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes ccPkIn{from{transform:translateY(60px) scale(.8) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+.ccpk-body,.ccpk-cap{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;filter:drop-shadow(0 14px 26px rgba(0,0,0,.6))}
+.ccpk-cap{clip-path:inset(0 0 calc(100% - var(--cut)) 0);transform-origin:var(--ox,100%) var(--cut);transition:none}
+.ccpk-body{clip-path:inset(var(--cut) 0 0 0)}
+.ccpk.torn .ccpk-cap{transition:transform .75s cubic-bezier(.3,.6,.4,1),opacity .75s;transform:translate(var(--fx,140px),-120px) rotate(var(--fr,28deg));opacity:0}
+.ccpk.torn .ccpk-body{transition:transform .6s .25s cubic-bezier(.5,0,.6,1),opacity .4s .55s;transform:translateY(80px);opacity:0}
+.ccpk-line{position:absolute;left:4%;right:4%;top:calc(var(--cut) - 1px);height:0;border-top:2px dashed rgba(255,255,255,.75);animation:ccDash 1.1s ease-in-out infinite}
+@keyframes ccDash{50%{opacity:.35}}
+.ccpk-tear{position:absolute;left:0;top:calc(var(--cut) - 3px);height:5px;width:0;background:linear-gradient(90deg,rgba(255,255,255,.95),#fff7d1);box-shadow:0 0 12px 3px rgba(255,240,190,.8);border-radius:3px;pointer-events:none}
+.ccpk-tear.r{left:auto;right:0}
+.ccpk-glow{position:absolute;left:10%;right:10%;top:calc(var(--cut) - 18%);height:36%;background:radial-gradient(closest-side,rgba(255,240,190,.9),transparent);opacity:0;filter:blur(6px);pointer-events:none}
+.ccpk.torn .ccpk-glow{animation:ccPkGlow .8s ease-out forwards}
+@keyframes ccPkGlow{30%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+.ccpk-hint{display:flex;align-items:center;gap:8px;font:600 13px/1.3 'Noto Sans KR',sans-serif;color:#e4e4ea}
+.ccpk-hint i{display:block;width:34px;height:2px;background:linear-gradient(90deg,transparent,#fff);animation:ccSw 1.3s ease-in-out infinite}
+@keyframes ccSw{0%{transform:translateX(-10px);opacity:0}40%{opacity:1}100%{transform:translateX(14px);opacity:0}}
+.ccpk.torn .ccpk-hint,.ccpk.torn .ccpk-top{opacity:0;transition:opacity .2s}
+.ccpk-x{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px}`;
+  document.head.appendChild(s);
+}
+/* cards: 카드 배열(첫 장부터 공개) · opt.pack: 'gold' | 'blue' · opt.onDone() */
+function ccPackOpen(cards, opt) {
+  try {
+    opt = opt || {}; ccCss(); ccPackCss(); const L = (Array.isArray(cards) ? cards : [cards]).filter(Boolean); if (!L.length) return null;
+    const img = opt.pack === 'blue' ? CC_ASSET.pb : CC_ASSET.pg, CUT = 17;
+    const el = document.createElement('div'); el.className = 'ccpk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '카드팩 뜯기');
+    el.innerHTML = `<button class="ccpk-x" aria-label="닫기">✕</button><div class="ccpk-top">${opt.pack === 'blue' ? 'PLAYER PACK' : 'PREMIUM PACK'}</div>
+      <div class="ccpk-wrap" style="--cut:${CUT}%"><div class="ccpk-body" style="background-image:url(${img})"></div><div class="ccpk-cap" style="background-image:url(${img})"></div><div class="ccpk-glow"></div><div class="ccpk-line"></div><div class="ccpk-tear"></div></div>
+      <div class="ccpk-hint"><span>윗부분을 옆으로 그어서 뜯어요</span><i></i></div>`;
+    document.body.appendChild(el);
+    const wrap = el.querySelector('.ccpk-wrap'), tear = el.querySelector('.ccpk-tear'), line = el.querySelector('.ccpk-line'); let st = null, done = false, lastX = 0, lastBz = 0;
+    const close = () => { el.style.transition = 'opacity .2s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 220); };
+    el.querySelector('.ccpk-x').addEventListener('click', e => { e.stopPropagation(); if (!done) close(); });
+    const finish = (dir) => { if (done) return; done = true; tear.style.width = '100%'; line.style.display = 'none';
+      wrap.style.setProperty('--ox', dir > 0 ? '100%' : '0%'); wrap.style.setProperty('--fx', (dir > 0 ? 160 : -160) + 'px'); wrap.style.setProperty('--fr', (dir > 0 ? 32 : -32) + 'deg');
+      el.classList.add('torn'); try { haptic(24); } catch (e) {} for (let i = 0; i < 5; i++) setTimeout(() => ccRustle(.9), i * 40);
+      let k = 0; const next = () => { if (k >= L.length) { if (opt.onDone) opt.onDone(); return; } const c = L[k++];
+        ccReveal(c, { pack: 1, acts: k < L.length ? `<button class="pri" data-ccrv="next">다음 카드 (${k}/${L.length})</button>` : (opt.acts || null), onAct: a => { if (a === 'next') { ccClose(true); next(); } } }); };
+      setTimeout(() => { el.remove(); next(); }, 820); };
+    const pt = e => (e.touches ? e.touches[0] : e);
+    const down = e => { if (done) return; const r = wrap.getBoundingClientRect(), p = pt(e), y = (p.clientY - r.top) / r.height;
+      if (y < -.12 || y > CUT / 100 + .16) return; st = { x0: p.clientX, r }; lastX = p.clientX; try { if (_ccAud && _ccAud.state === 'suspended') _ccAud.resume(); } catch (x) {} };
+    const move = e => { if (!st || done) return; const p = pt(e), dx = p.clientX - st.x0, w = st.r.width, f = Math.min(1, Math.abs(dx) / (w * .92));
+      tear.classList.toggle('r', dx < 0); tear.style.width = (f * 100).toFixed(1) + '%';
+      const sp = Math.abs(p.clientX - lastX); lastX = p.clientX; const now = performance.now(); if (sp > 2 && now - lastBz > 45) { lastBz = now; ccRustle(Math.min(1, sp / 14)); try { haptic(4); } catch (x) {} }
+      if (f >= .7) finish(dx > 0 ? 1 : -1); };
+    const up = () => { if (!st || done) return; st = null; tear.style.transition = 'width .25s'; tear.style.width = '0'; setTimeout(() => { tear.style.transition = ''; }, 260); };
+    el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('touchstart', down, { passive: true }); el.addEventListener('touchmove', move, { passive: true }); el.addEventListener('touchend', up);
+    return { el, finish };
+  } catch (e) { return null; }
+}
 
 /* ===== 미리보기 전용 (club-preview 브랜치) =====
    체험용 카드 = 명예의 전당 실제 선수 44명 (카드 id = 명전 기록 id → 리캡 보기는 서버 명전 리캡) · 계정 저장·팀 순위·통계 전송은 꺼 둠 */
@@ -28564,3 +28892,21 @@ var CLUB_DEMO = {"mwwg6ffk2xerq8wh":{"id":"mwwg6ffk2xerq8wh","name":"이원요",
 clubCloudPush = async function () {}; clubTeamPush = async function () {}; clubTlSend = function () {}; clubCloudPull = async function () { return false; }; clubImportCloud = async function () { return 0; }; clubImportLocal = function () { return 0; };
 (function () { try { const o = clubGet(); if (o.demoV !== 5) { const all = Object.values(CLUB_DEMO).sort((a, b) => b.ovr - a.ovr); o.cards = {}; o.pend = []; all.forEach((c, i) => { if (i % 3 === 2 && o.pend.length < 14) { c.pend = 1; o.pend.push(c); } else o.cards[c.id] = c; }); o.demoV = 5; o.team.slots = {}; o.team.order = CLUB_POS.slice(); localStorage.setItem(CLUBK, JSON.stringify(o)); } } catch (e) {} try { setTimeout(() => { try { render(); } catch (e) {} }, 300); } catch (e) {} })();
 { const _vtD = vTitle; vTitle = function () { return _vtD().replace('클럽하우스 · 내 팀 만들기', '클럽하우스 미리보기 · 명전 선수 카드'); }; }
+/* ===== 미리보기 전용: 연출 모아 보기 (클럽하우스 맨 위 '연출 미리보기') ===== */
+function pvFxCards() { const L = Object.values(CLUB_DEMO).slice().sort((a, b) => b.ovr - a.ovr); const pick = o => L.reduce((b, c) => Math.abs(c.ovr - o) < Math.abs(b.ovr - o) ? c : b, L[0]);
+  const T = [['이터널', 101], ['레전드', 98], ['그마', 95], ['마스터', 92], ['다이아+', 89], ['다이아', 85], ['플래티넘', 80], ['골드', 72]];
+  return T.map(([n, o]) => { const c = { ...pick(o), ovr: o, lg: ['KBO', 'MLB'] }; if (c.bovr != null && c.kind !== 'T') c.bovr = o; if (c.povr != null && c.kind === 'P') c.povr = o; return [n, c]; }); }
+function vPvFx() {
+  const C = pvFxCards(), pit = Object.values(CLUB_DEMO).find(c => c.kind === 'P' && c.pts && c.pts.length), two = Object.values(CLUB_DEMO).find(c => c.kind === 'T');
+  const b = (a, t, x) => `<button class="btn2 sm" data-pvfx="${a}"${x != null ? ` data-x="${x}"` : ''}>${t}</button>`;
+  return `<div class="pend" style="background:#1d1b2b"><div class="ph2">연출 미리보기 <small>미리보기에서만 보여요</small></div>
+   <div class="h" style="font-size:12px;color:#c4c4cc">카드팩 뜯기 (윗부분을 옆으로 그어요)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${b('pk', '고급 팩 · 3장', 'g')}${b('pk', '일반 팩 · 1장', 'b')}</div>
+   <div class="h" style="font-size:12px;color:#c4c4cc;margin-top:4px">은퇴 카드 공개 (등급별)</div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${C.map(([n], i) => b('rv', n, i)).join('')}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px">${pit ? b('one', '투수 카드 (구종)', pit.id) : ''}${two ? b('one', '이도류 카드', two.id) : ''}</div>
+   <div style="display:flex;gap:10px;align-items:center;justify-content:center;margin-top:6px"><img src="${CC_ASSET.ball}" alt="골드볼" style="width:40px;image-rendering:pixelated"><span style="font-size:12px;color:#c4c4cc">골드볼</span><img src="${CC_ASSET.tg}" alt="" style="width:48px"><img src="${CC_ASSET.tp}" alt="" style="width:48px"><span style="font-size:12px;color:#c4c4cc">선수 뽑기권</span></div></div>`;
+}
+{ const _vcF = vClub; vClub = function () { const h = _vcF.apply(this, arguments); try { if (ui.club && (ui.club.tab || 'field') !== 'rank') return h.replace(/(<div class="tabs">)/, vPvFx() + '$1'); } catch (e) {} return h; }; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pvfx]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const a = b.getAttribute('data-pvfx'), x = b.getAttribute('data-x'), C = pvFxCards();
+  if (a === 'rv') ccReveal(C[+x][1]);
+  else if (a === 'one') { const c = CLUB_DEMO[x]; if (c) ccReveal({ ...c, lg: ['KBO', 'MLB'] }); }
+  else if (a === 'pk') { const L = x === 'g' ? [C[6][1], C[3][1], C[0][1]] : [C[5][1]]; ccPackOpen(L, { pack: x === 'g' ? 'gold' : 'blue' }); } }, true);
