@@ -27680,11 +27680,11 @@ function cardCalc(d) {
   };
   /* ---------- 투수 ---------- */
   const pit = (force) => {
-    const ys = {}; let O = 0, OE = 0, Kt = 0, W = 0, SV = 0, GS = 0, Gp = 0, CG = 0;
+    const ys = {}; let HLD = 0, O = 0, OE = 0, Kt = 0, W = 0, SV = 0, GS = 0, Gp = 0, CG = 0;
     let aRr = 0, aO = 0, aH = 0, aBB = 0, aK = 0, aHR = 0, aR = 0, aBF = 0;
     rows.forEach(r => {
       const p = r.p; if (!p || !p.outs) return; const rt = CARD_RATE[r.lv] || CARD_RATE.KBO;
-      O += p.outs; OE += p.outs * rt.pIP; Kt += p.K * rt.pK; W += (p.W || 0) * rt.pW; SV += (p.SV || 0) * rt.pW; GS += p.GS || 0; Gp += p.G || 0; CG += p.CG || 0;
+      HLD += p.HLD || 0; O += p.outs; OE += p.outs * rt.pIP; Kt += p.K * rt.pK; W += (p.W || 0) * rt.pW; SV += (p.SV || 0) * rt.pW; GS += p.GS || 0; Gp += p.G || 0; CG += p.CG || 0;
       const bf = p.outs + p.H + p.BB; aO += p.outs; aRr += p.R; aH += p.H * rt.pH; aBB += p.BB * rt.pBB; aK += p.K * rt.pK; aHR += p.HR * rt.pHR; aR += p.R * rt.pR; aBF += bf;
       const y = ys[r.y] = ys[r.y] || { O: 0, H: 0, BB: 0, K: 0, HR: 0, R: 0, BF: 0, GS: 0, G: 0, val: 0 };
       y.O += p.outs; y.H += p.H * rt.pH; y.BB += p.BB * rt.pBB; y.K += p.K * rt.pK; y.HR += p.HR * rt.pHR; y.R += p.R * rt.pR; y.BF += bf; y.GS += p.GS || 0; y.G += p.G || 0;
@@ -27726,7 +27726,7 @@ function cardCalc(d) {
     if (ps) clu += cardMix(0, 6 * (r9(aRr, ipC) - r9(ps.R, ps.outs / 3)), Math.min(1, ps.outs / 150));
     const ipS = ipC / seasons;
     const dur = 48 + (starter ? 30 * Math.min(1.15, ipS / 170) : 30 * Math.min(1.15, Gp / seasons / 60)) - 2.2 * (d.injN || 0) + (hid.dur != null ? .25 * (hid.dur - 50) : 0) + Math.min(8, seasons * .45);
-    return { velo, stf, ctl, pcl, brk, sta, clu, dur, starter, sv: SV, _: { ipC, k9P, eraP, eraC, bb9P, h9P, hr9P, Kt, W, SV, rc } };
+    return { velo, stf, ctl, pcl, brk, sta, clu, dur, starter, sv: SV, hld: HLD, _: { ipC, k9P, eraP, eraC, bb9P, h9P, hr9P, Kt, W, SV, rc } };
   };
   let B = (d.type === 'B' || d.tw) ? bat() : null, Pp = (d.type === 'P' || d.tw) ? pit() : null;
   if (d.tw && !B && !Pp) { /* 이도류인데 양쪽 다 기록이 거의 없으면 많이 뛴 쪽으로 */ const pa = rows.reduce((s, r) => s + ((r.b && r.b.PA) || 0), 0), ou = rows.reduce((s, r) => s + ((r.p && r.p.outs) || 0), 0); if (ou * 1.3 > pa) Pp = pit(1); else B = bat(1); }
@@ -27742,23 +27742,28 @@ function cardCalc(d) {
     ovr += { C: 2, SS: 1.5, CF: 1, '2B': .5, '3B': 0, RF: 0, LF: -.5, '1B': -1, DH: -1 }[pos] || 0;
     ovr = ovr * 1.06 - 2; const raw = ovr + ((CARD_FIT.pos || {})[pos] || 0); /* 포지션별 레전드 OVR이 고르게 (시뮬로 맞춘 보정) */ ovr = cardPchip(CARD_FIT.o.B, raw);
     /* 12/4 유저 '능력치도 같이 올려주기': OVR을 편 만큼 경기 능력치도 같이 (OVR이랑 능력치 숫자가 맞게) · 내구성·멘탈·워크에식은 그대로 */
-    const db = (ovr - raw) / 1.06, U = x => S1(x + db);
-    out.bat = { pos, ovr, raw, boost: db, r: { con: U(B.con), pow: U(B.pow), eye: U(B.eye), vis: U(B.vis), clu: U(B.clu), rng: U(B.rng), fld: U(B.fld), arm: U(B.arm), spd: U(B.spd), dur: S1(B.dur), men: S1(men), we: S1(we) },
+    /* 12/4 유저 'OVR은 말 그대로 능력치 평균': 등급용 목표값(유저 분포로 편 값)에 능력치 평균이 맞도록 경기 능력치를 똑같이 올리고/내리고,
+       카드 OVR = 보이는 능력치의 평균 (타자 9개 · 지명은 수비 3개 빼고 6개 / 투수 7개 · 내구성·멘탈·워크에식은 빼고) */
+    const KB = pos === 'DH' ? ['con', 'pow', 'eye', 'vis', 'clu', 'spd'] : ['con', 'pow', 'eye', 'vis', 'clu', 'rng', 'fld', 'arm', 'spd'];
+    const db = ovr - KB.reduce((t, k) => t + B[k], 0) / KB.length, U = x => S1(x + db), tgt = ovr;
+    out.bat = { pos, ovr, tgt, raw, boost: db, r: { con: U(B.con), pow: U(B.pow), eye: U(B.eye), vis: U(B.vis), clu: U(B.clu), rng: U(B.rng), fld: U(B.fld), arm: U(B.arm), spd: U(B.spd), dur: S1(B.dur), men: S1(men), we: S1(we) },
       r0: { con: S1(B.con), pow: S1(B.pow), eye: S1(B.eye), vis: S1(B.vis), clu: S1(B.clu), rng: S1(B.rng), fld: S1(B.fld), arm: S1(B.arm), spd: S1(B.spd) }, _: B._ };
+    out.bat.ovr = KB.reduce((t, k) => t + out.bat.r[k], 0) / KB.length;
   }
   if (Pp) {
-    const role = Pp.starter ? 'SP' : (Pp.sv >= 60 ? 'CL' : 'RP');
+    const role = Pp.starter ? 'SP' : (Pp.sv >= 60 && Pp.sv >= .6 * (Pp.hld || 0) ? 'CL' : 'RP'); /* 홀드가 세이브보다 훨씬 많으면 불펜(셋업) */
     let ovr = role === 'SP' ? .14 * Pp.velo + .24 * Pp.stf + .18 * Pp.ctl + .16 * Pp.pcl + .13 * Pp.brk + .1 * Pp.sta + .05 * Pp.clu
       : .2 * Pp.velo + .27 * Pp.stf + .16 * Pp.ctl + .12 * Pp.pcl + .13 * Pp.brk + .12 * Pp.clu;
     ovr = ovr * 1.07 - 3; const raw = ovr; ovr = cardPchip(CARD_FIT.o[role === 'SP' ? 'SP' : 'RP'], raw);
-    const dp = (ovr - raw) / 1.07, U = x => S1(x + dp);
-    out.pit = { role, ovr, raw, boost: dp, r: { velo: U(Pp.velo), stf: U(Pp.stf), ctl: U(Pp.ctl), pcl: U(Pp.pcl), brk: U(Pp.brk), sta: U(Pp.sta), clu: U(Pp.clu), dur: S1(Pp.dur), men: S1(men), we: S1(we) },
+    const KP = ['velo', 'stf', 'ctl', 'pcl', 'brk', 'sta', 'clu'], dp = ovr - KP.reduce((t, k) => t + Pp[k], 0) / KP.length, U = x => S1(x + dp), tgt = ovr;
+    out.pit = { role, ovr, tgt, raw, boost: dp, r: { velo: U(Pp.velo), stf: U(Pp.stf), ctl: U(Pp.ctl), pcl: U(Pp.pcl), brk: U(Pp.brk), sta: U(Pp.sta), clu: U(Pp.clu), dur: S1(Pp.dur), men: S1(men), we: S1(we) },
       r0: { velo: S1(Pp.velo), stf: S1(Pp.stf), ctl: S1(Pp.ctl), pcl: S1(Pp.pcl), brk: S1(Pp.brk), sta: S1(Pp.sta), clu: S1(Pp.clu) }, _: Pp._ };
+    out.pit.ovr = KP.reduce((t, k) => t + out.pit.r[k], 0) / KP.length;
   }
   const ob = out.bat ? out.bat.ovr : 0, op = out.pit ? out.pit.ovr : 0;
   let ovr = Math.max(ob, op);
-  if (d.tw && out.bat && out.pit) { out.twRaw = Math.max(ob, op) + .25 * Math.max(0, Math.min(ob, op) - 60); ovr = cardPchip(CARD_FIT.o.T, out.twRaw); }
-  out.ovr = Math.round(cardSoft(ovr)); out.tier = cardTier(out.ovr);
+  if (d.tw && out.bat && out.pit) { const tb = out.bat.tgt, tp = out.pit.tgt; out.twRaw = Math.max(tb, tp) + .25 * Math.max(0, Math.min(tb, tp) - 60); ovr = cardSoft(cardPchip(CARD_FIT.o.T, out.twRaw)); }
+  out.ovr = Math.round(ovr); out.tier = cardTier(out.ovr);
   out.kind = d.tw && out.bat && out.pit ? 'T' : (out.pit && (!out.bat || op >= ob) ? 'P' : 'B');
   return out;
 }
@@ -27842,7 +27847,7 @@ function clubCardFromState() {
   let bpos = c.bat ? c.bat.pos : null; if (bpos === 'P' || bpos === 'SP' || bpos === 'RP') bpos = null;
   return {
     id: S.cid || ('c' + Date.now().toString(36)), name: ME.name, hand: ME.hand || '', kind: c.kind, bpos, role: c.pit ? c.pit.role : null,
-    y0: yrs.length ? Math.min(...yrs) : S.y, y1: yrs.length ? Math.max(...yrs) : S.y, ovr: c.ovr, bovr: c.bat ? Math.round(cardSoft(c.bat.ovr)) : null, povr: c.pit ? Math.round(cardSoft(c.pit.ovr)) : null,
+    y0: yrs.length ? Math.min(...yrs) : S.y, y1: yrs.length ? Math.max(...yrs) : S.y, ovr: c.ovr, bovr: c.bat ? Math.round(c.bat.ovr) : null, povr: c.pit ? Math.round(c.pit.ovr) : null,
     br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pboost: c.pit ? Math.round(c.pit.boost * 10) / 10 : 0, pts, skills: sk, look: (typeof lookOf === 'function' ? lookOf(ME) : ME.look) || null, body: ME.body, num: ME.num || '', age: pk.ageAt || 28, hof: !!(S.ended && S.ended.hof), made: Date.now(), v: 1,
     tlx: (() => { try { const mean = a => a && a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null, rc = {};
       [c.bat, c.pit].forEach(sd => { const r = sd && sd._ && sd._.rc; if (r) for (const k in r) rc[k] = mean(r[k]); });
@@ -27943,15 +27948,21 @@ function clubCss() {
 .club .sub4 b{color:#f4f4f5;font:italic 900 15px 'Saira Condensed','Barlow Condensed',sans-serif;margin-left:4px}
 .club .fld{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:358/470;border-radius:18px;overflow:hidden;background:#2f6b3a}
 .club .fld svg{position:absolute;inset:0;width:100%;height:100%}
-.club .mc{position:absolute;width:17.3%;aspect-ratio:62/88;transform:translateX(-50%);border-radius:10px;border:0;padding:0;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;color:#17171c;font-family:inherit}
-.club .mc .p{align-self:flex-start;margin:4px 0 0 6px;font:italic 900 10px/1 'Saira Condensed','Barlow Condensed',sans-serif;height:10px}
-.club .mc .fc{width:55%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#17171c;border:2px solid #17171c;margin-top:-2px;display:flex;justify-content:center}
+.club .mc{position:absolute;width:17.6%;aspect-ratio:62/90;transform:translateX(-50%);border-radius:9px;border:0;padding:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(145deg,var(--b),var(--a) 38%,var(--b) 62%,var(--a));box-shadow:0 5px 12px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.55);font-family:inherit}
+.club .mc .mi{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;border-radius:7px;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),var(--d);position:relative}
+.club .mc .p{position:absolute;left:4px;top:3px;font:italic 900 10.5px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:var(--e);letter-spacing:.02em;text-shadow:0 1px 0 #000}
+.club .mc .fc{width:56%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#101014;border:2px solid var(--b);margin-top:15%;display:flex;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .club .mc .fc img{width:100%!important;height:auto!important;object-fit:cover}
-.club .mc .n{font:400 10.5px/1 'Black Han Sans','Noto Sans KR',sans-serif;margin-top:3px;max-width:92%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.club .mc .o{margin-top:auto;width:100%;height:27%;border-radius:0 0 10px 10px;background:#17171c;font:italic 900 18px/1 'Saira Condensed','Barlow Condensed',sans-serif;display:flex;align-items:center;justify-content:center}
-.club .mc.em{background:rgba(255,255,255,.12)!important;border:2px dashed rgba(255,255,255,.7);box-shadow:none;color:#fff;justify-content:center;gap:4px}
-.club .mc.em .p{align-self:center;margin:0;color:#fff}
+.club .mc .n{font:400 10px/1.1 'Black Han Sans','Noto Sans KR',sans-serif;color:#fff;margin-top:3px;max-width:94%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 1px 0 #000}
+.club .mc .o{margin-top:auto;width:100%;height:27%;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55)),var(--a);font:italic 900 19px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#fff;-webkit-text-stroke:.8px #000;paint-order:stroke fill;text-shadow:0 2px 0 rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+.club .mc.t-legend .o,.club .mc.t-eternal .o{color:var(--e)}
+.club .mc.t-eternal{background:linear-gradient(145deg,#fff7d1,#a67c00 30%,#f5d76e 50%,#7a5a00 70%,#fff7d1)}
+.club .mc.em{background:rgba(255,255,255,.1)!important;border:2px dashed rgba(255,255,255,.65);box-shadow:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}
+.club .mc.em .p{position:static;color:#fff}
 .club .mc.em .pl{font-size:24px;font-weight:300;line-height:1}
+.club .mc.drop,.club .r.drop{outline:3px solid #3182f6;outline-offset:2px}
+.club .mc.src,.club .r.src{opacity:.35}
+.clghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-55%) scale(1.12);filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}
 .club .tabs{display:flex;gap:6px}
 .club .tabs button{flex:1;height:38px;border-radius:10px;border:0;background:#2c2c35;color:#d4d4d8;font:700 13px 'Noto Sans KR',sans-serif}
 .club .tabs button.on{background:#3182f6;color:#fff}
@@ -27964,6 +27975,7 @@ function clubCss() {
 .club .r .nm{flex:1;min-width:0;font-size:14px;font-weight:700}
 .club .r .nm small{display:block;font-size:11px;font-weight:500;color:#b9b9c3}
 .club .r .ov{font:italic 900 17px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#17171c;min-width:34px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;padding:0 4px;flex:none}
+.club .r .dh{width:30px;height:34px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#d4d4d8;background:#2c2c35;border-radius:8px;flex:none;touch-action:none;cursor:grab}
 .club .r .ud{display:flex;flex-direction:column;gap:2px;flex:none}
 .club .r .ud span{width:26px;height:20px;border-radius:6px;background:#2c2c35;display:flex;align-items:center;justify-content:center;font-size:11px;color:#d4d4d8}
 .club .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -28008,6 +28020,7 @@ function clubCss() {
 .clform .ct button{height:34px;padding:0 12px;border-radius:10px;border:0;background:#2c2c35;color:#d4d4d8;font:700 13px 'Noto Sans KR',sans-serif}
 .clform .ct button.on{background:#3182f6;color:#fff}`;
   document.head.appendChild(st);
+  try { if (!document.getElementById('club-font')) { const l = document.createElement('link'); l.id = 'club-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@1,800;1,900&display=swap'; document.head.appendChild(l); } } catch (e) {}
 }
 function clubTeamName(t) { return (t.name || '').trim() || '이름 없는 팀'; }
 function vClubTeamHead(o, tv) {
@@ -28022,8 +28035,8 @@ function vClubField(o) {
   for (const k in CLUB_XY) {
     const [x, y] = CLUB_XY[k], c = C[s[k]], lab = k === 'SP1' ? 'SP' : k;
     if (!c) { h += `<button class="mc em" style="left:${x}%;top:${y}%" data-club="slot" data-k="${k}" aria-label="${esc(CLUB_PN[k] || '선발')} 자리 채우기"><span class="p">${lab}</span><span class="pl">+</span></button>`; continue; }
-    const ov = Math.round(clubSlotOvr(c, k)), tc = clubTC(ov);
-    h += `<button class="mc" style="left:${x}%;top:${y}%;background:${tc[1]}" data-club="det" data-id="${esc(c.id)}" data-k="${k}" aria-label="${esc(CLUB_PN[k] || '선발')} ${esc(c.name)} OVR ${ov}"><span class="p">${lab}</span><span class="fc">${clubFace(c, 64, t)}</span><span class="n">${esc(c.name)}</span><span class="o" style="color:${tc[1]}">${ov}</span></button>`;
+    const ov = Math.round(clubSlotOvr(c, k)), tc = clubTC(ov), tr = cardTier(ov).en;
+    h += `<button class="mc t-${tr.replace(/[ +]/g, '').toLowerCase()}" style="left:${x}%;top:${y}%;--a:${tc[0]};--b:${tc[1]};--d:${tc[2]};--e:${tc[3]}" data-club="det" data-id="${esc(c.id)}" data-k="${k}" aria-label="${esc(CLUB_PN[k] || '선발')} ${esc(c.name)} OVR ${ov}"><span class="mi"><span class="p">${lab}</span><span class="fc">${clubFace(c, 64, t)}</span><span class="n">${esc(c.name)}</span><span class="o">${ov}</span></span></button>`;
   }
   return h + '</div>';
 }
@@ -28050,13 +28063,14 @@ function vClub() {
   h += vClubField(o);
   const sub = u.sub || 'order';
   h += `<div class="tabs"><button class="${sub === 'order' ? 'on' : ''}" data-club="sub" data-v="order">타순</button><button class="${sub === 'bench' ? 'on' : ''}" data-club="sub" data-v="bench">벤치 4</button><button class="${sub === 'sp' ? 'on' : ''}" data-club="sub" data-v="sp">선발 5</button><button class="${sub === 'pen' ? 'on' : ''}" data-club="sub" data-v="pen">불펜 8</button></div><div class="lst">`;
-  if (sub === 'order') { const ord = (t.order && t.order.length === 9 ? t.order : CLUB_POS); h += ord.map((k, i) => vClubRow(o, k, i + 1, `<span class="ud"><span data-club="mv" data-i="${i}" data-d="-1" role="button" aria-label="위로">▲</span><span data-club="mv" data-i="${i}" data-d="1" role="button" aria-label="아래로">▼</span></span>`)).join(''); }
-  else if (sub === 'bench') h += ['B1', 'B2', 'B3', 'B4'].map((k, i) => vClubRow(o, k, i + 1)).join('');
-  else if (sub === 'sp') h += ['SP1', 'SP2', 'SP3', 'SP4', 'SP5'].map((k, i) => vClubRow(o, k, i + 1)).join('');
-  else h += ['CL', 'RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7'].map(k => vClubRow(o, k)).join('');
+  const HD = '<span class="dh" aria-label="끌어서 옮기기">≡</span>';
+  if (sub === 'order') { const ord = (t.order && t.order.length === 9 ? t.order : CLUB_POS); h += ord.map((k, i) => vClubRow(o, k, i + 1, HD).replace('<button class="r"', `<button class="r" data-oi="${i}"`)).join(''); }
+  else if (sub === 'bench') h += ['B1', 'B2', 'B3', 'B4'].map((k, i) => vClubRow(o, k, i + 1, HD)).join('');
+  else if (sub === 'sp') h += ['SP1', 'SP2', 'SP3', 'SP4', 'SP5'].map((k, i) => vClubRow(o, k, i + 1, HD)).join('');
+  else h += ['CL', 'RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7'].map(k => vClubRow(o, k, null, HD)).join('');
   h += `</div>`;
   if (sub === 'order') h += `<button class="btn2" data-club="auto">타순 자동 추천</button>`;
-  return h + `<div class="hint">빈 자리는 0점으로 계산돼요 · 비슷한 포지션은 수비 감점을 안고 옮길 수 있어요</div></div>`;
+  return h + `<div class="hint">선수 카드나 ≡를 끌어서 자리·타순을 바꿀 수 있어요 · 빈 자리는 0점 · 비슷한 포지션은 수비 감점을 안고 옮길 수 있어요</div></div>`;
 }
 function vClubCard(c, t) {
   const tc = CLUB_TIER_C[cardTier(c.ovr).en], two = c.kind === 'T' && c.bovr != null && c.povr != null;
@@ -28082,7 +28096,9 @@ function vClubPick(slot, putId) {
     const c = C[putId]; const ks = CLUB_SLOTS.filter(k => clubCanSlot(c, k));
     return `<div class="club"><div style="font:400 18px 'Black Han Sans','Noto Sans KR';margin-bottom:4px">${esc(c.name)} 들어갈 자리</div><div class="lst">${ks.map(k => { const cur = C[(t.slots || {})[k]]; const ov = Math.round(clubSlotOvr(c, k)); return `<button class="r" data-club="pick" data-k="${k}" data-id="${esc(putId)}"><span class="k">${esc(k.replace(/(\D)(\d)/, '$1 $2'))}</span><span class="nm">${esc(CLUB_PN[k.replace(/\d/, '')] || k)}<small>${cur ? '지금: ' + esc(cur.name) + ' ' + Math.round(clubSlotOvr(cur, k)) : '빈 자리'}</small></span><span class="ov" style="background:${clubTC(ov)[1]}">${ov}</span></button>`; }).join('')}</div></div>`;
   }
-  const L = Object.values(C).filter(c => clubCanSlot(c, slot)).map(c => ({ c, ov: clubSlotOvr(c, slot) })).sort((a, b) => b.ov - a.ov);
+  /* 12/4 유저: 벤치 자리를 누르면 이미 로스터(주전·벤치·투수진)에 있는 선수는 안 보이게 */
+  const inR = id => CLUB_SLOTS.some(k => (t.slots || {})[k] === id);
+  const L = Object.values(C).filter(c => clubCanSlot(c, slot) && !(/^B\d/.test(slot) && inR(c.id))).map(c => ({ c, ov: clubSlotOvr(c, slot), on: inR(c.id) ? 1 : 0 })).sort((a, b) => a.on - b.on || b.ov - a.ov); /* 아직 안 쓴 선수 먼저 · 이미 자리 있는 선수는 아래 (지금 ○○ 표시) */
   return `<div class="club"><div style="font:400 18px 'Black Han Sans','Noto Sans KR';margin-bottom:4px">${esc(CLUB_PN[slot.replace(/\d/, '')] || slot)} 자리에 넣을 선수</div>${L.length ? `<div class="lst">${L.map(({ c, ov }) => { const where = CLUB_SLOTS.find(k => (t.slots || {})[k] === c.id); return `<button class="r" data-club="pick" data-k="${esc(slot)}" data-id="${esc(c.id)}"><span class="fc">${clubFace(c, 64, t)}</span><span class="nm">${esc(c.name)}<small>${esc([c.bpos ? CLUB_PN[c.bpos] : '', c.role ? CLUB_PN[c.role] : ''].filter(Boolean).join(' · '))}${where ? ' · 지금 ' + esc(where) : ''}${c.bpos && slot !== c.bpos && !/^B|DH|^SP|^RP|^CL/.test(slot) ? ' · 수비 감점' : ''}</small></span><span class="ov" style="background:${clubTC(ov)[1]}">${Math.round(ov)}</span></button>`; }).join('')}</div>` : `<div class="hint" style="padding:24px 0">이 자리에 넣을 수 있는 카드가 없어요.</div>`}</div>`;
 }
 function vClubEdit() {
@@ -28233,6 +28249,7 @@ if (CLUB_ON) if (typeof window !== 'undefined') setTimeout(() => { try { clubImp
     if (p.outs) Object.assign(st, { ph: p.H || 0, pbb: p.BB || 0, phr: p.HR || 0, sho: p.SHO || 0, nh: p.NH || 0 });
     if (b.PA && st.dwar == null) { let dw = 0; try { S.rows.forEach(r => { if (PRO.includes(r.lv) && r.b && r.b.PA) { const x = bWARsplit(r.b, r.lv); if (isFinite(x.d)) dw += x.d; } }); } catch (e) {} st.dwar = R1(dw); }
     st.inj = S.injN || 0;
+    try { st.sk = (ME.skills || []).map(id => { const o = SKILLS.find(z => z.id === id); return o ? o.n : null; }).filter(Boolean); } catch (e) {}
     /* 클러치 재료: 시리즈 MVP 수 · 가을 통산 기록 / 포지션 재료: 타자 포지션 · 지명 전향 · 이도류 */
     try { st.smvp = (S.awards || []).filter(a => /시리즈 MVP|한국시리즈 MVP|포스트시즌 MVP|와일드카드.*MVP/.test(a.n || '')).length; } catch (e) {}
     try { const pb = (S.post && S.post.b) || {}, pp = (S.post && S.post.p) || {}; st.ps = { b: pb.PA ? [pb.PA, pb.AB || 0, pb.H || 0, pb.D || 0, pb.T || 0, pb.HR || 0, pb.BB || 0] : 0, p: pp.outs ? [pp.outs, pp.R || 0, pp.K || 0, pp.BB || 0, pp.H || 0] : 0 }; } catch (e) {}
@@ -28248,3 +28265,57 @@ if (CLUB_ON) if (typeof window !== 'undefined') setTimeout(() => { try { clubImp
   } } catch (e) {}
   return D;
 }; }
+
+/* 12/4 유저 '야구장에서 끌어다 놓기 · 타순도 끌어서': 필드 카드 / 목록 ≡ 를 끌어서 자리 바꾸기 · 타순 순서 바꾸기 */
+function clubMove(o, a, b) {
+  const s = o.team.slots = o.team.slots || {}, C = o.cards, A = C[s[a]], B = C[s[b]], PN = k => CLUB_PN[k.replace(/\d/, '')] || k;
+  if (!A || a === b) return false;
+  if (!clubCanSlot(A, b)) { toast(`${A.name}: ${PN(b)} 자리는 못 가요`); return false; }
+  if (B && !clubCanSlot(B, a)) { toast(`${B.name}: ${PN(a)} 자리는 못 가요`); return false; }
+  const pit = k => /^SP|^RP|^CL/.test(k);
+  if (pit(a) !== pit(b)) { /* 이도류: 같은 쪽(야수/투수)에 두 번 들어가면 안 됨 */
+    const dup = (c, k) => c && CLUB_SLOTS.some(x => x !== a && x !== b && s[x] === c.id && pit(x) === pit(k));
+    if (dup(A, b) || dup(B, a)) { toast('이도류는 야수 한 자리 · 투수 한 자리까지예요'); return false; }
+  }
+  s[b] = A.id; s[a] = B ? B.id : null; return true;
+}
+if (typeof document !== 'undefined') {
+  let D = null, noClick = 0;
+  const tgtAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest && e.closest('.club .mc[data-k], .club .r[data-k]'); };
+  const clear = () => { document.querySelectorAll('.club .drop, .club .src').forEach(e => e.classList.remove('drop', 'src')); };
+  document.addEventListener('pointerdown', e => {
+    if (!ui.club || ui.club.other || ui.club.det || ui.club.pick || ui.club.put || ui.club.edit) return;
+    const h = e.target.closest && e.target.closest('.club .mc[data-id], .club .r[data-k] .dh'); if (!h) return;
+    const el = h.classList.contains('dh') ? h.closest('.r') : h;
+    if (!el.getAttribute('data-k')) return;
+    D = { el, x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!D || e.pointerId !== D.id) return;
+    if (!D.on) { if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 7) return;
+      const r = D.el.getBoundingClientRect(), g = D.el.cloneNode(true), host = document.querySelector('.club') || document.body;
+      g.classList.add('clghost'); g.classList.remove('src'); g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; g.style.transform = 'translate(-50%,-50%) scale(1.08)'; g.style.margin = '0';
+      host.appendChild(g); D.g = g; D.on = true; D.el.classList.add('src'); try { haptic(8); } catch (x) {} }
+    e.preventDefault();
+    D.g.style.left = e.clientX + 'px'; D.g.style.top = e.clientY + 'px';
+    const t = tgtAt(e.clientX, e.clientY); document.querySelectorAll('.club .drop').forEach(x => x !== t && x.classList.remove('drop'));
+    if (t && t !== D.el) t.classList.add('drop');
+  }, { capture: true, passive: false });
+  const end = e => {
+    if (!D || e.pointerId !== D.id) return; const d = D; D = null;
+    if (!d.on) return;
+    noClick = Date.now(); if (d.g) d.g.remove(); clear();
+    const t = tgtAt(e.clientX, e.clientY); if (!t || t === d.el) return;
+    const o = clubGet(); let ok = false;
+    const oi = d.el.getAttribute('data-oi'), oj = t.getAttribute('data-oi');
+    if (oi != null && oj != null) { /* 타순 순서 바꾸기 */
+      const ord = (o.team.order && o.team.order.length === 9) ? o.team.order : CLUB_POS.slice(); const [m] = ord.splice(+oi, 1); ord.splice(+oj, 0, m); o.team.order = ord; ok = true;
+    } else ok = clubMove(o, d.el.getAttribute('data-k'), t.getAttribute('data-k'));
+    if (ok) { if (!o.team.order || o.team.order.length !== 9) o.team.order = CLUB_POS.slice(); clubSet(o); try { haptic(10); } catch (x) {} }
+    render();
+  };
+  document.addEventListener('pointerup', end, true);
+  document.addEventListener('pointercancel', e => { if (D && D.g) D.g.remove(); D = null; clear(); }, true);
+  /* 끌고 난 직후 클릭(상세 열기)은 무시 */
+  document.addEventListener('click', e => { if (Date.now() - noClick < 400 && e.target.closest && e.target.closest('.club')) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
