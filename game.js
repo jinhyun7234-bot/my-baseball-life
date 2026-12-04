@@ -24026,6 +24026,20 @@ function st0Diff1204(x){try{const st=tl1204(x);if(!st||!st.length)return 0;const
 {const _arClr1204=article;article=function(head,body,tone,x){const id0=S&&S.artId;const r=_arClr1204.apply(this,arguments);try{const a=S&&S.arts&&S.arts[0];if(a&&a.id!==id0&&x&&x.win&&(x.ps||x.intl||x.clinch||/^(ring|ws|gold)$/.test(String(tone||'')))&&Array.isArray(a.cm)){const BAD=/스탯 보고 말하자|설레발은 이르다|아직 설레발|설레발 금지|김칫국/;a.cm.forEach(c=>{if(c&&Array.isArray(c.re)&&/^(캐스터|은퇴)|인터뷰 보소|!!!$/.test(String(c.t||'')))c.re=c.re.filter(q=>!BAD.test(String((q&&q.t)||q||'')))})}}catch(e){}return r}}
 /* 12/4: 가을·국제대회 기사 캐스터 인용은 최대 2개 (앞쪽=새 진출콜·우승콜 우선) — 시뮬: 한 기사에 캐스터 멘트 4~5개 몰림 */
 {const _cmCap1204=comments;comments=function(tone,x){let out=_cmCap1204.apply(this,arguments);try{if(!Array.isArray(out)||!x||!(x.ps||x.intl))return out;let n=0;out=out.filter(c=>{if(!c||typeof c.t!=='string'||!/^캐스터 "/.test(c.t))return true;n++;return n<=2})}catch(e){}return out}}
+/* 12/4 유저: 이벤트 선택 결과에 '뭐가 올랐고 뭐가 내렸는지' 칩으로 보여 주기 (능력치·구종·워크에식·멘탈·감독 신뢰·팀 분위기·인기·돈·피로·컨디션·성장 포인트) */
+let RESD1204=null;
+{const snap=()=>{try{return{r:{...(ME.r||{})},pt:{...(ME.pt||{})},we:ME.hid&&ME.hid.we,men:ME.hid&&ME.hid.men,coach:S.rel&&S.rel.coach,chem:S.rel&&S.rel.chem,fame:S.rel&&S.rel.fame,money:S.money,fat:ME.fat,xp:ME.xp,form:ME.form,me:ME}}catch(e){return null}};
+ const NM={we:'워크에식',men:'멘탈',coach:'감독 신뢰',chem:'팀 분위기',fame:'인기',fat:'피로',form:'컨디션',xp:'성장 포인트'};
+ const _chD=choose;choose=function(i){const b=snap();const r=_chD.apply(this,arguments);RESD1204=null;
+  try{const a=snap();if(!b||!a||b.me!==a.me)return r;const L=[];
+   for(const g of['r','pt'])for(const k in a[g]){const d=Math.floor(a[g][k]||0)-Math.floor(b[g][k]||0);if(d&&LBL[k])L.push({t:LBL[k],d,good:d>0})}
+   for(const k of['we','men','coach','chem','fame','form']){if(typeof a[k]!=='number'||typeof b[k]!=='number')continue;const d=Math.round(a[k]-b[k]);if(d)L.push({t:NM[k],d,good:d>0})}
+   if(typeof a.fat==='number'&&typeof b.fat==='number'){const d=Math.round(a.fat-b.fat);if(d)L.push({t:'피로',d,good:d<0})}
+   if(typeof a.xp==='number'&&typeof b.xp==='number'){const d=Math.round((a.xp-b.xp)*10)/10;if(d>=.5||d<=-.5)L.push({t:'성장 포인트',d:Math.round(d),good:d>0})}
+   if(typeof a.money==='number'&&typeof b.money==='number'){const d=a.money-b.money;if(Math.abs(d)>=1)L.push({t:'돈',d,money:1,good:d>0})}
+   if(L.length)RESD1204=L.slice(0,10)}catch(e){}return r}}
+{const chips=()=>{if(!RESD1204||!RESD1204.length)return'';return`<div class="row wrap" style="margin:6px 0 10px">${RESD1204.map(x=>`<span class="chip ${x.good?'up':'dn'}">${esc(x.t)} ${x.money?(x.d>0?'+':'-')+money(Math.abs(x.d)):(x.d>0?'+':'')+x.d}</span>`).join('')}</div>`};
+ const _rdD=_render;_render=function(app,nav,bar,ov){_rdD(app,nav,bar,ov);try{if(ui.res==null){RESD1204=null;return}if(!RESD1204)return;const ey=[...ov.querySelectorAll('.sheet .ey')].find(e=>e.textContent==='결과');if(!ey)return;const sh=ey.closest('.sheet');if(!sh||sh.querySelector('[data-resd]'))return;const p=sh.querySelector('p');const w=document.createElement('div');w.setAttribute('data-resd','1');w.innerHTML=chips();(p||ey).after(w)}catch(e){}}}
 
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
@@ -27429,7 +27443,7 @@ TWEV.forEach(e => {
         if (ks.length) {
           const k = ks.reduce((m, x) => ME.r[x] < ME.r[m] ? x : m, ks[0]), cap = typeof capOf === 'function' ? capOf(k) : 99, v0 = ME.r[k];
           ME.r[k] = Math.min(cap, v0 + 3); const d = Math.floor(ME.r[k]) - Math.floor(v0);
-          if (d > 0) add = `\n겨우내 ${LBL[k] || k} 보완에 매달렸다. (${LBL[k] || k} +${d})`;
+          if (d > 0) add = ` 겨우내 ${LBL[k] || k} 보완에 매달렸다.`;
         }
       }
     } catch (e) {}
