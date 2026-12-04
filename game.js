@@ -24040,6 +24040,8 @@ let RESD1204=null;
    if(L.length)RESD1204=L.slice(0,10)}catch(e){}return r}}
 {const chips=()=>{if(!RESD1204||!RESD1204.length)return'';return`<div class="row wrap" style="margin:6px 0 10px">${RESD1204.map(x=>`<span class="chip ${x.good?'up':'dn'}">${esc(x.t)} ${x.money?(x.d>0?'+':'-')+money(Math.abs(x.d)):(x.d>0?'+':'')+x.d}</span>`).join('')}</div>`};
  const _rdD=_render;_render=function(app,nav,bar,ov){_rdD(app,nav,bar,ov);try{if(ui.res==null){RESD1204=null;return}if(!RESD1204)return;const ey=[...ov.querySelectorAll('.sheet .ey')].find(e=>e.textContent==='결과');if(!ey)return;const sh=ey.closest('.sheet');if(!sh||sh.querySelector('[data-resd]'))return;const p=sh.querySelector('p');const w=document.createElement('div');w.setAttribute('data-resd','1');w.innerHTML=chips();(p||ey).after(w)}catch(e){}}}
+/* 12/4 유저 "가을야구 엔트리에 빠졌는데 '생애 첫 가을야구'" — 정규시즌 종료 화면의 본인 가을 문구(생애 첫·N년 만의 가을 무대)는 실제로 가을 엔트리에 들어 경기에 나갔을 때만 (가을 경기는 같은 달에 미리 진행됨) */
+{const ME_RE=/의 생애 첫 가을야구$|에게는 \d+년 만의 가을 무대$/;const _msPN=monthStep;monthStep=function(rep){const r=_msPN.apply(this,arguments);try{if(S&&S.stage==='pro'&&S.m===10&&S.regEndY===S.y&&Array.isArray(S.queue)){const py=S.postY&&S.postY[S.y],played=!!(py&&(((py.b||{}).G||0)+((py.p||{}).G||0))>0);if(!played)S.queue.forEach(q=>{if(q&&q.type==='regend'&&Array.isArray(q.note)){q.note=q.note.filter(n=>!ME_RE.test(String(n)));if(!q.note.length)delete q.note}})}}catch(e){}return r}}
 
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
