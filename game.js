@@ -28330,18 +28330,22 @@ if (typeof document !== 'undefined') {
   document.addEventListener('pointermove', e => {
     if (!D || e.pointerId !== D.id) return;
     if (!D.on) { if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 7) return;
-      const r = D.el.getBoundingClientRect(), g = D.el.cloneNode(true), host = document.querySelector('.club') || document.body;
-      g.classList.add('clghost'); g.classList.remove('src'); g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; g.style.transform = 'translate(-50%,-50%) scale(1.08)'; g.style.margin = '0';
-      host.appendChild(g); D.g = g; D.on = true; D.el.classList.add('src'); try { haptic(8); } catch (x) {} }
+      /* 12/4 버그: 끌 때 카드가 손가락 밑이 아니라 엉뚱한 데 떠다님 — '.club .mc{position:absolute}'가 고스트의 fixed를 덮어서
+         → 화면 전체를 덮는 투명 판(body 바로 아래, 클럽하우스 스타일 그대로)에 손가락 좌표로 직접 놓음 */
+      const r = D.el.getBoundingClientRect(), g = D.el.cloneNode(true), wrap = document.createElement('div');
+      wrap.className = 'club'; wrap.setAttribute('style', 'position:fixed;left:0;top:0;width:100vw;height:100vh;margin:0;padding:0;display:block;pointer-events:none;z-index:9999;overflow:visible');
+      g.classList.remove('src', 'drop'); g.removeAttribute('data-club'); D.dx = e.clientX - (r.left + r.width / 2); D.dy = e.clientY - (r.top + r.height / 2);
+      g.setAttribute('style', (g.getAttribute('style') || '') + `;position:absolute;margin:0;left:${e.clientX - D.dx}px;top:${e.clientY - D.dy}px;width:${r.width}px;height:${r.height}px;transform:translate(-50%,-50%) scale(1.08);box-shadow:0 12px 24px rgba(0,0,0,.55);opacity:.96;transition:none`);
+      wrap.appendChild(g); document.body.appendChild(wrap); D.g = g; D.w = wrap; D.on = true; D.el.classList.add('src'); try { haptic(8); } catch (x) {} }
     e.preventDefault();
-    D.g.style.left = e.clientX + 'px'; D.g.style.top = e.clientY + 'px';
+    D.g.style.left = (e.clientX - D.dx) + 'px'; D.g.style.top = (e.clientY - D.dy) + 'px';
     const t = tgtAt(e.clientX, e.clientY); document.querySelectorAll('.club .drop').forEach(x => x !== t && x.classList.remove('drop'));
     if (t && t !== D.el) t.classList.add('drop');
   }, { capture: true, passive: false });
   const end = e => {
     if (!D || e.pointerId !== D.id) return; const d = D; D = null;
     if (!d.on) return;
-    noClick = Date.now(); if (d.g) d.g.remove(); clear();
+    noClick = Date.now(); if (d.w) d.w.remove(); clear();
     const t = tgtAt(e.clientX, e.clientY); if (!t || t === d.el) return;
     const o = clubGet(); let ok = false;
     const oi = d.el.getAttribute('data-oi'), oj = t.getAttribute('data-oi');
@@ -28352,7 +28356,7 @@ if (typeof document !== 'undefined') {
     render();
   };
   document.addEventListener('pointerup', end, true);
-  document.addEventListener('pointercancel', e => { if (D && D.g) D.g.remove(); D = null; clear(); }, true);
+  document.addEventListener('pointercancel', e => { if (D && D.w) D.w.remove(); D = null; clear(); }, true);
   /* 끌고 난 직후 클릭(상세 열기)은 무시 */
   document.addEventListener('click', e => { if (Date.now() - noClick < 400 && e.target.closest && e.target.closest('.club')) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
