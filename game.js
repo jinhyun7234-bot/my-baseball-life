@@ -25178,9 +25178,9 @@ function twPhaseTbls(r, lk, pn) {
     try {
       const r = S.report; if (!r || !(r.ph === 1 || r.ph === 2)) return '';
       if (S.stage === 'hs' || S.stage === 'univ') { const tt = twPhaseTbls(r, S.stage, PHASE[r.ph]); return tt ? `<div class="ptop">${tt}</div>` : ''; }
-      if (S.stage !== 'pro' || !S.pro || S.pro.dev) return '';
-      const lg = S.pro.league; if (!['KBO', 'MLB', 'NPB'].includes(lg)) return '';
-      const tt = twPhaseTbls(r, lg, PHASE[r.ph]); if (!tt) return '';
+      if (S.stage !== 'pro' || !S.pro || S.pro.dev) return _ptTW.apply(this, arguments); /* 12/4: 2군·마이너만 뛴 반기엔 빈 화면 대신 원래 성적표(퓨처스 타자 성적) → 아래에서 투수 성적을 붙임 */
+      const lg = S.pro.league; if (!['KBO', 'MLB', 'NPB'].includes(lg)) return _ptTW.apply(this, arguments);
+      const tt = twPhaseTbls(r, lg, PHASE[r.ph]); if (!tt) return _ptTW.apply(this, arguments);
       /* 원래 화면(팀 순위 포함)을 받아서 성적표 부분만 갈아 끼움 — 타격 기록이 없으면 원래 함수가 빈 값을 주니 순위표는 투수 쪽에서 */
       let h = twCtx(0, () => _ptTW.apply(this, arguments)); if (!h) h = twCtx(1, () => _ptTW.apply(this, arguments));
       const k0 = h.indexOf('내 성적</div>'); const a = h.indexOf('<div class="tblw">', k0), b = h.indexOf('</table></div>', a) + 14;
@@ -25819,7 +25819,7 @@ try {
     if (!sd) { S.rel.coach = cl(S.rel.coach + 2, 0, 100); ME.fat = cl((ME.fat || 0) + 2, 0, 100); S.twSolo = { y: S.y, side: null, no: 1 }; return '"둘 다 하겠습니다." 감독이 고개를 끄덕였다. 대신 몸 관리는 더 철저히 하기로 했다.'; }
     S.twSolo = { y: S.y, side: sd }; ME.fat = cl((ME.fat || 0) - (a.k === 'fat' ? 22 : 15), 0, 100); /* 12/2 유저: 한쪽에 집중하는 선택은 피로 더 낮게 (8→15 · 피로 면담 14→22) */ S.rel.chem = cl(S.rel.chem + 1, 0, 100);
     if (a.k === 'dem') { ME.ppos = 'SP'; S.twBad = 0; if (sd === 'P') S.rel.coach = cl(S.rel.coach + 1, 0, 100); } /* 보직 변경 통보에서 고른 경우: 선발 보직은 유지(투수만이면 선발로 재도전) */
-    const sk = sd === 'B' ? ['velo', 'stf', 'ctl'] : ['con', 'pow', 'eye']; sk.forEach(k => { if (ME.r && typeof ME.r[k] === 'number') ME.r[k] = Math.max(20, ME.r[k] - .6); });
+    twSoloSwap(sd);
     const rk = twRookie(); /* 12/1 유저: 한 경기도 안 뛴 신인이면 '관리 차원·성적 보면 정답' 같은 말 X → 신인 첫 시즌 적응 기사·댓글 */
     try { if (rk) article(sd === 'B' ? `신인 ${ME.name}, 프로 첫 시즌은 타석부터… "마운드는 적응 뒤에"` : `신인 ${ME.name}, 프로 첫 시즌은 마운드부터… "방망이는 적응 뒤에"`, `프로에 갓 입단한 ${jo(ME.name, '이', '가')} 첫 시즌을 ${sd === 'B' ? '타자' : '투수'}로 시작한다. 구단은 "프로 적응이 먼저"라고 설명했다.`, 'mix', { tw: 1, twSolo: sd, twRk: 1 });
       else article(sd === 'B' ? `${ME.name}, 올 시즌 마운드 내려놓고 타석 전념… "내년엔 다시 던진다"` : `${ME.name}, 올 시즌은 투수에 집중… "방망이는 잠시 내려놓는다"`, `${jo(ME.name, '이', '가')} 올 시즌 ${sd === 'B' ? '타자' : '투수'}로만 뛴다. 구단은 "한 시즌 관리 차원"이라고 설명했다.`, 'mix', { tw: 1, twSolo: sd }); } catch (e) {}
@@ -26100,7 +26100,7 @@ TWCM.ama.push(
       const NM = { AAA: '트리플A', AA: '더블A', A: '싱글A', fut: mlb ? '마이너' : '퓨처스' }, pn = PHASE[r.ph];
       lvs.forEach(lv => { const re = new RegExp(`(${r.y} ${pn} 내) 성적 · ${NM[lv]}`); h = h.replace(re, `$1 타자 성적 · ${NM[lv]}`); });
       let add = '';
-      lvs.forEach(lv => { const t = yearTot(r.y, [lv]); if (!(t.p && t.p.outs > 0)) return; add += `<div class="ptop-k">${r.y} ${pn} 내 투수 성적 · ${NM[lv]}</div>${phaseStatTbl([['시즌', t.p]], true)}`; });
+      lvs.forEach(lv => { const t = yearTot(r.y, [lv]); if (!(t.p && t.p.outs > 0)) return; const gP = Object.values(r.games || {}).find(g => g && g.kind === 'P' && g.lvk === lv && g.m && g.m.outs > 0); add += `<div class="ptop-k">${r.y} ${pn} 내 투수 성적 · ${NM[lv]}</div>${phaseStatTbl(gP ? [[pn, gP.m], ['시즌', t.p]] : [['시즌', t.p]], true)}`; });
       if (!add) return h;
       if (!h) return `<div class="ptop">${add}</div>`;
       const k = h.indexOf('<div class="ptop-k" style="margin-top:6px">팀 순위');
@@ -26469,7 +26469,7 @@ function twProven(side) {
       return `${S.coach || '감독'}이 한참 말이 없다가 입을 열었다. "좋다. 전반기까지 지켜보겠다. 그 대신 숫자로 보여 줘라."`;
     }
     if (!a.ok) S.rel.coach = cl((S.rel.coach || 50) - 4, 0, 100); else S.rel.coach = cl((S.rel.coach || 50) + 2, 0, 100);
-    S.twSolo = { y: S.y, side: sd, forced: 1 }; ME.fat = cl((ME.fat || 0) - 12, 0, 100);
+    S.twSolo = { y: S.y, side: sd, forced: 1 }; ME.fat = cl((ME.fat || 0) - 12, 0, 100); twSoloSwap(sd);
     try { article(sd === 'P' ? `${ME.name}, 올 시즌 투수 전념… 감독 "방망이는 잠시 내려놓는다"` : `${ME.name}, 올 시즌 타자 전념… 감독 "마운드는 잠시 쉰다"`, `${S.coach || '감독'}은 시즌 전 ${jo(ME.name, '을', '를')} 따로 불러 올 시즌 ${sd === 'P' ? '투수' : '타자'}로만 쓰겠다고 밝혔다.`, 'mix', { tw: 1, twSolo: sd }); } catch (e) {}
     return a.ok ? (sd === 'P' ? '"알겠습니다." 올 시즌은 마운드에만 선다.' : '"알겠습니다." 올 시즌은 타석에만 선다.')
       : (sd === 'P' ? `"내 말 못 알아들었나?" ${S.coach || '감독'}의 표정이 굳었다. 올 시즌은 마운드에만 선다.` : `"내 말 못 알아들었나?" ${S.coach || '감독'}의 표정이 굳었다. 올 시즌은 타석에만 선다.`);
@@ -27281,6 +27281,16 @@ TWEV.forEach(e => {
       if (!(fin && lose)) return r;
       a.cm = a.cm.filter(c => !(c && !c.my && NX.test(String(c.t || '')))); a.cm.forEach(c => { if (c && Array.isArray(c.re)) c.re = c.re.filter(q => !(q && NX.test(String(typeof q === 'string' ? q : q.t || '')))); });
     } catch (e) {} return r; }; }
+/* 12/4 유저: 한쪽만 하기로 하면 — 하는 쪽 능력치 2개 +1 (가장 아쉬운 것부터) · 쉬는 쪽은 1개만 -1 */
+function twSoloSwap(sd) {
+  try {
+    if (!ME || !ME.r || (sd !== 'B' && sd !== 'P')) return;
+    const up = (sd === 'B' ? ['con', 'pow', 'eye'] : ['velo', 'stf', 'ctl']).filter(k => typeof ME.r[k] === 'number');
+    const dn = (sd === 'B' ? ['velo', 'stf', 'ctl'] : ['con', 'pow', 'eye']).filter(k => typeof ME.r[k] === 'number');
+    up.sort((a, b) => ME.r[a] - ME.r[b]).slice(0, 2).forEach(k => { ME.r[k] = Math.min(typeof capOf === 'function' ? capOf(k) : 99, ME.r[k] + 1); });
+    if (dn.length) { const k = pick(dn); ME.r[k] = Math.max(20, ME.r[k] - 1); }
+  } catch (e) {}
+}
 /* ===== 12/4 유저: 이도류 마운드·보직 손질
    ① 유격수로 잘 치는데 투수 기록 때문에 가을 엔트리 탈락 X — 타자로 1군 몫을 하면 가을엔 타자로 (마운드는 평균자책 보고 따로)
    ② 마운드가 너무 안 되면(예: 54이닝 9.50) 반기 중간에 감독 면담 '남은 시즌은 타자만 해라' — 이닝·평균자책 곡선 확률(높게), 버티겠다고 했는데 또 무너지면 감독이 결정
@@ -27321,7 +27331,7 @@ TWEV.forEach(e => {
       /* 버티겠다고 한 뒤에도 계속 무너지면 감독이 결정 */
       if (S.twCutNo && S.twCutNo.y === S.y) {
         if (p.outs >= S.twCutNo.o + 18 && era >= 7.0 && !S.queue.some(q => q && q.title === CUT_T)) {
-          S.twSolo = { y: S.y, side: 'B', cut: 1, forced: 1 }; S.twCutY = S.y; S.twCutNo = null; S.twMidEvY = S.y;
+          S.twSolo = { y: S.y, side: 'B', cut: 1, forced: 1 }; S.twCutY = S.y; twSoloSwap('B'); S.twCutNo = null; S.twMidEvY = S.y;
           S.rel.coach = cl((S.rel.coach || 50) - 2, 0, 100);
           news(`${S.y}년 ${S.m}월 남은 시즌 타자 전념 (감독 결정).`);
           try { article(`${ME.name}, 결국 마운드 내려놓는다… ${cN} "남은 시즌은 ${pn}로만"`, `한 번 더 기회를 받았지만 마운드는 끝내 살아나지 않았다. 올 시즌 ${ipS(p)}이닝 평균자책 ${era.toFixed(2)}. ${cN}은 ${jo(ME.name, '을', '를')} 남은 시즌 ${pn}로만 쓰기로 했다.`, 'mix', { tw: 1, twCut: 2, era: era.toFixed(2), pn }); } catch (e) {}
@@ -27355,7 +27365,7 @@ TWEV.forEach(e => {
     if (c === 'B') {
       S.twSolo = { y: S.y, side: 'B', cut: 1 }; S.twCutNo = null;
       ME.fat = cl((ME.fat || 0) - 10, 0, 100); S.rel.coach = cl((S.rel.coach || 50) + 2, 0, 100);
-      ['velo', 'stf', 'ctl'].forEach(k => { if (ME.r && typeof ME.r[k] === 'number') ME.r[k] = Math.max(20, ME.r[k] - .3); });
+      twSoloSwap('B');
       try { article(`${ME.name}, 남은 시즌 타자 전념… ${cN} "마운드는 겨울에 다시"`, `올 시즌 마운드에서 ${ipS(p)}이닝 평균자책 ${era.toFixed(2)}로 흔들린 ${jo(ME.name, '이', '가')} 남은 시즌은 ${pn}로만 뛴다. ${cN}은 "${pn}로는 팀에 꼭 필요한 선수다. 마운드는 겨울에 다시 만들면 된다"고 말했다.`, 'mix', { tw: 1, twCut: 1, era: era.toFixed(2), pn }); } catch (e) {}
       return `"알겠습니다." 투수 글러브는 가방 깊숙이 넣어 뒀다. 남은 시즌은 ${pn}로만 뛴다.`;
     }
@@ -27453,7 +27463,7 @@ TWEV.forEach(e => {
   /* ⑤ 2군(마이너)에서 투타겸업 */
   ACT.twFarm = function () {
     const mlb = S.pro && S.pro.league === 'MLB', fm = mlb ? '마이너' : '2군';
-    S.twFarm = { y: S.y }; S.twSolo = { y: S.y, side: null, no: 1 }; ME.ppos = 'SP';
+    S.twFarm = { y: S.y }; S.twSolo = { y: S.y, side: null, no: 1 }; ME.ppos = 'SP'; S.role = 'fB';
     S.rel.coach = cl((S.rel.coach || 50) + 1, 0, 100);
     try { news(`${S.y}년 프로 첫 시즌은 ${fm}에서 투타겸업으로 시작.`); } catch (e) {}
     return `"좋다. 전반기는 ${fm}에서 마음껏 던지고 쳐 봐라. 거기서 보여 주면 부른다."`;
