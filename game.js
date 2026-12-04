@@ -27318,8 +27318,8 @@ TWEV.forEach(e => {
       }
       if (S.twCutY === S.y) return r;
       if ((S.queue || []).some(q => q && !q.type && /감독 면담 — |2군행 통보|트리플A행 통보|🚑|한 시즌만|쉬어 갈까/.test(String(q.title || '')))) return r;
-      /* 곡선 확률: 평균자책 6.3 기준 · 이닝이 쌓일수록 ↑ · 30이닝 넘게 8점대 이상이면 사실상 무조건 */
-      let pC = sg((era - 6.3) / .5) * (.6 + .35 * s01((p.outs - 45) / 90));
+      /* 곡선 확률: 평균자책 6.5 기준 · 이닝이 쌓일수록 ↑ · 30이닝 넘게 8점대 이상이면 사실상 무조건 */
+      let pC = sg((era - 6.5) / .35) * (.6 + .35 * s01((p.outs - 45) / 90));
       if (p.outs >= 90 && era >= 8) pC = 1;
       if (R() >= Math.min(.97, pC)) return r;
       const pOnlyQ = q => q && !q.type && ((q.title === '부진 면담' && /마운드 평균자책/.test(String(q.text || '')) && !/타석 OPS/.test(String(q.text || ''))) || /^보직 변경 통보$|^투수 보직 면담$/.test(String(q.title || '')));
