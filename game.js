@@ -27958,15 +27958,14 @@ function clubCss() {
 .club .sub4 b{color:#f4f4f5;font:italic 900 15px 'Saira Condensed','Barlow Condensed',sans-serif;margin-left:4px}
 .club .fld{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:358/470;border-radius:18px;overflow:hidden;background:#2f6b3a}
 .club .fld svg{position:absolute;inset:0;width:100%;height:100%}
-.club .mc{position:absolute;width:17.6%;aspect-ratio:62/90;transform:translateX(-50%);border-radius:9px;border:0;padding:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(145deg,var(--b),var(--a) 38%,var(--b) 62%,var(--a));box-shadow:0 5px 12px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.55);font-family:inherit}
-.club .mc .mi{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;border-radius:7px;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),var(--d);position:relative}
+.club .mc{position:absolute;width:17.6%;aspect-ratio:62/90;transform:translateX(-50%);border-radius:9px;border:0;padding:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.45);font-family:inherit}
+.club .mc .mi{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;border-radius:7px;overflow:hidden;background:var(--d);position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
 .club .mc .p{position:absolute;left:4px;top:3px;font:italic 900 10.5px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:var(--e);letter-spacing:.02em;text-shadow:0 1px 0 #000}
-.club .mc .fc{width:56%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#101014;border:2px solid var(--b);margin-top:15%;display:flex;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.club .mc .fc{width:56%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#101014;border:1.5px solid var(--b);margin-top:15%;display:flex;justify-content:center}
 .club .mc .fc img{width:100%!important;height:auto!important;object-fit:cover}
 .club .mc .n{font:400 10px/1.1 'Black Han Sans','Noto Sans KR',sans-serif;color:#fff;margin-top:3px;max-width:94%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 1px 0 #000}
-.club .mc .o{margin-top:auto;width:100%;height:27%;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55)),var(--a);font:italic 900 19px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#fff;-webkit-text-stroke:.8px #000;paint-order:stroke fill;text-shadow:0 2px 0 rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
-.club .mc.t-legend .o,.club .mc.t-eternal .o{color:var(--e)}
-.club .mc.t-eternal{background:linear-gradient(145deg,#fff7d1,#a67c00 30%,#f5d76e 50%,#7a5a00 70%,#fff7d1)}
+.club .mc .o{margin-top:auto;width:100%;height:27%;background:rgba(0,0,0,.55);border-top:1px solid rgba(255,255,255,.12);font:italic 900 19px/1 'Saira Condensed','Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--e);-webkit-text-stroke:.6px rgba(0,0,0,.7);paint-order:stroke fill;display:flex;align-items:center;justify-content:center;padding-right:.12em;box-sizing:border-box}
+.club .mc.t-eternal{background:#d9b54a}
 .club .mc.em{background:rgba(255,255,255,.1)!important;border:2px dashed rgba(255,255,255,.65);box-shadow:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}
 .club .mc.em .p{position:static;color:#fff}
 .club .mc.em .pl{font-size:24px;font-weight:300;line-height:1}
@@ -27989,15 +27988,18 @@ function clubCss() {
 .club .r .ud{display:flex;flex-direction:column;gap:2px;flex:none}
 .club .r .ud span{width:26px;height:20px;border-radius:6px;background:#2c2c35;display:flex;align-items:center;justify-content:center;font-size:11px;color:#d4d4d8}
 .club .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.clcard{position:relative;border-radius:12px;padding:4px;cursor:pointer;border:0;font-family:inherit;color:#f4f4f5;text-align:left}
-.clcard .in{border-radius:9px;overflow:hidden;position:relative;aspect-ratio:3/4;border:1px solid rgba(255,255,255,.35);box-sizing:border-box}
-.clcard .top{position:absolute;left:0;right:0;top:0;padding:4px 6px;font:italic 900 9px/1.2 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.12em;background:rgba(0,0,0,.45)}
-.clcard .ph{position:absolute;left:0;right:0;top:16%;bottom:28%;display:flex;justify-content:center;overflow:hidden}
+.clcard{position:relative;display:block;width:100%;border:0;padding:3px;border-radius:11px;cursor:pointer;font-family:inherit;color:#f4f4f5;text-align:left;background:var(--b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.35)}
+.clcard.t-eternal{background:#d9b54a}
+.clcard .in{display:block;position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--d);box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
+.clcard .ph{position:absolute;right:-6%;bottom:24%;width:78%;height:66%;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
 .clcard .ph img{height:100%!important;width:auto!important}
-.clcard .ovr{position:absolute;right:6px;top:18%;font:italic 900 26px/1 'Saira Condensed','Barlow Condensed',sans-serif;-webkit-text-stroke:.6px rgba(0,0,0,.6);text-shadow:0 2px 0 rgba(0,0,0,.5)}
-.clcard .bt{position:absolute;left:0;right:0;bottom:0;padding:5px 7px;background:rgba(0,0,0,.6)}
-.clcard .bt b{display:block;font:400 13px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.clcard .bt small{font:italic 900 10px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.06em}
+.clcard .lt{position:absolute;left:7%;top:6%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;z-index:1}
+.clcard .ov{font:italic 900 25px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:var(--e);font-variant-numeric:tabular-nums;letter-spacing:-.02em;-webkit-text-stroke:.6px rgba(0,0,0,.7);paint-order:stroke fill;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.clcard .ov2{font:italic 900 16px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#e4e4e7;margin-top:4px}
+.clcard .ps{font:italic 800 11px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#f4f4f5;letter-spacing:.04em;padding-left:1px}
+.clcard .bt{position:absolute;left:0;right:0;bottom:0;height:24%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(0,0,0,.55);border-top:1px solid rgba(255,255,255,.12)}
+.clcard .bt b{font:400 13px/1.1 'Black Han Sans','Noto Sans KR',sans-serif;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clcard .bt small{font:italic 800 9px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.08em;color:var(--e)}
 .club .btn2{height:46px;border-radius:14px;border:0;background:#2c2c35;color:#f4f4f5;font:700 14px 'Noto Sans KR',sans-serif;width:100%}
 .club .hint{font-size:12px;color:#b9b9c3;text-align:center;line-height:1.5}
 .cldet .hd{display:flex;align-items:center;gap:14px;border-radius:18px;padding:14px;background:#1a1a20;border:2px solid}
@@ -28096,8 +28098,9 @@ function vClub() {
   return h + `<div class="hint">선수 카드나 ≡를 끌어서 자리·타순을 바꿀 수 있어요 · 빈 자리는 0점 · 비슷한 포지션은 수비 감점을 안고 옮길 수 있어요</div></div>`;
 }
 function vClubCard(c, t) {
-  const tc = CLUB_TIER_C[cardTier(c.ovr).en], two = c.kind === 'T' && c.bovr != null && c.povr != null;
-  return `<button class="clcard" style="background:linear-gradient(160deg,${tc[0]},${tc[1]} 30%,${tc[0]} 55%,${tc[1]} 80%,${tc[0]})" data-club="det" data-id="${esc(c.id)}"><div class="in" style="background:${tc[2]}"><span class="top" style="color:${tc[3]}">${cardTier(c.ovr).en}</span><span class="ph">${clubFace(c, 96, t)}</span><span class="ovr" style="color:${tc[3]}">${two ? `${c.bovr}<small style="font-size:14px">/${c.povr}</small>` : c.ovr}</span><span class="bt"><b>${esc(c.name)}</b><small style="color:${tc[3]}">${esc(two ? (c.bpos || '') + '·' + (c.role || 'P') : (c.kind === 'P' ? c.role : c.bpos) || '')} '${String(c.y0).slice(2)}–'${String(c.y1).slice(2)}</small></span></div></button>`;
+  const tr = cardTier(c.ovr).en, tc = CLUB_TIER_C[tr], two = c.kind === 'T' && c.bovr != null && c.povr != null;
+  const pos = two ? (c.bpos || '') : (c.kind === 'P' ? c.role : c.bpos) || '';
+  return `<button class="clcard t-${tr.replace(/[ +]/g, '').toLowerCase()}" style="--a:${tc[0]};--b:${tc[1]};--d:${tc[2]};--e:${tc[3]}" data-club="det" data-id="${esc(c.id)}"><span class="in"><span class="ph">${clubFace(c, 96, t)}</span><span class="lt"><span class="ov">${two ? c.bovr : c.ovr}</span><span class="ps">${esc(pos)}</span>${two ? `<span class="ov2">${c.povr}</span><span class="ps">${esc(c.role || 'P')}</span>` : ''}</span><span class="bt"><b>${esc(c.name)}</b><small>${tr}</small></span></span></button>`;
 }
 function vClubDet(id, slot) {
   const o = clubGet(), c = o.cards[id] || (o.pend || []).find(x => x && x.id === id); if (!c) return '';
