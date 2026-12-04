@@ -1,3 +1,4 @@
+var CLUB_UI_OFF = 1; /* 12/4 클럽하우스 화면은 기준 확정 뒤 공개 · 지금은 기록만 */
 /* v842f: 통산 WAR 기준 보정 배수 (노화 30세부터 → 통산 WAR 중앙값 약 0.84배) */
 var WARF842=0.84,WARF842B=0.68,WARF842P=0.875;/* v842s: 투수 영결은 W24~W26 선발 431명 기준 ×0.875 (×0.84면 17.6%, 목표 14.6%) *//* v842m: 영구결번 WAR 기준 — 타자는 노화 뒤 커리어 WAR이 더 많이 줄어서 따로 */
 /* ===================== CORE ===================== */
@@ -27567,3 +27568,668 @@ try {
     if (s && s.v === 2) { S = s; ME = S.me; ME.lb = ME.lb || {}; }
   }
 } catch (e) {}
+/* 12/4 카드 보정표 (cal/fit.js · 최신 빌드 시뮬 + 실제 유저 은퇴 점수 분포) */
+var CARD_FIT = {"r":{},"o":{"B":[[66.7,50],[68.7,60],[70.7,70],[72.6,78],[74.9,84],[76.5,88],[78.3,91],[80.4,94],[83,97],[85.5,99.6]],"SP":[[68,50],[70.3,60],[72.2,70],[74,78],[75.4,84],[76.6,88],[77.9,91],[79.3,94],[81.2,97],[83.1,99.6]],"RP":[[73.3,50],[75,60],[76.3,70],[77.4,78],[78.5,84],[79.8,88],[80.9,91],[82.4,94],[84.2,97],[86.4,99.6]],"T":[[58.4,50],[63.4,60],[67.4,70],[70.8,78],[74.9,84],[78.1,88],[80.8,91],[85.1,94],[89,97],[92,99.6]]},"pos":{"2B":0.4,"3B":1.3,"SS":0.6,"CF":0,"C":0.1,"DH":0.7,"1B":-0.5,"RF":0.2,"LF":-0.4}};
+/* ===================== 12/4 유저: 클럽하우스 카드 능력치 엔진 (순수 함수 — 게임/시뮬 공용) =====================
+   근거 공부: MLB The Show 26 역산식(공개 프로젝트, 실제 기록→능력치), OOTP 레이팅 구조, 컴투스프로야구·마구마구 카드 구성
+   원칙: 능력치 = 누적 50% + 전성기 50% (비율 능력치는 통산 비율 50% + 전성기 비율 50%) · 표본 적으면 평균 쪽으로 당김
+         99까지 곡선, 기준 넘는 괴물 기록은 최대 110 · 리그 보정(누적 MLB 1.0 · NPB .92 · KBO .85, 비율은 리그 환경 보정)
+   입력 d = {type:'B'|'P', tw, pos, ppos, bpos, dh, rows:[{y,lv,b,p}], awards:[[y,name]], injN, ps:{b,p}|null,
+             me:{r:{…}, pk:{…}(전성기 능력치), pt:{…}, hid:{we,men,dur}, skills:[…], age} } */
+const CARD_LV = { MLB: 1, NPB: .92, KBO: .85 };
+/* 12/4 유저 'MLB가 더 어려운 만큼 더 쳐줘야': KBO 기록을 MLB 기준으로 환산 (누적·비율 둘 다)
+   근거: 최신 빌드 시뮬에서 KBO→MLB 간 선수의 직전 KBO 3시즌 vs 첫 MLB 3시즌 변화 ÷ 같은 커리어 시점 KBO 잔류 선수 변화 (나이 성장 효과 뺌)
+   타율 .89 · 600타석 홈런 .705 · 순장타 .84 · 볼넷 .98 · 삼진 1.18배 · 도루 .73 / ERA 1.29배 · 탈삼진 .85 · 볼넷 1.14배 · 피안타 1.13배 · 피홈런 1.30배 · 경기당 이닝 .90 */
+const CARD_RATE = {
+  MLB: { avg: 1, iso: 1, hr: 1, k: 1, bb: 1, sb: 1, pR: 1, pK: 1, pBB: 1, pH: 1, pHR: 1, pIP: 1, pW: 1 },
+  KBO: { avg: .89, iso: .84, hr: .705, k: 1.18, bb: .98, sb: .73, pR: 1.29, pK: .85, pBB: 1.14, pH: 1.13, pHR: 1.30, pIP: .90, pW: .87 },
+  NPB: { avg: .945, iso: .92, hr: .85, k: 1.09, bb: .99, sb: .86, pR: 1.145, pK: .925, pBB: 1.07, pH: 1.065, pHR: 1.15, pIP: .95, pW: .935 } };
+function cardSoft(x) { if (!isFinite(x)) return 40; if (x <= 97) return Math.max(20, x); return Math.min(110, 97 + 13 * (1 - Math.exp(-(x - 97) / 10))); }
+function cardLog(v, a, ra, b, rb) { /* v=a → ra, v=b → rb, 로그 곡선 · a 아래는 제곱근으로 0까지 */ if (!(v > 0)) return Math.min(ra, 20); if (v < a) return ra * Math.sqrt(v / a); return ra + (rb - ra) * Math.log(v / a) / Math.log(b / a); }
+function cardMix(a, b, w) { return a * (1 - w) + b * w; }
+/* 누적 50 + 비율 50 · 단 누적이 전설급(4000안타·800홈런 등 ≈99)이면 누적 쪽 비중이 부드럽게 커져서 그 능력치도 99 근처로 */
+/* 누적 비중 w0에서 시작해서, 누적 점수가 전설급(≈94+)이면 누적 쪽으로 부드럽게 쏠림 (4000안타·800홈런 = 99 지키기) · rest는 나머지 점수 합(가중치 합 = wr) */
+function cardLegend(cnt, w0, rest, wr) { const g = 1 / (1 + Math.exp(-(cnt - 94) / 1.8)), w = w0 + (1 - w0) * g; return w * cnt + (1 - w) * (rest / wr); }
+function cardCR(cnt, rate) { const w = .5 + .5 / (1 + Math.exp(-(cnt - 93) / 2)); return cardMix(rate, cnt, w); }
+/* 12/4 유저 표본 보정표 — 비율 능력치(r)와 타입별 OVR(o)을 '유저 중 몇 등이냐'로 펴줌 (cal/fit.js가 만듦 · 비면 그대로)
+   o 목표: 하위 40% 브론즈~골드 · 플래 20 · 다이아 13 · 다이아+ 10 · 마스터 8 · 그마 5 · 레전드 3 · 이터널 1 (타자·선발·불펜·이도류 각각 따로) */
+var CARD_FIT = (typeof CARD_FIT !== 'undefined' && CARD_FIT) || { r: {}, o: {} };
+function cardPchip(P, x) { /* 단조 3차 곡선 (계단 없이 부드럽게) · 끝은 직선으로 이어감 */
+  if (!P || P.length < 2) return x; const n = P.length, X = P.map(p => p[0]), Y = P.map(p => p[1]);
+  const h = [], dl = []; for (let i = 0; i < n - 1; i++) { h[i] = Math.max(1e-9, X[i + 1] - X[i]); dl[i] = (Y[i + 1] - Y[i]) / h[i]; }
+  const m = [dl[0]]; for (let i = 1; i < n - 1; i++) m[i] = dl[i - 1] * dl[i] <= 0 ? 0 : (3 * (h[i - 1] + h[i])) / ((2 * h[i] + h[i - 1]) / dl[i - 1] + (h[i] + 2 * h[i - 1]) / dl[i]); m[n - 1] = dl[n - 2];
+  if (x <= X[0]) return Y[0] + m[0] * (x - X[0]); if (x >= X[n - 1]) return Y[n - 1] + m[n - 1] * (x - X[n - 1]);
+  let i = 0; while (x > X[i + 1]) i++; const t = (x - X[i]) / h[i], t2 = t * t, t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * Y[i] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * Y[i + 1] + (t3 - t2) * h[i] * m[i + 1];
+}
+const cardF = (k, x, rc) => { if (rc) (rc[k] = rc[k] || []).push(x); return cardPchip(CARD_FIT.r[k], x); };
+function cardTier(o) {
+  const T = [[100, 'ETERNAL', '이터널'], [97, 'LEGEND', '레전드'], [94, 'GRAND MASTER', '그랜드마스터'], [91, 'MASTER', '마스터'], [88, 'DIAMOND+', '다이아+'], [84, 'DIAMOND', '다이아'], [78, 'PLATINUM', '플래티넘'], [70, 'GOLD', '골드'], [60, 'SILVER', '실버'], [0, 'BRONZE', '브론즈']];
+  const t = T.find(z => o >= z[0]); return { en: t[1], ko: t[2], min: t[0] };
+}
+function cardCalc(d) {
+  const PRO = ['KBO', 'MLB', 'NPB'], rows = (d.rows || []).filter(r => PRO.includes(r.lv));
+  const me = d.me || {}, pk = me.pk || {}, rr = me.r || {}, hid = me.hid || {};
+  const peakR = k => Math.max(rr[k] || 0, pk[k] || 0) || null;
+  const aw = (d.awards || []).map(a => String(a[1] || ''));
+  const cnt = re => aw.filter(a => re.test(a)).length;
+  const out = { r: {}, bat: null, pit: null };
+  /* ---------- 타자 ---------- */
+  const bat = (force) => {
+    const ys = {}; let xH = 0, xHR = 0, xBB = 0, H = 0, HR = 0, BB = 0, SB = 0, PA = 0, G = 0, E = 0, T3 = 0, D2 = 0, K = 0, AB = 0, wPA = 0;
+    let aH = 0, aAB = 0, aISO = 0, aBB = 0, aK = 0, aPA = 0;
+    rows.forEach(r => {
+      const b = r.b; if (!b || !b.PA) return; const rt = CARD_RATE[r.lv] || CARD_RATE.KBO;
+      H += b.H * rt.avg; HR += b.HR * rt.hr; BB += b.BB * rt.bb; SB += (b.SB || 0) * rt.sb; xH += b.H; xHR += b.HR; xBB += b.BB; PA += b.PA; G += b.G || 0; E += b.E || 0; T3 += b.T || 0; D2 += b.D || 0; K += b.K || 0; AB += b.AB || 0;
+      aH += b.H * rt.avg; aAB += b.AB; aISO += (b.D + 2 * b.T + 3 * b.HR) * rt.iso; aBB += b.BB * rt.bb; aK += b.K * rt.k; aPA += b.PA;
+      const y = ys[r.y] = ys[r.y] || { PA: 0, H: 0, AB: 0, X: 0, HR: 0, BB: 0, K: 0, SB: 0, T: 0, val: 0 };
+      y.PA += b.PA; y.H += b.H * rt.avg; y.AB += b.AB; y.X += (b.D + 2 * b.T + 3 * b.HR) * rt.iso; y.HR += b.HR * rt.hr; y.BB += b.BB * rt.bb; y.K += b.K * rt.k; y.SB += (b.SB || 0) * rt.sb; y.T += b.T || 0;
+      const w = (.69 * b.BB * rt.bb + .89 * (b.H - b.D - b.T - b.HR) * rt.avg + (1.27 * b.D + 1.62 * b.T) * rt.iso + 2.03 * b.HR * rt.hr); y.val += w - .33 * b.PA;
+    });
+    if (d.tw && !force && PA < 200) return null; /* 프로 기록이 거의 없어도 카드는 나옴 (표본 적으면 평균 쪽으로) */
+    /* 전성기: 연속 3시즌 중 생산(wOBA 초과분) 합이 가장 큰 구간 · 각 시즌 300타석 이상 위주 */
+    const yl = Object.keys(ys).map(Number).sort((a, b) => a - b); let best = null;
+    for (let i = 0; i < yl.length; i++) { const win = yl.filter(y => y >= yl[i] && y <= yl[i] + 2); const v = win.reduce((s, y) => s + ys[y].val, 0); if (!best || v > best.v) best = { v, win }; }
+    const P = { PA: 0, H: 0, AB: 0, X: 0, HR: 0, BB: 0, K: 0, SB: 0, T: 0 }; (best ? best.win : []).forEach(y => { for (const k in P) P[k] += ys[y][k]; });
+    const tr = n => Math.min(1, n / 1200); /* 표본 신뢰도 */
+    /* 12/4 유저 '비율·누적 골고루 섞어서': 능력치마다 여러 기록을 섞음 (비율 기록은 통산 50 + 전성기 50) */
+    const rk = (raw, n, base) => cardMix(base, raw, tr(n)), both = (fC, fP, base) => .5 * rk(fC, aPA, base) + .5 * rk(fP, P.PA, base);
+    const avgP = P.AB ? P.H / P.AB : .25, avgC = aAB ? aH / aAB : .25, isoP = P.AB ? P.X / P.AB : .14, isoC = aAB ? aISO / aAB : .14;
+    const slgP = avgP + isoP, slgC = avgC + isoC, obpP = P.PA ? (P.H + P.BB) / P.PA : .32, obpC = aPA ? (aH + aBB) / aPA : .32;
+    const hr600 = P.PA ? P.HR / P.PA * 600 : 10, hr600C = PA ? HR / PA * 600 : 10, bbP = P.PA ? P.BB / P.PA * 100 : 8, bbC = aPA ? aBB / aPA * 100 : 8, kP = P.PA ? P.K / P.PA * 100 : 20, kC = aPA ? aK / aPA * 100 : 20;
+    const sb600 = P.PA ? P.SB / P.PA * 600 : 5, t600 = P.PA ? P.T / P.PA * 600 : 2, sb600C = PA ? SB / PA * 600 : 5;
+    /* 점수 환산 (MLB 더쇼식 + 같은 눈금) */
+    const sAVG = a => 430 * (a - .25) + 60, sK = k => 121.3 - 2.55 * k, sBB = b => 4.86 * b + 17.2, sHR = h => 48 + 1.04 * h, sISO = i => 250 * i + 27.5,
+      sSLG = s => 200 * (s - .40) + 72, sOBP = o => 300 * (o - .33) + 72, sSB = (s, t) => 42 + 1.25 * s + 2.2 * Math.min(t, 8);
+    const cH = cardLog(H, 1000, 60, 4000, 99), cHR = cardLog(HR, 200, 62, 800, 99), cSB = cardLog(SB, 100, 60, 900, 99), cBB = cardLog(BB, 500, 60, 2000, 99);
+    const rAVG = both(sAVG(avgC), sAVG(avgP), 60), rK = both(sK(kC), sK(kP), 70), rBB = both(sBB(bbC), sBB(bbP), 55), rHR = both(sHR(hr600C), sHR(hr600), 60),
+      rISO = both(sISO(isoC), sISO(isoP), 62), rSLG = both(sSLG(slgC), sSLG(slgP), 65), rOBP = both(sOBP(obpC), sOBP(obpP), 66), rSB = both(sSB(sb600C, t600), sSB(sb600, t600), 50);
+    const rc = { con: [rAVG], pow: [rHR, rISO], eye: [rBB], vis: [rK], spd: [rSB] };
+    const con = cardLegend(cH, .40, .45 * rAVG + .15 * rK, .60);                         /* 컨택: 누적 안타 40 · 타율 45 · 삼진 15 */
+    const pow = cardLegend(cHR, .40, .25 * rHR + .20 * rISO + .15 * rSLG, .60);          /* 파워: 누적 홈런 40 · 홈런 비율 25 · 순장타 20 · 장타율 15 */
+    const eye = .25 * cBB + .50 * rBB + .15 * rOBP + .10 * rK;                            /* 선구안: 누적 볼넷 25 · 볼넷% 50 · 출루율 15 · 삼진 10 */
+    const vis = .65 * rK + .15 * rAVG + .10 * cH + .10 * rBB;                             /* 동체시력: 삼진% 65 · 타율 15 · 누적 안타 10 · 볼넷% 10 */
+    const spdR = pk.spd || rr.spd ? peakR('spd') : null;
+    const spd = spdR ? cardLegend(cSB, .35, .30 * rSB + .35 * spdR, .65) : cardLegend(cSB, .45, .55 * rSB, .55); /* 주력: 누적 도루 35 · 도루·3루타 비율 30 · 전성기 주력 35 */
+    /* 수비: 전성기 수비 능력치 + 실책률 (골든글러브는 WAR로 뽑는 상이라 안 넣음) */
+    const gg = cnt(/골든글러브|골드글러브/), ePerG = G ? E / G : .02;
+    const posE = { C: .017, '1B': .020, '2B': .026, '3B': .037, SS: .044, LF: .014, CF: .014, RF: .012, DH: .012 }[d.bpos || d.pos] ?? .02;
+    const eScore = Math.max(45, Math.min(99, 75 + 900 * (posE - ePerG)));
+    const rngR = peakR('rng'), fldR = peakR('fld'), armR = peakR('arm');
+    const rng = rngR || 65;                                                                /* 수비범위: 전성기 수비범위 그대로 */
+    const fld = fldR ? .75 * fldR + .25 * eScore : eScore;                                /* 타구처리: 전성기 타구처리 75 · 실책률 25 */
+    const arm = armR || 65;                                                                /* 어깨: 전성기 어깨 그대로 */
+    /* 클러치: 가을야구 OPS가 정규시즌보다 얼마나 좋은지 + 큰 무대 MVP */
+    const ps = d.ps && d.ps.b && d.ps.b.PA ? d.ps.b : null, opsOf = b => { const ob = (b.H + b.BB) / Math.max(1, b.PA), sl = (b.H + b.D + 2 * b.T + 3 * b.HR) / Math.max(1, b.AB); return ob + sl; };
+    const regOps = AB ? (H / (CARD_LV.KBO) * 0 + opsOf({ H: aH, BB: aBB, PA: aPA, AB: aAB, D: 0, T: 0, HR: 0 })) : .7;
+    let clu = 72 + Math.min(10, cnt(/시리즈 MVP|한국시리즈 MVP|포스트시즌 MVP|와일드카드.*MVP/) * 3.5) + Math.min(6, cnt(/우승/) * 1.2);
+    if (ps) clu += cardMix(0, 80 * (opsOf(ps) - opsOf({ H: xH, BB: xBB, PA, AB: AB || 1, D: D2, T: T3, HR: xHR }) /* 가을은 실제 기록끼리 비교 */), Math.min(1, ps.PA / 150));
+    clu += .35 * (con - 75) * .5;
+    /* 내구성: 시즌당 경기 비율 + 부상 횟수 + 숨은 내구성 */
+    const seasons = Math.max(1, Object.keys(ys).length), gpS = G / seasons;
+    const dur = 50 + 38 * Math.min(1.1, gpS / 135) - 2.2 * (d.injN || 0) + (hid.dur != null ? .25 * (hid.dur - 50) : 0) + Math.min(8, seasons * .45);
+    return { con, pow, eye, vis, clu, rng, fld, arm, spd, dur, _: { H, HR, SB, BB, PA, avgP, hr600, bbP, kP, gg, seasons, rc } };
+  };
+  /* ---------- 투수 ---------- */
+  const pit = (force) => {
+    const ys = {}; let O = 0, OE = 0, Kt = 0, W = 0, SV = 0, GS = 0, Gp = 0, CG = 0;
+    let aRr = 0, aO = 0, aH = 0, aBB = 0, aK = 0, aHR = 0, aR = 0, aBF = 0;
+    rows.forEach(r => {
+      const p = r.p; if (!p || !p.outs) return; const rt = CARD_RATE[r.lv] || CARD_RATE.KBO;
+      O += p.outs; OE += p.outs * rt.pIP; Kt += p.K * rt.pK; W += (p.W || 0) * rt.pW; SV += (p.SV || 0) * rt.pW; GS += p.GS || 0; Gp += p.G || 0; CG += p.CG || 0;
+      const bf = p.outs + p.H + p.BB; aO += p.outs; aRr += p.R; aH += p.H * rt.pH; aBB += p.BB * rt.pBB; aK += p.K * rt.pK; aHR += p.HR * rt.pHR; aR += p.R * rt.pR; aBF += bf;
+      const y = ys[r.y] = ys[r.y] || { O: 0, H: 0, BB: 0, K: 0, HR: 0, R: 0, BF: 0, GS: 0, G: 0, val: 0 };
+      y.O += p.outs; y.H += p.H * rt.pH; y.BB += p.BB * rt.pBB; y.K += p.K * rt.pK; y.HR += p.HR * rt.pHR; y.R += p.R * rt.pR; y.BF += bf; y.GS += p.GS || 0; y.G += p.G || 0;
+      const ip = p.outs / 3, fip = (13 * p.HR * rt.pHR + 3 * p.BB * rt.pBB - 2 * p.K * rt.pK) / ip + 3.2; y.val += (4.7 - fip) / 9 * ip + .035 * ip;
+    });
+    if (d.tw && !force && O < 150) return null;
+    const yl = Object.keys(ys).map(Number).sort((a, b) => a - b); let best = null;
+    for (let i = 0; i < yl.length; i++) { const win = yl.filter(y => y >= yl[i] && y <= yl[i] + 2); const v = win.reduce((s, y) => s + ys[y].val, 0); if (!best || v > best.v) best = { v, win }; }
+    const P = { O: 0, H: 0, BB: 0, K: 0, HR: 0, R: 0, BF: 0, GS: 0, G: 0 }; (best ? best.win : []).forEach(y => { for (const k in P) P[k] += ys[y][k]; });
+    const ipP = P.O / 3, ipC = aO / 3, tr = ip => Math.min(1, ip / 300);
+    const r9 = (x, ip) => ip ? x * 9 / ip : 0;
+    const k9P = P.BF ? P.K / P.BF * 100 : 18, k9C = aBF ? aK / aBF * 100 : 18; /* K% */
+    const h9P = r9(P.H, ipP), h9C = r9(aH, ipC), hr9P = r9(P.HR, ipP), hr9C = r9(aHR, ipC), bb9P = r9(P.BB, ipP), bb9C = r9(aBB, ipC);
+    const whipP = ipP ? (P.H + P.BB) / ipP : 1.35, whipC = ipC ? (aH + aBB) / ipC : 1.35, eraP = r9(P.R, ipP), eraC = r9(aR, ipC);
+    const kbbP = P.BB ? P.K / P.BB : 2.5, kbbC = aBB ? aK / aBB : 2.5;
+    const rk = (raw, ip, base) => cardMix(base, raw, tr(ip)), both = (fC, fP, base) => .5 * rk(fC, ipC, base) + .5 * rk(fP, ipP, base);
+    const starter = GS >= Gp * .5;
+    /* 점수 환산 */
+    const sKp = k => 2.5 * k + 15, sH9 = h => 131.1 - 7.86 * h, sHR9 = h => 95.4 - 27.73 * h, sBB9 = b => 112 - 14 * b, sWHIP = w => 70 + 80 * (1.25 - w), sKBB = x => 50 + 8 * Math.min(6, x), sERA = e => 115 - 15 * e;
+    const cK = cardLog(Kt, starter ? 1000 : 500, 70, starter ? 4000 : 1500, 99), cIP = cardLog(OE / 3, starter ? 1000 : 500, 68, starter ? 4000 : 1500, 99), cW = cardLog(W, starter ? 100 : 50, 62, starter ? 300 : 150, 99);
+    const rKp = both(sKp(k9C), sKp(k9P), 62), rH9 = both(sH9(h9C), sH9(h9P), 62), rHR9 = both(sHR9(hr9C), sHR9(hr9P), 62), rBB9 = both(sBB9(bb9C), sBB9(bb9P), 68),
+      rWHIP = both(sWHIP(whipC), sWHIP(whipP), 64), rKBB = both(sKBB(kbbC), sKBB(kbbP), 70), rERA = both(sERA(eraC), sERA(eraP), 60);
+    const rc = { kr: [rKp], stf: [rH9, rHR9], ctl: [rBB9, rWHIP], pcl: [rERA] };
+    const kRate = rKp;
+    const veloR = pk.velo || rr.velo ? peakR('velo') + 14 : null;
+    const velo = veloR ? .55 * veloR + .30 * rKp + .15 * cK : .70 * rKp + .30 * cK;          /* 구속: 전성기 구속 55 · 탈삼진률 30 · 누적 탈삼진 15 */
+    const stf = cardLegend(cK, .35, .25 * rH9 + .20 * rHR9 + .20 * rKp, .65);               /* 구위: 누적 탈삼진 35 · 피안타 25 · 피홈런 20 · 탈삼진률 20 */
+    const ctl = .50 * rBB9 + .30 * rWHIP + .20 * rKBB;                                       /* 제구: 9이닝 볼넷 50 · WHIP 30 · 삼진/볼넷 20 */
+    const pcl = .55 * rERA + .15 * rWHIP + .10 * rHR9 + .10 * cW + .10 * cIP;              /* 볼배합: ERA 55 · WHIP 15 · 피홈런 10 · 누적 승 10 · 누적 이닝 10 */
+    /* 변화구: 보유 구종(직구 외) 상위 2개 능력치 50 · 탈삼진률 25 · 구종 수 15 · 누적 탈삼진 10 */
+    const pt = me.pt || {}, sec = Object.keys(pt).filter(k => !['FB', 'TS'].includes(k)).map(k => pt[k]).sort((a, b) => b - a);
+    const brk = sec.length ? .50 * (((sec[0] || 40) + (sec[1] || sec[0] || 40)) / 2 + 14) + .25 * rKp + .15 * (60 + 6 * Math.min(4, sec.length)) + .10 * cK : .6 * rKp + .3 * 70 + .1 * cK;
+    const ipGS = GS ? Math.min(ipC, ipC * (GS / Math.max(1, Gp))) / GS : 0;
+    const sta = starter ? cardLegend(cIP, .40, .50 * (40 + 8 * ipGS) + .10 * (60 + Math.min(40, CG * .6)), .60)  /* 체력(선발): 누적 이닝 40 · 선발당 이닝 50 · 완투 10 */
+      : .6 * (35 + Math.min(20, Gp / 40)) + .4 * cIP;                                        /* 체력(불펜): 등판 수 60 · 누적 이닝 40 */
+    const seasons = Math.max(1, Object.keys(ys).length);
+    let clu = 72 + Math.min(10, cnt(/시리즈 MVP|한국시리즈 MVP|포스트시즌 MVP/) * 3.5) + Math.min(6, cnt(/우승/) * 1.2) + (starter ? 0 : cardLog(SV, 100, 4, 500, 16));
+    const ps = d.ps && d.ps.p && d.ps.p.outs ? d.ps.p : null;
+    if (ps) clu += cardMix(0, 6 * (r9(aRr, ipC) - r9(ps.R, ps.outs / 3)), Math.min(1, ps.outs / 150));
+    const ipS = ipC / seasons;
+    const dur = 48 + (starter ? 30 * Math.min(1.15, ipS / 170) : 30 * Math.min(1.15, Gp / seasons / 60)) - 2.2 * (d.injN || 0) + (hid.dur != null ? .25 * (hid.dur - 50) : 0) + Math.min(8, seasons * .45);
+    return { velo, stf, ctl, pcl, brk, sta, clu, dur, starter, sv: SV, _: { ipC, k9P, eraP, eraC, bb9P, h9P, hr9P, Kt, W, SV, rc } };
+  };
+  let B = (d.type === 'B' || d.tw) ? bat() : null, Pp = (d.type === 'P' || d.tw) ? pit() : null;
+  if (d.tw && !B && !Pp) { /* 이도류인데 양쪽 다 기록이 거의 없으면 많이 뛴 쪽으로 */ const pa = rows.reduce((s, r) => s + ((r.b && r.b.PA) || 0), 0), ou = rows.reduce((s, r) => s + ((r.p && r.p.outs) || 0), 0); if (ou * 1.3 > pa) Pp = pit(1); else B = bat(1); }
+  const men = hid.men != null ? 40 + .6 * hid.men : 70, we = hid.we != null ? 40 + .6 * hid.we : 70;
+  const S1 = x => Math.round(cardSoft(x));
+  if (B) {
+    const pos = d.dh ? 'DH' : (d.bpos || d.pos);
+    const hit = .27 * B.con + .27 * B.pow + .15 * B.eye + .15 * B.vis + .16 * B.clu;
+    const DW = { C: [.3, .4, .3], SS: [.45, .35, .2], '2B': [.45, .4, .15], CF: [.55, .2, .25], '3B': [.3, .4, .3], RF: [.35, .25, .4], LF: [.4, .35, .25], '1B': [.25, .6, .15], DH: [.34, .33, .33] }[pos] || [.4, .35, .25];
+    const def = DW[0] * B.rng + DW[1] * B.fld + DW[2] * B.arm;
+    const DWT = { C: .2, SS: .2, CF: .18, '2B': .17, '3B': .15, RF: .13, LF: .1, '1B': .08, DH: 0 }[pos] ?? .12;
+    let ovr = (1 - DWT - .07) * hit + DWT * def + .04 * B.spd + .03 * B.dur;
+    ovr += { C: 2, SS: 1.5, CF: 1, '2B': .5, '3B': 0, RF: 0, LF: -.5, '1B': -1, DH: -1 }[pos] || 0;
+    ovr = ovr * 1.06 - 2; const raw = ovr + ((CARD_FIT.pos || {})[pos] || 0); /* 포지션별 레전드 OVR이 고르게 (시뮬로 맞춘 보정) */ ovr = cardPchip(CARD_FIT.o.B, raw);
+    out.bat = { pos, ovr, raw, r: { con: S1(B.con), pow: S1(B.pow), eye: S1(B.eye), vis: S1(B.vis), clu: S1(B.clu), rng: S1(B.rng), fld: S1(B.fld), arm: S1(B.arm), spd: S1(B.spd), dur: S1(B.dur), men: S1(men), we: S1(we) }, _: B._ };
+  }
+  if (Pp) {
+    const role = Pp.starter ? 'SP' : (Pp.sv >= 60 ? 'CL' : 'RP');
+    let ovr = role === 'SP' ? .14 * Pp.velo + .24 * Pp.stf + .18 * Pp.ctl + .16 * Pp.pcl + .13 * Pp.brk + .1 * Pp.sta + .05 * Pp.clu
+      : .2 * Pp.velo + .27 * Pp.stf + .16 * Pp.ctl + .12 * Pp.pcl + .13 * Pp.brk + .12 * Pp.clu;
+    ovr = ovr * 1.07 - 3; const raw = ovr; ovr = cardPchip(CARD_FIT.o[role === 'SP' ? 'SP' : 'RP'], raw);
+    out.pit = { role, ovr, raw, r: { velo: S1(Pp.velo), stf: S1(Pp.stf), ctl: S1(Pp.ctl), pcl: S1(Pp.pcl), brk: S1(Pp.brk), sta: S1(Pp.sta), clu: S1(Pp.clu), dur: S1(Pp.dur), men: S1(men), we: S1(we) }, _: Pp._ };
+  }
+  const ob = out.bat ? out.bat.ovr : 0, op = out.pit ? out.pit.ovr : 0;
+  let ovr = Math.max(ob, op);
+  if (d.tw && out.bat && out.pit) { out.twRaw = Math.max(ob, op) + .25 * Math.max(0, Math.min(ob, op) - 60); ovr = cardPchip(CARD_FIT.o.T, out.twRaw); }
+  out.ovr = Math.round(cardSoft(ovr)); out.tier = cardTier(out.ovr);
+  out.kind = d.tw && out.bat && out.pit ? 'T' : (out.pit && (!out.bat || op >= ob) ? 'P' : 'B');
+  return out;
+}
+/* 12/4 명예의 전당 서버 기록(extra.st · extra.rw) → 카드 계산 입력 (게임·보정 공용) */
+function cardInputFromHof(row) {
+  const x = row.extra || row, st = x.st || {}, rw = x.rw || [], LV = { K: 'KBO', M: 'MLB', N: 'NPB' }, cp = st.cpos || {};
+  const rows = rw.map(a => { const r = { y: a[0], lv: LV[a[1]] || a[1] }; const b = a[2], p = a[3];
+    if (b) r.b = { G: b[0], PA: b[1], AB: b[2], H: b[3], D: b[4], T: b[5], HR: b[6], BB: b[7], K: b[8], SB: b[9], E: b[10] };
+    if (p) r.p = { G: p[0], GS: p[1], outs: p[2], H: p[3], R: p[4], BB: p[5], K: p[6], HR: p[7], W: p[8], SV: p[9], HLD: p[10], CG: p[11] };
+    return r; });
+  const aw = []; for (let i = 0; i < (st.smvp || 0); i++) aw.push([0, '시리즈 MVP']); for (let i = 0; i < (row.rings || 0); i++) aw.push([0, '우승']);
+  const ps = st.ps || {}, psb = ps.b ? { PA: ps.b[0], AB: ps.b[1], H: ps.b[2], D: ps.b[3], T: ps.b[4], HR: ps.b[5], BB: ps.b[6] } : null, psp = ps.p ? { outs: ps.p[0], R: ps.p[1] } : null;
+  const kind = row.kind || (cp.tw ? 'T' : null), tw = kind === 'T' || !!cp.tw, type = tw ? 'B' : (kind === 'P' ? 'P' : 'B');
+  const pk = { ...(st.pk || {}) }, pt = pk.pt || {}; delete pk.pt;
+  return { type, tw, pos: row.pos, bpos: cp.b || (type === 'B' ? row.pos : null), ppos: cp.p || null, dh: !!cp.dh || row.pos === 'DH', rows, awards: aw, injN: st.inj || 0, ps: { b: psb, p: psp }, me: { pk, pt, hid: st.hid || {} } };
+}
+if (typeof module !== 'undefined') module.exports = { cardCalc, cardTier, cardSoft, cardPchip, cardInputFromHof, setFit: f => { CARD_FIT = f; } };
+/* ===================== 12/4 클럽하우스: 전성기 능력치 기록 (카드 산출용) =====================
+   달마다 능력치·구종 최고값을 남겨 둠 → 은퇴 후 카드의 어깨·구속·변화구 등은 '전성기' 값으로 */
+{
+  const _msPk = monthStep;
+  monthStep = function (rep) {
+    const r = _msPk.apply(this, arguments);
+    try {
+      if (S && ME && S.stage !== 'ret') {
+        const pk = S.pkR1204 = S.pkR1204 || {};
+        for (const k in (ME.r || {})) if (typeof ME.r[k] === 'number' && !(pk[k] >= ME.r[k])) pk[k] = Math.round(ME.r[k] * 10) / 10;
+        const pt = pk.pt = pk.pt || {};
+        for (const k in (ME.pt || {})) if (typeof ME.pt[k] === 'number' && !(pt[k] >= ME.pt[k])) pt[k] = Math.round(ME.pt[k] * 10) / 10;
+        const o = Math.round(ovrE()); if (!(pk.ovr >= o)) { pk.ovr = o; pk.ageAt = Math.floor(age()); }
+      }
+    } catch (e) {}
+    return r;
+  };
+}
+
+/* ===================== 12/4 유저: 클럽하우스 — 내 은퇴 선수 카드로 26인 팀 꾸리기 =====================
+   · 은퇴하면 카드 1장 자동 (예전 은퇴 슬롯·계정 저장도 처음 열 때 자동으로 카드화)
+   · 카드: 통산 50 + 전성기 50 → 능력치 (card_engine) · 등급 10단계 · 얼굴은 전성기 나이 · 내 팀 유니폼
+   · 26인: 주전 9(8포지션+지명) · 벤치 4 · 선발 5 · 불펜 7 · 마무리 1 / 빈칸은 0점
+   · 팀 OVR = 주전 40 · 선발 35 · 불펜(마무리 포함) 20 · 벤치 5
+   · 비슷한 포지션만 이동 가능 (수비 감점 작게) · 이도류는 한 장으로 야수+투수 동시
+   · 이 기기에 저장 + 로그인하면 계정(cloud_saves 'club_v1')에도 · 카드는 영구 보관(로스터에서 빼기만) */
+/* 배포 전 단계: CLUB_UI_OFF가 있으면 화면·카드 생성은 끄고 기록(전성기 능력치·명전 상세 기록)만 */
+const CLUB_ON = typeof CLUB_UI_OFF === 'undefined';
+const CLUBK = 'bb_club_v1';
+const CLUB_POS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
+const CLUB_SLOTS = [...CLUB_POS, 'B1', 'B2', 'B3', 'B4', 'SP1', 'SP2', 'SP3', 'SP4', 'SP5', 'RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7', 'CL'];
+const CLUB_COLORS = ['#1e40af', '#b91c1c', '#065f46', '#7c3aed', '#0f172a', '#ea580c', '#0e7490', '#be185d', '#a16207', '#374151'];
+const CLUB_CITY = ['서울', '부산', '대구', '광주', '대전', '인천', '수원', '창원', '울산', '청주', '전주', '제주', '포항', '춘천'];
+/* 포지션 이동 감점 (OVR 기준) — 같은 포지션 0 · 비슷한 자리만 허용 */
+const CLUB_MOVE = { SS: { '2B': 1.5, '3B': 1.5 }, '2B': { SS: 3, '3B': 3, '1B': 3 }, '3B': { '1B': 1.5, SS: 3, '2B': 3 }, '1B': { '3B': 3 }, C: { '1B': 3 }, CF: { LF: 1.5, RF: 1.5 }, LF: { RF: 1.5, CF: 3 }, RF: { LF: 1.5, CF: 3 }, DH: {} };
+function clubGet() { try { const o = JSON.parse(localStorage.getItem(CLUBK) || 'null'); if (o && o.cards) return o; } catch (e) {} return { v: 1, cards: {}, team: { name: '', c1: '#1e40af', c2: '#ffffff', city: '서울', mgr: '', slots: {}, order: CLUB_POS.slice() }, upd: 0 }; }
+function clubSet(o) { o.upd = Date.now(); try { localStorage.setItem(CLUBK, JSON.stringify(o)); } catch (e) {} clubCloudSoon(); }
+let _clubT = null;
+function clubCloudSoon() { try { clearTimeout(_clubT); _clubT = setTimeout(() => { clubCloudPush(); clubTeamPush(); }, 2500); } catch (e) {} }
+async function clubCloudPush() { try { if (typeof clOK !== 'function' || !clOK()) return; const o = clubGet(); const pack = await gz(JSON.stringify(o)); await CL.db.doc('data/users/' + CL.uid + '/saves/club_v1').set({ ...pack, name: '클럽하우스', sum: { club: 1, n: Object.keys(o.cards).length }, upd: o.upd || Date.now() }); } catch (e) {} }
+async function clubCloudPull() { try { if (typeof clOK !== 'function' || !clOK()) return false; const d = await CL.db.doc('data/users/' + CL.uid + '/saves/club_v1').get(); if (!d.exists) return false; const o = JSON.parse(await gunz(d.data())); if (!o || !o.cards) return false; const L = clubGet(); const M = { ...o, cards: { ...o.cards, ...L.cards } }; if ((L.upd || 0) > (o.upd || 0)) M.team = L.team; try { localStorage.setItem(CLUBK, JSON.stringify(M)); } catch (e) {} return true; } catch (e) { return false; } }
+/* 계정 저장 목록에선 클럽하우스 칸은 숨김 */
+if (typeof cloudList === 'function') { const _cl = cloudList; cloudList = async function () { const r = await _cl.apply(this, arguments); return (r || []).filter(x => x && x.id !== 'club_v1'); }; }
+
+/* ---------- 카드 만들기 (지금 S/ME 기준 — 은퇴 직후 또는 슬롯 스냅샷을 잠깐 S로 바꿔서) ---------- */
+function clubPeak() {
+  const pk = { ...(S.pkR1204 || {}) }; const pt = { ...((S.pkR1204 && S.pkR1204.pt) || {}) };
+  if (!S.pkR1204) { /* 예전 커리어: 은퇴 때 능력치 + 나이에 따른 하락분 되돌리기 */
+    const a = (S.ended && S.ended.age) || 36, back = Math.max(0, a - 31) * .9;
+    for (const k in (ME.r || {})) pk[k] = (ME.r[k] || 0) + (['velo', 'arm', 'spd', 'rng', 'sta', 'stf', 'pow'].includes(k) ? back : back * .4);
+    for (const k in (ME.pt || {})) pt[k] = (ME.pt[k] || 0) + back * .6;
+    pk.ageAt = Math.max(24, Math.min(31, a - 7));
+  }
+  delete pk.pt; return { pk, pt };
+}
+function clubCardFromState() {
+  const { pk, pt } = clubPeak();
+  const tw = !!(ME.tw || ME.twEnd), d = { type: tw ? 'B' : ME.type, tw, pos: ME.pos, bpos: ME.bpos || (ME.type === 'B' ? ME.pos : null), ppos: ME.ppos, dh: !!(S.dhConv || ME.pos === 'DH' || (ME.tw && ME.dh0)), rows: S.rows || [], awards: (S.awards || []).map(a => [a.y, a.n]), injN: S.injN || 0, ps: S.post || null, me: { r: ME.r, pk, pt, hid: ME.hid || {} } };
+  if (ME.type === 'P' && !tw) d.pos = ME.pos;
+  const c = cardCalc(d);
+  const yrs = (S.rows || []).filter(r => PRO.includes(r.lv)).map(r => r.y);
+  const sk = (ME.skills || []).map(id => { try { const o = (typeof SKILLS !== 'undefined' ? SKILLS : []).find(z => z.id === id); return o ? o.n : null; } catch (e) { return null; } }).filter(Boolean);
+  const pts = Object.keys(ME.pt || {}).map(k => ({ k, v: Math.round((pt[k] || ME.pt[k] || 0)) })).sort((a, b) => b.v - a.v).slice(0, 5);
+  let bpos = c.bat ? c.bat.pos : null; if (bpos === 'P' || bpos === 'SP' || bpos === 'RP') bpos = null;
+  return {
+    id: S.cid || ('c' + Date.now().toString(36)), name: ME.name, hand: ME.hand || '', kind: c.kind, bpos, role: c.pit ? c.pit.role : null,
+    y0: yrs.length ? Math.min(...yrs) : S.y, y1: yrs.length ? Math.max(...yrs) : S.y, ovr: c.ovr, bovr: c.bat ? Math.round(cardSoft(c.bat.ovr)) : null, povr: c.pit ? Math.round(cardSoft(c.pit.ovr)) : null,
+    br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pts, skills: sk, look: (typeof lookOf === 'function' ? lookOf(ME) : ME.look) || null, body: ME.body, num: ME.num || '', age: pk.ageAt || 28, hof: !!(S.ended && S.ended.hof), made: Date.now(), v: 1,
+    tlx: (() => { try { const mean = a => a && a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null, rc = {};
+      [c.bat, c.pit].forEach(sd => { const r = sd && sd._ && sd._.rc; if (r) for (const k in r) rc[k] = mean(r[k]); });
+      let ww = null; try { ww = Math.round(hofWar().w * 10) / 10; } catch (e) {}
+      return { sc: S.ended ? S.ended.score : null, ww, rb: c.bat ? Math.round(c.bat.raw * 10) / 10 : null, rp: c.pit ? Math.round(c.pit.raw * 10) / 10 : null, rt: c.twRaw != null ? Math.round(c.twRaw * 10) / 10 : null, rc }; } catch (e) { return null; } })()
+  };
+}
+function clubAddCurrent() {
+  try { if (!S || !ME || S.stage !== 'ret' || !S.ended) return null; const o = clubGet(); const c = clubCardFromState(); if (o.cards[c.id] && o.cards[c.id].v >= c.v) return o.cards[c.id]; o.cards[c.id] = c; clubSet(o); return c; } catch (e) { return null; }
+}
+function clubFromSnap(snap) { const kS = S, kM = ME; try { S = snap; ME = snap.me; return clubCardFromState(); } catch (e) { return null; } finally { S = kS; ME = kM; } }
+/* 예전 은퇴 슬롯(이 기기) 자동 카드화 */
+function clubImportLocal() {
+  let n = 0; try { const o = clubGet(), m = slotsGet(); const seen = o.seen = o.seen || {}; let ns = 0; for (const it of (m.list || [])) { if (!it || !it.sum || !it.sum.ret || seen[it.id]) continue; const raw = localStorage.getItem('bb_slot_' + it.id); if (!raw) continue; seen[it.id] = 1; ns++; let snap; try { snap = migrate(JSON.parse(raw)); } catch (e) { continue; } if (!snap || snap.stage !== 'ret' || !snap.ended) continue; if (o.cards[snap.cid]) continue; const c = clubFromSnap(snap); if (c) { o.cards[c.id] = c; n++; } } if (n) clubSet(o); else if (ns) { try { localStorage.setItem(CLUBK, JSON.stringify(o)); } catch (e) {} } } catch (e) {}
+  return n;
+}
+/* 계정 저장 중 은퇴 커리어 자동 카드화 (로그인했을 때) */
+async function clubImportCloud() {
+  let n = 0; try { if (typeof clOK !== 'function' || !clOK()) return 0; const L = await cloudList(); const o = clubGet(); const have = new Set(Object.values(o.cards).map(c => c.id));
+    for (const it of L) { if (!it || !it.sum || !it.sum.ret) continue; try { const d = await CL.db.doc('data/users/' + CL.uid + '/saves/' + it.id).get(); if (!d.exists) continue; const snap = migrate(JSON.parse(await gunz(d.data()))); if (!snap || snap.stage !== 'ret' || !snap.ended || have.has(snap.cid)) continue; const c = clubFromSnap(snap); if (c) { o.cards[c.id] = c; have.add(c.id); n++; } } catch (e) {} }
+    if (n) clubSet(o); } catch (e) {}
+  return n;
+}
+/* 은퇴하는 순간 카드 생성 */
+if (CLUB_ON) { const _rt = retire; retire = function () { const r = _rt.apply(this, arguments); try { const c = clubAddCurrent(); if (c) S._clubNew = c.id; } catch (e) {} return r; }; }
+
+/* ---------- 팀 계산 ---------- */
+function clubSlotOvr(c, slot) {
+  if (!c) return 0;
+  if (/^SP/.test(slot)) return c.povr != null ? c.povr - (c.role === 'SP' ? 0 : 5) : 0;
+  if (/^RP|^CL/.test(slot)) return c.povr != null ? c.povr - (c.role === 'SP' ? 1 : 0) : 0;
+  if (c.bovr == null) return 0;
+  if (slot === 'DH' || /^B/.test(slot)) return c.bovr - (slot === 'DH' && c.bpos !== 'DH' ? 1 : 0);
+  if (slot === c.bpos) return c.bovr;
+  const pen = (CLUB_MOVE[c.bpos] || {})[slot]; return pen != null ? c.bovr - pen : 0;
+}
+function clubCanSlot(c, slot) {
+  if (!c) return false;
+  if (/^SP|^RP|^CL/.test(slot)) return c.povr != null;
+  if (c.bovr == null) return false;
+  if (slot === 'DH' || /^B/.test(slot) || slot === c.bpos) return true;
+  return (CLUB_MOVE[c.bpos] || {})[slot] != null;
+}
+function clubTeamOvr(o) {
+  const t = o.team, s = t.slots || {}, C = o.cards;
+  const v = k => clubSlotOvr(C[s[k]], k), avg = ks => ks.reduce((a, k) => a + v(k), 0) / ks.length;
+  const lineup = avg(CLUB_POS), sp = avg(['SP1', 'SP2', 'SP3', 'SP4', 'SP5']), pen = (avg(['RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7']) * 7 + v('CL') * 1.6) / 8.6, bench = avg(['B1', 'B2', 'B3', 'B4']);
+  const ids = new Set(CLUB_SLOTS.map(k => s[k]).filter(id => id && C[id]));
+  return { ovr: Math.round(.4 * lineup + .35 * sp + .2 * pen + .05 * bench), lineup: Math.round(lineup), sp: Math.round(sp), pen: Math.round(pen), bench: Math.round(bench), n: ids.size };
+}
+/* 한 선수는 한 자리만 (이도류는 야수 1자리 + 투수 1자리까지) */
+function clubPlace(o, slot, id) {
+  const s = o.team.slots = o.team.slots || {}, c = o.cards[id]; if (!c) return;
+  const pitSlot = k => /^SP|^RP|^CL/.test(k);
+  CLUB_SLOTS.forEach(k => { if (s[k] === id && (c.kind !== 'T' || pitSlot(k) === pitSlot(slot))) s[k] = null; });
+  s[slot] = id;
+}
+function clubAutoOrder(o) {
+  const s = o.team.slots || {}, C = o.cards;
+  const L = CLUB_POS.filter(k => s[k] && C[s[k]]).map(k => ({ k, c: C[s[k]] }));
+  const sc = (x, w) => { const r = x.c.br || {}; return w.reduce((a, [kk, ww]) => a + (r[kk] || 50) * ww, 0); };
+  const pickBest = (arr, w) => { arr.sort((a, b) => sc(b, w) - sc(a, w)); return arr.shift(); };
+  const pool = L.slice(), ord = [];
+  const lead = pickBest(pool, [['eye', .4], ['spd', .35], ['con', .25]]); if (lead) ord[0] = lead.k;
+  const three = pickBest(pool, [['con', .5], ['pow', .3], ['eye', .2]]);
+  const four = pickBest(pool, [['pow', .7], ['clu', .3]]);
+  const two = pickBest(pool, [['con', .5], ['eye', .3], ['spd', .2]]);
+  const five = pickBest(pool, [['pow', .6], ['con', .4]]);
+  if (two) ord[1] = two.k; if (three) ord[2] = three.k; if (four) ord[3] = four.k; if (five) ord[4] = five.k;
+  pool.sort((a, b) => (b.c.bovr || 0) - (a.c.bovr || 0)).forEach(x => ord.push(x.k));
+  const rest = CLUB_POS.filter(k => !ord.includes(k)); o.team.order = ord.filter(Boolean).concat(rest).slice(0, 9);
+}
+
+/* ---------- 그리기 ---------- */
+const CLUB_TIER_C = { BRONZE: ['#8a5a32', '#e0a070', '#2a1a10', '#f0c090'], SILVER: ['#8d98a6', '#f1f5f9', '#22262c', '#e2e8f0'], GOLD: ['#b8860b', '#ffe27a', '#2a2008', '#ffe27a'], PLATINUM: ['#2f8f84', '#d1fff6', '#0f2a27', '#a7f3e4'], DIAMOND: ['#2f8fd0', '#c8f0ff', '#0c2238', '#9fe2ff'], 'DIAMOND+': ['#1d4ed8', '#9fd0ff', '#0b1638', '#93c5fd'], MASTER: ['#6d28d9', '#ede9fe', '#1e1238', '#ddd6fe'], 'GRAND MASTER': ['#be185d', '#ffe0ec', '#2a0c1a', '#fbcfe8'], LEGEND: ['#b91c1c', '#ffcf5a', '#2a0a0a', '#ffcf5a'], ETERNAL: ['#a67c00', '#fff7d1', '#050507', '#f5d76e'] };
+const clubTC = o => CLUB_TIER_C[cardTier(o || 0).en];
+const CLUB_LB = { con: '컨택', pow: '파워', eye: '선구안', vis: '동체시력', clu: '클러치', rng: '수비범위', fld: '타구처리', arm: '어깨', spd: '주력', dur: '내구성', men: '멘탈', we: '워크에식', velo: '구속', stf: '구위', ctl: '제구', pcl: '볼배합', brk: '변화구', sta: '체력' };
+const CLUB_PN = { B: '벤치', C: '포수', '1B': '1루수', '2B': '2루수', '3B': '3루수', SS: '유격수', LF: '좌익수', CF: '중견수', RF: '우익수', DH: '지명타자', SP: '선발', RP: '불펜', CL: '마무리' };
+const _clubFace = {};
+function clubFace(c, size, t) {
+  try { const key = c.id + '|' + size + '|' + t.c1; if (_clubFace[key]) return _clubFace[key]; const me = { name: c.name, look: c.look, body: c.body, hand: c.hand, type: c.kind === 'P' ? 'P' : 'B', pos: c.bpos || c.role || 'SS', num: c.num };
+    const h = pxAvatar(me, size, { c1: t.c1, c2: t.c2, num: c.num, age: c.age, y1: 14 }); return (_clubFace[key] = h); } catch (e) { return ''; }
+}
+function clubCss() {
+  if (document.getElementById('club-css')) return;
+  const st = document.createElement('style'); st.id = 'club-css';
+  st.textContent = `@font-face{font-family:'ClubNum';src:local('Saira Condensed ExtraBold Italic')}
+.clwrap{max-width:640px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
+.club{display:flex;flex-direction:column;gap:12px;padding:12px 0 24px}
+.club .tm{display:flex;align-items:center;gap:12px;background:var(--card,#212128);border-radius:18px;padding:14px 16px}
+.club .crest{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:400 14px 'Black Han Sans','Noto Sans KR',sans-serif;flex:none}
+.club .tm b{font:400 18px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;display:block}
+.club .tm small{font-size:12px;color:#b9b9c3}
+.club .big{font:italic 900 34px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#5a9cf8;text-align:right}
+.club .big small{display:block;font:500 11px/1.4 'Noto Sans KR',sans-serif;color:#b9b9c3;font-style:normal}
+.club .sub4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.club .sub4 div{background:var(--card,#212128);border-radius:12px;padding:7px 10px;font-size:12px;color:#b9b9c3}
+.club .sub4 b{color:#f4f4f5;font:italic 900 15px 'Saira Condensed','Barlow Condensed',sans-serif;margin-left:4px}
+.club .fld{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:358/470;border-radius:18px;overflow:hidden;background:#2f6b3a}
+.club .fld svg{position:absolute;inset:0;width:100%;height:100%}
+.club .mc{position:absolute;width:17.3%;aspect-ratio:62/88;transform:translateX(-50%);border-radius:10px;border:0;padding:0;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;color:#17171c;font-family:inherit}
+.club .mc .p{align-self:flex-start;margin:4px 0 0 6px;font:italic 900 10px/1 'Saira Condensed','Barlow Condensed',sans-serif;height:10px}
+.club .mc .fc{width:55%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#17171c;border:2px solid #17171c;margin-top:-2px;display:flex;justify-content:center}
+.club .mc .fc img{width:100%!important;height:auto!important;object-fit:cover}
+.club .mc .n{font:400 10.5px/1 'Black Han Sans','Noto Sans KR',sans-serif;margin-top:3px;max-width:92%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.club .mc .o{margin-top:auto;width:100%;height:27%;border-radius:0 0 10px 10px;background:#17171c;font:italic 900 18px/1 'Saira Condensed','Barlow Condensed',sans-serif;display:flex;align-items:center;justify-content:center}
+.club .mc.em{background:rgba(255,255,255,.12)!important;border:2px dashed rgba(255,255,255,.7);box-shadow:none;color:#fff;justify-content:center;gap:4px}
+.club .mc.em .p{align-self:center;margin:0;color:#fff}
+.club .mc.em .pl{font-size:24px;font-weight:300;line-height:1}
+.club .tabs{display:flex;gap:6px}
+.club .tabs button{flex:1;height:38px;border-radius:10px;border:0;background:#2c2c35;color:#d4d4d8;font:700 13px 'Noto Sans KR',sans-serif}
+.club .tabs button.on{background:#3182f6;color:#fff}
+.club .lst{background:var(--card,#212128);border-radius:16px;overflow:hidden}
+.club .r{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px;border:0;border-bottom:1px solid #2c2c35;background:none;color:#f4f4f5;font-family:inherit;width:100%;text-align:left;cursor:pointer;box-sizing:border-box}
+.club .r:last-child{border-bottom:0}
+.club .r .k{width:22px;font:italic 900 15px 'Saira Condensed','Barlow Condensed',sans-serif;color:#b9b9c3;flex:none}
+.club .r .fc{width:34px;height:34px;border-radius:50%;overflow:hidden;background:#2c2c35;flex:none;display:flex;justify-content:center}
+.club .r .fc img{width:100%!important;height:auto!important}
+.club .r .nm{flex:1;min-width:0;font-size:14px;font-weight:700}
+.club .r .nm small{display:block;font-size:11px;font-weight:500;color:#b9b9c3}
+.club .r .ov{font:italic 900 17px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#17171c;min-width:34px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;padding:0 4px;flex:none}
+.club .r .ud{display:flex;flex-direction:column;gap:2px;flex:none}
+.club .r .ud span{width:26px;height:20px;border-radius:6px;background:#2c2c35;display:flex;align-items:center;justify-content:center;font-size:11px;color:#d4d4d8}
+.club .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.clcard{position:relative;border-radius:12px;padding:4px;cursor:pointer;border:0;font-family:inherit;color:#f4f4f5;text-align:left}
+.clcard .in{border-radius:9px;overflow:hidden;position:relative;aspect-ratio:3/4;border:1px solid rgba(255,255,255,.35);box-sizing:border-box}
+.clcard .top{position:absolute;left:0;right:0;top:0;padding:4px 6px;font:italic 900 9px/1.2 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.12em;background:rgba(0,0,0,.45)}
+.clcard .ph{position:absolute;left:0;right:0;top:16%;bottom:28%;display:flex;justify-content:center;overflow:hidden}
+.clcard .ph img{height:100%!important;width:auto!important}
+.clcard .ovr{position:absolute;right:6px;top:18%;font:italic 900 26px/1 'Saira Condensed','Barlow Condensed',sans-serif;-webkit-text-stroke:.6px rgba(0,0,0,.6);text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.clcard .bt{position:absolute;left:0;right:0;bottom:0;padding:5px 7px;background:rgba(0,0,0,.6)}
+.clcard .bt b{display:block;font:400 13px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clcard .bt small{font:italic 900 10px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.06em}
+.club .btn2{height:46px;border-radius:14px;border:0;background:#2c2c35;color:#f4f4f5;font:700 14px 'Noto Sans KR',sans-serif;width:100%}
+.club .hint{font-size:12px;color:#b9b9c3;text-align:center;line-height:1.5}
+.cldet .hd{display:flex;align-items:center;gap:14px;border-radius:18px;padding:14px;background:#1a1a20;border:2px solid}
+.cldet .hd .fc{width:64px;height:64px;border-radius:50%;overflow:hidden;background:#2c2c35;flex:none;display:flex;justify-content:center}
+.cldet .hd .fc img{width:100%!important;height:auto!important}
+.cldet .hd b{font:400 21px/1.2 'Black Han Sans','Noto Sans KR',sans-serif}
+.cldet .hd small{display:block;font-size:12px;color:#b9b9c3;margin-top:3px}
+.cldet .hd .tr{font:italic 900 12px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.14em;margin-top:5px;display:block}
+.cldet .hd .o{font:italic 900 46px/1 'Saira Condensed','Barlow Condensed',sans-serif;margin-left:auto;text-align:right}
+.cldet .hd .o small{font:italic 900 12px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#b9b9c3;margin-top:2px}
+.cldet .bx{background:#1a1a20;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;margin-top:12px}
+.cldet .h{font-size:12px;font-weight:700;color:#b9b9c3;margin:4px 0 2px}
+.cldet .b{display:grid;grid-template-columns:64px minmax(0,1fr) 38px;align-items:center;gap:10px;height:26px;font-size:13px;font-weight:700}
+.cldet .b i{display:block;height:8px;border-radius:4px;background:#34343e;overflow:hidden}
+.cldet .b i u{display:block;height:8px;border-radius:4px}
+.cldet .b b{font:italic 900 18px/1 'Saira Condensed','Barlow Condensed',sans-serif;text-align:right}
+.cldet .b b.x{background:linear-gradient(90deg,#f5d76e,#fff7d1,#f5d76e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cldet .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.cldet .chips span{font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;background:#2c2c35}
+.cldet .acts{display:flex;gap:8px;margin-top:14px}
+.cldet .acts button{flex:1;height:48px;border-radius:14px;border:0;font:700 14px 'Noto Sans KR',sans-serif;background:#2c2c35;color:#f4f4f5}
+.cldet .acts button.pri{background:#3182f6;color:#fff}
+.clform label{display:block;font-size:12px;color:#b9b9c3;margin:12px 0 6px}
+.clform input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid #3f3f48;background:#1a1a20;color:#f4f4f5;padding:0 12px;font:700 15px 'Noto Sans KR',sans-serif}
+.clform .sw{display:flex;gap:8px;flex-wrap:wrap}
+.clform .sw button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.clform .sw button.on{border-color:#fff;box-shadow:0 0 0 2px #3182f6}
+.clform .ct{display:flex;gap:6px;flex-wrap:wrap}
+.clform .ct button{height:34px;padding:0 12px;border-radius:10px;border:0;background:#2c2c35;color:#d4d4d8;font:700 13px 'Noto Sans KR',sans-serif}
+.clform .ct button.on{background:#3182f6;color:#fff}`;
+  document.head.appendChild(st);
+}
+function clubTeamName(t) { return (t.name || '').trim() || '이름 없는 팀'; }
+function vClubTeamHead(o, tv) {
+  const t = o.team, nm = clubTeamName(t);
+  return `<div class="tm"><div class="crest" style="background:${esc(t.c1)};color:${esc(t.c2)}">${esc(nm.replace(/\s/g, '').slice(0, 2))}</div><div style="flex:1;min-width:0"><b>${esc(nm)}</b><small>${esc(t.city || '')} · 감독 ${esc(t.mgr || '나')} · ${tv.n}/26명</small></div><div class="big">${tv.ovr}<small>팀 OVR</small></div></div>
+  <div class="sub4"><div>타선<b>${tv.lineup}</b></div><div>선발<b>${tv.sp}</b></div><div>불펜<b>${tv.pen}</b></div><div>벤치<b>${tv.bench}</b></div></div>`;
+}
+const CLUB_XY = { CF: [50, 3.4], LF: [16.8, 14.9], RF: [83.2, 14.9], SS: [32.4, 37.4], '2B': [67.6, 37.4], '3B': [13.4, 60.9], '1B': [86.6, 60.9], SP1: [50, 58.7], C: [50, 80.4], DH: [86.6, 80.4] };
+function vClubField(o) {
+  const t = o.team, s = t.slots || {}, C = o.cards;
+  let h = `<div class="fld"><svg viewBox="0 0 358 470" preserveAspectRatio="none" aria-hidden="true"><rect width="358" height="470" fill="#2f6b3a"/><g fill="#275c31"><rect x="0" width="40" height="470"/><rect x="80" width="40" height="470"/><rect x="160" width="40" height="470"/><rect x="240" width="40" height="470"/><rect x="320" width="40" height="470"/></g><path d="M-50 160 Q179 -60 408 160" fill="none" stroke="#b9875a" stroke-width="16"/><path d="M179 470 L-20 272 M179 470 L378 272" stroke="#f4f4f5" stroke-width="2" opacity=".8"/><circle cx="179" cy="360" r="124" fill="#c99a6b"/><path d="M179 442 L253 368 L179 294 L105 368 Z" fill="#3a7d46"/><circle cx="179" cy="368" r="16" fill="#c99a6b"/></svg>`;
+  for (const k in CLUB_XY) {
+    const [x, y] = CLUB_XY[k], c = C[s[k]], lab = k === 'SP1' ? 'SP' : k;
+    if (!c) { h += `<button class="mc em" style="left:${x}%;top:${y}%" data-club="slot" data-k="${k}" aria-label="${esc(CLUB_PN[k] || '선발')} 자리 채우기"><span class="p">${lab}</span><span class="pl">+</span></button>`; continue; }
+    const ov = Math.round(clubSlotOvr(c, k)), tc = clubTC(ov);
+    h += `<button class="mc" style="left:${x}%;top:${y}%;background:${tc[1]}" data-club="det" data-id="${esc(c.id)}" data-k="${k}" aria-label="${esc(CLUB_PN[k] || '선발')} ${esc(c.name)} OVR ${ov}"><span class="p">${lab}</span><span class="fc">${clubFace(c, 64, t)}</span><span class="n">${esc(c.name)}</span><span class="o" style="color:${tc[1]}">${ov}</span></button>`;
+  }
+  return h + '</div>';
+}
+function vClubRow(o, k, i, extra) {
+  const c = o.cards[(o.team.slots || {})[k]], t = o.team;
+  const lab = i != null ? String(i) : (/^B\d/.test(k) ? k.slice(1) : k === 'CL' ? 'CL' : k.replace(/\d/, ''));
+  if (!c) return `<button class="r" data-club="slot" data-k="${k}"><span class="k">${lab}</span><span class="fc"></span><span class="nm" style="color:#b9b9c3">${esc(CLUB_PN[k.replace(/\d/, '')] || k)} 자리 · 눌러서 채우기</span><span class="ov" style="background:#2c2c35;color:#b9b9c3">+</span></button>`;
+  const ov = Math.round(clubSlotOvr(c, k)), tc = clubTC(ov), r = c.br || {}, pr = c.pr || {};
+  const sub = /^SP|^RP|^CL/.test(k) ? `${CLUB_PN[c.role] || '투수'} · 구속 ${pr.velo || '-'} · 구위 ${pr.stf || '-'}` : `${CLUB_PN[k] || CLUB_PN[c.bpos] || ''}${k !== c.bpos && CLUB_PN[c.bpos] && !/^B/.test(k) && k !== 'DH' ? ` (원래 ${CLUB_PN[c.bpos]})` : ''} · 컨택 ${r.con || '-'} · 파워 ${r.pow || '-'}`;
+  return `<button class="r" data-club="det" data-id="${esc(c.id)}" data-k="${k}"><span class="k">${lab}</span><span class="fc">${clubFace(c, 64, t)}</span><span class="nm">${esc(c.name)}<small>${esc(sub)}</small></span>${extra || ''}<span class="ov" style="background:${tc[1]}">${ov}</span></button>`;
+}
+function vClub() {
+  clubCss(); const o = clubGet(), u = ui.club, tv = clubTeamOvr(o), t = o.team, s = t.slots || {};
+  let h = `<div class="club">${vClubTeamHead(o, tv)}`;
+  if (u.tab === 'cards') {
+    const L = Object.values(o.cards).sort((a, b) => b.ovr - a.ovr);
+    h += `<div class="tabs"><button data-club="tab" data-v="field">라인업</button><button class="on" data-club="tab" data-v="cards">내 카드 ${L.length}</button><button data-club="tab" data-v="rank">팀 순위</button></div>`;
+    if (!L.length) h += `<div class="hint" style="padding:30px 0">아직 카드가 없어요.<br>선수가 은퇴하면 여기 카드가 생겨요.</div>`;
+    else h += `<div class="grid">${L.map(c => vClubCard(c, t)).join('')}</div>`;
+    return h + '</div>';
+  }
+  if (u.tab === 'rank') return h + `<div class="tabs"><button data-club="tab" data-v="field">라인업</button><button data-club="tab" data-v="cards">내 카드 ${Object.keys(o.cards).length}</button><button class="on" data-club="tab" data-v="rank">팀 순위</button></div>` + vClubRank() + '</div>';
+  h += `<div class="tabs"><button class="on" data-club="tab" data-v="field">라인업</button><button data-club="tab" data-v="cards">내 카드 ${Object.keys(o.cards).length}</button><button data-club="tab" data-v="rank">팀 순위</button></div>`;
+  h += vClubField(o);
+  const sub = u.sub || 'order';
+  h += `<div class="tabs"><button class="${sub === 'order' ? 'on' : ''}" data-club="sub" data-v="order">타순</button><button class="${sub === 'bench' ? 'on' : ''}" data-club="sub" data-v="bench">벤치 4</button><button class="${sub === 'sp' ? 'on' : ''}" data-club="sub" data-v="sp">선발 5</button><button class="${sub === 'pen' ? 'on' : ''}" data-club="sub" data-v="pen">불펜 8</button></div><div class="lst">`;
+  if (sub === 'order') { const ord = (t.order && t.order.length === 9 ? t.order : CLUB_POS); h += ord.map((k, i) => vClubRow(o, k, i + 1, `<span class="ud"><span data-club="mv" data-i="${i}" data-d="-1" role="button" aria-label="위로">▲</span><span data-club="mv" data-i="${i}" data-d="1" role="button" aria-label="아래로">▼</span></span>`)).join(''); }
+  else if (sub === 'bench') h += ['B1', 'B2', 'B3', 'B4'].map((k, i) => vClubRow(o, k, i + 1)).join('');
+  else if (sub === 'sp') h += ['SP1', 'SP2', 'SP3', 'SP4', 'SP5'].map((k, i) => vClubRow(o, k, i + 1)).join('');
+  else h += ['CL', 'RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7'].map(k => vClubRow(o, k)).join('');
+  h += `</div>`;
+  if (sub === 'order') h += `<button class="btn2" data-club="auto">타순 자동 추천</button>`;
+  return h + `<div class="hint">빈 자리는 0점으로 계산돼요 · 비슷한 포지션은 수비 감점을 안고 옮길 수 있어요</div></div>`;
+}
+function vClubCard(c, t) {
+  const tc = CLUB_TIER_C[cardTier(c.ovr).en], two = c.kind === 'T' && c.bovr != null && c.povr != null;
+  return `<button class="clcard" style="background:linear-gradient(160deg,${tc[0]},${tc[1]} 30%,${tc[0]} 55%,${tc[1]} 80%,${tc[0]})" data-club="det" data-id="${esc(c.id)}"><div class="in" style="background:${tc[2]}"><span class="top" style="color:${tc[3]}">${cardTier(c.ovr).en}</span><span class="ph">${clubFace(c, 96, t)}</span><span class="ovr" style="color:${tc[3]}">${two ? `${c.bovr}<small style="font-size:14px">/${c.povr}</small>` : c.ovr}</span><span class="bt"><b>${esc(c.name)}</b><small style="color:${tc[3]}">${esc(two ? (c.bpos || '') + '·' + (c.role || 'P') : (c.kind === 'P' ? c.role : c.bpos) || '')} '${String(c.y0).slice(2)}–'${String(c.y1).slice(2)}</small></span></div></button>`;
+}
+function vClubDet(id, slot) {
+  const o = clubGet(), c = o.cards[id]; if (!c) return '';
+  const t = o.team, tc = CLUB_TIER_C[cardTier(c.ovr).en], tr = cardTier(c.ovr);
+  const bar = (k, v) => { const w = Math.max(4, Math.min(100, v)), col = CLUB_TIER_C[cardTier(v).en][1]; return `<div class="b"><span>${CLUB_LB[k]}</span><i><u style="width:${w}%;background:${col}"></u></i><b class="${v >= 100 ? 'x' : ''}">${v}</b></div>`; };
+  let h = `<div class="cldet"><div class="hd" style="border-color:${tc[1]}"><span class="fc">${clubFace(c, 96, t)}</span><div style="min-width:0"><b>${esc(c.name)}</b><small>${esc([c.bpos ? CLUB_PN[c.bpos] : '', c.role ? CLUB_PN[c.role] : ''].filter(Boolean).join(' · '))} · ${esc(c.hand || '')} · ${c.y0}–${c.y1}</small><span class="tr" style="color:${tc[3]}">${tr.en}</span></div><div class="o" style="color:${tc[3]}">${c.kind === 'T' && c.bovr != null && c.povr != null ? `${c.bovr}<small style="display:block">타자 · 투수 ${c.povr}</small>` : c.ovr}</div></div>`;
+  if (c.br) { const r = c.br; h += `<div class="bx"><div class="h">타격</div>${['con', 'pow', 'eye', 'vis', 'clu'].map(k => bar(k, r[k])).join('')}${c.bpos === 'DH' ? `<div class="h">주루</div>${bar('spd', r.spd)}` : `<div class="h">수비 · 주루</div>${['rng', 'fld', 'arm', 'spd'].map(k => bar(k, r[k])).join('')}`}${c.pr ? '' : `<div class="h">몸 · 성격</div>${['dur', 'men', 'we'].map(k => bar(k, r[k])).join('')}`}</div>`; }
+  if (c.pr) { const r = c.pr; h += `<div class="bx"><div class="h">투구</div>${['velo', 'stf', 'ctl', 'pcl', 'brk', 'sta', 'clu'].map(k => bar(k, r[k])).join('')}<div class="h">몸 · 성격</div>${['dur', 'men', 'we'].map(k => bar(k, r[k])).join('')}</div>`; }
+  if (c.pts && c.pts.length && c.pr) h += `<div class="bx"><div class="h">구종</div>${c.pts.map(p => `<div class="b"><span>${esc(LBL[p.k] || p.k)}</span><i><u style="width:${Math.min(100, p.v + 14)}%;background:${CLUB_TIER_C[cardTier(p.v + 14).en][1]}"></u></i><b>${Math.round(cardSoft(p.v + 14))}</b></div>`).join('')}</div>`;
+  if (c.skills && c.skills.length) h += `<div class="chips">${c.skills.map(s => `<span>${esc(s)}</span>`).join('')}</div>`;
+  const inRoster = CLUB_SLOTS.some(k => (t.slots || {})[k] === id);
+  h += `<div class="acts"><button data-club="recap" data-id="${esc(id)}">리캡 보기</button>${slot ? `<button data-club="out" data-k="${esc(slot)}">빼기</button><button class="pri" data-club="slot" data-k="${esc(slot)}">바꾸기</button>` : (inRoster ? '' : `<button class="pri" data-club="put" data-id="${esc(id)}">자리 넣기</button>`)}</div></div>`;
+  return h;
+}
+function vClubPick(slot, putId) {
+  const o = clubGet(), C = o.cards, t = o.team;
+  if (putId) { /* 카드 → 들어갈 자리 고르기 */
+    const c = C[putId]; const ks = CLUB_SLOTS.filter(k => clubCanSlot(c, k));
+    return `<div class="club"><div style="font:400 18px 'Black Han Sans','Noto Sans KR';margin-bottom:4px">${esc(c.name)} 들어갈 자리</div><div class="lst">${ks.map(k => { const cur = C[(t.slots || {})[k]]; const ov = Math.round(clubSlotOvr(c, k)); return `<button class="r" data-club="pick" data-k="${k}" data-id="${esc(putId)}"><span class="k">${esc(k.replace(/(\D)(\d)/, '$1 $2'))}</span><span class="nm">${esc(CLUB_PN[k.replace(/\d/, '')] || k)}<small>${cur ? '지금: ' + esc(cur.name) + ' ' + Math.round(clubSlotOvr(cur, k)) : '빈 자리'}</small></span><span class="ov" style="background:${clubTC(ov)[1]}">${ov}</span></button>`; }).join('')}</div></div>`;
+  }
+  const L = Object.values(C).filter(c => clubCanSlot(c, slot)).map(c => ({ c, ov: clubSlotOvr(c, slot) })).sort((a, b) => b.ov - a.ov);
+  return `<div class="club"><div style="font:400 18px 'Black Han Sans','Noto Sans KR';margin-bottom:4px">${esc(CLUB_PN[slot.replace(/\d/, '')] || slot)} 자리에 넣을 선수</div>${L.length ? `<div class="lst">${L.map(({ c, ov }) => { const where = CLUB_SLOTS.find(k => (t.slots || {})[k] === c.id); return `<button class="r" data-club="pick" data-k="${esc(slot)}" data-id="${esc(c.id)}"><span class="fc">${clubFace(c, 64, t)}</span><span class="nm">${esc(c.name)}<small>${esc([c.bpos ? CLUB_PN[c.bpos] : '', c.role ? CLUB_PN[c.role] : ''].filter(Boolean).join(' · '))}${where ? ' · 지금 ' + esc(where) : ''}${c.bpos && slot !== c.bpos && !/^B|DH|^SP|^RP|^CL/.test(slot) ? ' · 수비 감점' : ''}</small></span><span class="ov" style="background:${clubTC(ov)[1]}">${Math.round(ov)}</span></button>`; }).join('')}</div>` : `<div class="hint" style="padding:24px 0">이 자리에 넣을 수 있는 카드가 없어요.</div>`}</div>`;
+}
+function vClubEdit() {
+  const t = clubGet().team, e = ui.club.ed || (ui.club.ed = { name: t.name || '', c1: t.c1, c2: t.c2, city: t.city, mgr: t.mgr || '' });
+  return `<div class="club clform"><div style="font:400 20px 'Black Han Sans','Noto Sans KR'">팀 꾸미기</div>
+  <label for="cl-nm">팀 이름 (최대 10글자)</label><input id="cl-nm" maxlength="10" value="${esc(e.name)}" placeholder="예: 한강 블루웨일즈" data-club-in="name">
+  <label>메인 색</label><div class="sw">${CLUB_COLORS.map(c => `<button class="${e.c1 === c ? 'on' : ''}" style="background:${c}" data-club="c1" data-v="${c}" aria-label="메인 색 ${c}"></button>`).join('')}</div>
+  <label>보조 색</label><div class="sw">${['#ffffff', '#facc15', '#f4f4f5', '#93c5fd', '#fda4af', '#86efac', '#0f172a'].map(c => `<button class="${e.c2 === c ? 'on' : ''}" style="background:${c}" data-club="c2" data-v="${c}" aria-label="보조 색 ${c}"></button>`).join('')}</div>
+  <label>연고지</label><div class="ct">${CLUB_CITY.map(c => `<button class="${e.city === c ? 'on' : ''}" data-club="city" data-v="${c}">${c}</button>`).join('')}</div>
+  <label for="cl-mg">감독 이름 (최대 10글자)</label><input id="cl-mg" maxlength="10" value="${esc(e.mgr)}" placeholder="예: 진현" data-club-in="mgr">
+  <button class="btn2" style="background:#3182f6;color:#fff;margin-top:16px" data-club="edok">저장</button></div>`;
+}
+/* 팀 이름 욕설 거르기 (가벼운 목록) */
+const CLUB_BAD = /시발|씨발|ㅅㅂ|병신|ㅂㅅ|좆|존나|개새|새끼|느금|니애미|애미|애비|섹스|보지|자지|홍어|틀딱|한남|김치녀|일베|fuck|shit|bitch|nigg/i;
+function clubCleanName(s) { s = String(s || '').replace(/[<>"'`]/g, '').trim().slice(0, 10); return CLUB_BAD.test(s.replace(/\s/g, '')) ? '' : s; }
+
+/* ---------- 팀 전력 명예의 전당 (구글 로그인 · 계정당 1팀 · 자동 갱신) ---------- */
+const CLUBR = { list: null, t: 0, err: 0, view: null };
+async function clubTeamPush() {
+  try { if (typeof SBA === 'undefined' || !SBA.user || typeof sbFetch !== 'function') return; const o = clubGet(), tv = clubTeamOvr(o); if (tv.n < 1) return; const t = o.team, s = t.slots || {};
+    const roster = CLUB_SLOTS.filter(k => s[k] && o.cards[s[k]]).map(k => { const c = o.cards[s[k]]; return { k, id: c.id, nm: c.name, ov: Math.round(clubSlotOvr(c, k)), o: c.ovr, b: c.bovr, p: c.povr, bp: c.bpos, rl: c.role, kd: c.kind, h: c.hand, y0: c.y0, y1: c.y1, lk: c.look, bd: c.body, nb: c.num, ag: c.age, br: c.br, pr: c.pr, pts: c.pts, sk: (c.skills || []).slice(0, 6) }; });
+    await sbFetch('/rest/v1/team_records?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: SBA.user.id, team_name: clubTeamName(t), city: t.city || '', mgr: (t.mgr || SBA.nick || '').slice(0, 10), c1: t.c1, c2: t.c2, ovr: tv.ovr, lineup: tv.lineup, sp: tv.sp, pen: tv.pen, bench: tv.bench, n: tv.n, roster, updated_at: new Date().toISOString() }) });
+  } catch (e) {}
+}
+async function clubRankLoad() {
+  if (CLUBR.busy) return; CLUBR.busy = 1;
+  try { const r = await hofReq('team_records?select=user_id,team_name,city,mgr,c1,c2,ovr,lineup,sp,pen,bench,n&order=ovr.desc,updated_at.asc&limit=100'); if (!r.ok) throw 0; CLUBR.list = await r.json(); CLUBR.err = 0; } catch (e) { CLUBR.err = 1; }
+  CLUBR.t = Date.now(); CLUBR.busy = 0; try { render(); } catch (e) {}
+}
+function vClubRank() {
+  if (typeof hofCfg !== 'function' || !hofCfg()) return `<div class="hint" style="padding:24px 0">팀 순위는 웹사이트(my-baseball-life.com)에서 볼 수 있어요.</div>`;
+  if (!CLUBR.list && !CLUBR.err) { if (!CLUBR.busy) setTimeout(clubRankLoad, 0); return `<div class="hint" style="padding:24px 0">불러오는 중…</div>`; }
+  if (CLUBR.err && !CLUBR.list) return `<div class="hint" style="padding:24px 0">팀 순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>`;
+  const me = (typeof SBA !== 'undefined' && SBA.user) ? SBA.user.id : null;
+  const note = me ? '로그인 중이라 내 팀이 자동으로 올라가요.' : '구글 로그인하면 내 팀도 순위에 올라가요.';
+  return `<div class="hint">${note}</div><div class="lst">${(CLUBR.list || []).map((r, i) => `<button class="r" data-club="rview" data-u="${esc(r.user_id)}" style="${r.user_id === me ? 'background:#1c2a44' : ''}"><span class="k">${i + 1}</span><span class="fc" style="background:${esc(r.c1 || '#1e40af')};color:${esc(r.c2 || '#fff')};font:400 11px/34px 'Black Han Sans';text-align:center;display:block">${esc(String(r.team_name || '').replace(/\s/g, '').slice(0, 2))}</span><span class="nm">${esc(r.team_name || '')}<small>${esc(r.city || '')} · 감독 ${esc(r.mgr || '')} · ${r.n}/26명</small></span><span class="ov" style="background:${clubTC(r.ovr)[1]}">${r.ovr}</span></button>`).join('') || '<div class="hint" style="padding:20px">아직 등록된 팀이 없어요.</div>'}</div>`;
+}
+async function clubRankView(uid) {
+  try { const r = await hofReq('team_records?select=team_name,city,mgr,c1,c2,ovr,lineup,sp,pen,bench,n,roster&user_id=eq.' + encodeURIComponent(uid)); if (!r.ok) throw 0; const d = (await r.json())[0]; if (!d) throw 0;
+    const cards = {}, slots = {}; (d.roster || []).forEach(x => { cards[x.id] = { id: x.id, name: x.nm, ovr: x.o, bovr: x.b, povr: x.p, bpos: x.bp, role: x.rl, kind: x.kd, hand: x.h, y0: x.y0, y1: x.y1, look: x.lk, body: x.bd, num: x.nb, age: x.ag, br: x.br, pr: x.pr, pts: x.pts, skills: x.sk }; slots[x.k] = x.id; });
+    CLUBR.view = { cards, team: { name: d.team_name, c1: d.c1, c2: d.c2, city: d.city, mgr: d.mgr, slots, order: CLUB_POS.slice() }, tv: { ovr: d.ovr, lineup: d.lineup, sp: d.sp, pen: d.pen, bench: d.bench, n: d.n } };
+  } catch (e) { CLUBR.view = { err: 1 }; } render();
+}
+function vClubOther() {
+  const v = CLUBR.view; if (!v) return '<div class="hint" style="padding:30px">불러오는 중…</div>'; if (v.err) return '<div class="hint" style="padding:30px">이 팀을 불러오지 못했어요.</div>';
+  const o = { cards: v.cards, team: v.team };
+  return `<div class="club">${vClubTeamHead(o, v.tv)}${vClubField(o).replace(/data-club="slot"/g, 'data-club="noop"').replace(/data-club="det"/g, 'data-club="odet"')}<div class="lst">${CLUB_POS.map((k, i) => vClubRow(o, k, i + 1)).join('').replace(/data-club="slot"/g, 'data-club="noop"').replace(/data-club="det"/g, 'data-club="odet"')}</div></div>`;
+}
+
+/* ---------- 화면 연결: 처음 화면(타이틀) 전체 화면 + 아래 시트 ---------- */
+{ const _rdC = _render; _render = function (app, nav, bar, ov) {
+  if (!(ui.club && ui.screen === 'title')) return _rdC.apply(this, arguments);
+  try {
+    let body = ''; const u = ui.club;
+    if (u.other) body = vClubOther(); else body = vClub();
+    app.innerHTML = `<div class="clwrap"><div class="hdr"><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0 2px"><b style="font:400 22px 'Black Han Sans','Noto Sans KR'">클럽하우스</b>${u.other ? '' : `<button class="btn sm" data-club="edit">팀 꾸미기</button>`}</div></div>${body}</div>`;
+    nav.hidden = true; bar.className = 'abar nonav'; bar.innerHTML = `<button class="btn" data-club="${u.other ? 'oback' : 'close'}">${u.other ? '‹ 순위로' : '‹ 처음 화면'}</button>`;
+    let sheet = '';
+    if (u.det) sheet = u.other ? vClubDetOther(u.det) : vClubDet(u.det, u.detSlot);
+    else if (u.pick || u.put) sheet = vClubPick(u.pick, u.put);
+    else if (u.edit) sheet = vClubEdit();
+    ov.innerHTML = sheet ? `<div class="scrim" data-club="shut"><div class="sheet" style="max-height:88vh;overflow:auto" onclick="event.stopPropagation()"><div style="display:flex;justify-content:flex-end"><button class="ibtn" data-club="shut" aria-label="닫기">✕</button></div>${sheet}</div></div>` : '';
+  } catch (e) { ui.club = null; return _rdC.apply(this, arguments); }
+}; }
+function vClubDetOther(id) { const v = CLUBR.view; if (!v || !v.cards || !v.cards[id]) return ''; const keep = localStorage.getItem(CLUBK); try { localStorage.setItem(CLUBK, JSON.stringify({ v: 1, cards: v.cards, team: v.team })); return vClubDet(id, null).replace(/<div class="acts">[\s\S]*<\/div><\/div>$/, '</div>'); } finally { try { if (keep == null) localStorage.removeItem(CLUBK); else localStorage.setItem(CLUBK, keep); } catch (e) {} } }
+function clubOpen() {
+  ui.club = { tab: 'field', sub: 'order' }; ui.screen = 'title'; ui.hof = null; ui.settings = false;
+  try { clubImportLocal(); setTimeout(clubTlSend, 2000); } catch (e) {}
+  render();
+  (async () => { let ch = false; try { ch = await clubCloudPull(); } catch (e) {} let n = 0; try { n = await clubImportCloud(); } catch (e) {} if (ch || n) { try { render(); } catch (e) {} } })();
+}
+/* 리캡: 명예의 전당 보기 화면을 그대로 씀 (이 기기 슬롯에 있으면 바로, 없으면 서버 기록) */
+function clubRecap(id) {
+  try {
+    const m = slotsGet(); let snap = null;
+    for (const it of (m.list || [])) { const raw = localStorage.getItem('bb_slot_' + it.id); if (!raw || raw.indexOf(id) < 0) continue; try { const s = migrate(JSON.parse(raw)); if (s && s.cid === id) { snap = s; break; } } catch (e) {} }
+    if (snap) { const kS = S, kM = ME; let row = null; try { S = snap; ME = snap.me; row = hofRecord(null); row.extra = hofExtra(); } catch (e) { row = null; } finally { S = kS; ME = kM; } if (row) HOFD['v:' + id] = { row, t: Date.now() + 1e12 }; }
+    ui.hof = { tab: 'hall', cat: {}, view: { id, mode: 'recap', i: 0 }, fromClub: 1 }; ui.club.det = null; render();
+  } catch (e) { toast('리캡을 열 수 없어요'); }
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-club]'); if (!b) return; const a = b.getAttribute('data-club'), u = ui.club;
+    if (a === 'open') { e.preventDefault(); e.stopPropagation(); clubOpen(); return; }
+    if (!u) return; e.preventDefault(); e.stopPropagation();
+    const o = clubGet(), k = b.getAttribute('data-k'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
+    try { haptic(6); } catch (x) {}
+    switch (a) {
+      case 'close': ui.club = null; break;
+      case 'tab': u.tab = v; u.det = u.pick = u.put = null; if (v === 'rank') { CLUBR.list = null; CLUBR.err = 0; } break;
+      case 'sub': u.sub = v; break;
+      case 'slot': u.det = null; u.put = null; u.pick = k; break;
+      case 'det': u.pick = u.put = null; u.det = id; u.detSlot = k || null; break;
+      case 'shut': u.det = u.pick = u.put = null; u.edit = false; u.ed = null; break;
+      case 'put': u.det = null; u.put = id; u.pick = null; break;
+      case 'pick': clubPlace(o, k, id); if (!o.team.order || o.team.order.length !== 9) o.team.order = CLUB_POS.slice(); clubSet(o); u.pick = u.put = null; u.det = null; break;
+      case 'out': { const s = o.team.slots || {}; s[k] = null; clubSet(o); u.det = null; break; }
+      case 'mv': { const i = +b.getAttribute('data-i'), d = +b.getAttribute('data-d'), ord = (o.team.order && o.team.order.length === 9) ? o.team.order : CLUB_POS.slice(), j = i + d; if (j >= 0 && j < 9) { [ord[i], ord[j]] = [ord[j], ord[i]]; o.team.order = ord; clubSet(o); } break; }
+      case 'auto': clubAutoOrder(o); clubSet(o); toast('타순을 추천대로 바꿨어요'); break;
+      case 'edit': u.edit = true; u.ed = null; break;
+      case 'c1': u.ed.c1 = v; break; case 'c2': u.ed.c2 = v; break; case 'city': u.ed.city = v; break;
+      case 'edok': { try { const nm = document.getElementById('cl-nm'), mg = document.getElementById('cl-mg'); if (nm) u.ed.name = nm.value; if (mg) u.ed.mgr = mg.value; } catch (x) {}
+        const n2 = clubCleanName(u.ed.name), m2 = clubCleanName(u.ed.mgr); if (u.ed.name && !n2) { toast('쓸 수 없는 단어가 있어요'); break; }
+        o.team.name = n2; o.team.mgr = m2; o.team.c1 = u.ed.c1; o.team.c2 = u.ed.c2; o.team.city = u.ed.city; clubSet(o); for (const kk in _clubFace) delete _clubFace[kk]; u.edit = false; u.ed = null; toast('저장했어요'); break; }
+      case 'recap': clubRecap(id); return;
+      case 'rview': u.other = true; CLUBR.view = null; clubRankView(b.getAttribute('data-u')); break;
+      case 'odet': u.det = id; u.detSlot = null; break;
+      case 'oback': u.other = false; u.det = null; CLUBR.view = null; break;
+      case 'noop': return;
+    }
+    render();
+  }, true);
+  /* 입력칸은 눌러도 다시 그리지 않게 (글자 입력 유지) */
+  document.addEventListener('input', e => { const t = e.target; if (!t || !t.getAttribute || !ui.club || !ui.club.ed) return; const f = t.getAttribute('data-club-in'); if (f) ui.club.ed[f] = t.value; }, true);
+  /* 리캡에서 '순위로' 누르면 클럽하우스로 돌아오기 */
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hof="vback"]'); if (!b || !ui.hof || !ui.hof.fromClub) return; setTimeout(() => { ui.hof = null; try { render(); } catch (x) {} }, 0); }, true);
+}
+/* 처음 화면: 클럽하우스 입구 */
+if (CLUB_ON) { const _vtC = vTitle; vTitle = function () { let h = _vtC(); try { const n = Object.keys(clubGet().cards).length; h = h.replace('</header>', `</header><button class="tip-bar" data-club="open"><span>클럽하우스 · 내 팀 만들기</span><span class="tip-go">카드 ${n}장 ›</span></button>`); } catch (e) {} return h; }; }
+/* 은퇴 화면: 카드가 클럽하우스에 들어갔다는 버튼 */
+if (CLUB_ON) { const _vrC = vRetired; vRetired = function () { let h = _vrC(); try { const c = clubAddCurrent(); if (c) { const tr = cardTier(c.ovr); h = h.replace('<button class="btn pri" style="width:100%" data-act="rcpo">', `<button class="btn" style="width:100%;margin-bottom:8px" data-club="open">클럽하우스에 카드가 들어갔어요 · ${esc(tr.en)} ${c.kind === 'T' && c.bovr != null && c.povr != null ? c.bovr + '/' + c.povr : c.ovr} ›</button><button class="btn pri" style="width:100%" data-act="rcpo">`); } } catch (e) {} return h; }; }
+/* 클럽하우스에서 연 리캡은 '‹ 클럽하우스로' */
+{ const _vhC = vHof; vHof = function () { const h = _vhC.apply(this, arguments); try { if (ui.hof && ui.hof.fromClub) return h.replace(/‹ 순위로/g, '‹ 클럽하우스로'); } catch (e) {} return h; }; }
+
+/* 12/4 유저 '기존 유저도 표본 쌓아라': 카드가 생길 때마다(새 은퇴 + 예전 은퇴 슬롯 자동 변환) 익명으로 play_log에 남김
+   → 실제 유저 카드 분포로 등급 기준 점검 (선수 이름·로그인 정보 X · 카드 id는 원래 랜덤) */
+let _clubTlBusy = false;
+function clubTlSend() {
+  try { if (_clubTlBusy) return; const c = window.HOF_CFG; if (!c || !c.url || !c.key || typeof fetch !== 'function') return;
+    const o = clubGet(), L = Object.values(o.cards).filter(x => x && !x.tl && x.tlx).slice(0, 40); if (!L.length) return;
+    const ev = L.map(x => ({ k: 'card', id: String(x.id).slice(0, 24), kind: x.kind, pos: x.bpos, role: x.role, ovr: x.ovr, b: x.bovr, p: x.povr, y0: x.y0, y1: x.y1, hof: x.hof ? 1 : 0, br: x.br, pr: x.pr, ...x.tlx }));
+    _clubTlBusy = true;
+    fetch(c.url + '/rest/v1/play_log', { method: 'POST', keepalive: true, headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ did: typeof tlDid1203 === 'function' ? tlDid1203() : 'na', cid: 'club', v: 'card1', ev }) })
+      .then(r => { if (r && r.ok) { const o2 = clubGet(); L.forEach(x => { if (o2.cards[x.id]) o2.cards[x.id].tl = 1; }); try { localStorage.setItem(CLUBK, JSON.stringify(o2)); } catch (e) {} } }).catch(() => {}).finally(() => { _clubTlBusy = false; });
+  } catch (e) { _clubTlBusy = false; }
+}
+{ const _caC = clubAddCurrent; clubAddCurrent = function () { const r = _caC.apply(this, arguments); try { if (r && !r.tl) setTimeout(clubTlSend, 1500); } catch (e) {} return r; }; }
+/* 처음 화면을 열면 한 번: 예전 은퇴 슬롯도 카드로 만들어 두고 표본 보내기 (클럽하우스를 안 열어도 쌓이게) */
+if (CLUB_ON) if (typeof window !== 'undefined') setTimeout(() => { try { clubImportLocal(); setTimeout(clubTlSend, 3000); } catch (e) {} }, 6000);
+/* 12/4 유저 '명전에 수비 dWAR이랑 실책 이런 것도 서버에 기록되게': 명예의 전당에 올릴 때 extra에 같이 저장
+   st: 실책·삼진·2루타·3루타 / 투수 피안타·볼넷·피홈런·완봉 / 부상 횟수 / 전성기 능력치 / 숨은 성향 / 수비 dWAR(투수 제외 원래 있음) / 카드 결과
+   rw: 시즌별 프로 기록(압축 배열) → 나중에 카드 기준을 실제 유저 기록으로 정확히 다시 맞출 수 있게 */
+{ const _hxC = hofExtra; hofExtra = function () {
+  const D = _hxC.apply(this, arguments);
+  try { if (D && S && ME) {
+    const t = careerTot(PRO), b = t.b || {}, p = t.p || {}, st = D.st = D.st || {}, R1 = v => Math.round((+v || 0) * 10) / 10;
+    if (b.PA) Object.assign(st, { e: b.E || 0, so: b.K || 0, d2: b.D || 0, t3: b.T || 0, cs: b.CS || 0, gdp: b.GDP || 0 });
+    if (p.outs) Object.assign(st, { ph: p.H || 0, pbb: p.BB || 0, phr: p.HR || 0, sho: p.SHO || 0, nh: p.NH || 0 });
+    if (b.PA && st.dwar == null) { let dw = 0; try { S.rows.forEach(r => { if (PRO.includes(r.lv) && r.b && r.b.PA) { const x = bWARsplit(r.b, r.lv); if (isFinite(x.d)) dw += x.d; } }); } catch (e) {} st.dwar = R1(dw); }
+    st.inj = S.injN || 0;
+    /* 클러치 재료: 시리즈 MVP 수 · 가을 통산 기록 / 포지션 재료: 타자 포지션 · 지명 전향 · 이도류 */
+    try { st.smvp = (S.awards || []).filter(a => /시리즈 MVP|한국시리즈 MVP|포스트시즌 MVP|와일드카드.*MVP/.test(a.n || '')).length; } catch (e) {}
+    try { const pb = (S.post && S.post.b) || {}, pp = (S.post && S.post.p) || {}; st.ps = { b: pb.PA ? [pb.PA, pb.AB || 0, pb.H || 0, pb.D || 0, pb.T || 0, pb.HR || 0, pb.BB || 0] : 0, p: pp.outs ? [pp.outs, pp.R || 0, pp.K || 0, pp.BB || 0, pp.H || 0] : 0 }; } catch (e) {}
+    st.cpos = { b: ME.bpos || (ME.type === 'B' ? ME.pos : null), p: ME.ppos || (ME.type === 'P' ? ME.pos : null), dh: !!(S.dhConv || ME.pos === 'DH' || (ME.tw && ME.dh0)), tw: !!(ME.tw || ME.twEnd) };
+    const pk = S.pkR1204; if (pk) { st.pk = {}; for (const k in pk) if (typeof pk[k] === 'number') st.pk[k] = Math.round(pk[k]); if (pk.pt) { st.pk.pt = {}; for (const k in pk.pt) if (pk.pt[k] > 0) st.pk.pt[k] = Math.round(pk.pt[k]); } }
+    if (ME.hid) st.hid = { men: Math.round(ME.hid.men || 0), we: Math.round(ME.hid.we || 0), dur: Math.round(ME.hid.dur || 0) };
+    try { const c = clubCardFromState(); st.card = { o: c.ovr, b: c.bovr, p: c.povr, k: c.kind, bp: c.bpos, rl: c.role, br: c.br, pr: c.pr }; } catch (e) {}
+    /* 시즌별 기록: [년, 리그, 타격 G PA AB H 2B 3B HR BB K SB E, 투구 G GS outs H R BB K HR W SV HLD CG] */
+    const LVC = { KBO: 'K', MLB: 'M', NPB: 'N' };
+    D.rw = (S.rows || []).filter(r => PRO.includes(r.lv)).map(r => { const x = r.b || {}, y = r.p || {};
+      return [r.y, LVC[r.lv] || r.lv, x.PA ? [x.G || 0, x.PA, x.AB || 0, x.H || 0, x.D || 0, x.T || 0, x.HR || 0, x.BB || 0, x.K || 0, x.SB || 0, x.E || 0] : 0,
+        y.outs ? [y.G || 0, y.GS || 0, y.outs, y.H || 0, y.R || 0, y.BB || 0, y.K || 0, y.HR || 0, y.W || 0, y.SV || 0, y.HLD || 0, y.CG || 0] : 0]; });
+  } } catch (e) {}
+  return D;
+}; }
