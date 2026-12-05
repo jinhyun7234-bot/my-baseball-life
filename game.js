@@ -29249,7 +29249,7 @@ function drawCardFromHof(r) { try { const D = r.xd || { rw: r.xr, st: r.xs, hand
 let _drawPoolP = null;
 /* 12/6: 예전에 능력치 없이 뽑힌 카드(- 로 보이던 것)를 같은 OVR·같은 종류로 능력치만 채워 줌 */
 function drawRepair(pool) { try { if (!pool || !pool.length) return; const o = clubGet(); let n = 0;
-  for (const c of Object.values(o.cards).concat(o.pend || [])) { if (!c || !c.drawn) continue; const isP = c.kind === 'P', bad = isP ? !(c.pr && c.pr.velo) : !(c.br && c.br.con); if (!bad) continue;
+  for (const c of Object.values(o.cards).concat(o.pend || [])) { if (!c || !c.drawn) continue; if (c.kind === 'B' && c.bpos === 'DH' && Array.isArray(c.skills) && c.skills.some(n => /수비 귀신|레이저빔/.test(n))) { c.skills = c.skills.filter(n => !/수비 귀신|레이저빔/.test(n)); n++; } const isP = c.kind === 'P', bad = isP ? !(c.pr && c.pr.velo) : !(c.br && c.br.con); if (!bad) continue;
     try { let g; for (let t = 0; t < 8; t++) { g = drawGen(pool, c.ovr, isP ? 'P' : 'B'); if (!isP || (g.role === c.role)) break; } if (isP) { c.pr = g.pr; c.pts = g.pts; c.pboost = g.pboost; } else { c.br = g.br; if (!c.bpos) c.bpos = g.bpos; } n++; } catch (e) {} }
   if (n) { clubSet(o); try { render(); } catch (e) {} } } catch (e) {} }
 function drawPoolSoon() { if (DRAW_POOL && Date.now() - DRAW_POOL_T < 30 * 60000) { drawRepair(DRAW_POOL); return; } if (!_drawPoolP) _drawPoolP = drawPool().then(L => { drawRepair(L); return L; }).catch(() => null).finally(() => { _drawPoolP = null; }); }
@@ -29299,7 +29299,7 @@ function drawGen(pool, ovr, kind) {
   const hand = isP ? (Math.random() < .72 ? '우투우타' : '좌투좌타') : ['우투우타', '우투우타', '우투좌타', '좌투좌타', '우투양타'][Math.floor(Math.random() * 5)];
   return { id: '', name: sur[Math.floor(Math.random() * sur.length)] + giv[Math.floor(Math.random() * giv.length)], hand, kind: isP ? 'P' : 'B', bpos: isP ? null : tp.bpos, role: isP ? (g === 'SP' ? 'SP' : 'RP') : null, rp,
     y0, y1: y0 + len, ovr, bovr: isP ? null : ovr, povr: isP ? ovr : null, br: isP ? null : mv(tp.br), pr: isP ? mv(tp.pr) : null, pboost: tp.pboost || 0, pts: isP ? (tp.pts || []).map(p => ({ k: p.k, v: Math.max(30, Math.min(99, Math.round(p.v + dl))) })) : [],
-    skills: drawSkills(g, ovr), look: lk.look || null, body: lk.body || '표준', num: String(1 + Math.floor(Math.random() * 99)), age: 30, hof: false, v: 3, tm: tm ? tm.city + ' ' + tm.nick : '', lg: ['KBO'], gen: 1, drawn: 1, made: Date.now() };
+    skills: drawSkills(g, ovr).filter(n => isP || tp.bpos !== 'DH' || !/수비 귀신|레이저빔/.test(n)), /* 12/6 점검: 지명타자 카드에 수비 특성 X */ look: lk.look || null, body: lk.body || '표준', num: String(1 + Math.floor(Math.random() * 99)), age: 30, hof: false, v: 3, tm: tm ? tm.city + ' ' + tm.nick : '', lg: ['KBO'], gen: 1, drawn: 1, made: Date.now() };
 }
 function drawOvr() { let u = Math.random(), bi = DRAW_P.length - 1; for (let i = 0; i < DRAW_P.length; i++) { u -= DRAW_P[i][2]; if (u <= 0) { bi = i; break; } }
   const [a, b] = DRAW_P[bi]; if (a >= 110) return 110; const lo = Math.max(a, 72), hi = Math.min(b, 109); /* 플래티넘 이하는 72~84 */ return lo + Math.floor(Math.random() * (hi - lo + 1)); }
