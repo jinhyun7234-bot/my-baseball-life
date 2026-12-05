@@ -28759,9 +28759,9 @@ button.clcard2:active{transform:scale(.97)}
 .ccrv.s4.ccflp .ccrv-flip{transform:rotateY(180deg) scale(1);transition:transform .6s cubic-bezier(.2,.8,.25,1)}.ccrv-back.ccrv-det{padding:0;background:none;box-shadow:none}.ccrv.ccflp .ccrv-front{pointer-events:none}.ccrv:not(.ccflp) .ccrv-back{pointer-events:none}.ccrv-back.ccrv-det>.cc{width:100%;height:100%}
 .ccrv-hint2{position:relative;z-index:2;font:500 12px 'Noto Sans KR',sans-serif;color:#b9b9c3;opacity:0;transition:opacity .4s}.ccrv.s5 .ccrv-hint2{opacity:1}
 @keyframes ccFloat{from{translate:0 -4px}to{translate:0 6px}}
-.ccrv-front,.ccrv-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ccrv-front,.ccrv-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.ccrv-front{transform:translateZ(.5px)}
 .ccrv-front .cc{width:100%;height:100%}
-.ccrv-back{transform:rotateY(180deg);border-radius:14px;padding:3px;background:linear-gradient(150deg,#d4d4dc,#6b6b78 55%,#d4d4dc);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.ccrv-back{transform:rotateY(180deg) translateZ(.5px);border-radius:14px;padding:3px;background:linear-gradient(150deg,#d4d4dc,#6b6b78 55%,#d4d4dc);box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .ccrv-back i{position:absolute;inset:3px;border-radius:11px;background:radial-gradient(60% 45% at 50% 45%,color-mix(in srgb,var(--tc1) 70%,#000),#0a0a0e 75%);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ccrv-back i::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 10px)}
 .ccrv-back em{position:relative;font:italic 900 22px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.3em;color:rgba(255,255,255,.85);padding-left:.3em;text-align:center}
@@ -28910,7 +28910,7 @@ if (typeof document !== 'undefined') {
   window.addEventListener('click', e => { if (moved && tgt(e.target)) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   document.addEventListener('dragstart', e => { if (tgt(e.target) || (e.target.closest && e.target.closest('.ccpk, .ccrv'))) e.preventDefault(); }, true);
   const st = document.createElement('style'); st.textContent = `.ccfl,.ccrv,.ccpk,.cc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.ccfl img,.ccrv img,.ccpk img{-webkit-user-drag:none}
-.ccfl,.ccrv-stage{will-change:transform;transform-style:preserve-3d}.ccfl{touch-action:pan-y}.ccrv-stage{touch-action:none}
+.ccfl,.ccrv-stage{will-change:transform}.ccfl{touch-action:pan-y}.ccrv-stage{touch-action:none}
 .cc-in::after,.ccb-in::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.26),transparent 46%);mix-blend-mode:overlay}.cctilt .cc-in::after,.cctilt .ccb-in::after{opacity:1}`; document.head.appendChild(st);
 }
 /* ===================== 12/5 유저: 카드팩 뜯기 (포켓몬 카드 게임 포켓처럼 팩 윗부분을 가로로 그어서 뜯음) =====================
@@ -29180,7 +29180,7 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 .ccfl{perspective:1200px;display:flex;justify-content:center;padding:4px 0 2px;cursor:pointer}
 .ccfl-in{position:relative;width:min(78vw,300px);aspect-ratio:5/7;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.25,1)}
 .ccfl.on2 .ccfl-in{transform:rotateY(180deg)}
-.ccfl-f,.ccfl-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.ccfl-b{transform:rotateY(180deg);pointer-events:none}.ccfl.on2 .ccfl-b{pointer-events:auto}.ccfl.on2 .ccfl-f{pointer-events:none}
+.ccfl-f,.ccfl-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.ccfl-b{transform:rotateY(180deg) translateZ(.5px);pointer-events:none}.ccfl-f{transform:translateZ(.5px)}.ccfl.on2 .ccfl-b{pointer-events:auto}.ccfl.on2 .ccfl-f{pointer-events:none}
 .ccfl-f .cc,.ccfl-b .cc{width:100%;height:100%}
 .ccb-in{position:absolute;inset:3px;border-radius:11px;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--a) 38%,#0d0d14),#0a0a10 70%);display:flex;flex-direction:column;gap:12px;padding:16px 16px 12px;overflow:hidden;text-align:left}
 .ccb-in::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 1px,transparent 1px 9px);pointer-events:none}
