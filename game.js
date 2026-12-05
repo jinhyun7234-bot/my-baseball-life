@@ -28463,7 +28463,7 @@ function vClubOther() {
   try {
     let body = ''; const u = ui.club;
     if (u.other) body = vClubOther(); else body = vClub();
-    app.innerHTML = `<div class="clwrap"><div class="hdr"><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0 2px"><b style="font:400 22px 'Black Han Sans','Noto Sans KR'">클럽하우스</b>${u.other ? '' : `<button class="btn sm" data-club="edit">팀 꾸미기</button>`}</div></div>${body}</div>`;
+    app.innerHTML = `<div class="clwrap"><div class="hdr"><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0 2px"><b style="font:400 22px 'Black Han Sans','Noto Sans KR'">클럽하우스</b><span style="display:flex;gap:6px">${u.other ? '' : `<button class="btn sm" data-club="edit">팀 꾸미기</button>`}<button class="btn sm" data-st="open" aria-label="설정">설정</button><button class="btn sm" data-club="${u.other ? 'oback' : 'close'}">${u.other ? '순위로' : '홈'}</button></span></div></div>${body}</div>`;
     nav.hidden = true; bar.className = 'abar nonav'; bar.innerHTML = `<button class="btn" data-club="${u.other ? 'oback' : 'close'}">${u.other ? '‹ 순위로' : '‹ 처음 화면'}</button>`;
     let sheet = '';
     if (u.det) sheet = u.other ? vClubDetOther(u.det) : vClubDet(u.det, u.detSlot);
