@@ -12495,7 +12495,7 @@ try{UNIVS.length=0;UNIVS.push('연서대','고리대','성균한대','한앙대'
 {const _msP780=monthStep;monthStep=function(rep){S._inMS780=1;try{return _msP780.apply(this,arguments)}finally{S._inMS780=0}}}
 /* v782: 백업 활용 — 수비·주력이 좋은 비주전은 대수비·대주자·체력 안배용으로 더 자주 출전 + 인기↑ · 반기 기사에 '○○ 요원' 댓글 */
 function benchSpec782(){try{if(isP())return{b:0,k:''};const spd=DV(E('spd')),df=(DV(E('fld'))+DV(E('rng')))/2,C=ME.pos==='C';
-  const sC=C?s01((DV(E('fld'))-70)/15):0,sS=s01((spd-70)/15),sD=s01((df-75)/15);const b=.2*Math.max(sC,sS,sD);const k=b<=0.005?'':(sC>=sS&&sC>=sD?'c':sS>=sD?'spd':'def');return{b,k}}catch(e){return{b:0,k:''}}}
+  const dh=typeof dhNow==='function'&&dhNow();/* 12/6 시뮬: 지명타자인데 '들어가면 내야가 잠긴다'(대수비) 댓글 → 지명타자는 수비 요원 X */const sC=C&&!dh?s01((DV(E('fld'))-70)/15):0,sS=s01((spd-70)/15),sD=dh?0:s01((df-75)/15);const b=.2*Math.max(sC,sS,sD);const k=b<=0.005?'':(sC>=sS&&sC>=sD?'c':sS>=sD?'spd':'def');return{b,k}}catch(e){return{b:0,k:''}}}
 {const _sbB782=simBat;simBat=function(role,tg,L,row,lvk){try{if(role==='bench'&&S&&S.me===ME&&S.stage==='pro'&&tg>0){const {b}=benchSpec782();if(b>0){const x=tg*(.45+b)/.45;tg=Math.floor(x)+(R()<x-Math.floor(x)?1:0);S.rel.fame=Math.min(100,(S.rel.fame||0)+b*1.5)}}}catch(e){}return _sbB782.call(this,role,tg,L,row,lvk)}}
 {const _paB782=phaseArticle;phaseArticle=function(g,ps){const r=_paB782.apply(this,arguments);try{const a=S.arts&&S.arts[0];if(g&&g.kind==='B'&&a&&Array.isArray(a.cm)&&g.m.G>=12&&g.m.PA/g.m.G<2.3){const {k}=benchSpec782(),gn=giv(ME.name);
   const P782={
@@ -28554,7 +28554,7 @@ function vClubDetOther(id) { const v = CLUBR.view; if (!v || !v.cards || !v.card
 /* 12/6 유저: 클럽하우스(팀 구성)는 구글 로그인한 사람만 */
 function clubAuthed() { try { if (typeof sbCfg === 'function' && !sbCfg()) return true; /* 서버 설정 없는 빌드(테스트)는 그대로 */ return !!(typeof SBA !== 'undefined' && (SBA.user || SBA.hint)); } catch (e) { return false; } }
 /* 12/6 유저: 클럽하우스·카드 발행은 그대로 보이되, 누르면 로그인 안내 */
-function clubLoginAsk(what) { try { fbModal(`<div class="fbm-h"><b>로그인이 필요해요</b><button class="ibtn" data-fb="close">✕</button></div><p class="small" style="line-height:1.7;margin:4px 0 14px">${esc(what)} 구글로 로그인한 계정에서 쓸 수 있어요.<br>카드와 팀은 계정에 저장돼서 다른 기기에서도 그대로 이어져요.</p><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="btn" data-fb="close">닫기</button><button class="btn pri" data-sb="google">구글로 로그인</button></div>`); } catch (e) { try { toast('구글로 로그인하면 쓸 수 있어요'); } catch (x) {} } }
+function clubLoginAsk(what) { try { fbModal(`<div class="fbm-h"><b>로그인이 필요해요</b><button class="ibtn" data-fb="close">✕</button></div><p class="small" style="line-height:1.7;margin:4px 0 14px">${esc(what)} 구글로 로그인한 계정에서 쓸 수 있어요.<br>카드와 팀은 계정에 저장돼서 다른 기기에서도 그대로 이어져요.</p><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="btn" data-fb="close">닫기</button><button class="btn pri" data-sb="google" onclick="try{sessionStorage.setItem('bb_goclub','1')}catch(e){}">구글로 로그인</button></div>`); } catch (e) { try { toast('구글로 로그인하면 쓸 수 있어요'); } catch (x) {} } }
 function clubOpen() {
   if (!clubAuthed()) { clubLoginAsk('클럽하우스는'); return; }
   setTimeout(() => { try { clubTeamPush(); } catch (e) {} }, 3000); /* 12/6: 로그인 전에 꾸린 팀도 열 때 순위에 올림 */
@@ -28738,6 +28738,14 @@ if (typeof document !== 'undefined') {
 
 /* 12/6 유저: 4탭(라인업·내 카드·선수 뽑기·팀 순위) 내용이 같은 판 위에 — 탭마다 크기가 확확 안 바뀌게 */
 if (CLUB_ON) { const _vcP = vClub; vClub = function () { const h = _vcP.apply(this, arguments); try { const i = h.indexOf('<div class="tabs">'); if (i < 0 || !h.endsWith('</div>')) return h; const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + '<div class="clpan">' + h.slice(j, h.length - 6) + '</div></div>'; } catch (e) { return h; } }; }
+
+/* 12/6 유저: 정식 사이트 버튼 → 체험판 '#club'으로 오면 바로 클럽하우스(로그인 안 했으면 로그인 안내) · 로그인하고 돌아오면 바로 클럽하우스 */
+if (CLUB_ON && typeof window !== 'undefined') window.addEventListener('load', () => { try {
+  let go = location.hash === '#club'; try { if (sessionStorage.getItem('bb_goclub')) go = true; } catch (e) {} if (!go) return;
+  const fromLink = location.hash === '#club'; try { if (fromLink) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  const t0 = Date.now(); const tick = () => { try { if (typeof SBA !== 'undefined' && SBA.user) { try { sessionStorage.removeItem('bb_goclub'); } catch (e) {} clubOpen(); return; }
+      if (Date.now() - t0 > 6000) { try { sessionStorage.removeItem('bb_goclub'); } catch (e) {} if (clubAuthed()) clubOpen(); else clubLoginAsk('클럽하우스는'); return; } } catch (e) { return; } setTimeout(tick, 300); };
+  setTimeout(tick, 600); } catch (e) {} });
 /* ===================== 12/5 유저: 카드 디자인 v2 · 은퇴 카드 공개 연출 · 사인볼 카드 뽑기 연출 =====================
    참고한 연출: FC 얼티밋 팀 워크아웃(빛 기둥 → 포지션 → 리그 순서로 단서 → 카드 공개), 마구마구·컴프야 카드 오픈(뒷면 → 뒤집기 → 등급 빛),
    스포츠 카드 '리프랙터/프리즘' 패럴렐(높은 등급일수록 무지개 반사 · 움직이는 빛 띠)
