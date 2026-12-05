@@ -28512,7 +28512,10 @@ function vClubRank() {
   /* 12/6 유저: 1~100등 + 내 팀 몇 등인지 (아직 비어 있어도 틀은 보이게) */
   const o = clubGet(), tv = clubTeamOvr(o), t = o.team, me = (typeof SBA !== 'undefined' && SBA.user) ? SBA.user.id : null, cfg = typeof hofCfg === 'function' && hofCfg();
   if (cfg && !CLUBR.list && !CLUBR.err && !CLUBR.busy) setTimeout(clubRankLoad, 0);
-  const L = CLUBR.list || [], mi = me ? L.findIndex(r => r.user_id === me) : -1, myRank = mi >= 0 ? mi + 1 : (CLUBR.my != null ? CLUBR.my : null);
+  const L0 = CLUBR.list || [], mi0 = me ? L0.findIndex(r => r.user_id === me) : -1, myRank = mi0 >= 0 ? mi0 + 1 : (CLUBR.my != null ? CLUBR.my : (me && CLUBR.list && L0.length < 100 ? L0.filter(r => r.ovr > tv.ovr).length + 1 : null));
+  /* 12/6 유저 '내가 1위인데 1위가 빈 자리': 서버 목록에 아직 내 팀이 안 들어왔으면 내 순위 자리에 내 팀을 끼워서 보여 줌 */
+  const L = L0.slice(); if (me && mi0 < 0 && myRank && myRank <= 100 && (CLUBR.list || CLUBR.my != null)) L.splice(Math.min(myRank - 1, L.length), 0, { user_id: me, team_name: clubTeamName(t), city: t.city || '', mgr: t.mgr || (SBA && SBA.nick) || '', c1: t.c1, c2: t.c2, lg: t.lg, ovr: tv.ovr, n: tv.n });
+  const mi = me ? L.findIndex(r => r.user_id === me) : -1;
   const crest = r => r.lg != null && typeof CREST !== 'undefined' && CREST[r.lg] ? clubCrest(r.lg, r.c1 || '#1e40af', r.c2 || '#fff', 34) : `<span class="rk-ini" style="background:${esc(r.c1 || '#1e40af')};color:${esc(r.c2 || '#fff')}">${esc(String(r.team_name || '').replace(/\s/g, '').slice(0, 2))}</span>`;
   let h = `<div class="rkme"><div class="rkme-n"><small>내 팀 순위</small><b>${myRank ? myRank + '위' : '—'}</b></div><div class="rkme-t">${crest({ lg: t.lg, c1: t.c1, c2: t.c2, team_name: clubTeamName(t) })}<span><b>${esc(clubTeamName(t))}</b><small>${tv.n}/26명 · ${me ? (myRank ? '순위에 올라가 있어요' : '순위 집계 중') : '구글 로그인하면 순위에 올라가요'}</small></span></div><div class="rkme-o">${tv.ovr}<small>팀 OVR</small></div></div>`;
   h += `<div class="rkh"><span>순위</span><span>팀</span><span>팀 OVR</span></div><div class="rklist">`;
@@ -28741,11 +28744,25 @@ if (CLUB_ON) { const _vcP = vClub; vClub = function () { const h = _vcP.apply(th
 
 /* 12/6 유저: 정식 사이트 버튼 → 체험판 '#club'으로 오면 바로 클럽하우스(로그인 안 했으면 로그인 안내) · 로그인하고 돌아오면 바로 클럽하우스 */
 if (CLUB_ON && typeof window !== 'undefined') window.addEventListener('load', () => { try {
-  let go = location.hash === '#club'; try { if (sessionStorage.getItem('bb_goclub')) go = true; } catch (e) {} if (!go) return;
-  const fromLink = location.hash === '#club'; try { if (fromLink) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-  const t0 = Date.now(); const tick = () => { try { if (typeof SBA !== 'undefined' && SBA.user) { try { sessionStorage.removeItem('bb_goclub'); } catch (e) {} clubOpen(); return; }
-      if (Date.now() - t0 > 6000) { try { sessionStorage.removeItem('bb_goclub'); } catch (e) {} if (clubAuthed()) clubOpen(); else clubLoginAsk('클럽하우스는'); return; } } catch (e) { return; } setTimeout(tick, 300); };
+  let go = location.hash.indexOf('#club') === 0; try { if (sessionStorage.getItem('bb_goclub')) go = true; } catch (e) {} if (!go) return;
+  const fromLink = location.hash.indexOf('#club') === 0; try { if (fromLink) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  const t0 = Date.now(); const tick = () => { try { if (typeof SBA !== 'undefined' && SBA.user) { try { sessionStorage.removeItem('bb_goclub'); } catch (e) {} clubOpen(); try { clubHoShow(); } catch (e) {} return; }
+      if (Date.now() - t0 > 6000) { try { sessionStorage.removeItem('bb_goclub'); } catch (e) {} if (clubAuthed()) { clubOpen(); try { clubHoShow(); } catch (e) {} } else clubLoginAsk('클럽하우스는'); return; } } catch (e) { return; } setTimeout(tick, 300); };
   setTimeout(tick, 600); } catch (e) {} });
+
+/* 12/6 유저: '지금까지 한 선수로도 카드 발행' — 정식 사이트 기기 저장은 주소가 달라서 체험판에서 안 보임
+   → 정식 사이트 입구 버튼이 체험판을 새 창으로 열고, 은퇴한 커리어만 넘겨줌 (정식 사이트에서 온 것만 받음) → 이 기기 저장으로 넣어서 '발행 대기 커리어'에 뜸 */
+function clubHoShow() { try { const n = window.__clubHoN; if (!n || !ui.club) return; window.__clubHoN = 0; ui.club.tab = 'cards'; render(); setTimeout(() => { try { toast(`정식 사이트에서 은퇴한 커리어 ${n}개를 가져왔어요 · 아래에서 카드로 발행할 수 있어요`); } catch (x) {} }, 300); } catch (e) {} }
+const CLUB_HO_OK = ['https://my-baseball-life.com', 'https://www.my-baseball-life.com', 'https://my-baseball-life.pages.dev'];
+function clubHandoffIn(list) { let n = 0; try { const m = slotsGet(); for (const it of list || []) { try { if (!it || !it.id || !it.data) continue; const snap = JSON.parse(it.data); if (!snap || snap.stage !== 'ret' || !snap.ended || !snap.me) continue;
+      const id = 'p_' + String(it.id).replace(/[^A-Za-z0-9_]/g, '').slice(0, 40); if (m.list.some(x => x.id === id)) continue; if (m.list.length >= SLOT_MAX) break;
+      if (!snap.cid) snap.cid = 's_' + it.id; /* 정식 사이트와 같은 카드 번호 → 같은 커리어를 두 번 발행 못 함 */
+      localStorage.setItem('bb_slot_' + id, JSON.stringify(snap)); m.list.push({ id, name: it.name || ((snap.me.name || '') + '의 커리어'), upd: it.upd || Date.now(), sum: it.sum || {} }); n++; } catch (e) {} }
+    if (n) slotsSet(m); } catch (e) {} return n; }
+if (CLUB_ON && typeof window !== 'undefined') { try { if (/handoff/.test(location.hash) && window.opener) {
+  const okO = o => CLUB_HO_OK.includes(o) || (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(o) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname));
+  window.addEventListener('message', e => { try { if (!okO(e.origin) || !e.data || e.data.type !== 'mbl-handoff') return; const n = clubHandoffIn(e.data.slots); try { e.source.postMessage({ type: 'mbl-handoff-ok', n }, e.origin); } catch (x) {} if (n) { window.__clubHoN = n; if (ui.club) clubHoShow(); } } catch (x) {} });
+  const ping = () => { try { window.opener.postMessage({ type: 'mbl-handoff-ready' }, '*'); } catch (e) {} }; ping(); setTimeout(ping, 800); setTimeout(ping, 2000); } } catch (e) {} }
 /* ===================== 12/5 유저: 카드 디자인 v2 · 은퇴 카드 공개 연출 · 사인볼 카드 뽑기 연출 =====================
    참고한 연출: FC 얼티밋 팀 워크아웃(빛 기둥 → 포지션 → 리그 순서로 단서 → 카드 공개), 마구마구·컴프야 카드 오픈(뒷면 → 뒤집기 → 등급 빛),
    스포츠 카드 '리프랙터/프리즘' 패럴렐(높은 등급일수록 무지개 반사 · 움직이는 빛 띠)
@@ -29465,6 +29482,43 @@ function ccbFit(root) { (root || document).querySelectorAll('.ccb-in').forEach(e
   const go = () => { if (!q) { q = 1; requestAnimationFrame(() => requestAnimationFrame(run)); } };
   const start = () => { try { new MutationObserver(m => { if (m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && (n.classList && n.classList.contains('ccb') || n.querySelector && n.querySelector('.ccb'))))) go(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {} };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start); window.addEventListener('resize', go); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); })();
+/* ===== 12/6 유저: 유저에게 보내는 공지(편지) — 첫 화면에서 한 번 · 기기마다 '다시 보지 않기' / '닫기' ===== */
+const NTC_KEY = 'bb_ntc_1206', NTC_H0 = typeof location !== 'undefined' ? location.hash : '';
+const NTC_HTML = `<h2>기록 초기화와 앞으로의 계획 안내</h2>
+<p>안녕하세요, 나의 야구 인생 제작자입니다. 아쉬운 소식과 앞으로의 계획을 함께 말씀드리려고 합니다.</p>
+<h3>1. 기록 초기화와 정식 출시</h3>
+<p>지금 게임 밸런스를 처음부터 다시 맞추고 있습니다. 공정한 경쟁을 위해 지금까지의 명예의 전당 기록과 저장된 커리어는 정식 출시 때 모두 초기화됩니다. 애써 키워 주신 선수들을 지켜 드리지 못해 정말 죄송합니다. 정식 출시는 12월 말에서 내년 1월 사이로 예정하고 있습니다.</p>
+<h3>2. 처음부터 함께해 주신 분들께 드리는 보상</h3>
+<p>그동안 플레이해 주신 분들께는 정식 출시 때 인게임 재화인 선수 뽑기권과 골드볼을 넉넉히 드리겠습니다. 보상은 로그인한 계정을 기준으로 드리고, 명예의 전당에 올린 선수가 많을수록 더 많이 받으실 수 있습니다.</p>
+<h3>3. 클럽하우스 체험판을 열었습니다</h3>
+<p>정식 출시 전에 클럽하우스를 체험판으로 먼저 열어 두었습니다. 베타 테스트처럼 미리 해 보실 수 있고, 지금까지 키운 은퇴 선수로도 카드를 발행할 수 있습니다. 발행한 카드로 나만의 팀을 꾸리고, 다른 유저들과 팀 순위를 겨룰 수 있습니다.</p>
+<p>체험판은 아직 다듬는 중이라 부족한 점이 있을 수 있습니다. 버그를 발견하시면 알려 주세요. 체험판 기록도 정식 출시 때 함께 초기화됩니다.</p>
+<h3>4. 앞으로 준비 중인 리그 대전</h3>
+<p>이후에는 유저 팀 10개가 한 리그에서 144경기를 치르는 리그 대전을 준비하고 있습니다. 내가 키운 선수들이 다른 유저의 팀과 한 시즌을 겨루는 모습을 볼 수 있게 만들겠습니다.</p>
+<h3>5. 구글 로그인 부탁드립니다</h3>
+<p>클럽하우스는 구글로 로그인한 계정에서만 열 수 있고, 보상도 로그인한 계정으로 드립니다. 로그인하시면 커리어와 카드가 계정에 저장돼서, 폰을 바꾸거나 PC와 폰을 오가도 그대로 이어서 하실 수 있습니다. 첫 화면 맨 위, 게임 이름 오른쪽의 로그인 버튼을 눌러 주세요.</p>
+<p>버그나 건의사항은 공식 인스타그램(@my_baseball_life7234) DM으로 보내 주시면 하나하나 확인하겠습니다. 더 재미있는 게임으로 돌아오겠습니다.</p>
+<p class="ntc-sign">나의 야구 인생 제작자 드림</p>`;
+function ntcCss() { if (document.getElementById('ntc-css')) return; const s = document.createElement('style'); s.id = 'ntc-css'; s.textContent = `
+.ntc{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,6,10,.72);animation:ntcIn .2s ease-out both}
+.ntc-box{width:100%;max-width:440px;max-height:min(86vh,720px);display:flex;flex-direction:column;background:#1c1c22;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.5),inset 0 0 0 1px #2e2e38;overflow:hidden}
+.ntc-tag{padding:18px 20px 0;font:800 11px/1 'Noto Sans KR',sans-serif;letter-spacing:.12em;color:#64a8ff}
+.ntc-body{padding:10px 20px 6px;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#e4e4e7;font:500 14px/1.75 'Noto Sans KR',sans-serif}
+.ntc-body h2{margin:2px 0 12px;font:800 19px/1.4 'Noto Sans KR',sans-serif;color:#fff;letter-spacing:-.02em}
+.ntc-body h3{margin:18px 0 6px;font:800 15px/1.5 'Noto Sans KR',sans-serif;color:#fff}
+.ntc-body p{margin:0 0 10px}.ntc-sign{margin-top:16px!important;text-align:right;color:#d4d4d8;font-weight:700}
+.ntc-ft{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 16px;border-top:1px solid #2c2c35}
+.ntc-ft button{height:48px;border:0;border-radius:12px;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer}
+.ntc-ft .no{background:#2c2c35;color:#e4e4e7}.ntc-ft .ok{background:#3182f6;color:#fff}
+@keyframes ntcIn{from{opacity:0}to{opacity:1}}`; document.head.appendChild(s); }
+function ntcShow() { try { if (document.querySelector('.ntc')) return; ntcCss(); const el = document.createElement('div'); el.className = 'ntc';
+  el.innerHTML = `<div class="ntc-box" role="dialog" aria-label="공지사항"><div class="ntc-tag">공지사항</div><div class="ntc-body">${NTC_HTML}</div><div class="ntc-ft"><button class="no" data-ntc="never">다시 보지 않기</button><button class="ok" data-ntc="close">닫기</button></div></div>`;
+  el.addEventListener('click', e => { const b = e.target.closest('[data-ntc]'); if (!b) return; e.stopPropagation(); if (b.dataset.ntc === 'never') { try { localStorage.setItem(NTC_KEY, '1'); } catch (x) {} } try { sessionStorage.setItem(NTC_KEY, '1'); } catch (x) {} el.remove(); });
+  document.body.appendChild(el); } catch (e) {} }
+if (typeof window !== 'undefined') window.addEventListener('load', () => setTimeout(() => { try {
+  let off = false; try { off = !!localStorage.getItem(NTC_KEY) || !!sessionStorage.getItem(NTC_KEY); } catch (e) {} if (off) return;
+  if (NTC_H0.indexOf('#club') === 0 || /handoff/.test(NTC_H0) || (ui && ui.club)) return; /* 입구 버튼으로 바로 온 경우엔 클럽하우스 먼저 */
+  if (typeof S !== 'undefined' && S && ui && ui.screen !== 'title') return; ntcShow(); } catch (e) {} }, 1200));
 /* 정식 구성 (club-preview에서 정식처럼 확인용): 체험판에서 넣었던 가짜 카드·재화·체험 커리어를 한 번 지움 */
 (function () { try { const o = JSON.parse(localStorage.getItem(CLUBK) || 'null');
   if (o && (o.demoV || o.demoS) && !o.relV) { o.cards = {}; o.pend = []; o.wal = { tk: 0, gb: 0 }; o.mintR = {}; o.gone = {}; delete o.att; if (o.team) { o.team.slots = {}; o.team.order = CLUB_POS.slice(); } delete o.demoV; delete o.demoS; o.relV = 1; o.upd = Date.now(); localStorage.setItem(CLUBK, JSON.stringify(o)); }
