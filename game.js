@@ -28090,19 +28090,30 @@ function clubAddCurrent() {
 }
 function clubFromSnap(snap) { const kS = S, kM = ME; try { S = snap; ME = snap.me; return clubCardFromState(); } catch (e) { return null; } finally { S = kS; ME = kM; } }
 /* 예전 은퇴 슬롯(이 기기) 자동 카드화 */
-function clubImportLocal() {
-  let n = 0; try { const o = clubGet(), m = slotsGet(); const seen = o.seen = o.seen || {}; let ns = 0; for (const it of (m.list || [])) { if (!it || !it.sum || !it.sum.ret || seen[it.id]) continue; const raw = localStorage.getItem('bb_slot_' + it.id); if (!raw) continue; seen[it.id] = 1; ns++; let snap; try { snap = migrate(JSON.parse(raw)); } catch (e) { continue; } if (!snap || snap.stage !== 'ret' || !snap.ended) continue; if (o.cards[snap.cid] || (o.pend || []).some(x => x && x.id === snap.cid)) continue; const c = clubFromSnap(snap); if (c) { clubStore(o, c); n++; } } if (n) clubSet(o); else if (ns) { try { localStorage.setItem(CLUBK, JSON.stringify(o)); } catch (e) {} } } catch (e) {}
-  return n;
-}
+function clubImportLocal() { return 0; } /* 12/6: 자동 카드화 없앰 → clubUnminted() 목록에서 직접 발행 */
 /* 계정 저장 중 은퇴 커리어 자동 카드화 (로그인했을 때) */
 async function clubImportCloud() {
   let n = 0; try { if (typeof clOK !== 'function' || !clOK()) return 0; const L = await cloudList(); const o = clubGet(); const have = new Set(Object.values(o.cards).map(c => c.id).concat((o.pend || []).map(c => c && c.id)));
-    for (const it of L) { if (!it || !it.sum || !it.sum.ret) continue; try { const d = await CL.db.doc('data/users/' + CL.uid + '/saves/' + it.id).get(); if (!d.exists) continue; const snap = migrate(JSON.parse(await gunz(d.data()))); if (!snap || snap.stage !== 'ret' || !snap.ended || have.has(snap.cid)) continue; const c = clubFromSnap(snap); if (c) { clubStore(o, c); have.add(c.id); n++; } } catch (e) {} }
-    if (n) clubSet(o); } catch (e) {}
+    for (const it of L) { if (!it || !it.sum || !it.sum.ret) continue; try { const d = await CL.db.doc('data/users/' + CL.uid + '/saves/' + it.id).get(); if (!d.exists) continue; const snap = migrate(JSON.parse(await gunz(d.data()))); if (!snap || snap.stage !== 'ret' || !snap.ended || have.has(snap.cid)) continue; const c = clubFromSnap(snap); if (c && !CLUB_UNM_CLOUD.some(x => x.id === c.id)) { CLUB_UNM_CLOUD.push(c); have.add(c.id); n++; } } catch (e) {} }
+    } catch (e) {}
   return n;
 }
 /* 은퇴하는 순간 카드 생성 */
-if (CLUB_ON) { const _rt = retire; retire = function () { const r = _rt.apply(this, arguments); try { const c = clubAddCurrent(); if (c) S._clubNew = c.id; } catch (e) {} return r; }; }
+/* 12/6 유저: 자동으로 카드가 생기지 않음 — 은퇴 화면·클럽하우스의 '카드 발행' 버튼을 눌러야 공개 연출과 함께 생김 */
+let CLUB_UNM_CLOUD = [];
+function clubHas(o, id) { return !!(id && (o.cards[id] || (o.pend || []).some(x => x && x.id === id))); }
+/* 이 기기에 저장된 은퇴 커리어 중 아직 카드가 없는 것 (+ 로그인했으면 계정 저장분) */
+function clubUnminted() {
+  const o = clubGet(), out = [], ids = new Set(); try { const m = slotsGet(); for (const it of (m.list || [])) { if (!it || !it.sum || !it.sum.ret) continue; const raw = localStorage.getItem('bb_slot_' + it.id); if (!raw) continue; let snap; try { snap = JSON.parse(raw); } catch (e) { continue; } if (!snap || snap.stage !== 'ret' || !snap.ended) continue; const cid = (m.active === it.id && S && S.stage === 'ret' && S.cid) || snap.cid || ('s_' + it.id); if (clubHas(o, cid) || ids.has(cid)) continue; ids.add(cid);
+    const me = snap.me || {}, yrs = (snap.rows || []).filter(r => r && ['KBO', 'MLB', 'NPB'].includes(r.lv)).map(r => r.y); out.push({ src: 'l', slot: it.id, cid, name: me.name || it.name || '', pos: me.tw || me.twEnd ? '이도류' : (me.pos || ''), y0: yrs.length ? Math.min(...yrs) : snap.y, y1: yrs.length ? Math.max(...yrs) : snap.y }); } } catch (e) {}
+  for (const c of CLUB_UNM_CLOUD) if (c && !clubHas(o, c.id) && !ids.has(c.id)) { ids.add(c.id); out.push({ src: 'c', cid: c.id, name: c.name, pos: c.kind === 'T' ? '이도류' : (c.bpos || c.role || ''), y0: c.y0, y1: c.y1 }); }
+  return out;
+}
+function clubMint(cid) { try { const o = clubGet(); if (clubHas(o, cid)) return o.cards[cid] || o.pend.find(x => x && x.id === cid);
+    let c = null; if (S && S.cid === cid && S.stage === 'ret' && S.ended) { c = clubCardFromState(); try { save(); } catch (e) {} }
+    if (!c) { const u = clubUnminted().find(x => x.cid === cid); if (u && u.src === 'l') { const raw = JSON.parse(localStorage.getItem('bb_slot_' + u.slot)); if (!raw.cid) { raw.cid = cid; try { localStorage.setItem('bb_slot_' + u.slot, JSON.stringify(raw)); } catch (e) {} } c = clubFromSnap(migrate(raw)); } else if (u) c = CLUB_UNM_CLOUD.find(x => x.id === cid); }
+    if (!c) return null; const r = clubStore(o, c); clubSet(o); return r; } catch (e) { return null; } }
+function clubMintGo(cid) { const c = clubMint(cid); if (!c) { toast('카드를 만들 수 없는 기록이에요'); return; } try { render(); } catch (e) {} if (typeof ccReveal === 'function') setTimeout(() => ccReveal(c), 60); }
 
 /* ---------- 팀 계산 ---------- */
 function clubSlotOvr(c, slot) {
@@ -28258,6 +28269,7 @@ function clubCss() {
 .club .clcnt span{font-size:12px;color:#b9b9c3}
 .club .pend{background:#1c2233;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .club .pend .ph2{font:400 15px 'Black Han Sans','Noto Sans KR',sans-serif;color:#f4f4f5}
+.club .unr{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:12px;background:rgba(255,255,255,.06)}.club .unr-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.club .unr-n{font:400 17px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;font-style:normal;color:#f4f4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.club .unr-m{font:500 12px/1.3 'Noto Sans KR',sans-serif;color:#c4c4cc;white-space:nowrap}.club .unr-b{flex:none;border:0;border-radius:10px;padding:9px 14px;background:linear-gradient(180deg,#ffe27a,#d9a520);color:#2a1c00;font:700 13px 'Noto Sans KR',sans-serif;cursor:pointer}.club .unmb{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;border-radius:14px;padding:12px 14px;margin:0 0 10px;background:linear-gradient(100deg,#3b2f0b,#1c1a2b);box-shadow:inset 0 0 0 1px rgba(255,214,102,.45);color:#fff;font:600 14px 'Noto Sans KR',sans-serif;cursor:pointer}.club .unmb b{color:#ffd666;font-weight:700}
 .club .pend .ph2 small{font:500 12px 'Noto Sans KR',sans-serif;color:#b9b9c3;margin-left:6px}
 .club .pw{display:flex;flex-direction:column;gap:6px}
 .club .btn2.sm{height:34px;font-size:13px;border-radius:10px}
@@ -28300,14 +28312,18 @@ function vClubRow(o, k, i, extra) {
   const sub = /^SP|^RP|^CL/.test(k) ? `${CLUB_PN[c.role] || '투수'} · 구속 ${pr.velo || '-'} · 구위 ${pr.stf || '-'}` : `${CLUB_PN[k] || CLUB_PN[c.bpos] || ''}${k !== c.bpos && CLUB_PN[c.bpos] && !/^B/.test(k) ? ` (원래 ${CLUB_PN[c.bpos]})` : ''} · 컨택 ${r.con || '-'} · 파워 ${r.pow || '-'}`;
   return `<button class="r" data-club="det" data-id="${esc(c.id)}" data-k="${k}"><span class="k">${lab}</span><span class="fc">${clubFace(c, 64, t)}</span><span class="nm">${esc(c.name)}<small>${esc(sub)}</small></span>${extra || ''}<span class="ov" style="background:${tc[1]}">${ov}</span></button>`;
 }
+function vClubUnm() { const U = clubUnminted(); if (!U.length) return '';
+  return `<div class="pend unm"><div class="ph2">발행 대기 커리어 ${U.length} <small>은퇴한 선수를 카드로 발행해요</small></div>${U.map(u => `<div class="unr"><div class="unr-t"><em class="unr-n">${esc(u.name)}</em><span class="unr-m">${esc(clubPosKo(u.pos))}${u.y0 ? ' · ' + u.y0 + '–' + u.y1 : ''}${u.src === 'c' ? ' · 계정 저장' : ''}</span></div><button class="unr-b" data-club="mint" data-id="${esc(u.cid)}">카드 발행</button></div>`).join('')}</div>`; }
+function clubPosKo(p) { return ({ SP: '선발', RP: '불펜', C: '포수', '1B': '1루수', '2B': '2루수', '3B': '3루수', SS: '유격수', LF: '좌익수', CF: '중견수', RF: '우익수', DH: '지명타자', P: '투수' })[p] || p || ''; }
 function vClub() {
   clubCss(); const o = clubGet(), u = ui.club, tv = clubTeamOvr(o), t = o.team, s = t.slots || {};
-  let h = `<div class="club">${vClubTeamHead(o, tv)}`;
+  let h = `<div class="club">${vClubTeamHead(o, tv)}`; if (u.tab !== 'cards') { const nU = clubUnminted().length; if (nU) h += `<button class="unmb" data-club="tab" data-v="cards"><span>발행 대기 커리어 ${nU}</span><b>카드 발행 ›</b></button>`; }
   if (u.tab === 'cards') {
     const L = Object.values(o.cards).sort((a, b) => b.ovr - a.ovr);
     h += `<div class="tabs"><button data-club="tab" data-v="field">라인업</button><button class="on" data-club="tab" data-v="cards">내 카드 ${L.length}</button><button data-club="tab" data-v="rank">팀 순위</button></div>`;
     const P = (o.pend || []).slice().sort((a, b) => b.ovr - a.ovr), full = L.length >= CLUB_MAX;
     h += `<div class="clcnt"><b>카드 ${L.length} / ${CLUB_MAX}</b><span>${full ? '카드함이 꽉 찼어요 · 로스터에 없는 카드를 눌러 방출할 수 있어요' : `${CLUB_MAX - L.length}장 더 받을 수 있어요`}</span></div>`;
+    h += vClubUnm();
     if (P.length) h += `<div class="pend"><div class="ph2">대기 카드 ${P.length}장 <small>${full ? '카드를 방출하면 받을 수 있어요' : '바로 받을 수 있어요'}</small></div><div class="grid">${P.map(c => `<div class="pw">${vClubCard(c, t).replace('data-club="det"', 'data-club="pdet"')}<button class="btn2 sm" data-club="recv" data-id="${esc(c.id)}" ${full ? 'disabled' : ''}>받기</button></div>`).join('')}</div></div>`;
     if (!L.length) h += `<div class="hint" style="padding:30px 0">아직 카드가 없어요.<br>선수가 은퇴하면 여기 카드가 생겨요.</div>`;
     else h += `<div class="grid">${L.map(c => vClubCard(c, t)).join('')}</div><div class="hint">능력치는 통산 누적 기록과 전성기 3시즌(가장 잘한 해 기준)을 함께 반영해요. KBO와 MLB는 리그 수준 차이를 보정했어요.</div>`;
@@ -28447,6 +28463,8 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-club]'); if (!b) return; const a = b.getAttribute('data-club'), u = ui.club;
     if (a === 'open') { e.preventDefault(); e.stopPropagation(); clubOpen(); return; }
+    if (a === 'mint') { e.preventDefault(); e.stopPropagation(); try { haptic(10); } catch (x) {} clubMintGo(b.getAttribute('data-id')); return; }
+    if (a === 'replay' && !u) { e.preventDefault(); e.stopPropagation(); const o2 = clubGet(), id2 = b.getAttribute('data-id'), cc = o2.cards[id2] || (o2.pend || []).find(x => x && x.id === id2); if (cc && typeof ccReveal === 'function') ccReveal(cc); return; }
     if (!u) return; e.preventDefault(); e.stopPropagation();
     const o = clubGet(), k = b.getAttribute('data-k'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
     try { haptic(6); } catch (x) {}
@@ -28488,7 +28506,10 @@ if (typeof document !== 'undefined') {
 /* 처음 화면: 클럽하우스 입구 */
 if (CLUB_ON) { const _vtC = vTitle; vTitle = function () { let h = _vtC(); try { const n = Object.keys(clubGet().cards).length; h = h.replace('</header>', `</header><button class="tip-bar" data-club="open"><span>클럽하우스 · 내 팀 만들기</span><span class="tip-go">카드 ${n}/${CLUB_MAX} ›</span></button>`); } catch (e) {} return h; }; }
 /* 은퇴 화면: 카드가 클럽하우스에 들어갔다는 버튼 */
-if (CLUB_ON) { const _vrC = vRetired; vRetired = function () { let h = _vrC(); try { const c = clubAddCurrent(); if (c) { const tr = cardTier(c.ovr); h = h.replace('<button class="btn pri" style="width:100%" data-act="rcpo">', `<button class="btn" style="width:100%;margin-bottom:8px" data-club="open">${c.pend ? `카드함이 꽉 찼어요 (${CLUB_MAX}/${CLUB_MAX}) · 대기 카드로 보관 · ${esc(tr.en)} ${c.ovr} ›` : `클럽하우스에 카드가 들어갔어요 · ${esc(tr.en)} ${c.kind === 'T' && c.bovr != null && c.povr != null ? c.bovr + '/' + c.povr : c.ovr} ›`}</button><button class="btn pri" style="width:100%" data-act="rcpo">`); } } catch (e) {} return h; }; }
+if (CLUB_ON) { const _vrC = vRetired; vRetired = function () { let h = _vrC(); try { if (S && S.stage === 'ret' && S.ended) { if (!S.cid) { try { S.cid = 's_' + slotsGet().active; save(); } catch (e) {} } const o = clubGet(), c = S.cid && (o.cards[S.cid] || (o.pend || []).find(x => x && x.id === S.cid));
+  const btn = c ? `<button class="btn" style="width:100%;margin-bottom:8px" data-club="replay" data-id="${esc(c.id)}">내 커리어 카드 보기 · ${esc(cardTier(c.ovr).en)} ${c.kind === 'T' && c.bovr != null && c.povr != null ? c.bovr + '/' + c.povr : c.ovr}${c.pend ? ' · 대기 카드' : ''} ›</button>`
+    : `<button class="btn pri glow" style="width:100%;margin-bottom:8px" data-club="mint" data-id="${esc(S.cid || '')}">커리어 카드 발행<small style="display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:2px">통산 기록과 전성기로 OVR이 매겨져요</small></button>`;
+  h = h.replace('<button class="btn pri" style="width:100%" data-act="rcpo">', btn + '<button class="btn pri" style="width:100%" data-act="rcpo">'); } } catch (e) {} return h; }; }
 /* 클럽하우스에서 연 리캡은 '‹ 클럽하우스로' */
 { const _vhC = vHof; vHof = function () { const h = _vhC.apply(this, arguments); try { if (ui.hof && ui.hof.fromClub) return h.replace(/‹ 순위로/g, '‹ 클럽하우스로'); } catch (e) {} return h; }; }
 
@@ -28787,7 +28808,7 @@ function ccReveal(c, opt) {
     const count = () => { const t0 = performance.now(), D = 950, a0 = Math.max(40, fin - 30), b0 = two ? Math.max(40, c.povr - 30) : 0;
       const step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); if (o) o.textContent = String(Math.round(a0 + (fin - a0) * e)); if (o2) o2.textContent = String(Math.round(b0 + (c.povr - b0) * e)); if (k < 1 && !st.done) requestAnimationFrame(step); else { if (o) o.textContent = String(fin); if (o2) o2.textContent = String(c.povr); } };
       requestAnimationFrame(step); };
-    const flip = () => { el.classList.add('s4'); try { haptic(T.n >= 6 ? 30 : 14); } catch (e) {} count(); setClue(T.en, T.ko + (c.hof ? ' · 명예의 전당' : '')); };
+    const flip = () => { el.classList.add('s4'); try { ccFanfare(T.n); } catch (e) {} try { haptic(T.n >= 6 ? 30 : 14); } catch (e) {} count(); setClue(T.en, T.ko + (c.hof ? ' · 명예의 전당' : '')); };
     const end = () => { el.classList.add('s1', 's3', 's4', 's5'); st.done = true; };
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     let t0 = 0;
@@ -28795,15 +28816,15 @@ function ccReveal(c, opt) {
     at(t0 + 80, () => el.classList.add('s1'));
     /* 12/6 유저: 포지션 → 팀(WAR 가장 높았던 팀 하나) → 투타 순서로 */
     const clues = [[ccPosKo(c) || ccPos(c), '']]; clues.push(c.tm ? [c.tm, `${c.y0}–${c.y1}`] : [lgTxt, `${c.y0}–${c.y1}`]); if (c.hand) clues.push([c.hand, '']);
-    clues.forEach((z, i) => at(t0 + 800 + i * 1050, () => setClue(z[0], z[1])));
+    clues.forEach((z, i) => at(t0 + 800 + i * 1050, () => { setClue(z[0], z[1]); setTimeout(() => ccTick(i), 160); }));
     const tc0 = t0 + 800 + clues.length * 1050;
-    if (T.n >= 4) at(tc0, () => { el.classList.add('s3'); setClue(T.n >= 8 ? '…!' : '…', ''); });
+    if (T.n >= 4) at(tc0, () => { el.classList.add('s3'); ccSwell(T.n); setClue(T.n >= 8 ? '…!' : '…', ''); });
     at(tc0 + (T.n >= 4 ? 700 : 0), flip);
     at(tc0 + (T.n >= 4 ? 2000 : 1300), () => el.classList.add('s5'));
     el.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-ccrv]');
       if (b) { const a = b.getAttribute('data-ccrv'); e.stopPropagation(); e.preventDefault(); if (a === 'close') ccClose(); else if (a === 'club') { ccClose(); try { clubOpen(); } catch (x) {} } else if (opt.onAct) opt.onAct(a); return; }
-      if (!st.done) { e.stopPropagation(); st.tm.forEach(clearTimeout); st.tm = []; el.classList.add('s1', 's4', 's5'); el.classList.remove('b1', 'b2'); if (opt.ball) el.classList.add('b3'); cs.textContent = T.en; cm.textContent = T.ko + (c.hof ? ' · 명예의 전당' : ''); clue.classList.add("ccon"); if (o) o.textContent = String(fin); if (o2) o2.textContent = String(c.povr); st.done = true; }
+      if (!st.done) { e.stopPropagation(); st.tm.forEach(clearTimeout); st.tm = []; if (!el.classList.contains('s4')) try { ccFanfare(T.n); } catch (x) {} el.classList.add('s1', 's4', 's5'); el.classList.remove('b1', 'b2'); if (opt.ball) el.classList.add('b3'); cs.textContent = T.en; cm.textContent = T.ko + (c.hof ? ' · 명예의 전당' : ''); clue.classList.add("ccon"); if (o) o.textContent = String(fin); if (o2) o2.textContent = String(c.povr); st.done = true; }
     }, true);
     if (reduce) { st.tm.forEach(clearTimeout); st.tm = []; end(); if (o) o.textContent = String(fin); if (o2) o2.textContent = String(c.povr); cs.textContent = T.en; cm.textContent = T.ko; clue.classList.add("ccon"); }
     _ccRv = st; return st;
@@ -28813,20 +28834,7 @@ function ccClose(quiet) { try { if (!_ccRv) return; _ccRv.tm.forEach(clearTimeou
 /* 사인볼로 카드 뽑기 연출 (뽑을 카드는 부르는 쪽에서 정함) — ccDraw(card, {acts}) */
 function ccDraw(c, opt) { return ccPackOpen([c], opt); }
 
-/* ---------- 은퇴하면 한 번: 카드 공개 ---------- */
-if (typeof CLUB_ON !== 'undefined' && CLUB_ON && typeof document !== 'undefined') {
-  const _vrRv = vRetired;
-  vRetired = function () {
-    const h = _vrRv.apply(this, arguments);
-    try {
-      if (S && S.stage === 'ret' && S.ended && !S._ccRv && !(S.queue && S.queue.length) && !(ui && (ui.hof || ui.club)) && !window.__noCardReveal) {
-        const o = clubGet(), id = S.cid, c = (id && (o.cards[id] || (o.pend || []).find(x => x && x.id === id))) || clubAddCurrent();
-        if (c) { S._ccRv = 1; try { save(); } catch (e) {} setTimeout(() => ccReveal(c), 350); }
-      }
-    } catch (e) {}
-    return h;
-  };
-}
+/* 12/6: 은퇴하면 자동 공개 대신 은퇴 화면 '커리어 카드 발행' 버튼 → 공개 연출 (club_module clubMintGo) */
 /* 12/5: 카드 계산 v2로 바뀌기 전에 만든 카드(v1)는 이 기기에 은퇴 기록이 있으면 새 기준으로 다시 계산 (이름·id·만든 날은 그대로) */
 function ccMigrate() {
   try { const o = clubGet(); const old = Object.values(o.cards).concat(o.pend || []).filter(c => c && !(c.v >= 3) && c.v !== 2.5); if (!old.length) return 0;
@@ -28858,11 +28866,43 @@ if (typeof document !== 'undefined') {
    · 그을 때 '바스락' 소리(짧은 잡음)와 진동 · 소리는 손가락을 댄 뒤에만 남 (브라우저 규칙)
    · 재화: 골드볼(동전 그림) · 선수 뽑기권(티켓) · 팩(파랑 일반 · 금색 고급) 그림은 assets/ */
 const CC_ASSET = { ball: 'assets/goldball_s.png', tg: 'assets/ticket_gold_s.png', tp: 'assets/ticket_purple_s.png', pb: 'assets/pack_blue_s.png', pg: 'assets/pack_gold_s.png' };
-let _ccAud = null;
-function ccRustle(v) { /* v: 0~1 세기 */ try { if (!_ccAud) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; _ccAud = new A(); } const a = _ccAud; if (a.state === 'suspended') a.resume();
-  const n = Math.floor(a.sampleRate * .05), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2) * (Math.random() < .3 ? 1 : .35);
-  const s = a.createBufferSource(); s.buffer = b; const f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2200 + Math.random() * 2500; const g = a.createGain(); g.gain.value = .05 + .16 * Math.min(1, v);
-  s.connect(f); f.connect(g); g.connect(a.destination); s.start(); } catch (e) {} }
+/* ---------- 카드 효과음 (파일 없이 합성 · 설정의 효과음 끄기 따름) ----------
+   참고한 결: 카드팩 게임들의 '바스락 → 지익 긋는 소리 → 찢김 → 휙 → 반짝 → 등급별 팡파레' 흐름 (소리 파일은 안 씀, 전부 직접 합성) */
+let _ccAud = null, _ccOut = null, _ccNz = null;
+function ccA() { try { if (typeof AU !== 'undefined' && AU.pref && AU.pref.sfx === false) return null;
+    if (!_ccAud) { if (typeof AU !== 'undefined' && AU.init && AU.init() && AU.ctx) _ccAud = AU.ctx; else { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; _ccAud = new A(); } }
+    const a = _ccAud; if (a.state === 'suspended') a.resume();
+    if (!_ccOut) { const comp = a.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; _ccOut = a.createGain(); _ccOut.gain.value = .9; _ccOut.connect(comp); comp.connect(a.destination); if (window.__ccTap) try { comp.connect(window.__ccTap(a)); } catch (e) {} }
+    if (!_ccNz) { const n = a.sampleRate * 1.5, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; _ccNz = b; }
+    return a; } catch (e) { return null; } }
+function ccEnv(a, g, t, at, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dec); }
+function ccNoise(a, t, dur, type, f0, f1, q, peak, at) { const s = a.createBufferSource(); s.buffer = _ccNz; const f = a.createBiquadFilter(); f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = a.createGain(); ccEnv(a, g, t, at || .005, peak, dur); s.connect(f); f.connect(g); g.connect(_ccOut); s.start(t, Math.random() * .5); s.stop(t + dur + .05); }
+function ccTone(a, t, fr, dur, peak, type, at, det) { at = at || .004; const o = a.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(fr, t); if (det) o.frequency.exponentialRampToValueAtTime(fr * det, t + dur); const g = a.createGain(); ccEnv(a, g, t, at, peak, dur); o.connect(g); g.connect(_ccOut); o.start(t); o.stop(t + at + dur + .05); }
+function ccBell(a, t, fr, peak, dur) { ccTone(a, t, fr, dur || .9, peak, 'sine', .003); ccTone(a, t, fr * 2.01, (dur || .9) * .6, peak * .35, 'sine', .003); ccTone(a, t, fr * 3.98, (dur || .9) * .3, peak * .12, 'sine', .002); }
+/* 포장지 바스락 (팩 만질 때 · 그을 때) */
+function ccRustle(v) { try { const a = ccA(); if (!a) return; const t = a.currentTime; v = Math.min(1, v || .5);
+  for (let i = 0; i < 3; i++) ccNoise(a, t + i * .012 + Math.random() * .01, .03 + Math.random() * .03, 'highpass', 2500 + Math.random() * 3500, 0, .7, (.04 + .1 * v) * (i ? .6 : 1)); } catch (e) {} }
+/* 긋는 소리: 진행도 f(0~1)에 따라 '지이익' 음높이가 올라감 */
+function ccZip(f) { try { const a = ccA(); if (!a) return; const t = a.currentTime; ccNoise(a, t, .07, 'bandpass', 1400 + 4200 * f, 1600 + 4600 * f, 6, .12 + .06 * f, .004); ccTone(a, t, 1800 + 1400 * f, .03, .015, 'triangle'); } catch (e) {} }
+/* 다 그었을 때: 찢김 + 툭 */
+function ccRip() { try { const a = ccA(); if (!a) return; const t = a.currentTime; ccNoise(a, t, .32, 'bandpass', 5200, 900, 1.4, .34, .003); ccNoise(a, t + .02, .18, 'highpass', 3000, 0, .7, .14); ccTone(a, t, 130, .22, .22, 'sine', .003, .5); } catch (e) {} }
+/* 카드가 팩에서 올라올 때: 휙 + 반짝 */
+function ccWhoosh(n) { try { const a = ccA(); if (!a) return; const t = a.currentTime; ccNoise(a, t, .7, 'bandpass', 400, 2600, 1.2, .14, .18);
+  const sc = [1046.5, 1318.5, 1568, 2093]; sc.slice(0, n >= 7 ? 4 : 3).forEach((fr, i) => ccBell(a, t + .25 + i * .07, fr, .06, .6)); } catch (e) {} }
+/* 공개 화면 단서 한 줄 뜰 때: 톡 */
+function ccTick(i) { try { const a = ccA(); if (!a) return; const t = a.currentTime; ccTone(a, t, 660 * Math.pow(1.122, i || 0), .09, .07, 'sine', .002); ccTone(a, t, 1320 * Math.pow(1.122, i || 0), .05, .025, 'triangle', .002); } catch (e) {} }
+/* '…' 뜸 들이기: 서서히 차오르는 소리 */
+function ccSwell(n) { try { const a = ccA(); if (!a) return; const t = a.currentTime, d = n >= 8 ? .75 : .65; ccNoise(a, t, d, 'bandpass', 300, 3200, 2, .1, d * .9);
+  [220, 277.2, 329.6].forEach(fr => { const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * 2, t + d); f.type = 'lowpass'; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(3000, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.035, t + d * .95); g.gain.exponentialRampToValueAtTime(.0001, t + d + .08); o.connect(f); f.connect(g); g.connect(_ccOut); o.start(t); o.stop(t + d + .1); }); } catch (e) {} }
+/* 카드 뒤집힐 때: 등급별로 화려함이 달라짐 (n = 등급 번호 0 브론즈 ~ 9 이터널) */
+function ccFanfare(n) { try { const a = ccA(); if (!a) return; const t = a.currentTime;
+  ccNoise(a, t, .12, 'highpass', 1800, 0, .7, .12); ccTone(a, t, 90, .3, n >= 6 ? .3 : .16, 'sine', .004, .6);
+  if (n < 4) { ccBell(a, t + .02, 880, .1, .7); ccBell(a, t + .1, 1318.5, .07, .8); return; }
+  const C = n >= 9 ? [523.3, 659.3, 784, 1046.5, 1318.5, 1568, 2093] : n >= 7 ? [523.3, 659.3, 784, 1046.5, 1318.5] : [587.3, 740, 880, 1174.7];
+  C.forEach((fr, i) => ccBell(a, t + .04 + i * (n >= 9 ? .06 : .07), fr, .09 - i * .006, 1.1));
+  if (n >= 7) { [261.6, 329.6, 392, 523.3].forEach(fr => { ccTone(a, t + .05, fr, 1.6, .04, 'triangle', .08); ccTone(a, t + .05, fr * 1.004, 1.6, .03, 'sawtooth', .12); });
+    for (let i = 0; i < (n >= 9 ? 14 : 8); i++) ccBell(a, t + .45 + i * .055 + Math.random() * .03, 2093 * Math.pow(2, Math.random() * 1.2), .025, .45); }
+  if (n >= 9) ccTone(a, t, 55, 1.2, .25, 'sine', .01, .8); } catch (e) {} }
 function ccPackCss() {
   if (document.getElementById('ccpk-css')) return; const s = document.createElement('style'); s.id = 'ccpk-css';
   s.textContent = `.ccpk{position:fixed;inset:0;z-index:10040;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(75% 55% at 50% 44%,color-mix(in srgb,var(--pa) 26%,#101018),#050507 74%);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;font-family:'Noto Sans KR',sans-serif;opacity:0;animation:ccFade .35s ease forwards;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));overflow:hidden}
@@ -28962,7 +29002,7 @@ function ccPackOpen(cards, opt) {
       tilt.style.setProperty('--hx', (50 + fx * 60).toFixed(0) + '%'); tilt.style.setProperty('--hy', (50 + fy * 60).toFixed(0) + '%'); tilt.style.setProperty('--gx', (50 + fx * 70).toFixed(0) + '%'); tilt.style.setProperty('--gy', (40 + fy * 70).toFixed(0) + '%'); };
     const finish = (dir) => { if (done) return; done = true; cut.style.width = '114%';
       wrap.style.setProperty('--ox', dir > 0 ? '0%' : '100%'); wrap.style.setProperty('--fx', (dir > 0 ? 190 : -190) + 'px'); wrap.style.setProperty('--fr', (dir > 0 ? 38 : -38) + 'deg');
-      setLight(0, 0); el.classList.remove('cutting'); el.classList.add('torn'); try { haptic(24); } catch (e) {} for (let i = 0; i < 5; i++) setTimeout(() => ccRustle(.9), i * 40);
+      setLight(0, 0); el.classList.remove('cutting'); el.classList.add('torn'); try { haptic(24); } catch (e) {} ccRip(); setTimeout(() => ccWhoosh(T0.n), 330);
       setTimeout(() => { cut.style.transition = 'opacity .3s'; cut.style.opacity = '0'; }, 120);
       for (let i = 0; i < 18; i++) { const sp = document.createElement('b'); sp.className = 'ccpk-sp'; const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, r = 70 + Math.random() * 130; sp.style.cssText = `--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;--d:${(.08 + Math.random() * .25).toFixed(2)}s;--c:${T0.n >= 7 ? ['#ff6b6b', '#ffd166', '#7bed9f', '#4dabf7', '#b197fc'][i % 5] : i % 3 ? T0.c[1] : '#fff'}`; wrap.appendChild(sp); }
       let k = 0; const next = () => { if (k >= L.length) { if (opt.onDone) opt.onDone(); return; } const c = L[k++];
@@ -28974,12 +29014,12 @@ function ccPackOpen(cards, opt) {
         setTimeout(() => { if (rv) rv.classList.remove('pkh'); setTimeout(() => el.remove(), 200); }, 760); }, 1350); };
     const pt = e => (e.touches ? e.touches[0] : e);
     const down = e => { if (done) return; const r = wrap.getBoundingClientRect(), p = pt(e), y = (p.clientY - r.top) / r.height;
-      if (y < -.15 || y > CUT / 100 + .14) return; st = { x0: p.clientX, r }; lastX = p.clientX; el.classList.add('cutting'); try { if (_ccAud && _ccAud.state === 'suspended') _ccAud.resume(); } catch (x) {} };
+      if (y < -.15 || y > CUT / 100 + .14) return; st = { x0: p.clientX, r }; lastX = p.clientX; el.classList.add('cutting'); ccRustle(.5); try { if (_ccAud && _ccAud.state === 'suspended') _ccAud.resume(); } catch (x) {} };
     const move = e => { const p = pt(e);
       if (!st) { if (!done && !e.touches) { const r = wrap.getBoundingClientRect(); setLight(Math.max(-1, Math.min(1, (p.clientX - r.left) / r.width * 2 - 1)), Math.max(-1, Math.min(1, (p.clientY - r.top) / r.height * 2 - 1))); } return; }
       if (done) return; const dx = p.clientX - st.x0, w = st.r.width, f = Math.min(1, Math.abs(dx) / (w * .9));
       cut.classList.toggle('r', dx < 0); cut.style.width = (f * 114).toFixed(1) + '%'; setLight(Math.sign(dx) * f * .35, -.2);
-      const sp = Math.abs(p.clientX - lastX); lastX = p.clientX; const now = performance.now(); if (sp > 2 && now - lastBz > 45) { lastBz = now; ccRustle(Math.min(1, sp / 14)); try { haptic(4); } catch (x) {} }
+      const sp = Math.abs(p.clientX - lastX); lastX = p.clientX; const now = performance.now(); if (sp > 2 && now - lastBz > 40) { lastBz = now; ccZip(f); if (Math.random() < .35) ccRustle(Math.min(1, sp / 14) * .6); try { haptic(4); } catch (x) {} }
       if (f >= .82) finish(dx > 0 ? 1 : -1); };
     const up = () => { if (!st || done) return; st = null; el.classList.remove('cutting'); setLight(0, 0); cut.style.transition = 'width .25s'; cut.style.width = '0'; setTimeout(() => { cut.style.transition = ''; }, 260); };
     el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
