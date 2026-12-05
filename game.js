@@ -28311,6 +28311,7 @@ function clubCss() {
 .clform .cllg button{aspect-ratio:1;border:0;border-radius:10px;background:#22222a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:4px}
 .clform .cllg button.on{box-shadow:0 0 0 2px #3182f6;background:#2b3245}
 .clform .cllg-ini{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:400 13px 'Black Han Sans','Noto Sans KR',sans-serif}
+.club .rw{display:flex;align-items:stretch;border-bottom:1px solid #2c2c35}.club .rw .r{border-bottom:0;flex:1;min-width:0;padding-right:6px}.club .ra{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 6px 4px 0;flex:none}.club .ra button{border:0;border-radius:7px;padding:4px 8px;background:#2c2c35;color:#e4e4ea;font:700 11px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap}.club .ra button.x{background:transparent;color:#b9b9c3;box-shadow:inset 0 0 0 1px #3f3f48}
 .club .tmn{display:flex;align-items:center;gap:8px;min-width:0}.club .tmn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.club .tmed{flex:none;border:0;border-radius:8px;padding:4px 9px;background:rgba(255,255,255,.1);color:#e4e4ea;font:700 11px 'Noto Sans KR',sans-serif;cursor:pointer}
 .club .rkme{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:linear-gradient(120deg,#1d2a4a,#141a2c);box-shadow:inset 0 0 0 1px rgba(138,180,255,.25);margin-bottom:12px}
 .club .rkme-n{display:flex;flex-direction:column;align-items:center;min-width:56px}.club .rkme-n small{font:600 11px 'Noto Sans KR',sans-serif;color:#b9b9c3}.club .rkme-n b{font:italic 900 26px/1.1 'Saira Condensed','Barlow Condensed',sans-serif;color:#fff}
@@ -28373,7 +28374,8 @@ function vClubRow(o, k, i, extra) {
   if (!c) return `<button class="r" data-club="slot" data-k="${k}"><span class="k">${lab}</span><span class="fc"></span><span class="nm" style="color:#b9b9c3">${esc(CLUB_PN[k.replace(/\d/, '')] || k)} 자리 · 눌러서 채우기</span><span class="ov" style="background:#2c2c35;color:#b9b9c3">+</span></button>`;
   const ov = Math.round(clubSlotOvr(c, k)), tc = clubTC(ov), r = c.br || {}, pr = c.pr || {};
   const sub = /^SP|^RP|^CL/.test(k) ? `${CLUB_PN[c.role] || '투수'} · 구속 ${pr.velo || '-'} · 구위 ${pr.stf || '-'}` : `${CLUB_PN[k] || CLUB_PN[c.bpos] || ''}${k !== c.bpos && CLUB_PN[c.bpos] && !/^B/.test(k) ? ` (원래 ${CLUB_PN[c.bpos]})` : ''} · 컨택 ${r.con || '-'} · 파워 ${r.pow || '-'}`;
-  return `<button class="r" data-club="det" data-id="${esc(c.id)}" data-k="${k}"><span class="k">${lab}</span><span class="fc">${clubFace(c, 64, t)}</span><span class="nm">${esc(c.name)}<small>${esc(sub)}</small></span>${extra || ''}<span class="ov" style="background:${tc[1]}">${ov}</span></button>`;
+  /* 12/6 유저: 카드 안 열어도 바로 바꾸기·빼기 */
+  return `<div class="rw"><button class="r" data-club="det" data-id="${esc(c.id)}" data-k="${k}"><span class="k">${lab}</span><span class="fc">${clubFace(c, 64, t)}</span><span class="nm">${esc(c.name)}<small>${esc(sub)}</small></span>${extra || ''}<span class="ov" style="background:${tc[1]}">${ov}</span></button><span class="ra"><button data-club="slot" data-k="${k}">바꾸기</button><button class="x" data-club="out" data-k="${k}">빼기</button></span></div>`;
 }
 const CLUB_SORTS = [['ovr', 'OVR'], ['pos', '포지션'], ['st', '명단'], ['new', '최근'], ['name', '이름']];
 const CLUB_PORD = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'TWP', 'SP', 'RP', 'SU', 'CL', 'P'];
@@ -28409,11 +28411,17 @@ function vClub() {
   h += `${vClubTabs(u.tab, o)}`;
   h += vClubField(o);
   const sub = u.sub || 'order';
-  h += `<div class="tabs"><button class="${sub === 'order' ? 'on' : ''}" data-club="sub" data-v="order">타순</button><button class="${sub === 'bench' ? 'on' : ''}" data-club="sub" data-v="bench">벤치 4</button><button class="${sub === 'sp' ? 'on' : ''}" data-club="sub" data-v="sp">선발 5</button><button class="${sub === 'pen' ? 'on' : ''}" data-club="sub" data-v="pen">불펜 8</button></div><div class="lst">`;
+  h += `<div class="tabs"><button class="${sub === 'order' ? 'on' : ''}" data-club="sub" data-v="order">타순</button><button class="${sub === 'bench' ? 'on' : ''}" data-club="sub" data-v="bench">벤치 4</button><button class="${sub === 'sp' ? 'on' : ''}" data-club="sub" data-v="sp">선발 5</button><button class="${sub === 'pen' ? 'on' : ''}" data-club="sub" data-v="pen">불펜 8</button><button class="${sub === 'out' ? 'on' : ''}" data-club="sub" data-v="out">명단 제외</button></div><div class="lst">`;
   const HD = '<span class="dh" aria-label="끌어서 옮기기">≡</span>';
   if (sub === 'order') { const ord = (t.order && t.order.length === 9 ? t.order : CLUB_POS); h += ord.map((k, i) => vClubRow(o, k, i + 1, HD).replace('<button class="r"', `<button class="r" data-oi="${i}"`)).join(''); }
   else if (sub === 'bench') h += ['B1', 'B2', 'B3', 'B4'].map((k, i) => vClubRow(o, k, i + 1, HD)).join('');
   else if (sub === 'sp') h += ['SP1', 'SP2', 'SP3', 'SP4', 'SP5'].map((k, i) => vClubRow(o, k, i + 1, HD)).join('');
+  else if (sub === 'out') { /* 12/6 유저: 명단 제외 탭 — 바로 자리 넣기 */
+    const X = Object.values(o.cards).filter(c => c && clubStatus(o, c)[1] === 'x').sort((a, b) => b.ovr - a.ovr);
+    h += X.length ? X.map(c => { const tc = clubTC(c.ovr), r = c.br || {}, pr = c.pr || {}, pk = typeof ccPosKo === 'function' ? ccPosKo(c) : (CLUB_PN[c.bpos] || CLUB_PN[c.role] || '');
+      const sub2 = c.kind === 'P' ? `${pk} · 구속 ${pr.velo || '-'} · 구위 ${pr.stf || '-'}` : `${pk} · 컨택 ${r.con || '-'} · 파워 ${r.pow || '-'}`;
+      return `<div class="rw"><button class="r" data-club="det" data-id="${esc(c.id)}"><span class="k">${esc(typeof ccPos === 'function' ? ccPos(c) : (c.bpos || c.role || ''))}</span><span class="fc">${clubFace(c, 64, t)}</span><span class="nm">${esc(c.name)}<small>${esc(sub2)}</small></span><span class="ov" style="background:${tc[1]}">${c.ovr}</span></button><span class="ra"><button data-club="put" data-id="${esc(c.id)}">넣기</button></span></div>`; }).join('')
+      : `<div class="hint" style="padding:18px 0;text-align:center">명단에서 빠진 선수가 없어요</div>`; }
   else h += ['CL', 'RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7'].map(k => vClubRow(o, k, null, HD)).join('');
   h += `</div>`;
   if (sub === 'order') h += `<button class="btn2" data-club="auto">타순 자동 추천</button>`;
@@ -28549,7 +28557,7 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-club]'); if (!b) return; if (b.classList.contains('scrim') && e.target.closest('.sheet')) return; /* 12/6: 팀 꾸미기 글자칸 누르면 창이 닫히던 것 */ const a = b.getAttribute('data-club'), u = ui.club;
     if (a === 'open') { e.preventDefault(); e.stopPropagation(); clubOpen(); return; }
-    if (a === 'skinfo' && typeof clubDrawAct === 'function') { e.preventDefault(); e.stopPropagation(); clubDrawAct(a, clubGet(), b.getAttribute('data-id'), b.getAttribute('data-v')); return; }
+    if ((a === 'skinfo' || a === 'skall') && typeof clubDrawAct === 'function') { e.preventDefault(); e.stopPropagation(); clubDrawAct(a, clubGet(), b.getAttribute('data-id'), b.getAttribute('data-v')); return; }
     if (a === 'mint') { e.preventDefault(); e.stopPropagation(); try { haptic(10); } catch (x) {} clubMintGo(b.getAttribute('data-id')); return; }
     if (a === 'replay' && !u) { e.preventDefault(); e.stopPropagation(); const o2 = clubGet(), id2 = b.getAttribute('data-id'), cc = o2.cards[id2] || (o2.pend || []).find(x => x && x.id === id2); if (cc && typeof ccReveal === 'function') ccReveal(cc); return; }
     if (!u) return; e.preventDefault(); e.stopPropagation();
@@ -29089,6 +29097,7 @@ function ccPackCss() {
 .ccpk.torn .ccpk-burst{animation:ccPkBurst 1s .1s ease-out forwards}
 @keyframes ccPkBurst{25%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
 .ccpk.torn .ccpk-card{transform:translateY(-58%);transition:transform 1.15s .28s cubic-bezier(.22,1,.36,1)}
+.ccpk.drop .ccpk-body,.ccpk.drop .ccpk-crimp.b{transition:transform .5s cubic-bezier(.5,0,.75,.2),opacity .3s .12s;transform:translateY(130%);opacity:0}
 .ccpk.out .ccpk-body,.ccpk.out .ccpk-crimp.b{transition:transform .7s cubic-bezier(.55,0,.7,.2),opacity .5s .1s;transform:translateY(130%);opacity:0}
 .ccpk.out .ccpk-card{transition:transform .85s cubic-bezier(.22,1,.36,1),box-shadow .85s;transform:translate(var(--cx,0px),calc(-58% + var(--cy))) scale(var(--cs));z-index:6}
 .ccpk-sp{position:absolute;left:50%;top:var(--cut);width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);opacity:0;z-index:6;pointer-events:none}
@@ -29141,6 +29150,7 @@ function ccPackOpen(cards, opt) {
       wrap.style.setProperty('--ox', dir > 0 ? '0%' : '100%'); wrap.style.setProperty('--fx', (dir > 0 ? 190 : -190) + 'px'); wrap.style.setProperty('--fr', (dir > 0 ? 38 : -38) + 'deg');
       setLight(0, 0); el.classList.remove('cutting'); el.classList.add('torn'); try { haptic(24); } catch (e) {} ccRip(); setTimeout(() => ccWhoosh(T0.n), 330);
       setTimeout(() => { cut.style.transition = 'opacity .3s'; cut.style.opacity = '0'; }, 120);
+      setTimeout(() => el.classList.add('drop'), 720); /* 12/6 유저: 자른 뒤 아래 봉지가 더 빨리 빠지게 */
       for (let i = 0; i < 18; i++) { const sp = document.createElement('b'); sp.className = 'ccpk-sp'; const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, r = 70 + Math.random() * 130; sp.style.cssText = `--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;--d:${(.08 + Math.random() * .25).toFixed(2)}s;--c:${T0.n >= 7 ? ['#ff6b6b', '#ffd166', '#7bed9f', '#4dabf7', '#b197fc'][i % 5] : i % 3 ? T0.c[1] : '#fff'}`; wrap.appendChild(sp); }
       let k = 0; const next = () => { if (k >= L.length) { if (opt.onDone) opt.onDone(); return; } const c = L[k++];
         ccReveal(c, { pack: 1, acts: k < L.length ? `<button class="pri" data-ccrv="next">다음 카드 (${k}/${L.length})</button>` : (opt.acts || null), onAct: a => { if (a === 'next') { ccClose(true); next(); } else if (a === 'sum' && opt.onDone) opt.onDone(); } }); };
@@ -29267,6 +29277,7 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 .ccb-h{font:italic 800 11px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.24em;color:var(--e)}
 .ccb-ch{display:flex;flex-wrap:wrap;gap:5px}.ccb-ch.many{gap:4px}.ccb-ch.many .ccb-sk{font-size:11px;padding:4px 6px}.ccb-ch.lots .ccb-sk{font-size:10px;padding:3px 5px}
 .ccb-ch .ccb-sk{border:0;cursor:pointer;font:700 12px/1 'Noto Sans KR',sans-serif;color:#f4f4f5;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ccb-ch .ccb-more{background:color-mix(in srgb,var(--e) 26%,rgba(255,255,255,.06));color:#fff}.ccb-all{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:11px;background:#0b0b12;overflow-y:auto;animation:ccPop .18s ease-out both}.ccb-all .ccb-pop{position:sticky;bottom:0;left:auto;right:auto;margin-top:auto;flex:none}.ccb-all .ccb-ah{position:sticky;top:-16px;margin:-16px -16px 0;padding:16px 16px 6px;background:#0b0b12;z-index:1;display:flex;justify-content:space-between;align-items:center}.ccb-all .ccb-ah b{font:italic 800 12px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.24em;color:var(--e)}.ccb-all .ccb-ah button{border:0;border-radius:8px;padding:7px 12px;background:rgba(255,255,255,.1);color:#fff;font:700 12px 'Noto Sans KR',sans-serif;cursor:pointer}.ccb-in.tight{gap:8px}.ccb-in.tight .ccb-top{padding-bottom:6px}
 .ccb-ch.ccb-aw span{background:color-mix(in srgb,var(--b) 18%,rgba(255,255,255,.05))}
 .ccb-ch i{font-style:normal;color:var(--e)}
 .ccb-sk.on{background:#3b82f6!important;box-shadow:none!important}.ccb-tip{font:500 11px 'Noto Sans KR',sans-serif;color:#9a9aa6}
@@ -29380,14 +29391,32 @@ function clubDrawAct(a, o, id, v) { const u = ui.club;
       const tk = Math.round(s.reduce((a2, x) => a2 + drawGrindVal(o.cards[x].ovr), 0)); o.gone = o.gone || {}; s.forEach(x => { delete o.cards[x]; o.gone[x] = 1; }); walGet(o).tk += tk;
       /* 대기 카드가 있으면 빈자리로 */ o.pend = o.pend || []; while (o.pend.length && Object.keys(o.cards).length < CLUB_MAX) { const c = o.pend.shift(); delete c.pend; o.cards[c.id] = c; }
       clubSet(o); u.grind = 0; u.gsel = []; try { ccFanfare(4); } catch (e) {} toast(`카드 ${DRAW_GRIND}장을 갈아서 뽑기권 ${tk}개를 받았어요`); render(); return true; }
-    case 'skinfo': { const scope = document.querySelector('.ccrv.ccflp .ccrv-back') || document.querySelector('.ccfl-b'), btn = scope && scope.querySelector(`.ccb-sk[data-v="${CSS.escape(v || '')}"]`), box = scope && scope.querySelector('.ccb-in'); if (!btn || !box) return true;
+    case 'skinfo': { const scope = document.querySelector('.ccrv.ccflp .ccrv-back') || document.querySelector('.ccfl-b'), btn = scope && [...scope.querySelectorAll(`.ccb-sk[data-v="${CSS.escape(v || '')}"]`)].reverse().find(x => x.offsetParent), box0 = scope && scope.querySelector('.ccb-in'), box = btn && btn.closest('.ccb-all') || box0; if (!btn || !box) return true;
       const old = box.querySelector('.ccb-pop'), was = btn.classList.contains('on'); if (old) old.remove(); box.querySelectorAll('.ccb-sk.on').forEach(x => x.classList.remove('on')); if (was) return true;
       const L = (typeof SKILLS !== 'undefined' ? SKILLS : []).concat(typeof DHSK !== 'undefined' && Array.isArray(DHSK) ? DHSK : []), k = L.find(z => z && z.n === v), tp = k ? ({ B: '타자 특성', P: '투수 특성' })[k.t] || '특성' : '특성';
       const pop = document.createElement('span'); pop.className = 'ccb-pop'; pop.setAttribute('data-club', 'skinfo'); pop.setAttribute('data-v', v); pop.innerHTML = `<small>${tp}</small><b>${esc(v)}</b><span>${esc((k && k.d) || '커리어 동안 얻은 특성이에요.')}</span>`;
-      const r = btn.getBoundingClientRect(), br = box.getBoundingClientRect(); pop.style.top = (r.bottom - br.top + 8) + 'px'; btn.classList.add('on'); box.appendChild(pop); try { ccTick(2); } catch (e) {} return true; }
+      if (box === box0) { const r = btn.getBoundingClientRect(), br = box.getBoundingClientRect(); pop.style.top = (r.bottom - br.top + 8) + 'px'; } btn.classList.add('on'); box.appendChild(pop); try { ccTick(2); } catch (e) {} return true; }
+    case 'skall': { const scope = document.querySelector('.ccrv.ccflp .ccrv-back') || document.querySelector('.ccfl-b'), box = scope && scope.querySelector('.ccb-in'); if (!box) return true;
+      const old = box.querySelector('.ccb-all'); box.querySelectorAll('.ccb-pop').forEach(x => x.remove()); if (old || v === 'x') { if (old) old.remove(); return true; }
+      const S = [...box.querySelectorAll('.ccb-ch .ccb-sk:not(.ccb-more)')].map(x => x.getAttribute('data-v'));
+      const d = document.createElement('span'); d.className = 'ccb-all'; d.innerHTML = `<span class="ccb-ah"><b>특성 ${S.length}</b><button data-club="skall" data-v="x">닫기</button></span><span class="ccb-ch">${S.map(z => `<button class="ccb-sk" data-club="skinfo" data-v="${esc(z)}">${esc(z)}</button>`).join('')}</span>`;
+      box.appendChild(d); try { ccTick(1); } catch (e) {} return true; }
     case 'flip': { const el = document.querySelector('.ccfl'); if (el) { el.classList.toggle('on2'); try { ccRustle(.4); } catch (e) {} } return true; }
   }
   return false; }
+
+/* 12/6 유저: 카드 뒷면 특성이 칸 밖으로 잘림 → 들어가는 만큼만 보이고 나머지는 '+N 더보기'를 눌러서 봄 */
+function ccbFit(root) { (root || document).querySelectorAll('.ccb-in').forEach(el => { const ch = el.querySelector('.ccb-ch'); if (!ch || !el.clientHeight) return;
+  ch.querySelectorAll('.ccb-more').forEach(x => x.remove()); ch.querySelectorAll('.ccb-sk').forEach(x => x.style.display = ''); el.classList.remove('tight'); const tip = el.querySelector('.ccb-tip'); if (tip) tip.style.display = '';
+  const over = () => el.scrollHeight > el.clientHeight + 1; if (!over()) return;
+  el.classList.add('tight'); if (!over()) return; if (tip) tip.style.display = 'none'; if (!over()) return;
+  const S = [...ch.querySelectorAll('.ccb-sk')], m = document.createElement('button'); m.className = 'ccb-sk ccb-more'; m.setAttribute('data-club', 'skall'); ch.appendChild(m);
+  for (let n = S.length - 1; n >= 1; n--) { S[n].style.display = 'none'; m.textContent = `+${S.length - n} 더보기`; if (!over()) break; } }); }
+(function () { if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return; let q = 0;
+  const run = () => { q = 0; try { ccbFit(); } catch (e) {} };
+  const go = () => { if (!q) { q = 1; requestAnimationFrame(() => requestAnimationFrame(run)); } };
+  const start = () => { try { new MutationObserver(m => { if (m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && (n.classList && n.classList.contains('ccb') || n.querySelector && n.querySelector('.ccb'))))) go(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {} };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start); window.addEventListener('resize', go); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); })();
 
 /* ===== 미리보기 전용 (club-preview 브랜치) =====
    체험용 카드 = 명예의 전당 실제 선수 44명 (카드 id = 명전 기록 id → 리캡 보기는 서버 명전 리캡) · 계정 저장·팀 순위·통계 전송은 꺼 둠 */
