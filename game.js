@@ -29204,23 +29204,28 @@ function drawMintReward(o, c) { if (!c || !c.id) return; o.mintR = o.mintR || {}
 function drawGrindVal(ovr) { return .2 + .6 / (1 + Math.exp(-(ovr - 97) / 3)); }
 /* ---------- 뽑기 대상: 명예의 전당 선수들 (체험판은 명전 샘플 카드) ---------- */
 let DRAW_POOL = null, DRAW_POOL_T = 0;
-function drawCardFromHof(r) { try { const D = r.xd || {}, st = D.st || {}; let c = null;
-    if (D.rw && D.rw.length) { const d = cardInputFromHof({ ...r, extra: D }); c = cardCalc(d); }
+function drawCardFromHof(r) { try { const D = r.xd || { rw: r.xr, st: r.xs, hand: r.xh }, st = D.st || {}; let c = null;
+    if (D.rw && D.rw.length) { const d = cardInputFromHof({ ...r, extra: { rw: D.rw, st } }); c = cardCalc(d); }
     if (!c || !c.ovr) return null; const yrs = (D.rw || []).map(a => a[0]); const pts = st.pk && st.pk.pt ? Object.keys(st.pk.pt).map(k => ({ k, v: st.pk.pt[k] })).sort((a, b) => b.v - a.v).slice(0, 5) : [];
     return { id: 'h_' + r.career_id, src: r.career_id, name: r.nick || '', hand: D.hand || '', kind: c.kind, bpos: c.bat ? (/^(P|SP|RP)$/.test(c.bat.pos) ? null : c.bat.pos) : null, role: c.pit ? c.pit.role : null, y0: yrs.length ? Math.min(...yrs) : (r.end_y || 2050) - (r.years || 15) + 1, y1: yrs.length ? Math.max(...yrs) : (r.end_y || 2050),
       ovr: c.ovr, bovr: c.bat ? Math.round(c.bat.ovr) : null, povr: c.pit ? Math.round(c.pit.ovr) : null, br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pboost: c.pit ? Math.round(c.pit.boost * 10) / 10 : 0, pts, skills: st.sk || [], look: r.lk && r.lk.nh != null ? { nh: r.lk.nh } : null, body: (r.lk && r.lk.body) || '표준', hof: true, v: 3, tm: r.team || '', lg: [...new Set((D.rw || []).map(a => ({ K: 'KBO', M: 'MLB', N: 'NPB' })[a[1]]).filter(Boolean))] };
   } catch (e) { return null; } }
 let _drawPoolP = null;
-function drawPoolSoon() { if (DRAW_POOL && Date.now() - DRAW_POOL_T < 30 * 60000) return; if (!_drawPoolP) _drawPoolP = drawPool().catch(() => null).finally(() => { _drawPoolP = null; }); }
+/* 12/6: 예전에 능력치 없이 뽑힌 카드(- 로 보이던 것)를 같은 OVR·같은 종류로 능력치만 채워 줌 */
+function drawRepair(pool) { try { if (!pool || !pool.length) return; const o = clubGet(); let n = 0;
+  for (const c of Object.values(o.cards).concat(o.pend || [])) { if (!c || !c.drawn) continue; const isP = c.kind === 'P', bad = isP ? !(c.pr && c.pr.velo) : !(c.br && c.br.con); if (!bad) continue;
+    try { let g; for (let t = 0; t < 8; t++) { g = drawGen(pool, c.ovr, isP ? 'P' : 'B'); if (!isP || (g.role === c.role)) break; } if (isP) { c.pr = g.pr; c.pts = g.pts; c.pboost = g.pboost; } else { c.br = g.br; if (!c.bpos) c.bpos = g.bpos; } n++; } catch (e) {} }
+  if (n) { clubSet(o); try { render(); } catch (e) {} } } catch (e) {} }
+function drawPoolSoon() { if (DRAW_POOL && Date.now() - DRAW_POOL_T < 30 * 60000) { drawRepair(DRAW_POOL); return; } if (!_drawPoolP) _drawPoolP = drawPool().then(L => { drawRepair(L); return L; }).catch(() => null).finally(() => { _drawPoolP = null; }); }
 async function drawPool() {
   if (DRAW_POOL && Date.now() - DRAW_POOL_T < 30 * 60000) return DRAW_POOL;
   if (typeof CLUB_DEMO !== 'undefined' && CLUB_DEMO) { DRAW_POOL = Object.values(CLUB_DEMO).concat(typeof CLUB_SIMPOOL !== 'undefined' ? CLUB_SIMPOOL : []); DRAW_POOL_T = Date.now(); return DRAW_POOL; }
   try { const c = JSON.parse(localStorage.getItem('bb_dpool') || 'null'); if (c && c.L && c.L.length >= 20 && Date.now() - c.t < 12 * 3600e3) { DRAW_POOL = c.L; DRAW_POOL_T = Date.now(); return DRAW_POOL; } } catch (e) {}
-  const sel = 'career_id,nick,team,pos,kind,years,end_y,rings,xd:extra->D,lk:extra->look';
+  const sel = 'career_id,nick,team,pos,kind,years,end_y,rings,xr:extra->rw,xs:extra->st,xh:extra->D->hand,lk:extra->look'; /* 12/6: 기록은 extra->rw·extra->st에 있음 (extra->D 아님) → 그동안 명단이 비어서 뽑기가 실패하던 것 */
   const qs = ['order=wwar.desc.nullslast&limit=250', 'order=career_id.asc&limit=250', 'order=career_id.desc&limit=250'];
   const L = [], seen = new Set();
   /* 12/6 유저: 뽑기 눌러도 반응이 없던 것 — 세 번 차례로 받던 걸 한꺼번에 받음 */
-  const R = await Promise.all(qs.map(q => hofReq('hof_records?select=' + sel + '&extra->D->rw=not.is.null&' + q).then(r => r.ok ? r.json() : []).catch(() => [])));
+  const R = await Promise.all(qs.map(q => hofReq('hof_records?select=' + sel + '&extra->rw=not.is.null&' + q).then(r => r.ok ? r.json() : []).catch(() => [])));
   for (const rows of R) for (const row of rows || []) { try { if (seen.has(row.career_id)) continue; seen.add(row.career_id); const c = drawCardFromHof(row); if (c) L.push(c); } catch (e) {} }
   if (L.length < 10) throw new Error('pool');
   DRAW_POOL = L; DRAW_POOL_T = Date.now(); try { localStorage.setItem('bb_dpool', JSON.stringify({ t: Date.now(), L })); } catch (e) {} return L;
@@ -29248,7 +29253,9 @@ function drawBuy(g, ovr, have) { let n = 1; for (let i = 0; i < DRAW_BUYN.length
 function drawGen(pool, ovr, kind) {
   const u = Math.random(), g = kind === 'B' ? 'B' : kind === 'P' ? (u < .55 ? 'SP' : 'RP') : (u < .56 ? 'B' : u < .8 ? 'SP' : 'RP'), isP = g !== 'B';
   const same = pool.filter(c => isP ? (c.kind === 'P' && (g === 'SP' ? c.role === 'SP' : c.role !== 'SP') && c.pr) : (c.kind === 'B' && c.br));
-  const src = same.length ? same : pool; const tp = src.slice().sort((a, b) => Math.abs(a.ovr - ovr) - Math.abs(b.ovr - ovr))[Math.floor(Math.random() * Math.min(3, src.length))];
+  /* 12/6 유저 '카드 능력치가 - 로 나옴': 같은 유형이 없으면 타자 모양을 투수에 빌려서 능력치가 비던 것 → 같은 종류(투수/타자)에서만 빌림 */
+  const same2 = same.length ? same : pool.filter(c => isP ? (c.pr && c.pr.velo) : (c.br && c.br.con)); if (!same2.length) throw new Error('nosrc');
+  const src = same2; const tp = src.slice().sort((a, b) => Math.abs(a.ovr - ovr) - Math.abs(b.ovr - ovr))[Math.floor(Math.random() * Math.min(3, src.length))];
   const dl = ovr - (isP ? (tp.povr != null ? tp.povr : tp.ovr) : (tp.bovr != null ? tp.bovr : tp.ovr)), mv = r => { if (!r) return null; const o = {}; for (const k in r) o[k] = typeof r[k] === 'number' ? Math.max(25, Math.min(110, Math.round(r[k] + dl + (Math.random() * 3 - 1.5)))) : r[k]; return o; };
   const lk = pool[Math.floor(Math.random() * pool.length)], sur = typeof SUR !== 'undefined' ? SUR : ['김', '이', '박'], giv = typeof GIV !== 'undefined' ? GIV : ['민수', '지훈'];
   const tms = (typeof TEAMS !== 'undefined' ? TEAMS : []).filter(t => t.city !== '부산'), tm = tms.length ? tms[Math.floor(Math.random() * tms.length)] : null;
