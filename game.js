@@ -28382,7 +28382,7 @@ function clubDetBody(o, c, slot) { const id = c.id;
   const bar = (k, v, d) => { const w = Math.max(4, Math.min(100, v)), col = CLUB_TIER_C[cardTier(v).en][1]; return `<div class="b"><span>${CLUB_LB[k]}</span><i><u style="width:${w}%;background:${col}"></u></i><em>${d || ''}</em><b class="${v >= 100 ? 'x' : ''}">${v}</b></div>`; };
   const dd = k => mv && R && c.br && R[k] !== c.br[k] ? `−${c.br[k] - R[k]}` : '';
   let h = `<div class="cldet"><div class="hd${c.ovr >= 105 ? ' rbw' : ''}" style="border-color:${tc[1]}"><span class="fc">${clubFace(c, 96, t)}</span><div style="min-width:0"><b>${esc(c.name)}</b><small>${esc([c.bpos ? CLUB_PN[c.bpos] : '', c.role ? CLUB_PN[c.role] : ''].filter(Boolean).join(' · '))} · ${esc(c.hand || '')} · ${c.y0}–${c.y1}</small><span class="tr" style="color:${tc[3]}">${tr.en}</span></div><div class="o" style="color:${tc[3]}">${c.kind === 'T' && c.bovr != null && c.povr != null ? `${c.bovr}<small style="display:block">타자 · 투수 ${c.povr}</small>` : c.ovr}${mv && Math.round(clubSlotOvr(c, mv)) !== (c.bovr != null ? c.bovr : c.ovr) ? `<small style="display:block">${esc(CLUB_PN[mv] || mv)} ${Math.round(clubSlotOvr(c, mv))}</small>` : ''}</div></div>`;
-  if (typeof ccCard === 'function') { ccCss(); const so = mv ? Math.round(clubSlotOvr(c, mv)) : null; h = `<div class="cldet">${typeof ccBack === 'function' ? (drawCss(), `<div class="ccfl" data-club="flip"><div class="ccfl-in"><div class="ccfl-f">${ccCard(c, 'L', t)}</div><div class="ccfl-b">${ccBack(c, t)}</div></div></div><div class="ccflh">카드를 누르면 뒷면에 특성 · 수상 · 리캡이 있어요</div>`) : `<div class="ccdet" data-club="replay" data-id="${esc(id)}">${ccCard(c, 'L', t)}</div>`}${so != null && so !== (c.bovr != null ? c.bovr : c.ovr) ? `<div class="hint" style="margin-top:8px">${esc(CLUB_PN[mv] || mv)}로 뛰면 OVR ${so}</div>` : ''}`; }
+  if (typeof ccCard === 'function') { ccCss(); const so = mv ? Math.round(clubSlotOvr(c, mv)) : null; h = `<div class="cldet">${typeof ccBack === 'function' ? (drawCss(), `<div class="ccfl" data-club="flip"><div class="ccfl-in"><div class="ccfl-f">${ccCard(c, 'L', t)}</div><div class="ccfl-b">${ccBack(c, t)}</div></div></div><div class="ccflh">카드를 누르면 뒷면에 특성과 리캡이 있어요</div>`) : `<div class="ccdet" data-club="replay" data-id="${esc(id)}">${ccCard(c, 'L', t)}</div>`}${so != null && so !== (c.bovr != null ? c.bovr : c.ovr) ? `<div class="hint" style="margin-top:8px">${esc(CLUB_PN[mv] || mv)}로 뛰면 OVR ${so}</div>` : ''}`; }
   if (c.br) { const r = c.br; h += `<div class="bx"><div class="h">타격</div>${['con', 'pow', 'eye', 'vis', 'clu'].map(k => bar(k, r[k])).join('')}${c.bpos === 'DH' ? `<div class="h">주루</div>${bar('spd', r.spd)}` : `<div class="h">수비 · 주루${mv && mv !== 'DH' && R !== c.br ? ` <small>${esc(CLUB_PN[mv] || mv)}로 뛸 때 · 원래 ${esc(CLUB_PN[c.bpos] || c.bpos)}</small>` : ''}</div>${['rng', 'fld', 'arm', 'spd'].map(k => bar(k, R[k], dd(k))).join('')}`}${c.pr ? '' : `<div class="h">몸 · 성격</div>${['dur', 'men', 'we'].map(k => bar(k, r[k])).join('')}`}</div>`; }
   if (c.pr) { const r = c.pr; h += `<div class="bx"><div class="h">투구</div>${['velo', 'stf', 'ctl', 'pcl', 'brk', 'sta', 'clu'].map(k => bar(k, r[k])).join('')}<div class="h">몸 · 성격</div>${['dur', 'men', 'we'].map(k => bar(k, r[k])).join('')}</div>`; }
   if (c.pts && c.pts.length && c.pr) h += `<div class="bx"><div class="h">구종</div>${c.pts.map(p => `<div class="b"><span>${esc(LBL[p.k] || p.k)}</span><i><u style="width:${Math.min(100, p.v + 8 + (c.pboost || 0))}%;background:${CLUB_TIER_C[cardTier(Math.round(cardSoft(p.v + 8 + (c.pboost || 0)))).en][1]}"></u></i><em></em><b>${Math.round(cardSoft(p.v + 8 + (c.pboost || 0)))}</b></div>`).join('')}</div>`;
@@ -29104,8 +29104,7 @@ function ccBack(c, t) { const T = ccTier(c.ovr), tc = T.c, sk = c.skills || [], 
   const sec = (h, b) => b ? `<div class="ccb-s"><div class="ccb-h">${h}</div>${b}</div>` : '';
   return `<span class="cc cc-L ccb ${T.cls || ''}" style="--a:${tc[0]};--b:${tc[1]};--d:${tc[2]};--e:${tc[3]}"><span class="ccb-in">
     <span class="ccb-top"><b>${esc(c.name)}</b><small>${esc([ccPosKo(c) || ccPos(c), c.tm || '', `${c.y0}–${c.y1}`].filter(Boolean).join(' · '))}</small></span>
-    ${sec('특성', sk.length ? `<div class="ccb-ch">${sk.map(s => `<span>${esc(s)}</span>`).join('')}</div>` : '<div class="ccb-no">특성 없음</div>')}
-    ${sec('수상', aw.length ? `<div class="ccb-ch ccb-aw">${aw.map(a => `<span>${esc(a[0])}${a[1] > 1 ? ` <i>×${a[1]}</i>` : ''}</span>`).join('')}</div>` : '')}
+    ${sec('특성', sk.length ? `<div class="ccb-ch">${sk.map(s => `<button class="ccb-sk" data-club="skinfo" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div><div class="ccb-tip">특성을 누르면 설명이 나와요</div>` : '<div class="ccb-no">특성 없음</div>')}
     ${sec('통산', c.ln ? `<div class="ccb-ln">${esc(c.ln)}</div>` : '')}
     <span class="ccb-bt"><button data-club="recap" data-id="${esc(c.src && !c.drawn ? c.src : (c.src || c.id))}">커리어 리캡</button><button data-club="replay" data-id="${esc(c.id)}">공개 연출</button></span>
     <span class="ccb-tr">${T.en}${c.hof ? ' · HALL OF FAME' : ''}</span></span></span>`; }
@@ -29123,9 +29122,13 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 .ccb-s{flex:none;display:flex;flex-direction:column;gap:6px}
 .ccb-h{font:italic 800 11px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.24em;color:var(--e)}
 .ccb-ch{display:flex;flex-wrap:wrap;gap:5px}
-.ccb-ch span{font:700 12px/1 'Noto Sans KR',sans-serif;color:#f4f4f5;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ccb-ch .ccb-sk{border:0;cursor:pointer;font:700 12px/1 'Noto Sans KR',sans-serif;color:#f4f4f5;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .ccb-ch.ccb-aw span{background:color-mix(in srgb,var(--b) 18%,rgba(255,255,255,.05))}
 .ccb-ch i{font-style:normal;color:var(--e)}
+.ccb-sk.on{background:#3b82f6!important;box-shadow:none!important}.ccb-tip{font:500 11px 'Noto Sans KR',sans-serif;color:#9a9aa6}
+.ccb-pop{position:absolute;left:12px;right:12px;z-index:3;padding:12px 14px;border-radius:12px;background:rgba(14,16,24,.97);box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 0 0 1px color-mix(in srgb,var(--e) 45%,transparent);display:flex;flex-direction:column;gap:5px;animation:ccPop .18s ease-out both}
+@keyframes ccPop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+.ccb-pop b{font:400 16px 'Black Han Sans','Noto Sans KR',sans-serif;color:#fff}.ccb-pop span{font:500 13px/1.5 'Noto Sans KR',sans-serif;color:#dcdce4}.ccb-pop small{font:600 11px 'Noto Sans KR',sans-serif;color:var(--e)}
 .ccb-no{font:500 12px 'Noto Sans KR',sans-serif;color:#b9b9c3}
 .ccb-ln{white-space:pre-line;font:600 13px/1.5 'Noto Sans KR',sans-serif;color:#ececf1}
 .ccb-bt{margin-top:auto;display:grid;grid-template-columns:1.3fr 1fr;gap:6px;position:relative;z-index:1}
@@ -29198,6 +29201,11 @@ function clubDrawAct(a, o, id, v) { const u = ui.club;
       const tk = Math.round(s.reduce((a2, x) => a2 + drawGrindVal(o.cards[x].ovr), 0)); o.gone = o.gone || {}; s.forEach(x => { delete o.cards[x]; o.gone[x] = 1; }); walGet(o).tk += tk;
       /* 대기 카드가 있으면 빈자리로 */ o.pend = o.pend || []; while (o.pend.length && Object.keys(o.cards).length < CLUB_MAX) { const c = o.pend.shift(); delete c.pend; o.cards[c.id] = c; }
       clubSet(o); u.grind = 0; u.gsel = []; try { ccFanfare(4); } catch (e) {} toast(`카드 ${DRAW_GRIND}장을 갈아서 뽑기권 ${tk}개를 받았어요`); render(); return true; }
+    case 'skinfo': { const btn = document.querySelector(`.ccfl-b .ccb-sk[data-v="${CSS.escape(v || '')}"]`), box = document.querySelector('.ccfl-b .ccb-in'); if (!btn || !box) return true;
+      const old = box.querySelector('.ccb-pop'), was = btn.classList.contains('on'); if (old) old.remove(); box.querySelectorAll('.ccb-sk.on').forEach(x => x.classList.remove('on')); if (was) return true;
+      const L = (typeof SKILLS !== 'undefined' ? SKILLS : []).concat(typeof DHSK !== 'undefined' && Array.isArray(DHSK) ? DHSK : []), k = L.find(z => z && z.n === v), tp = k ? ({ B: '타자 특성', P: '투수 특성' })[k.t] || '특성' : '특성';
+      const pop = document.createElement('span'); pop.className = 'ccb-pop'; pop.setAttribute('data-club', 'skinfo'); pop.setAttribute('data-v', v); pop.innerHTML = `<small>${tp}</small><b>${esc(v)}</b><span>${esc((k && k.d) || '커리어 동안 얻은 특성이에요.')}</span>`;
+      const r = btn.getBoundingClientRect(), br = box.getBoundingClientRect(); pop.style.top = (r.bottom - br.top + 8) + 'px'; btn.classList.add('on'); box.appendChild(pop); try { ccTick(2); } catch (e) {} return true; }
     case 'flip': { const el = document.querySelector('.ccfl'); if (el) { el.classList.toggle('on2'); try { ccRustle(.4); } catch (e) {} } return true; }
   }
   return false; }
