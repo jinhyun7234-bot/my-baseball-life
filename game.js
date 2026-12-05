@@ -28498,12 +28498,13 @@ async function clubTeamPush() {
   try { if (typeof SBA === 'undefined' || !SBA.user || typeof sbFetch !== 'function') return; const o = clubGet(), tv = clubTeamOvr(o); /* 12/6: 선수를 다 빼도 팀 이름·로고 변경은 순위표에 반영 (0명 팀은 순위표에서 안 보임) */ const t = o.team, s = t.slots || {};
     const roster = CLUB_SLOTS.filter(k => s[k] && o.cards[s[k]]).map(k => { const c = o.cards[s[k]]; return { k, id: c.id, nm: c.name, ov: Math.round(clubSlotOvr(c, k)), o: c.ovr, b: c.bovr, p: c.povr, bp: c.bpos, rl: c.role, kd: c.kind, h: c.hand, y0: c.y0, y1: c.y1, lk: c.look, bd: c.body, nb: c.num, ag: c.age, br: c.br, pr: c.pr, pts: c.pts, sk: (c.skills || []).slice(0, 6) }; });
     await sbFetch('/rest/v1/team_records?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: SBA.user.id, team_name: clubTeamName(t), city: t.city || '', mgr: (t.mgr || SBA.nick || '').slice(0, 10), c1: t.c1, c2: t.c2, lg: t.lg != null ? t.lg : null, ovr: tv.ovr, lineup: tv.lineup, sp: tv.sp, pen: tv.pen, bench: tv.bench, n: tv.n, roster, updated_at: new Date().toISOString() }) });
+    /* 12/6 유저 '이름 바꿨는데 순위엔 옛 이름': 올린 뒤 순위표를 바로 다시 불러옴 */ CLUBR.list = null; CLUBR.err = 0; CLUBR._t = Date.now(); try { if (ui.club && ui.club.tab === 'rank') { clubRankLoad(); } } catch (e) {}
   } catch (e) {}
 }
 async function clubRankLoad() {
   if (CLUBR.busy) return; CLUBR.busy = 1;
-  try { const r = await hofReq('team_records?select=user_id,team_name,city,mgr,c1,c2,lg,ovr,lineup,sp,pen,bench,n&n=gt.0&order=ovr.desc,updated_at.asc&limit=100'); if (!r.ok) throw 0; CLUBR.list = await r.json(); CLUBR.err = 0;
-    try { const me = (typeof SBA !== 'undefined' && SBA.user) ? SBA.user.id : null; if (me && !CLUBR.list.some(x => x.user_id === me)) { const tv = clubTeamOvr(clubGet()); const r2 = await hofReq('team_records?select=user_id&n=gt.0&ovr=gt.' + tv.ovr, { headers: { Prefer: 'count=exact', Range: '0-0' } }); const cr = r2.headers && r2.headers.get('content-range'); const n = cr ? +cr.split('/')[1] : NaN; if (isFinite(n)) CLUBR.my = n + 1; } } catch (e2) {}
+  try { const r = await hofReq('team_records?select=user_id,team_name,city,mgr,c1,c2,lg,ovr,lineup,sp,pen,bench,n&order=ovr.desc,updated_at.asc&limit=100'); if (!r.ok) throw 0; CLUBR.list = await r.json(); CLUBR.err = 0;
+    try { const me = (typeof SBA !== 'undefined' && SBA.user) ? SBA.user.id : null; if (me && !CLUBR.list.some(x => x.user_id === me)) { const tv = clubTeamOvr(clubGet()); const r2 = await hofReq('team_records?select=user_id&ovr=gt.' + tv.ovr, { headers: { Prefer: 'count=exact', Range: '0-0' } }); const cr = r2.headers && r2.headers.get('content-range'); const n = cr ? +cr.split('/')[1] : NaN; if (isFinite(n)) CLUBR.my = n + 1; } } catch (e2) {}
   } catch (e) { CLUBR.err = 1; }
   CLUBR.t = Date.now(); CLUBR.busy = 0; try { render(); } catch (e) {}
 }
