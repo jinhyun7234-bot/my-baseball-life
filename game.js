@@ -28146,7 +28146,7 @@ function clubMint(cid) { try { const o = clubGet(); if (clubHas(o, cid)) return 
     let c = null; if (S && S.cid === cid && S.stage === 'ret' && S.ended) { c = clubCardFromState(); try { save(); } catch (e) {} }
     if (!c) { const u = clubUnminted().find(x => x.cid === cid); if (u && u.src === 'l') { const raw = JSON.parse(localStorage.getItem('bb_slot_' + u.slot)); if (!raw.cid) { raw.cid = cid; try { localStorage.setItem('bb_slot_' + u.slot, JSON.stringify(raw)); } catch (e) {} } c = clubFromSnap(migrate(raw)); } else if (u) c = CLUB_UNM_CLOUD.find(x => x.id === cid); }
     if (!c) return null; const r = clubStore(o, c); try { drawMintReward(o, r); } catch (e) {} clubSet(o); return r; } catch (e) { return null; } }
-function clubMintGo(cid) { if (!clubAuthed()) { toast('구글로 로그인하면 카드를 발행할 수 있어요'); return; } const c = clubMint(cid); if (!c) { toast('카드를 만들 수 없는 기록이에요'); return; } try { render(); } catch (e) {} if (typeof ccReveal === 'function') setTimeout(() => ccReveal(c), 60); if (c._rw) { const rw = c._rw; delete c._rw; setTimeout(() => toast(`발행 보상 · 선수 뽑기권 ${rw.tk}개 · 골드볼 ${rw.gb}개`), 400); } }
+function clubMintGo(cid) { if (!clubAuthed()) { clubLoginAsk('카드 발행은'); return; } const c = clubMint(cid); if (!c) { toast('카드를 만들 수 없는 기록이에요'); return; } try { render(); } catch (e) {} if (typeof ccReveal === 'function') setTimeout(() => ccReveal(c), 60); if (c._rw) { const rw = c._rw; delete c._rw; setTimeout(() => toast(`발행 보상 · 선수 뽑기권 ${rw.tk}개 · 골드볼 ${rw.gb}개`), 400); } }
 
 /* ---------- 팀 계산 ---------- */
 function clubSlotOvr(c, slot) {
@@ -28548,8 +28548,10 @@ function vClubOther() {
 function vClubDetOther(id) { const v = CLUBR.view; if (!v || !v.cards || !v.cards[id]) return ''; const keep = localStorage.getItem(CLUBK); try { localStorage.setItem(CLUBK, JSON.stringify({ v: 1, cards: v.cards, team: v.team })); return vClubDet(id, null).replace(/<div class="acts">[\s\S]*<\/div><\/div>$/, '</div>'); } finally { try { if (keep == null) localStorage.removeItem(CLUBK); else localStorage.setItem(CLUBK, keep); } catch (e) {} } }
 /* 12/6 유저: 클럽하우스(팀 구성)는 구글 로그인한 사람만 */
 function clubAuthed() { try { if (typeof sbCfg === 'function' && !sbCfg()) return true; /* 서버 설정 없는 빌드(테스트)는 그대로 */ return !!(typeof SBA !== 'undefined' && (SBA.user || SBA.hint)); } catch (e) { return false; } }
+/* 12/6 유저: 클럽하우스·카드 발행은 그대로 보이되, 누르면 로그인 안내 */
+function clubLoginAsk(what) { try { fbModal(`<div class="fbm-h"><b>로그인이 필요해요</b><button class="ibtn" data-fb="close">✕</button></div><p class="small" style="line-height:1.7;margin:4px 0 14px">${esc(what)} 구글로 로그인한 계정에서 쓸 수 있어요.<br>카드와 팀은 계정에 저장돼서 다른 기기에서도 그대로 이어져요.</p><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="btn" data-fb="close">닫기</button><button class="btn pri" data-sb="google">구글로 로그인</button></div>`); } catch (e) { try { toast('구글로 로그인하면 쓸 수 있어요'); } catch (x) {} } }
 function clubOpen() {
-  if (!clubAuthed()) { try { toast('구글로 로그인하면 클럽하우스를 쓸 수 있어요'); } catch (e) {} return; }
+  if (!clubAuthed()) { clubLoginAsk('클럽하우스는'); return; }
   ui.club = { tab: 'field', sub: 'order' }; ui.screen = 'title'; ui.hof = null; ui.settings = false;
   try { clubImportLocal(); setTimeout(clubTlSend, 2000); } catch (e) {}
   render();
@@ -28617,11 +28619,10 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hof="vback"]'); if (!b || !ui.hof || !ui.hof.fromClub) return; setTimeout(() => { ui.hof = null; try { render(); } catch (x) {} }, 0); }, true);
 }
 /* 처음 화면: 클럽하우스 입구 */
-if (CLUB_ON) { const _vtC = vTitle; vTitle = function () { let h = _vtC(); try { if (!clubAuthed()) return h.replace('</header>', `</header><button class="tip-bar" data-sb="google"><span>클럽하우스 · 내 팀 만들기</span><span class="tip-go">구글 로그인하면 열려요 ›</span></button>`); const n = Object.keys(clubGet().cards).length; h = h.replace('</header>', `</header><button class="tip-bar" data-club="open"><span>클럽하우스 · 내 팀 만들기</span><span class="tip-go">카드 ${n}/${CLUB_MAX} ›</span></button>`); } catch (e) {} return h; }; }
+if (CLUB_ON) { const _vtC = vTitle; vTitle = function () { let h = _vtC(); try { const n = Object.keys(clubGet().cards).length; h = h.replace('</header>', `</header><button class="tip-bar" data-club="open"><span>클럽하우스 · 내 팀 만들기</span><span class="tip-go">카드 ${n}/${CLUB_MAX} ›</span></button>`); } catch (e) {} return h; }; }
 /* 은퇴 화면: 카드가 클럽하우스에 들어갔다는 버튼 */
 if (CLUB_ON) { const _vrC = vRetired; vRetired = function () { let h = _vrC(); try { if (S && S.stage === 'ret' && S.ended) { if (!S.cid) { try { S.cid = 's_' + slotsGet().active; save(); } catch (e) {} } const o = clubGet(), c = S.cid && (o.cards[S.cid] || (o.pend || []).find(x => x && x.id === S.cid));
   const btn = c ? `<button class="btn" style="width:100%;margin-bottom:8px" data-club="replay" data-id="${esc(c.id)}">내 커리어 카드 보기 · ${esc(cardTier(c.ovr).en)} ${c.kind === 'T' && c.bovr != null && c.povr != null ? c.bovr + '/' + c.povr : c.ovr}${c.pend ? ' · 대기 카드' : ''} ›</button>`
-    : !clubAuthed() ? `<button class="btn pri glow" style="width:100%;margin-bottom:8px" data-sb="google">구글 로그인하고 커리어 카드 발행<small style="display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:2px">클럽하우스는 로그인한 계정에서 쓸 수 있어요</small></button>`
     : `<button class="btn pri glow" style="width:100%;margin-bottom:8px" data-club="mint" data-id="${esc(S.cid || '')}">커리어 카드 발행<small style="display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:2px">통산 기록과 전성기로 OVR이 매겨져요</small></button>`;
   h = h.replace('<button class="btn pri" style="width:100%" data-act="rcpo">', btn + '<button class="btn pri" style="width:100%" data-act="rcpo">'); } } catch (e) {} return h; }; }
 /* 클럽하우스에서 연 리캡은 '‹ 클럽하우스로' */
