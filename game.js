@@ -28975,7 +28975,18 @@ function ccPackCss() {
 .ccpk-cap{clip-path:polygon(var(--cc));transform-origin:var(--ox,100%) var(--cut)}
 .ccpk-face{position:absolute;inset:0;border-radius:6px;overflow:hidden;background:var(--pf);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pb) 70%,transparent)}
 .ccpk-face::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 2px,transparent 2px 9px)}
-.ccpk-holo{position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.28;background:linear-gradient(115deg,transparent 18%,rgba(255,107,107,.5) 30%,rgba(255,209,102,.5) 38%,rgba(123,237,159,.5) 46%,rgba(77,171,247,.5) 54%,rgba(177,151,252,.5) 62%,transparent 74%);background-size:260% 260%;background-position:var(--hx,50%) var(--hy,50%);transition:background-position .25s ease-out}
+.ccpk-holo{position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.2;background:linear-gradient(115deg,transparent 18%,rgba(255,107,107,.5) 30%,rgba(255,209,102,.5) 38%,rgba(123,237,159,.5) 46%,rgba(77,171,247,.5) 54%,rgba(177,151,252,.5) 62%,transparent 74%);background-size:260% 260%;background-position:var(--hx,50%) var(--hy,50%);transition:background-position .25s ease-out}
+.ccpk-bulge{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.18) 6%,rgba(255,255,255,.07) 18%,rgba(255,255,255,0) 34%,rgba(0,0,0,0) 62%,rgba(0,0,0,.16) 88%,rgba(0,0,0,.55) 100%),linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 12%,rgba(0,0,0,0) 86%,rgba(0,0,0,.4) 100%)}
+.ccpk-crink{position:absolute;inset:0;pointer-events:none;opacity:.55;mix-blend-mode:soft-light;background:
+ linear-gradient(172deg,transparent 7%,rgba(255,255,255,.5) 7.6%,transparent 8.6%),linear-gradient(186deg,transparent 9%,rgba(0,0,0,.45) 9.5%,transparent 10.6%),
+ linear-gradient(176deg,transparent 89%,rgba(255,255,255,.45) 89.6%,transparent 90.6%),linear-gradient(183deg,transparent 91.5%,rgba(0,0,0,.45) 92%,transparent 93%),
+ linear-gradient(100deg,transparent 2%,rgba(255,255,255,.35) 2.6%,transparent 4%),linear-gradient(80deg,transparent 96%,rgba(255,255,255,.3) 96.6%,transparent 98%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 7px)}
+.ccpk-spec{position:absolute;inset:-10%;pointer-events:none;mix-blend-mode:screen;opacity:.85;background:linear-gradient(112deg,transparent calc(var(--sp,38%) - 9%),rgba(255,255,255,.08) calc(var(--sp,38%) - 4%),rgba(255,255,255,.5) var(--sp,38%),rgba(255,255,255,.1) calc(var(--sp,38%) + 3%),transparent calc(var(--sp,38%) + 7%));transition:background .25s}
+.ccpk-rim{position:absolute;inset:0;border-radius:6px;pointer-events:none;box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,var(--pb) 35%,transparent)}
+.ccpk-tilt{filter:drop-shadow(0 18px 22px rgba(0,0,0,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.ccpk-floor{position:absolute;left:8%;right:8%;bottom:-9%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);filter:blur(6px);transform:translate(var(--fx2,0),var(--fy2,0));transition:transform .32s cubic-bezier(.2,.8,.3,1);pointer-events:none}
+.ccpk.torn .ccpk-floor{opacity:0;transition:opacity .4s .3s}
 .ccpk-shine{position:absolute;inset:0;background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),rgba(255,255,255,.55),transparent 42%);mix-blend-mode:overlay;transition:background-position .2s}
 .ccpk-sheen{position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.38) 50%,transparent 60%);animation:ccPkSheen 3.6s ease-in-out infinite}
 @keyframes ccPkSheen{0%,40%{transform:translateX(-70%)}80%,100%{transform:translateX(70%)}}
@@ -29039,11 +29050,11 @@ function ccPackOpen(cards, opt) {
     const zz = (y0, up) => { const n = 18, pts = []; for (let i = 0; i <= n; i++) pts.push(`${(i / n * 100).toFixed(2)}% ${(y0 + (i % 2 ? (up ? -1.1 : 1.1) : 0)).toFixed(2)}%`); return pts; };
     const top = zz(.6, false), bot = zz(99.4, true).reverse();
     const cb = [`0% ${CUT}%`, `100% ${CUT}%`].concat(bot).join(','), cc = top.concat([`100% ${CUT}%`, `0% ${CUT}%`]).join(',');
-    const face = (cap) => `<div class="ccpk-face"><div class="ccpk-crimp t"></div><div class="ccpk-crimp b"></div><div class="ccpk-brand">MY BASEBALL LIFE</div><div class="ccpk-art">${ccPackArt(P)}<div class="ccpk-ttl">${P.ttl}</div><div class="ccpk-sub">${P.name}</div></div><div class="ccpk-cnt">${L.length} ${L.length > 1 ? 'CARDS' : 'CARD'}</div><div class="ccpk-holo"></div><div class="ccpk-sheen"></div><div class="ccpk-shine"></div></div>`;
+    const face = (cap) => `<div class="ccpk-face"><div class="ccpk-crimp t"></div><div class="ccpk-crimp b"></div><div class="ccpk-brand">MY BASEBALL LIFE</div><div class="ccpk-art">${ccPackArt(P)}<div class="ccpk-ttl">${P.ttl}</div><div class="ccpk-sub">${P.name}</div></div><div class="ccpk-cnt">${L.length} ${L.length > 1 ? 'CARDS' : 'CARD'}</div><div class="ccpk-holo"></div><div class="ccpk-bulge"></div><div class="ccpk-crink"></div><div class="ccpk-sheen"></div><div class="ccpk-spec"></div><div class="ccpk-shine"></div><div class="ccpk-rim"></div></div>`;
     const el = document.createElement('div'); el.className = 'ccpk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '카드팩 뜯기');
     const tm = (typeof clubGet === 'function' ? clubGet().team : null) || {}; el.style.cssText = `--pa:${P.a};--pb:${P.b};--pt:${P.t};--pc:${P.c};--pf:${P.f};--ta:${tm.c1 || '#1e40af'};--tb:${T0.c[1]}`;
     el.innerHTML = `<button class="ccpk-x" aria-label="닫기">✕</button><div class="ccpk-top">${P.name}</div>
-      <div class="ccpk-stage"><div class="ccpk-wrap" style="--cut:${CUT}%;--cb:${cb};--cc:${cc}"><div class="ccpk-tilt">
+      <div class="ccpk-stage"><div class="ccpk-wrap" style="--cut:${CUT}%;--cb:${cb};--cc:${cc}"><div class="ccpk-floor"></div><div class="ccpk-tilt">
         <div class="ccpk-card"><i><em>MY BASEBALL<br>LIFE</em></i></div>
         <div class="ccpk-body">${face()}</div><div class="ccpk-cap">${face(1)}</div>
         <div class="ccpk-burst"></div><div class="ccpk-guide"><b></b></div><div class="ccpk-cut"></div></div></div></div>
@@ -29053,7 +29064,7 @@ function ccPackOpen(cards, opt) {
     const close = () => { el.style.transition = 'opacity .2s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 220); };
     el.querySelector('.ccpk-x').addEventListener('click', e => { e.stopPropagation(); if (!done) close(); });
     const setLight = (fx, fy) => { tilt.style.setProperty('--ry', (-fx * 14).toFixed(1) + 'deg'); tilt.style.setProperty('--rx', (fy * 11).toFixed(1) + 'deg');
-      tilt.style.setProperty('--hx', (50 + fx * 60).toFixed(0) + '%'); tilt.style.setProperty('--hy', (50 + fy * 60).toFixed(0) + '%'); tilt.style.setProperty('--gx', (50 + fx * 70).toFixed(0) + '%'); tilt.style.setProperty('--gy', (40 + fy * 70).toFixed(0) + '%'); };
+      tilt.style.setProperty('--hx', (50 + fx * 60).toFixed(0) + '%'); tilt.style.setProperty('--hy', (50 + fy * 60).toFixed(0) + '%'); tilt.style.setProperty('--gx', (50 + fx * 70).toFixed(0) + '%'); tilt.style.setProperty('--gy', (40 + fy * 70).toFixed(0) + '%'); tilt.style.setProperty('--sp', (38 - fx * 30).toFixed(0) + '%'); wrap.style.setProperty('--fx2', (fx * 14).toFixed(1) + 'px'); wrap.style.setProperty('--fy2', (fy * 8).toFixed(1) + 'px'); };
     const finish = (dir) => { if (done) return; done = true; cut.style.width = '114%';
       wrap.style.setProperty('--ox', dir > 0 ? '0%' : '100%'); wrap.style.setProperty('--fx', (dir > 0 ? 190 : -190) + 'px'); wrap.style.setProperty('--fr', (dir > 0 ? 38 : -38) + 'deg');
       setLight(0, 0); el.classList.remove('cutting'); el.classList.add('torn'); try { haptic(24); } catch (e) {} ccRip(); setTimeout(() => ccWhoosh(T0.n), 330);
