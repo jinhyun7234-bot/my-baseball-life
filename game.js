@@ -117,7 +117,7 @@ const kmh=v=>(128+v*.42).toFixed(1);
 const gcls=v=>v>=80.5?'g8':v>=70?'g7':v>=60?'g6':v>=50?'g5':v>=32?'g4':'g3';
 const word=v=>v>=80?'괴물급':v>=68?'리그 탑급':v>=62?'수준급':v>=55?'주전급':v>=48?'벤치~주전급':v>=42?'벤치·2군급':v>=36?'유망주':'미완성';
 const usd=m=>`$${(m*10000/1380/1e6).toFixed(1)}M`,moneyL=(m,lg)=>lg==='MLB'?`${usd(m)} (약 ${money(m)})`:money(m);
-const money=m=>m>=1e8?`${(m/1e8).toFixed(m>=1e9?0:1).replace(/\.0$/,'')}조`:m>=9999.5?`${(m/10000).toFixed(m>=100000?0:1).replace(/\.0$/,'')}억`:`${Math.round(m).toLocaleString()}만원`;
+const money=m=>m<0?'-'+money(-m):m>=1e8?`${(m/1e8).toFixed(m>=1e9?0:1).replace(/\.0$/,'')}조`:m>=9999.5?`${(m/10000).toFixed(m>=100000?0:1).replace(/\.0$/,'')}억`:`${Math.round(m).toLocaleString()}만원`;
 const f3=(n,d)=>d?(n/d).toFixed(3).replace(/^0/,''):'.000';
 const avg=b=>f3(b.H,b.AB),obp=b=>f3(b.H+b.BB,b.PA),slg=b=>f3(b.H+b.D+2*b.T+3*b.HR,b.AB);
 const opsN=b=>b.PA&&b.AB?(b.H+b.BB)/b.PA+(b.H+b.D+2*b.T+3*b.HR)/b.AB:0;
@@ -22568,7 +22568,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
       try { (S.faHist = S.faHist || []).push({ y: S.y, stay: !!(F.med && F.med.stay), moved: !x.orig }); } catch (e) {}
       S.faN = null;
       const gt = gtd874(x); const r = x.kind === 'mlb' ? ACT.abroad(Object.assign({}, x.arg || {}, { lg: 'MLB', yrs: x.yrs, per: Math.round(gt / x.yrs / 1000) * 1000, tname: x.orig ? undefined : x.name, stay: !!x.orig, optY: x.optY || 0, opt: Math.round(gt * .14 / x.yrs / 1000) * 1000 })) : ACT.fa({ team: x.t, yrs: x.yrs, tot: gt, optY: x.optY || 0, ret: F.mode === 'MLB' ? 1 : undefined }); /* 선수 옵션 계약은 보장분만 총액으로 (옵션 해는 같은 연봉으로 연장) */
-      if (fee) { S.money -= fee; news(`에이전트 수수료 ${money(fee)} 지급.`); }
+      if (fee) { /* 12/6 시뮬: 8년 대형 계약 수수료를 사인 날 한 번에 떼서 자금이 −230억까지 가던 것 → 계약 기간 동안 해마다 나눠 냄 */ const n = Math.max(1, x.yrs || 1), old = S.agFee874 && S.agFee874.left > 0 ? S.agFee874.per * S.agFee874.left : 0, per = Math.round((fee + old) / n); S.money -= per; S.agFee874 = n > 1 ? { per, left: n - 1, y: S.y } : null; news(n > 1 ? `에이전트 수수료 ${money(fee)} — 계약 ${n}년 동안 해마다 ${money(per)}씩 지급.` : `에이전트 수수료 ${money(fee)} 지급.`); }
       try { if (x.kind !== 'mlb' && x.optR != null && Math.abs(x.optR - .15) > .001) { const p = S.pro, r = x.optR, k = (1 - r) / .85, g = gt; S.money += Math.round(g * .4 * (k - 1)); p.salary = Math.round(g * .45 * k / x.yrs / 100) * 100; p.opt = Math.round(g * r / x.yrs / 100) * 100; const cq = S.queue.find(z => z && z.type === 'contract'); if (cq && cq.c) { cq.c.bonus = Math.round(g * .4 * k); cq.c.salary = p.salary; cq.c.note = `옵션 연 ${money(p.opt)} (WAR 1.5 이상 시 지급) · 최대 ${money(g)}`; } } } catch (e) {}
       try { if (x.kind !== 'mlb' && !x.optL && twOptFix918('KBO')) x.optL = twOptFix918('KBO'); if (x.kind !== 'mlb' && x.optL && x.optL.length >= 1 && S.pro && S.pro.opt > 0) { const p = S.pro, from = S.m >= 9 ? S.y + 1 : S.y; p.optK = { list: x.optL, w: x.optL.map((z, i) => optW804(x.optL.length, i)), amt: p.opt, lg: 'KBO', from, until: from + Math.max(1, x.yrs) - 1 }; /* 12/2: 협상 화면에 보인 비중(40/35/25 등) 그대로 지급 — 예전엔 화면과 달리 균등 1/3 지급 */ const cq = S.queue.find(z => z && z.type === 'contract'); if (cq && cq.c) cq.c.note = `옵션 최대 연 ${money(p.opt)} (${optCond804(x.optL)})`; } } catch (e) {}
       try { behCm874(S._faBeh874); cleanFr874(S.arts && S.arts[0]); } catch (e) {}
@@ -24056,6 +24056,9 @@ let RESD1204=null;
 {const ME_RE=/의 생애 첫 가을야구$|에게는 \d+년 만의 가을 무대$/;const _msPN=monthStep;monthStep=function(rep){const r=_msPN.apply(this,arguments);try{if(S&&S.stage==='pro'&&S.m===10&&S.regEndY===S.y&&Array.isArray(S.queue)){const py=S.postY&&S.postY[S.y],played=!!(py&&(((py.b||{}).G||0)+((py.p||{}).G||0))>0);if(!played)S.queue.forEach(q=>{if(q&&q.type==='regend'&&Array.isArray(q.note)){q.note=q.note.filter(n=>!ME_RE.test(String(n)));if(!q.note.length)delete q.note}})}}catch(e){}return r}}
 /* 12/4 시뮬: 가을야구 흐름 화면이 해가 넘어간 뒤(스토브리그)에 보여서 'POSTSEASON · 다음 해'로 찍히던 것 → 만들어질 때 그해를 박아 둠 */
 {const _msPY=monthStep;monthStep=function(rep){const r=_msPY.apply(this,arguments);try{(S.queue||[]).forEach(q=>{if(q&&q.type==='psflow'&&!q.y)q.y=S.y})}catch(e){}return r}}
+
+/* 에이전트 수수료 분할 납부: 새해마다 한 번 */
+if (typeof newYear === 'function') { const _nyAF = newYear; newYear = function () { const out = _nyAF.apply(this, arguments); try { const f = S && S.agFee874; if (f && f.left > 0 && S.y > f.y) { S.money -= f.per; f.left--; f.y = S.y; news(`에이전트 수수료 ${money(f.per)} 지급 (${f.left > 0 ? '남은 ' + f.left + '년' : '마지막 지급'}).`); if (f.left <= 0) S.agFee874 = null; } } catch (e) {} return out; }; }
 
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
