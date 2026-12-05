@@ -29524,6 +29524,31 @@ if (typeof window !== 'undefined') window.addEventListener('load', () => setTime
   let off = false; try { off = !!localStorage.getItem(NTC_KEY) || !!sessionStorage.getItem(NTC_KEY); } catch (e) {} if (off) return;
   if (NTC_H0.indexOf('#club') === 0 || /handoff/.test(NTC_H0) || (ui && ui.club)) return; /* 입구 버튼으로 바로 온 경우엔 클럽하우스 먼저 */
   if (typeof S !== 'undefined' && S && ui && ui.screen !== 'title') return; ntcShow(); } catch (e) {} }, 1200));
+/* ===== 12/6 유저: 골드볼 — 선수 만들 때 배분 포인트 +5 (골드볼 1개, 커리어 시작할 때 차감) ===== */
+const GB_PTS = 5;
+function gbHave() { try { return walGet(clubGet()).gb || 0; } catch (e) { return 0; } }
+if (typeof crPool858 === 'function') { const _cpGB = crPool858; crPool858 = function (cr) { return _cpGB.apply(this, arguments) + (cr && cr.gb5 ? GB_PTS : 0); }; }
+function gbCss() { if (document.getElementById('gb-css')) return; const s = document.createElement('style'); s.id = 'gb-css'; s.textContent = `
+.gbs{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px 0 6px;border:0;border-radius:13px;background:rgba(255,209,102,.12);box-shadow:inset 0 0 0 1px rgba(255,209,102,.38);color:#ffd166;font:800 12px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap;flex:none}
+.gbs img{width:15px;height:15px}.gbs[disabled]{opacity:.38;cursor:default}.gbs.on{background:#ffd166;color:#1a1a1f;box-shadow:none}.gbrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px;font:600 12.5px 'Noto Sans KR',sans-serif;color:#c9c9d2}.gbrow em{font-style:normal;color:#ffd166;font-weight:800}`; document.head.appendChild(s); }
+if (typeof vCreate === 'function') { const _vcGB = vCreate; vCreate = function () { let h = _vcGB.apply(this, arguments); try { const cr = ui.cr; if (!cr || !/id="crpt858"/.test(h)) return h; gbCss();
+  const ball = (typeof CC_ASSET !== 'undefined' && CC_ASSET.ball) || '', on = !!cr.gb5, have = gbHave();
+  const lock = on && crUsed858(cr) > CR858K.base; /* 더 받은 5점을 이미 썼으면 못 끔 */
+  const btn = `<button class="gbs${on ? ' on' : ''}" data-gb5="1"${(!on && have < 1) || lock ? ' disabled' : ''} title="골드볼 보유 ${have}"><img src="${ball}" alt="">${on ? '적용됨' : '사용'}</button>`;
+  h = h.replace(/(<div class="crpt858[^"]*" id="crpt858">[\s\S]*?<\/div>)/, `$1<div class="gbrow"><span>${on ? '골드볼로 배분 포인트 <em>+5</em> 받았어요' : `골드볼 1개로 배분 포인트 <em>+5</em> (보유 ${have})`}</span>${btn}</div>`);
+  } catch (e) {} return h; }; }
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-gb5]'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (b.disabled) return;
+    try { const cr = ui.cr; if (!cr) return; if (typeof clubAuthed === 'function' && !clubAuthed()) { clubLoginAsk('골드볼은'); return; }
+      if (cr.gb5) { if (crUsed858(cr) > CR858K.base) return; cr.gb5 = 0; render(); return; }
+      if (gbHave() < 1) { toast('골드볼이 없어요 · 커리어 카드 발행과 출석으로 받을 수 있어요'); return; }
+      cr.gb5 = 1; try { haptic(10); } catch (x) {} toast('배분 포인트 +5 · 커리어를 시작하면 골드볼 1개를 써요'); render(); } catch (x) {} }, true);
+  /* 커리어 시작할 때 골드볼 1개 차감 (못 내면 +5 취소) */
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="start"]'); if (!b || S || !ui.cr || !ui.cr.gb5) return;
+    try { const cr = ui.cr; if (crLeft858(cr) > 0) return; /* 아직 다 안 나눴으면 원래 안내가 막음 */
+      const o = clubGet(), w = walGet(o); if ((w.gb || 0) < 1) { e.preventDefault(); e.stopImmediatePropagation(); cr.gb5 = 0; toast('골드볼이 없어서 +5를 취소했어요 · 포인트를 다시 나눠 주세요'); render(); return; }
+      w.gb -= 1; clubSet(o); cr.gb5 = 2; } catch (x) {} }, true);
+}
 /* 정식 구성 (club-preview에서 정식처럼 확인용): 체험판에서 넣었던 가짜 카드·재화·체험 커리어를 한 번 지움 */
 (function () { try { const o = JSON.parse(localStorage.getItem(CLUBK) || 'null');
   if (o && (o.demoV || o.demoS) && !o.relV) { o.cards = {}; o.pend = []; o.wal = { tk: 0, gb: 0 }; o.mintR = {}; o.gone = {}; delete o.att; if (o.team) { o.team.slots = {}; o.team.order = CLUB_POS.slice(); } delete o.demoV; delete o.demoS; o.relV = 1; o.upd = Date.now(); localStorage.setItem(CLUBK, JSON.stringify(o)); }
