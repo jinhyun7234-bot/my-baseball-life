@@ -28954,7 +28954,7 @@ function ccReveal(c, opt) {
     const ball = opt.ball ? `<div class="ccrv-ball"><svg viewBox="0 0 100 100"><defs><radialGradient id="ccbg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#ecebe4"/><stop offset="1" stop-color="#c9c6ba"/></radialGradient></defs><circle class="glow" cx="50" cy="50" r="56" fill="none" stroke="${tc[1]}" stroke-width="6" opacity="0" style="filter:blur(6px)"/><circle cx="50" cy="50" r="46" fill="url(#ccbg)"/><path d="M22 14 C38 32 38 68 22 86" fill="none" stroke="#d64545" stroke-width="1.6" class="seam"/><path d="M78 14 C62 32 62 68 78 86" fill="none" stroke="#d64545" stroke-width="1.6" class="seam"/><path class="ccsig" d="M30 56 C34 46 38 62 42 52 S50 44 52 56 S60 60 64 50 S70 48 72 54" fill="none" stroke="#1d3fb8" stroke-width="2.4" stroke-linecap="round"/></svg></div>` : '';
     el.innerHTML = `<div class="ccrv-bg"></div><div class="ccrv-rays"></div><div class="ccrv-beam"></div><div class="ccrv-flash"></div>${sp}${ball}
       <div class="ccrv-top">${opt.pack ? 'PLAYER CARD' : opt.ball ? 'SIGNED BALL · CARD DRAW' : 'CAREER CARD'}</div>
-      <div class="ccrv-stage"><div class="ccrv-glow"></div><div class="ccrv-flip"><div class="ccrv-back"><i><b class="cc-sil"></b></i></div><div class="ccrv-front">${ccCard(c, 'L', t)}</div></div></div>
+      <div class="ccrv-stage"><div class="ccrv-glow"></div><div class="ccrv-flip"><div class="ccrv-back"><i></i></div><div class="ccrv-front">${ccCard(c, 'L', t)}</div></div></div>
       <div class="ccrv-clue"><span></span><small></small></div>${typeof ccBack === 'function' ? '<div class="ccrv-hint2">카드를 누르면 뒷면에 특성이 있어요</div>' : ''}
       <div class="ccrv-act">${opt.acts || `<button data-ccrv="close">닫기</button><button class="pri" data-ccrv="club">클럽하우스에서 보기</button>`}</div>
       <div class="ccrv-skip">화면을 누르면 건너뛰어요</div>`;
@@ -29187,7 +29187,7 @@ function ccPackOpen(cards, opt) {
     const tm = (typeof clubGet === 'function' ? clubGet().team : null) || {}; el.style.cssText = `--pa:${P.a};--pb:${P.b};--pt:${P.t};--pc:${P.c};--pf:${P.f};--ta:${tm.c1 || '#1e40af'};--tb:${T0.c[1]}`;
     el.innerHTML = `<button class="ccpk-x" aria-label="닫기">✕</button><div class="ccpk-top">${P.name}</div>
       <div class="ccpk-stage"><div class="ccpk-wrap" style="--cut:${CUT}%;--cb:${cb};--cc:${cc}"><div class="ccpk-floor"></div><div class="ccpk-tilt">
-        <div class="ccpk-card"><i><b class="cc-sil"></b></i></div>
+        <div class="ccpk-card"><i></i></div>
         <div class="ccpk-body">${face()}</div><div class="ccpk-cap">${face(1)}</div>
         <div class="ccpk-burst"></div><div class="ccpk-guide"><b></b></div><div class="ccpk-cut"></div></div></div></div>
       <div class="ccpk-hint">위쪽 점선을 따라 옆으로 그어요</div>`;
