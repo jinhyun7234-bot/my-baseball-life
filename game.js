@@ -28127,14 +28127,16 @@ function clubImportLocal() { return 0; } /* 12/6: 자동 카드화 없앰 → cl
 /* 계정 저장 중 은퇴 커리어 자동 카드화 (로그인했을 때) */
 async function clubImportCloud() {
   let n = 0; try { if (typeof clOK !== 'function' || !clOK()) return 0; const L = await cloudList(); const o = clubGet(); const have = new Set(Object.values(o.cards).map(c => c.id).concat((o.pend || []).map(c => c && c.id)));
-    for (const it of L) { if (!it || !it.sum || !it.sum.ret) continue; try { const d = await CL.db.doc('data/users/' + CL.uid + '/saves/' + it.id).get(); if (!d.exists) continue; const snap = migrate(JSON.parse(await gunz(d.data()))); if (!snap || snap.stage !== 'ret' || !snap.ended || have.has(snap.cid)) continue; const c = clubFromSnap(snap); if (c && !CLUB_UNM_CLOUD.some(x => x.id === c.id)) { CLUB_UNM_CLOUD.push(c); have.add(c.id); n++; } } catch (e) {} }
+    for (const it of L) { if (!it || !it.sum || !it.sum.ret) continue; try { const d = await CL.db.doc('data/users/' + CL.uid + '/saves/' + it.id).get(); if (!d.exists) continue; const snap = migrate(JSON.parse(await gunz(d.data()))); if (!snap || snap.stage !== 'ret' || !snap.ended) continue; if (!snap.cid) snap.cid = 's_' + it.id; /* 12/6: 계정 저장분에 cid가 없으면 열 때마다 새 id가 생겨서 무한 발행되던 것 */ if (have.has(snap.cid) || clubDone(o, snap.cid)) continue; const c = clubFromSnap(snap); if (c && !CLUB_UNM_CLOUD.some(x => x.id === c.id)) { CLUB_UNM_CLOUD.push(c); have.add(c.id); n++; } } catch (e) {} }
     } catch (e) {}
   return n;
 }
 /* 은퇴하는 순간 카드 생성 */
 /* 12/6 유저: 자동으로 카드가 생기지 않음 — 은퇴 화면·클럽하우스의 '카드 발행' 버튼을 눌러야 공개 연출과 함께 생김 */
 let CLUB_UNM_CLOUD = [];
-function clubHas(o, id) { return !!(id && (o.cards[id] || (o.pend || []).some(x => x && x.id === id))); }
+/* 12/6 유저 버그 '카드 발행 계속 됨': 방출했거나 한 번 발행한 커리어도 '이미 있음'으로 침 */
+function clubDone(o, id) { return !!(id && ((o.gone && o.gone[id]) || (o.mintR && o.mintR[id]))); }
+function clubHas(o, id) { return !!(id && (o.cards[id] || (o.pend || []).some(x => x && x.id === id) || clubDone(o, id))); }
 /* 이 기기에 저장된 은퇴 커리어 중 아직 카드가 없는 것 (+ 로그인했으면 계정 저장분) */
 function clubUnminted() {
   const o = clubGet(), out = [], ids = new Set(); try { const m = slotsGet(); for (const it of (m.list || [])) { if (!it || !it.sum || !it.sum.ret) continue; const raw = localStorage.getItem('bb_slot_' + it.id); if (!raw) continue; let snap; try { snap = JSON.parse(raw); } catch (e) { continue; } if (!snap || snap.stage !== 'ret' || !snap.ended) continue; const cid = (m.active === it.id && S && S.stage === 'ret' && S.cid) || snap.cid || ('s_' + it.id); if (clubHas(o, cid) || ids.has(cid)) continue; ids.add(cid);
@@ -28142,11 +28144,11 @@ function clubUnminted() {
   for (const c of CLUB_UNM_CLOUD) if (c && !clubHas(o, c.id) && !ids.has(c.id)) { ids.add(c.id); out.push({ src: 'c', cid: c.id, name: c.name, pos: c.kind === 'T' ? '이도류' : (c.bpos || c.role || ''), y0: c.y0, y1: c.y1 }); }
   return out;
 }
-function clubMint(cid) { try { const o = clubGet(); if (clubHas(o, cid)) return o.cards[cid] || o.pend.find(x => x && x.id === cid);
+function clubMint(cid) { try { const o = clubGet(); if (clubHas(o, cid)) return o.cards[cid] || (o.pend || []).find(x => x && x.id === cid) || 'done';
     let c = null; if (S && S.cid === cid && S.stage === 'ret' && S.ended) { c = clubCardFromState(); try { save(); } catch (e) {} }
     if (!c) { const u = clubUnminted().find(x => x.cid === cid); if (u && u.src === 'l') { const raw = JSON.parse(localStorage.getItem('bb_slot_' + u.slot)); if (!raw.cid) { raw.cid = cid; try { localStorage.setItem('bb_slot_' + u.slot, JSON.stringify(raw)); } catch (e) {} } c = clubFromSnap(migrate(raw)); } else if (u) c = CLUB_UNM_CLOUD.find(x => x.id === cid); }
     if (!c) return null; const r = clubStore(o, c); try { drawMintReward(o, r); } catch (e) {} clubSet(o); return r; } catch (e) { return null; } }
-function clubMintGo(cid) { if (!clubAuthed()) { clubLoginAsk('카드 발행은'); return; } const c = clubMint(cid); if (!c) { toast('카드를 만들 수 없는 기록이에요'); return; } try { render(); } catch (e) {} if (typeof ccReveal === 'function') setTimeout(() => ccReveal(c), 60); if (c._rw) { const rw = c._rw; delete c._rw; setTimeout(() => toast(`발행 보상 · 선수 뽑기권 ${rw.tk}개 · 골드볼 ${rw.gb}개`), 400); } }
+function clubMintGo(cid) { if (!clubAuthed()) { clubLoginAsk('카드 발행은'); return; } const c = clubMint(cid); if (c === 'done') { toast('이미 카드를 발행한 커리어예요'); try { render(); } catch (e) {} return; } if (!c) { toast('카드를 만들 수 없는 기록이에요'); return; } try { render(); } catch (e) {} if (typeof ccReveal === 'function') setTimeout(() => ccReveal(c), 60); if (c._rw) { const rw = c._rw; delete c._rw; setTimeout(() => toast(`발행 보상 · 선수 뽑기권 ${rw.tk}개 · 골드볼 ${rw.gb}개`), 400); } }
 
 /* ---------- 팀 계산 ---------- */
 function clubSlotOvr(c, slot) {
@@ -28622,8 +28624,9 @@ if (typeof document !== 'undefined') {
 /* 처음 화면: 클럽하우스 입구 */
 if (CLUB_ON) { const _vtC = vTitle; vTitle = function () { let h = _vtC(); try { const n = Object.keys(clubGet().cards).length; h = h.replace('</header>', `</header><button class="tip-bar" data-club="open"><span>클럽하우스 · 내 팀 만들기</span><span class="tip-go">카드 ${n}/${CLUB_MAX} ›</span></button>`); } catch (e) {} return h; }; }
 /* 은퇴 화면: 카드가 클럽하우스에 들어갔다는 버튼 */
-if (CLUB_ON) { const _vrC = vRetired; vRetired = function () { let h = _vrC(); try { if (S && S.stage === 'ret' && S.ended) { if (!S.cid) { try { S.cid = 's_' + slotsGet().active; save(); } catch (e) {} } const o = clubGet(), c = S.cid && (o.cards[S.cid] || (o.pend || []).find(x => x && x.id === S.cid));
+if (CLUB_ON) { const _vrC = vRetired; vRetired = function () { let h = _vrC(); try { if (S && S.stage === 'ret' && S.ended) { if (!S.cid) { try { S.cid = 's_' + slotsGet().active; save(); } catch (e) {} } const o = clubGet(), c = S.cid && (o.cards[S.cid] || (o.pend || []).find(x => x && x.id === S.cid)); const dn = !c && clubDone(o, S.cid);
   const btn = c ? `<button class="btn" style="width:100%;margin-bottom:8px" data-club="replay" data-id="${esc(c.id)}">내 커리어 카드 보기 · ${esc(cardTier(c.ovr).en)} ${c.kind === 'T' && c.bovr != null && c.povr != null ? c.bovr + '/' + c.povr : c.ovr}${c.pend ? ' · 대기 카드' : ''} ›</button>`
+    : dn ? `<button class="btn" style="width:100%;margin-bottom:8px" disabled>이 커리어는 카드를 발행했어요</button>`
     : `<button class="btn pri glow" style="width:100%;margin-bottom:8px" data-club="mint" data-id="${esc(S.cid || '')}">커리어 카드 발행<small style="display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:2px">통산 기록과 전성기로 OVR이 매겨져요</small></button>`;
   h = h.replace('<button class="btn pri" style="width:100%" data-act="rcpo">', btn + '<button class="btn pri" style="width:100%" data-act="rcpo">'); } } catch (e) {} return h; }; }
 /* 클럽하우스에서 연 리캡은 '‹ 클럽하우스로' */
@@ -29111,7 +29114,7 @@ function ccPackCss() {
 .ccpk.torn .ccpk-burst{animation:ccPkBurst 1s .1s ease-out forwards}
 @keyframes ccPkBurst{25%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
 .ccpk.torn .ccpk-card{transform:translateY(-58%);transition:transform 1.15s .28s cubic-bezier(.22,1,.36,1)}
-.ccpk.drop .ccpk-body,.ccpk.drop .ccpk-crimp.b{transition:transform .5s cubic-bezier(.5,0,.75,.2),opacity .3s .12s;transform:translateY(130%);opacity:0}
+.ccpk.drop .ccpk-body,.ccpk.drop .ccpk-crimp.b{transition:transform .36s cubic-bezier(.5,0,.75,.2),opacity .2s .06s;transform:translateY(130%);opacity:0}
 .ccpk.out .ccpk-body,.ccpk.out .ccpk-crimp.b{transition:transform .7s cubic-bezier(.55,0,.7,.2),opacity .5s .1s;transform:translateY(130%);opacity:0}
 .ccpk.out .ccpk-card{transition:transform .85s cubic-bezier(.22,1,.36,1),box-shadow .85s;transform:translate(var(--cx,0px),calc(-58% + var(--cy))) scale(var(--cs));z-index:6}
 .ccpk-sp{position:absolute;left:50%;top:var(--cut);width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);opacity:0;z-index:6;pointer-events:none}
@@ -29164,7 +29167,7 @@ function ccPackOpen(cards, opt) {
       wrap.style.setProperty('--ox', dir > 0 ? '0%' : '100%'); wrap.style.setProperty('--fx', (dir > 0 ? 190 : -190) + 'px'); wrap.style.setProperty('--fr', (dir > 0 ? 38 : -38) + 'deg');
       setLight(0, 0); el.classList.remove('cutting'); el.classList.add('torn'); try { haptic(24); } catch (e) {} ccRip(); setTimeout(() => ccWhoosh(T0.n), 330);
       setTimeout(() => { cut.style.transition = 'opacity .3s'; cut.style.opacity = '0'; }, 120);
-      setTimeout(() => el.classList.add('drop'), 720); /* 12/6 유저: 자른 뒤 아래 봉지가 더 빨리 빠지게 */
+      setTimeout(() => el.classList.add('drop'), 380); /* 12/6 유저: 자른 뒤 아래 봉지가 더 빨리 빠지게 */
       for (let i = 0; i < 18; i++) { const sp = document.createElement('b'); sp.className = 'ccpk-sp'; const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, r = 70 + Math.random() * 130; sp.style.cssText = `--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;--d:${(.08 + Math.random() * .25).toFixed(2)}s;--c:${T0.n >= 7 ? ['#ff6b6b', '#ffd166', '#7bed9f', '#4dabf7', '#b197fc'][i % 5] : i % 3 ? T0.c[1] : '#fff'}`; wrap.appendChild(sp); }
       let k = 0; const next = () => { if (k >= L.length) { if (opt.onDone) opt.onDone(); return; } const c = L[k++];
         ccReveal(c, { pack: 1, acts: k < L.length ? `<button class="pri" data-ccrv="next">다음 카드 (${k}/${L.length})</button>` : (opt.acts || null), onAct: a => { if (a === 'next') { ccClose(true); next(); } else if (a === 'sum' && opt.onDone) opt.onDone(); } }); };
