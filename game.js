@@ -117,7 +117,7 @@ const kmh=v=>(128+v*.42).toFixed(1);
 const gcls=v=>v>=80.5?'g8':v>=70?'g7':v>=60?'g6':v>=50?'g5':v>=32?'g4':'g3';
 const word=v=>v>=80?'괴물급':v>=68?'리그 탑급':v>=62?'수준급':v>=55?'주전급':v>=48?'벤치~주전급':v>=42?'벤치·2군급':v>=36?'유망주':'미완성';
 const usd=m=>`$${(m*10000/1380/1e6).toFixed(1)}M`,moneyL=(m,lg)=>lg==='MLB'?`${usd(m)} (약 ${money(m)})`:money(m);
-const money=m=>m>=1e8?`${(m/1e8).toFixed(m>=1e9?0:1).replace(/\.0$/,'')}조`:m>=10000?`${(m/10000).toFixed(m>=100000?0:1)}억`:`${Math.round(m).toLocaleString()}만원`;
+const money=m=>m>=1e8?`${(m/1e8).toFixed(m>=1e9?0:1).replace(/\.0$/,'')}조`:m>=9999.5?`${(m/10000).toFixed(m>=100000?0:1).replace(/\.0$/,'')}억`:`${Math.round(m).toLocaleString()}만원`;
 const f3=(n,d)=>d?(n/d).toFixed(3).replace(/^0/,''):'.000';
 const avg=b=>f3(b.H,b.AB),obp=b=>f3(b.H+b.BB,b.PA),slg=b=>f3(b.H+b.D+2*b.T+3*b.HR,b.AB);
 const opsN=b=>b.PA&&b.AB?(b.H+b.BB)/b.PA+(b.H+b.D+2*b.T+3*b.HR)/b.AB:0;
@@ -6072,9 +6072,9 @@ const SVG={turn:'<path d="M6 4l12 8-12 8z"/>',train:'<path d="M3 10v4M6 7v10M18 
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SVG[k]}</svg>`;
 const grdL=v=>{const d=DV(v);return d>=96?'S+':d>=90?'S':d>=83?'A':d>=76?'B':d>=68?'C':d>=60?'D':d>=50?'E':'F'},grdB=v=>{const g=grdL(v);return`<span class="grd ${g==='S+'?'SP':g}">${g}</span>`};
 function header(){const o=ovrE();
-  return`<div class="pcard" style="--tc:${teamColor()}" data-num="${ME.num||''}"><div class="row"><span class="tpill">${crest(myTeamKey(),20,teamColor())}${teamLabel()}</span><span class="sp"></span>
+  return`<div class="pcard" style="--tc:${teamColor()}" data-num="${ME.num||''}"><div class="row"><span class="tpill">${crest(myTeamKey(),20,teamColor())}${(()=>{try{if(S.pro&&S.stage==='pro'){if(S.pro.league==='KBO'){const T=TEAMS[S.pro.team];return`<span class="tc1">${T.city} </span>${T.nick}`}return`${S.pro.tname}<span class="tc1"> (${S.pro.league})</span>`}}catch(e){}return teamLabel()})()}</span><span class="sp"></span>
     <button class="ibtn on" data-act="guide" aria-label="게임 가이드">❔ 가이드</button><button class="ibtn ${AU.pref.music?'on':''}" data-act="bgm" aria-label="배경음 ${AU.pref.music?'끄기':'켜기'}">${AU.pref.music?'♪ BGM':'BGM 꺼짐'}</button><button class="ibtn ${AU.pref.sfx?'on':''}" data-act="sfxt" aria-label="효과음 ${AU.pref.sfx?'끄기':'켜기'}">${AU.pref.sfx?'효과음':'효과음 꺼짐'}</button></div>
-  <div class="row" style="align-items:flex-end"><div class="hbadge ${ME.num?'n':''}" style="background:${teamColor()}">${ME.num||posMe().slice(0,2)}</div><div class="sp"><div class="nm">${esc(ME.name)}</div><div class="meta">${ME.num?`#${ME.num} · `:''}${posMe()} · ${ME.hand} · ${age()}세 · ${stageTxt()}</div></div>
+  <div class="row" style="align-items:flex-end"><div class="hbadge ${ME.num?'n':''}" style="background:${teamColor()}">${ME.num||posMe().slice(0,2)}</div><div class="sp"><div class="nm">${esc(ME.name)}</div><div class="meta">${[ME.num?`#${ME.num}`:'',posMe(),ME.hand,age()+'세',stageTxt()].filter(Boolean).map(t=>`<span class="mp">${t}</span>`).join(' · ')}</div></div>
   <div class="ovr"><div class="v ${o>=80?'g8':''}">${cu(Math.round(DV(o)))}</div><div class="w">${word(o)}</div></div></div>
   <div class="pfoot"><div class="stat"><div class="k">시기</div><div class="v">${S.stage==='ret'?S.ended.y:turnName()}</div></div>
   <div class="stat"><div class="k">${tipB('money','자금')}</div><div class="v">${money(S.money)}</div></div><div class="stat"><div class="k">${tipB('xp','성장 포인트')}</div><div class="v">${Math.floor(ME.xp)}P</div></div></div></div>`}
@@ -28102,7 +28102,7 @@ function clubCardFromState() {
   let bpos = c.bat ? c.bat.pos : null; if (bpos === 'P' || bpos === 'SP' || bpos === 'RP') bpos = null;
   return {
     id: S.cid || ('c' + Date.now().toString(36)), name: ME.name, hand: ME.hand || '', kind: c.kind, bpos, role: c.pit ? c.pit.role : null,
-    y0: yrs.length ? Math.min(...yrs) : S.y, y1: yrs.length ? Math.max(...yrs) : S.y, ovr: c.ovr, bovr: c.bat ? Math.round(c.bat.ovr) : null, povr: c.pit ? Math.round(c.pit.ovr) : null,
+    y0: yrs.length ? Math.min(...yrs) : S.y, y1: Math.max((S.ended && S.ended.y) || 0, yrs.length ? Math.max(...yrs) : S.y), /* 12/6 유저: 데뷔년도–은퇴년도 */ ovr: c.ovr, bovr: c.bat ? Math.round(c.bat.ovr) : null, povr: c.pit ? Math.round(c.pit.ovr) : null,
     br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pboost: c.pit ? Math.round(c.pit.boost * 10) / 10 : 0, pts, skills: sk, look: (typeof lookOf === 'function' ? lookOf(ME) : ME.look) || null, body: ME.body, num: ME.num || '', age: pk.ageAt || 28, hof: !!(S.ended && S.ended.hof), made: Date.now(), aw: (() => { try { const m = {}; (S.awards || []).forEach(a => { let n = String(a.n || '').replace(/^\d{4}\s*/, '').replace(/\s*\(.*?\)\s*/g, '').trim(); if (!n || /올림픽|WBC|프리미어/.test(n) && !/금/.test(n)) return; m[n] = (m[n] || 0) + 1; }); const pr = n => /MVP/.test(n) ? 0 : /사이영|신인왕/.test(n) ? 1 : /골든글러브|실버슬러거/.test(n) ? 2 : /왕$/.test(n) ? 3 : 4; return Object.entries(m).sort((a, b) => pr(a[0]) - pr(b[0]) || b[1] - a[1]).slice(0, 8); } catch (e) { return []; } })(),
     ln: (() => { try { const t = careerTot(PRO), b = t.b || {}, p = t.p || {}, out = []; if (b.PA > 300) out.push(`${(b.G || 0).toLocaleString()}경기 · 타율 ${(b.AB ? b.H / b.AB : 0).toFixed(3).replace(/^0/, '')} · ${(b.H || 0).toLocaleString()}안타 · ${b.HR || 0}홈런`); if (p.outs > 300) out.push(`${p.W || 0}승 ${p.L || 0}패${p.SV ? ' ' + p.SV + '세이브' : ''}${p.HLD ? ' ' + p.HLD + '홀드' : ''} · ERA ${(p.R * 27 / p.outs).toFixed(2)} · ${(p.K || 0).toLocaleString()}탈삼진`); return out.join('\n'); } catch (e) { return ''; } })(),
     v: 3, tm: (() => { try { const w = {}; (S.rows || []).filter(r => PRO.includes(r.lv) && r.team).forEach(r => { const k = String(r.team).replace(/ 퓨처스$/, ''); w[k] = (w[k] || 0) + (typeof rowWAR === 'function' ? rowWAR(r) : 0); }); const k = Object.keys(w).sort((a, b) => w[b] - w[a])[0]; return k || ''; } catch (e) { return ''; } })(), lg: ['KBO', 'NPB', 'MLB'].filter(l => (S.rows || []).some(r => r.lv === l && ((r.b && r.b.PA) || (r.p && r.p.outs)))),
@@ -28142,7 +28142,7 @@ function clubHas(o, id) { return !!(id && (o.cards[id] || (o.pend || []).some(x 
 /* 이 기기에 저장된 은퇴 커리어 중 아직 카드가 없는 것 (+ 로그인했으면 계정 저장분) */
 function clubUnminted() {
   const o = clubGet(), out = [], ids = new Set(); try { const m = slotsGet(); for (const it of (m.list || [])) { if (!it || !it.sum || !it.sum.ret) continue; const raw = localStorage.getItem('bb_slot_' + it.id); if (!raw) continue; let snap; try { snap = JSON.parse(raw); } catch (e) { continue; } if (!snap || snap.stage !== 'ret' || !snap.ended) continue; const cid = (m.active === it.id && S && S.stage === 'ret' && S.cid) || snap.cid || ('s_' + it.id); if (clubHas(o, cid) || ids.has(cid)) continue; ids.add(cid);
-    const me = snap.me || {}, yrs = (snap.rows || []).filter(r => r && ['KBO', 'MLB', 'NPB'].includes(r.lv)).map(r => r.y); out.push({ src: 'l', slot: it.id, cid, name: me.name || it.name || '', pos: me.tw || me.twEnd ? '이도류' : (me.pos || ''), y0: yrs.length ? Math.min(...yrs) : snap.y, y1: yrs.length ? Math.max(...yrs) : snap.y }); } } catch (e) {}
+    const me = snap.me || {}, yrs = (snap.rows || []).filter(r => r && ['KBO', 'MLB', 'NPB'].includes(r.lv)).map(r => r.y); out.push({ src: 'l', slot: it.id, cid, name: me.name || it.name || '', pos: me.tw || me.twEnd ? '이도류' : (me.pos || ''), y0: yrs.length ? Math.min(...yrs) : snap.y, y1: Math.max((snap.ended && snap.ended.y) || 0, yrs.length ? Math.max(...yrs) : snap.y) }); } } catch (e) {}
   for (const c of CLUB_UNM_CLOUD) if (c && !clubHas(o, c.id) && !ids.has(c.id)) { ids.add(c.id); out.push({ src: 'c', cid: c.id, name: c.name, pos: c.kind === 'T' ? '이도류' : (c.bpos || c.role || ''), y0: c.y0, y1: c.y1 }); }
   return out;
 }
@@ -28313,7 +28313,7 @@ function clubCss() {
 .club .btn2.sm{height:34px;font-size:13px;border-radius:10px}
 .club .btn2:disabled{opacity:.45}
 .cldet .acts button.warn{background:#3a1f24;color:#ffb4b4}
-.clform>*,.sheet>.clform{flex-shrink:0}.clform label{display:block;font-size:12px;color:#b9b9c3;margin:12px 0 6px}
+.clform>*,.sheet>.clform{flex-shrink:0}.scrim .sheet .ibtn[data-club="shut"]{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;margin:-8px -8px 0 0}.clform label{display:block;font-size:12px;color:#b9b9c3;margin:12px 0 6px}
 .clform input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid #3f3f48;background:#1a1a20;color:#f4f4f5;padding:0 12px;font:700 15px 'Noto Sans KR',sans-serif}
 .clform .sw{display:flex;gap:8px;flex-wrap:wrap}
 .clform .sw button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer}
@@ -29243,7 +29243,7 @@ let DRAW_POOL = null, DRAW_POOL_T = 0;
 function drawCardFromHof(r) { try { const D = r.xd || { rw: r.xr, st: r.xs, hand: r.xh }, st = D.st || {}; let c = null;
     if (D.rw && D.rw.length) { const d = cardInputFromHof({ ...r, extra: { rw: D.rw, st } }); c = cardCalc(d); }
     if (!c || !c.ovr) return null; const yrs = (D.rw || []).map(a => a[0]); const pts = st.pk && st.pk.pt ? Object.keys(st.pk.pt).map(k => ({ k, v: st.pk.pt[k] })).sort((a, b) => b.v - a.v).slice(0, 5) : [];
-    return { id: 'h_' + r.career_id, src: r.career_id, name: r.nick || '', hand: D.hand || '', kind: c.kind, bpos: c.bat ? (/^(P|SP|RP)$/.test(c.bat.pos) ? null : c.bat.pos) : null, role: c.pit ? c.pit.role : null, y0: yrs.length ? Math.min(...yrs) : (r.end_y || 2050) - (r.years || 15) + 1, y1: yrs.length ? Math.max(...yrs) : (r.end_y || 2050),
+    return { id: 'h_' + r.career_id, src: r.career_id, name: r.nick || '', hand: D.hand || '', kind: c.kind, bpos: c.bat ? (/^(P|SP|RP)$/.test(c.bat.pos) ? null : c.bat.pos) : null, role: c.pit ? c.pit.role : null, y0: yrs.length ? Math.min(...yrs) : (r.end_y || 2050) - (r.years || 15) + 1, y1: Math.max(r.end_y || 0, yrs.length ? Math.max(...yrs) : (r.end_y || 2050)),
       ovr: c.ovr, bovr: c.bat ? Math.round(c.bat.ovr) : null, povr: c.pit ? Math.round(c.pit.ovr) : null, br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pboost: c.pit ? Math.round(c.pit.boost * 10) / 10 : 0, pts, skills: st.sk || [], look: r.lk && r.lk.nh != null ? { nh: r.lk.nh } : null, body: (r.lk && r.lk.body) || '표준', hof: true, v: 3, tm: r.team || '', lg: [...new Set((D.rw || []).map(a => ({ K: 'KBO', M: 'MLB', N: 'NPB' })[a[1]]).filter(Boolean))] };
   } catch (e) { return null; } }
 let _drawPoolP = null;
