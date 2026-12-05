@@ -22865,6 +22865,9 @@ function cmG877s(){try{if(++_cmG877n%25)return;const G=cmG877(),ks=Object.keys(G
    · 표는 행 단위 보안(RLS)으로 본인 것만 읽고 씀 · 저장 데이터는 gzip 압축해서 올림 (기존 클라우드 저장 코드 재사용)
    · claude.ai 안에서 열 땐 기존 claude.ai 계정 저장 그대로 (이 블록은 웹사이트 빌드에서만) */
 const SBA = { user: null, busy: false };
+const SB_CLOUD_MAX = 30;
+async function sbCloudIds() { try { if (SBA._ids && SBA._idsU === (SBA.user && SBA.user.id) && Date.now() - SBA._idsT < 300000) return SBA._ids;
+  const r = await sbFetch('/rest/v1/cloud_saves?select=slot_id'); SBA._ids = (r || []).map(o => o.slot_id); SBA._idsT = Date.now(); SBA._idsU = SBA.user && SBA.user.id; return SBA._ids; } catch (e) { return null; } }
 /* 12/2 유저: 첫 화면이 깔끔하게 안 켜짐 → 로그인했던 기기면 지난번 계정 표시(닉네임)를 먼저 그려 두고, 서버 확인 끝나면 조용히 맞춤 (비회원→회원 줄이 바뀌며 화면이 튀는 것 방지) */
 SBA.hint = (() => { try { const t = JSON.parse(localStorage.getItem('bb_sb_auth') || 'null'), h = JSON.parse(localStorage.getItem('bb_sb_me') || 'null'); return t && t.at && h && h.id ? h : null; } catch (e) { return null; } })();
 function sbHintSave() { try { if (SBA.user && SBA.nick != null) { const v = JSON.stringify({ id: SBA.user.id, nick: SBA.nick || '' }); if (localStorage.getItem('bb_sb_me') !== v) localStorage.setItem('bb_sb_me', v); SBA.hint = JSON.parse(v); } } catch (e) {} }
@@ -22908,8 +22911,11 @@ const SBDB896 = {
       async set(v) {
         if (!m || !SBA.user) { const e = new Error('unsupported'); e.code = 'invalid_argument'; throw e; }
         const { name, sum, upd, ...pack } = v || {};
+        /* 12/6 유저: 계정 저장은 30명까지 — 꽉 차면 새 커리어는 계정에 안 올림 (이 기기 저장은 그대로) */
+        const ids = await sbCloudIds(); if (ids && !ids.includes(m[1]) && ids.length >= SB_CLOUD_MAX) { if (!SBA._fullT || Date.now() - SBA._fullT > 600000) { SBA._fullT = Date.now(); try { toast(`계정 저장이 ${SB_CLOUD_MAX}명으로 꽉 찼어요 · 계정에서 하나 지우면 이 커리어도 저장돼요`); } catch (e) {} } return; }
         await sbFetch('/rest/v1/cloud_saves?on_conflict=user_id,slot_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
           body: JSON.stringify({ user_id: SBA.user.id, slot_id: m[1], name: String(name || '').slice(0, 60), summary: sum || {}, data: JSON.stringify(pack), updated_at: new Date(upd || Date.now()).toISOString() }) });
+        if (ids && !ids.includes(m[1])) ids.push(m[1]);
       }
     };
   },
@@ -23146,14 +23152,17 @@ async function sbAcctDel() {
       if (!sbCfg()) return h;
       sbHintSave();
       const me = SBA.user || SBA.hint, nk = SBA.nick != null ? SBA.nick : (SBA.hint ? SBA.hint.nick : null); /* null = 아직 불러오는 중 */
-      const bar = me
-        ? `<section class="lp-card sb-bar" style="display:flex;align-items:center;gap:10px;padding:12px 16px"><div style="flex:1;min-width:0"><div style="font-weight:800">👤 ${nk == null ? '…' : esc(nk || '닉네임 미정')}</div><div class="tiny muted">구글 계정 로그인 · ☁️ 커리어 자동 저장 켜짐</div></div>${nk === '' && SBA.user ? '<button class="btn sm pri" data-sb="nick">닉네임 정하기</button>' : ''}</section>`
-        : `<section class="lp-card sb-bar" style="display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><div style="font-weight:800">👤 비회원</div><div class="tiny muted">기록은 이 기기에 저장돼요 · 로그인하면 계정에도 저장</div></div><button class="btn sm sb-btn sb-top" data-sb="google"><b class="sb-ic sb-g">G</b>구글로 로그인</button></section>`;
-      const i = h.indexOf('</header>'); if (i < 0) return h;
-      return h.slice(0, i + 9) + bar + h.slice(i + 9);
+      /* 12/6 유저: 로그인은 첫 화면 '나의 야구 인생' 바로 오른쪽에 작게 (용돈 주기 위 칸 X) */
+      const G = '<svg class="sbp-g" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>';
+      const pill = me
+        ? (nk === '' && SBA.user ? '<button class="sbp sbp-in" data-sb="nick">닉네임 정하기</button>' : `<button class="sbp sbp-in" data-st="open" title="구글 계정 로그인 · 커리어 자동 저장 켜짐">${G}<span>${nk == null ? '' : esc(nk || '내 계정')}</span></button>`)
+        : `<button class="sbp" data-sb="google">${G}<span>로그인</span></button>`;
+      const a = '<div class="lp-brand">나의 야구 인생</div>'; if (h.indexOf(a) < 0) return h;
+      return h.replace(a, `<div class="lp-brow">${a}${pill}</div>`);
     } catch (e) { return h; }
   };
 }
+try { const st3 = document.createElement('style'); st3.textContent = '.lp>.lp-hd{min-width:0;max-width:100%}.lp-hd>div:first-child{min-width:0;flex:1 1 auto}@media (max-width:430px){.lp-hd .lp-ib{width:30px}.lp-brow{gap:6px}}.lp-hd .lp-ic{flex:none}.lp-brow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}.lp-brow .lp-brand{white-space:nowrap}.sbp{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 9px;border-radius:14px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:700 12px/1 "Noto Sans KR",sans-serif;cursor:pointer;flex:0 1 auto;min-width:0;max-width:110px}.sbp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbp .sbp-g{width:14px;height:14px;flex:none}.sbp.sbp-in{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#f2f4f6}'; document.head.appendChild(st3); } catch (e) {}
 try { const st2 = document.createElement('style'); st2.textContent = 'html body button.btn.sm.sb-btn.sb-top[data-sb="google"]{background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;flex:0 0 auto!important;min-height:40px!important;padding:6px 14px!important}'; document.head.appendChild(st2); } catch (e) {}
 
 /* 12/2 유저: 경기 끝 화면 '🍂 올해 가을 4경기 타율 .222 1홈런 3타점 · 통산 …' 줄글 → 타격·투구 나눠서 표로 (올해 가을 / 가을 통산) · 칸 튀어나오지 않게 고정 폭
@@ -28137,7 +28146,7 @@ function clubMint(cid) { try { const o = clubGet(); if (clubHas(o, cid)) return 
     let c = null; if (S && S.cid === cid && S.stage === 'ret' && S.ended) { c = clubCardFromState(); try { save(); } catch (e) {} }
     if (!c) { const u = clubUnminted().find(x => x.cid === cid); if (u && u.src === 'l') { const raw = JSON.parse(localStorage.getItem('bb_slot_' + u.slot)); if (!raw.cid) { raw.cid = cid; try { localStorage.setItem('bb_slot_' + u.slot, JSON.stringify(raw)); } catch (e) {} } c = clubFromSnap(migrate(raw)); } else if (u) c = CLUB_UNM_CLOUD.find(x => x.id === cid); }
     if (!c) return null; const r = clubStore(o, c); try { drawMintReward(o, r); } catch (e) {} clubSet(o); return r; } catch (e) { return null; } }
-function clubMintGo(cid) { const c = clubMint(cid); if (!c) { toast('카드를 만들 수 없는 기록이에요'); return; } try { render(); } catch (e) {} if (typeof ccReveal === 'function') setTimeout(() => ccReveal(c), 60); if (c._rw) { const rw = c._rw; delete c._rw; setTimeout(() => toast(`발행 보상 · 선수 뽑기권 ${rw.tk}개 · 골드볼 ${rw.gb}개`), 400); } }
+function clubMintGo(cid) { if (!clubAuthed()) { toast('구글로 로그인하면 카드를 발행할 수 있어요'); return; } const c = clubMint(cid); if (!c) { toast('카드를 만들 수 없는 기록이에요'); return; } try { render(); } catch (e) {} if (typeof ccReveal === 'function') setTimeout(() => ccReveal(c), 60); if (c._rw) { const rw = c._rw; delete c._rw; setTimeout(() => toast(`발행 보상 · 선수 뽑기권 ${rw.tk}개 · 골드볼 ${rw.gb}개`), 400); } }
 
 /* ---------- 팀 계산 ---------- */
 function clubSlotOvr(c, slot) {
@@ -28537,7 +28546,10 @@ function vClubOther() {
   } catch (e) { ui.club = null; return _rdC.apply(this, arguments); }
 }; }
 function vClubDetOther(id) { const v = CLUBR.view; if (!v || !v.cards || !v.cards[id]) return ''; const keep = localStorage.getItem(CLUBK); try { localStorage.setItem(CLUBK, JSON.stringify({ v: 1, cards: v.cards, team: v.team })); return vClubDet(id, null).replace(/<div class="acts">[\s\S]*<\/div><\/div>$/, '</div>'); } finally { try { if (keep == null) localStorage.removeItem(CLUBK); else localStorage.setItem(CLUBK, keep); } catch (e) {} } }
+/* 12/6 유저: 클럽하우스(팀 구성)는 구글 로그인한 사람만 */
+function clubAuthed() { try { if (typeof sbCfg === 'function' && !sbCfg()) return true; /* 서버 설정 없는 빌드(테스트)는 그대로 */ return !!(typeof SBA !== 'undefined' && (SBA.user || SBA.hint)); } catch (e) { return false; } }
 function clubOpen() {
+  if (!clubAuthed()) { try { toast('구글로 로그인하면 클럽하우스를 쓸 수 있어요'); } catch (e) {} return; }
   ui.club = { tab: 'field', sub: 'order' }; ui.screen = 'title'; ui.hof = null; ui.settings = false;
   try { clubImportLocal(); setTimeout(clubTlSend, 2000); } catch (e) {}
   render();
@@ -28605,10 +28617,11 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hof="vback"]'); if (!b || !ui.hof || !ui.hof.fromClub) return; setTimeout(() => { ui.hof = null; try { render(); } catch (x) {} }, 0); }, true);
 }
 /* 처음 화면: 클럽하우스 입구 */
-if (CLUB_ON) { const _vtC = vTitle; vTitle = function () { let h = _vtC(); try { const n = Object.keys(clubGet().cards).length; h = h.replace('</header>', `</header><button class="tip-bar" data-club="open"><span>클럽하우스 · 내 팀 만들기</span><span class="tip-go">카드 ${n}/${CLUB_MAX} ›</span></button>`); } catch (e) {} return h; }; }
+if (CLUB_ON) { const _vtC = vTitle; vTitle = function () { let h = _vtC(); try { if (!clubAuthed()) return h; const n = Object.keys(clubGet().cards).length; h = h.replace('</header>', `</header><button class="tip-bar" data-club="open"><span>클럽하우스 · 내 팀 만들기</span><span class="tip-go">카드 ${n}/${CLUB_MAX} ›</span></button>`); } catch (e) {} return h; }; }
 /* 은퇴 화면: 카드가 클럽하우스에 들어갔다는 버튼 */
 if (CLUB_ON) { const _vrC = vRetired; vRetired = function () { let h = _vrC(); try { if (S && S.stage === 'ret' && S.ended) { if (!S.cid) { try { S.cid = 's_' + slotsGet().active; save(); } catch (e) {} } const o = clubGet(), c = S.cid && (o.cards[S.cid] || (o.pend || []).find(x => x && x.id === S.cid));
   const btn = c ? `<button class="btn" style="width:100%;margin-bottom:8px" data-club="replay" data-id="${esc(c.id)}">내 커리어 카드 보기 · ${esc(cardTier(c.ovr).en)} ${c.kind === 'T' && c.bovr != null && c.povr != null ? c.bovr + '/' + c.povr : c.ovr}${c.pend ? ' · 대기 카드' : ''} ›</button>`
+    : !clubAuthed() ? `<button class="btn pri glow" style="width:100%;margin-bottom:8px" data-sb="google">구글 로그인하고 커리어 카드 발행<small style="display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:2px">클럽하우스는 로그인한 계정에서 쓸 수 있어요</small></button>`
     : `<button class="btn pri glow" style="width:100%;margin-bottom:8px" data-club="mint" data-id="${esc(S.cid || '')}">커리어 카드 발행<small style="display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:2px">통산 기록과 전성기로 OVR이 매겨져요</small></button>`;
   h = h.replace('<button class="btn pri" style="width:100%" data-act="rcpo">', btn + '<button class="btn pri" style="width:100%" data-act="rcpo">'); } } catch (e) {} return h; }; }
 /* 클럽하우스에서 연 리캡은 '‹ 클럽하우스로' */
@@ -29360,7 +29373,7 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 /* ---------- 클럽하우스 화면 ---------- */
 /* 출석: 하루 한 번 (이 기기 날짜 기준) 뽑기권 1 · 골드볼 1 */
 function clubAttend() { try { const o = clubGet(), d = new Date(), k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); if (o.att === k) return false; o.att = k; const w = walGet(o); w.tk += 1; w.gb += 1; clubSet(o); setTimeout(() => toast('오늘 출석 보상 · 선수 뽑기권 1개 · 골드볼 1개'), 500); return true; } catch (e) { return false; } }
-if (typeof clubOpen === 'function') { const _coA = clubOpen; clubOpen = function () { const r = _coA.apply(this, arguments); if (clubAttend()) { try { render(); } catch (e) {} } return r; }; }
+if (typeof clubOpen === 'function') { const _coA = clubOpen; clubOpen = function () { const r = _coA.apply(this, arguments); if (ui.club && clubAttend()) { try { render(); } catch (e) {} } return r; }; }
 function vClubTabs(cur, o) { const n = Object.keys(o.cards).length, b = (v, t) => `<button${cur === v ? ' class="on"' : ''} data-club="tab" data-v="${v}">${t}</button>`;
   return `<div class="tabs">${b('field', '라인업')}${b('cards', '내 카드 ' + n)}${b('draw', '선수 뽑기')}${b('rank', '팀 순위')}</div>`; }
 function vClubWal(o) { const w = walGet(o); return `<div class="wal"><div><img src="${CC_ASSET.ball}" alt=""><span><small>골드볼</small><b>${w.gb.toLocaleString()}</b></span></div><div><img src="${CC_ASSET.tg}" alt=""><span><small>선수 뽑기권</small><b>${w.tk.toLocaleString()}</b></span></div></div>`; }
