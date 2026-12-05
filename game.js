@@ -28311,6 +28311,21 @@ function clubCss() {
 .clform .cllg button{aspect-ratio:1;border:0;border-radius:10px;background:#22222a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:4px}
 .clform .cllg button.on{box-shadow:0 0 0 2px #3182f6;background:#2b3245}
 .clform .cllg-ini{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:400 13px 'Black Han Sans','Noto Sans KR',sans-serif}
+.club .tmn{display:flex;align-items:center;gap:8px;min-width:0}.club .tmn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.club .tmed{flex:none;border:0;border-radius:8px;padding:4px 9px;background:rgba(255,255,255,.1);color:#e4e4ea;font:700 11px 'Noto Sans KR',sans-serif;cursor:pointer}
+.club .rkme{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:linear-gradient(120deg,#1d2a4a,#141a2c);box-shadow:inset 0 0 0 1px rgba(138,180,255,.25);margin-bottom:12px}
+.club .rkme-n{display:flex;flex-direction:column;align-items:center;min-width:56px}.club .rkme-n small{font:600 11px 'Noto Sans KR',sans-serif;color:#b9b9c3}.club .rkme-n b{font:italic 900 26px/1.1 'Saira Condensed','Barlow Condensed',sans-serif;color:#fff}
+.club .rkme-t{flex:1;min-width:0;display:flex;align-items:center;gap:10px}.club .rkme-t>span:last-child{min-width:0;display:flex;flex-direction:column;gap:2px}.club .rkme-t b{font:400 16px 'Black Han Sans','Noto Sans KR',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.club .rkme-t small{font:500 11px 'Noto Sans KR',sans-serif;color:#b9b9c3}
+.club .rkme-o{display:flex;flex-direction:column;align-items:center;font:italic 900 24px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#8ab4ff}.club .rkme-o small{font:600 10px 'Noto Sans KR',sans-serif;color:#b9b9c3;font-style:normal;margin-top:2px}
+.club .rk-ini{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font:400 12px 'Black Han Sans','Noto Sans KR',sans-serif;flex:none}
+.club .rkh{display:grid;grid-template-columns:40px 1fr 56px;padding:0 10px 6px;font:600 11px 'Noto Sans KR',sans-serif;color:#9a9aa6}.club .rkh span:last-child{text-align:center}
+.club .rklist{display:flex;flex-direction:column;gap:4px}
+.club .rkr{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:50px;border:0;border-radius:12px;padding:7px 10px;background:#1c2233;color:#fff;text-align:left;cursor:pointer}
+.club .rkr .k{width:30px;flex:none;text-align:center;font:italic 900 17px 'Saira Condensed','Barlow Condensed',sans-serif;color:#c4c4cc}
+.club .rkr.top1 .k{color:#ffd666}.club .rkr.top2 .k{color:#e5e7eb}.club .rkr.top3 .k{color:#e8a46b}.club .rkr.me{box-shadow:inset 0 0 0 1px #3b82f6;background:#1c2a44}
+.club .rkr .cr{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center}.club .rkr .cr svg{width:34px;height:34px}
+.club .rkr .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.club .rkr .nm b{font:400 14px 'Black Han Sans','Noto Sans KR',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.club .rkr .nm small{font:500 11px 'Noto Sans KR',sans-serif;color:#b9b9c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.club .rkr .ov{flex:none;width:46px;text-align:center;padding:6px 0;border-radius:8px;font:italic 900 16px 'Saira Condensed','Barlow Condensed',sans-serif;color:#111}
+.club .rkr.em{background:rgba(255,255,255,.03);cursor:default;min-height:40px}.club .rkr.em .nm{font:500 12px 'Noto Sans KR',sans-serif;color:#6b6b78}.club .rkr.em .ov{background:none;color:#6b6b78}.club .rkr.em .k{color:#6b6b78}
 .club .clcrest.lgo{background:none!important;padding:0}.club .clcrest.lgo svg{width:44px;height:44px}
 .clform .ct button{height:34px;padding:0 12px;border-radius:10px;border:0;background:#2c2c35;color:#d4d4d8;font:700 13px 'Noto Sans KR',sans-serif}
 .clform .ct button.on{background:#3182f6;color:#fff}`;
@@ -28322,7 +28337,7 @@ function clubCrest(i, c1, c2, sz) { try { const d = CREST[i]; if (!d) return '';
 function clubTeamName(t) { return (t.name || '').trim() || '이름 없는 팀'; }
 function vClubTeamHead(o, tv) {
   const t = o.team, nm = clubTeamName(t);
-  return `<div class="tm">${t.lg != null && typeof CREST !== 'undefined' && CREST[t.lg] ? `<div class="clcrest lgo">${clubCrest(t.lg, t.c1, t.c2, 44)}</div>` : `<div class="clcrest" style="background:${esc(t.c1)};color:${esc(t.c2)}">${esc(nm.replace(/\s/g, '').slice(0, 2))}</div>`}<div style="flex:1;min-width:0"><b>${esc(nm)}</b><small>${esc(t.city || '')} · 감독 ${esc(t.mgr || '나')} · ${tv.n}/26명</small></div><div class="big">${tv.ovr}<small>팀 OVR</small></div></div>
+  return `<div class="tm">${t.lg != null && typeof CREST !== 'undefined' && CREST[t.lg] ? `<div class="clcrest lgo">${clubCrest(t.lg, t.c1, t.c2, 44)}</div>` : `<div class="clcrest" style="background:${esc(t.c1)};color:${esc(t.c2)}">${esc(nm.replace(/\s/g, '').slice(0, 2))}</div>`}<div style="flex:1;min-width:0"><span class="tmn"><b>${esc(nm)}</b>${ui.club && !ui.club.other ? '<button class="tmed" data-club="edit">팀 꾸미기</button>' : ''}</span><small>${esc(t.city || '')} · 감독 ${esc(t.mgr || '나')} · ${tv.n}/26명</small></div><div class="big">${tv.ovr}<small>팀 OVR</small></div></div>
   <div class="sub4"><div>타선<b>${tv.lineup}</b></div><div>선발<b>${tv.sp}</b></div><div>불펜<b>${tv.pen}</b></div><div>벤치<b>${tv.bench}</b></div></div>`;
 }
 const CLUB_XY = { CF: [50, 3.4], LF: [16.8, 14.9], RF: [83.2, 14.9], SS: [32.4, 37.4], '2B': [67.6, 37.4], '3B': [13.4, 60.9], '1B': [86.6, 60.9], SP1: [50, 58.7], C: [50, 80.4], DH: [86.6, 80.4] };
@@ -28467,16 +28482,25 @@ async function clubTeamPush() {
 }
 async function clubRankLoad() {
   if (CLUBR.busy) return; CLUBR.busy = 1;
-  try { const r = await hofReq('team_records?select=user_id,team_name,city,mgr,c1,c2,ovr,lineup,sp,pen,bench,n&order=ovr.desc,updated_at.asc&limit=100'); if (!r.ok) throw 0; CLUBR.list = await r.json(); CLUBR.err = 0; } catch (e) { CLUBR.err = 1; }
+  try { const r = await hofReq('team_records?select=user_id,team_name,city,mgr,c1,c2,ovr,lineup,sp,pen,bench,n&order=ovr.desc,updated_at.asc&limit=100'); if (!r.ok) throw 0; CLUBR.list = await r.json(); CLUBR.err = 0;
+    try { const me = (typeof SBA !== 'undefined' && SBA.user) ? SBA.user.id : null; if (me && !CLUBR.list.some(x => x.user_id === me)) { const tv = clubTeamOvr(clubGet()); const r2 = await hofReq('team_records?select=user_id&ovr=gt.' + tv.ovr, { headers: { Prefer: 'count=exact', Range: '0-0' } }); const cr = r2.headers && r2.headers.get('content-range'); const n = cr ? +cr.split('/')[1] : NaN; if (isFinite(n)) CLUBR.my = n + 1; } } catch (e2) {}
+  } catch (e) { CLUBR.err = 1; }
   CLUBR.t = Date.now(); CLUBR.busy = 0; try { render(); } catch (e) {}
 }
 function vClubRank() {
-  if (typeof hofCfg !== 'function' || !hofCfg()) return `<div class="hint" style="padding:24px 0">팀 순위는 웹사이트(my-baseball-life.com)에서 볼 수 있어요.</div>`;
-  if (!CLUBR.list && !CLUBR.err) { if (!CLUBR.busy) setTimeout(clubRankLoad, 0); return `<div class="hint" style="padding:24px 0">불러오는 중…</div>`; }
-  if (CLUBR.err && !CLUBR.list) return `<div class="hint" style="padding:24px 0">팀 순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>`;
-  const me = (typeof SBA !== 'undefined' && SBA.user) ? SBA.user.id : null;
-  const note = me ? '로그인 중이라 내 팀이 자동으로 올라가요.' : '구글 로그인하면 내 팀도 순위에 올라가요.';
-  return `<div class="hint">${note}</div><div class="lst">${(CLUBR.list || []).map((r, i) => `<button class="r" data-club="rview" data-u="${esc(r.user_id)}" style="${r.user_id === me ? 'background:#1c2a44' : ''}"><span class="k">${i + 1}</span><span class="fc" style="background:${esc(r.c1 || '#1e40af')};color:${esc(r.c2 || '#fff')};font:400 11px/34px 'Black Han Sans';text-align:center;display:block">${esc(String(r.team_name || '').replace(/\s/g, '').slice(0, 2))}</span><span class="nm">${esc(r.team_name || '')}<small>${esc(r.city || '')} · 감독 ${esc(r.mgr || '')} · ${r.n}/26명</small></span><span class="ov" style="background:${clubTC(r.ovr)[1]}">${r.ovr}</span></button>`).join('') || '<div class="hint" style="padding:20px">아직 등록된 팀이 없어요.</div>'}</div>`;
+  /* 12/6 유저: 1~100등 + 내 팀 몇 등인지 (아직 비어 있어도 틀은 보이게) */
+  const o = clubGet(), tv = clubTeamOvr(o), t = o.team, me = (typeof SBA !== 'undefined' && SBA.user) ? SBA.user.id : null, cfg = typeof hofCfg === 'function' && hofCfg();
+  if (cfg && !CLUBR.list && !CLUBR.err && !CLUBR.busy) setTimeout(clubRankLoad, 0);
+  const L = CLUBR.list || [], mi = me ? L.findIndex(r => r.user_id === me) : -1, myRank = mi >= 0 ? mi + 1 : (CLUBR.my != null ? CLUBR.my : null);
+  const crest = r => r.lg != null && typeof CREST !== 'undefined' && CREST[r.lg] ? clubCrest(r.lg, r.c1 || '#1e40af', r.c2 || '#fff', 34) : `<span class="rk-ini" style="background:${esc(r.c1 || '#1e40af')};color:${esc(r.c2 || '#fff')}">${esc(String(r.team_name || '').replace(/\s/g, '').slice(0, 2))}</span>`;
+  let h = `<div class="rkme"><div class="rkme-n"><small>내 팀 순위</small><b>${myRank ? myRank + '위' : '—'}</b></div><div class="rkme-t">${crest({ lg: t.lg, c1: t.c1, c2: t.c2, team_name: clubTeamName(t) })}<span><b>${esc(clubTeamName(t))}</b><small>${tv.n}/26명 · ${me ? (myRank ? '순위에 올라가 있어요' : '순위 집계 중') : '구글 로그인하면 순위에 올라가요'}</small></span></div><div class="rkme-o">${tv.ovr}<small>팀 OVR</small></div></div>`;
+  h += `<div class="rkh"><span>순위</span><span>팀</span><span>팀 OVR</span></div><div class="rklist">`;
+  for (let i = 0; i < 100; i++) { const r = L[i];
+    if (!r) { h += `<div class="rkr em"><span class="k">${i + 1}</span><span class="nm">빈 자리</span><span class="ov">-</span></div>`; continue; }
+    h += `<button class="rkr${r.user_id === me ? ' me' : ''}${i < 3 ? ' top' + (i + 1) : ''}" data-club="rview" data-u="${esc(r.user_id)}"><span class="k">${i + 1}</span><span class="cr">${crest(r)}</span><span class="nm"><b>${esc(r.team_name || '')}</b><small>${esc(r.city || '')} · 감독 ${esc(r.mgr || '')}</small></span><span class="ov" style="background:${clubTC(r.ovr)[1]}">${r.ovr}</span></button>`; }
+  h += `</div>`;
+  if (CLUBR.busy && !L.length) h += `<div class="hint" style="padding:8px 0">불러오는 중…</div>`; else if (CLUBR.err && !L.length) h += `<div class="hint" style="padding:8px 0">지금은 순위를 불러오지 못했어요.</div>`;
+  return h;
 }
 async function clubRankView(uid) {
   try { const r = await hofReq('team_records?select=team_name,city,mgr,c1,c2,ovr,lineup,sp,pen,bench,n,roster&user_id=eq.' + encodeURIComponent(uid)); if (!r.ok) throw 0; const d = (await r.json())[0]; if (!d) throw 0;
@@ -28496,7 +28520,7 @@ function vClubOther() {
   try {
     let body = ''; const u = ui.club;
     if (u.other) body = vClubOther(); else body = vClub();
-    app.innerHTML = `<div class="clwrap"><div class="hdr"><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0 2px"><b style="font:400 22px 'Black Han Sans','Noto Sans KR'">클럽하우스</b><span style="display:flex;gap:6px">${u.other ? '' : `<button class="btn sm" data-club="edit">팀 꾸미기</button>`}<button class="btn sm" data-st="open" aria-label="설정">설정</button><button class="btn sm" data-club="${u.other ? 'oback' : 'close'}">${u.other ? '순위로' : '홈'}</button></span></div></div>${body}</div>`;
+    app.innerHTML = `<div class="clwrap"><div class="hdr"><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0 2px"><b style="font:400 22px 'Black Han Sans','Noto Sans KR'">클럽하우스</b><span style="display:flex;gap:6px"><button class="btn sm" data-st="open" aria-label="설정">설정</button><button class="btn sm" data-club="${u.other ? 'oback' : 'close'}">${u.other ? '순위로' : '홈'}</button></span></div></div>${body}</div>`;
     nav.hidden = true; bar.className = 'abar nonav'; bar.innerHTML = `<button class="btn" data-club="${u.other ? 'oback' : 'close'}">${u.other ? '‹ 순위로' : '‹ 처음 화면'}</button>`;
     let sheet = '';
     if (u.det) sheet = u.other ? vClubDetOther(u.det) : vClubDet(u.det, u.detSlot);
