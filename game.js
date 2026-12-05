@@ -28754,14 +28754,17 @@ if (CLUB_ON && typeof window !== 'undefined') window.addEventListener('load', ()
    → 정식 사이트 입구 버튼이 체험판을 새 창으로 열고, 은퇴한 커리어만 넘겨줌 (정식 사이트에서 온 것만 받음) → 이 기기 저장으로 넣어서 '발행 대기 커리어'에 뜸 */
 function clubHoShow() { try { const n = window.__clubHoN; if (!n || !ui.club) return; window.__clubHoN = 0; ui.club.tab = 'cards'; render(); setTimeout(() => { try { toast(`정식 사이트에서 은퇴한 커리어 ${n}개를 가져왔어요 · 아래에서 카드로 발행할 수 있어요`); } catch (x) {} }, 300); } catch (e) {} }
 const CLUB_HO_OK = ['https://my-baseball-life.com', 'https://www.my-baseball-life.com', 'https://my-baseball-life.pages.dev'];
+/* 12/6 시뮬: 커리어 하나 저장이 450KB라 기기 저장 공간(5MB)에 10개 남짓밖에 안 들어감 → 은퇴한 커리어는 댓글 중복 방지용 기록 등 다시 안 쓰는 것만 덜어 냄 (절반 이하로) */
+function snapTrimRet(o) { try { if (!o || o.stage !== 'ret') return o; for (const k of Object.keys(o)) if (/^(cmSeen|cmUse|cmY|cmUsed|_cm|lbU|_cap|_ntc)/.test(k)) delete o[k]; if (Array.isArray(o.arts) && o.arts.length > 24) o.arts = o.arts.slice(0, 24); } catch (e) {} return o; }
+if (typeof save === 'function') { const _svT = save; save = function () { try { if (S && S.stage === 'ret' && S.ended && !S._trim) { snapTrimRet(S); S._trim = 1; } } catch (e) {} return _svT.apply(this, arguments); }; }
 function clubHandoffIn(list) { let n = 0; try { const m = slotsGet(); for (const it of list || []) { try { if (!it || !it.id || !it.data) continue; const snap = JSON.parse(it.data); if (!snap || snap.stage !== 'ret' || !snap.ended || !snap.me) continue;
       const id = 'p_' + String(it.id).replace(/[^A-Za-z0-9_]/g, '').slice(0, 40); if (m.list.some(x => x.id === id)) continue; if (m.list.length >= SLOT_MAX) break;
       if (!snap.cid) snap.cid = 's_' + it.id; /* 정식 사이트와 같은 카드 번호 → 같은 커리어를 두 번 발행 못 함 */
-      localStorage.setItem('bb_slot_' + id, JSON.stringify(snap)); m.list.push({ id, name: it.name || ((snap.me.name || '') + '의 커리어'), upd: it.upd || Date.now(), sum: it.sum || {} }); n++; } catch (e) {} }
+      snapTrimRet(snap); snap._trim = 1; try { localStorage.setItem('bb_slot_' + id, JSON.stringify(snap)); } catch (q) { window.__clubHoFull = 1; break; } m.list.push({ id, name: it.name || ((snap.me.name || '') + '의 커리어'), upd: it.upd || Date.now(), sum: it.sum || {} }); n++; } catch (e) {} }
     if (n) slotsSet(m); } catch (e) {} return n; }
 if (CLUB_ON && typeof window !== 'undefined') { try { if (/handoff/.test(location.hash) && window.opener) {
   const okO = o => CLUB_HO_OK.includes(o) || (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(o) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname));
-  window.addEventListener('message', e => { try { if (!okO(e.origin) || !e.data || e.data.type !== 'mbl-handoff') return; const n = clubHandoffIn(e.data.slots); try { e.source.postMessage({ type: 'mbl-handoff-ok', n }, e.origin); } catch (x) {} if (n) { window.__clubHoN = n; if (ui.club) clubHoShow(); } } catch (x) {} });
+  window.addEventListener('message', e => { try { if (!okO(e.origin) || !e.data || e.data.type !== 'mbl-handoff') return; const n = clubHandoffIn(e.data.slots); try { e.source.postMessage({ type: 'mbl-handoff-ok', n }, e.origin); } catch (x) {} if (n) { window.__clubHoN = n; if (ui.club) clubHoShow(); } if (window.__clubHoFull) setTimeout(() => { try { toast('기기 저장 공간이 꽉 차서 일부 커리어는 못 가져왔어요 · 이미 발행한 커리어를 지우고 다시 눌러 주세요'); } catch (x) {} }, 2600); } catch (x) {} });
   const ping = () => { try { window.opener.postMessage({ type: 'mbl-handoff-ready' }, '*'); } catch (e) {} }; ping(); setTimeout(ping, 800); setTimeout(ping, 2000); } } catch (e) {} }
 /* ===================== 12/5 유저: 카드 디자인 v2 · 은퇴 카드 공개 연출 · 사인볼 카드 뽑기 연출 =====================
    참고한 연출: FC 얼티밋 팀 워크아웃(빛 기둥 → 포지션 → 리그 순서로 단서 → 카드 공개), 마구마구·컴프야 카드 오픈(뒷면 → 뒤집기 → 등급 빛),
@@ -28887,8 +28890,8 @@ html:has(.ccrv),html:has(.ccpk),html:has(.ccsum){overflow:hidden}html:has(.ccrv)
 .ccrv-front,.ccrv-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.ccrv-front{transform:translateZ(.5px)}
 .ccrv-front .cc{width:100%;height:100%}
 .ccrv-back{transform:rotateY(180deg) translateZ(.5px);border-radius:14px;padding:3px;background:linear-gradient(150deg,#d4d4dc,#6b6b78 55%,#d4d4dc);box-shadow:0 18px 40px rgba(0,0,0,.6)}
-.ccrv-back i{position:absolute;inset:3px;border-radius:11px;background:radial-gradient(60% 45% at 50% 45%,color-mix(in srgb,var(--tc1) 70%,#000),#0a0a0e 75%);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.ccrv-back i::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 10px)}
+.ccrv-back i{position:absolute;inset:3px;border-radius:11px;background:linear-gradient(160deg,#1b2b47,#13203a 55%,#0e182c);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#c9d6ee;box-shadow:inset 0 0 0 7px #13203a,inset 0 0 0 8px rgba(201,214,238,.45)}
+.ccrv-back i::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 11px)}.ccrv-back .ccrv-dia{position:relative;width:60%;height:auto}
 .ccrv-back em{position:relative;font:italic 900 22px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.3em;color:rgba(255,255,255,.85);padding-left:.3em;text-align:center}
 .ccrv-back em small{display:block;font:700 11px/1.6 'Noto Sans KR',sans-serif;letter-spacing:.1em;color:rgba(255,255,255,.6);margin-top:8px}
 .ccrv-glow{position:absolute;inset:-14%;border-radius:40px;background:radial-gradient(closest-side,color-mix(in srgb,var(--b) 70%,transparent),transparent);filter:blur(10px);opacity:0;z-index:-1}
@@ -28937,6 +28940,7 @@ html:has(.ccrv),html:has(.ccpk),html:has(.ccsum){overflow:hidden}html:has(.ccrv)
 }
 /* ---------- 공개 연출 ---------- */
 let _ccRv = null;
+const CC_CLUE = 1400;
 function ccReveal(c, opt) {
   try {
     opt = opt || {}; ccCss(); if (typeof clubCss === 'function') clubCss(); ccClose(true);
@@ -28949,7 +28953,7 @@ function ccReveal(c, opt) {
     const ball = opt.ball ? `<div class="ccrv-ball"><svg viewBox="0 0 100 100"><defs><radialGradient id="ccbg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#ecebe4"/><stop offset="1" stop-color="#c9c6ba"/></radialGradient></defs><circle class="glow" cx="50" cy="50" r="56" fill="none" stroke="${tc[1]}" stroke-width="6" opacity="0" style="filter:blur(6px)"/><circle cx="50" cy="50" r="46" fill="url(#ccbg)"/><path d="M22 14 C38 32 38 68 22 86" fill="none" stroke="#d64545" stroke-width="1.6" class="seam"/><path d="M78 14 C62 32 62 68 78 86" fill="none" stroke="#d64545" stroke-width="1.6" class="seam"/><path class="ccsig" d="M30 56 C34 46 38 62 42 52 S50 44 52 56 S60 60 64 50 S70 48 72 54" fill="none" stroke="#1d3fb8" stroke-width="2.4" stroke-linecap="round"/></svg></div>` : '';
     el.innerHTML = `<div class="ccrv-bg"></div><div class="ccrv-rays"></div><div class="ccrv-beam"></div><div class="ccrv-flash"></div>${sp}${ball}
       <div class="ccrv-top">${opt.pack ? 'PLAYER CARD' : opt.ball ? 'SIGNED BALL · CARD DRAW' : 'CAREER CARD'}</div>
-      <div class="ccrv-stage"><div class="ccrv-glow"></div><div class="ccrv-flip"><div class="ccrv-back"><i><em>MY BASEBALL<br>LIFE<small>${esc(opt.pack ? '선수 카드' : opt.ball ? '사인볼 카드' : '은퇴 기념 카드')}</small></em></i></div><div class="ccrv-front">${ccCard(c, 'L', t)}</div></div></div>
+      <div class="ccrv-stage"><div class="ccrv-glow"></div><div class="ccrv-flip"><div class="ccrv-back"><i><svg class="ccrv-dia" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14 L86 50 L50 86 L14 50 Z" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/><path d="M50 26 L74 50 L50 74 L26 50 Z" fill="none" stroke="currentColor" stroke-width=".8" opacity=".28"/><rect x="47" y="11" width="6" height="6" transform="rotate(45 50 14)" fill="currentColor" opacity=".75"/><rect x="83" y="47" width="6" height="6" transform="rotate(45 86 50)" fill="currentColor" opacity=".75"/><rect x="11" y="47" width="6" height="6" transform="rotate(45 14 50)" fill="currentColor" opacity=".75"/><path d="M46 82 h8 v3 l-4 4 l-4 -4 Z" fill="currentColor" opacity=".75"/><circle cx="50" cy="50" r="9" fill="#f6f3ea"/><path d="M44.5 43.5 Q48 50 44.5 56.5 M55.5 43.5 Q52 50 55.5 56.5" stroke="#c8362f" stroke-width="1.1" fill="none" stroke-dasharray="1.6 1.2"/></svg></i></div><div class="ccrv-front">${ccCard(c, 'L', t)}</div></div></div>
       <div class="ccrv-clue"><span></span><small></small></div>${typeof ccBack === 'function' ? '<div class="ccrv-hint2">카드를 누르면 뒷면에 특성이 있어요</div>' : ''}
       <div class="ccrv-act">${opt.acts || `<button data-ccrv="close">닫기</button><button class="pri" data-ccrv="club">클럽하우스에서 보기</button>`}</div>
       <div class="ccrv-skip">화면을 누르면 건너뛰어요</div>`;
@@ -28957,7 +28961,7 @@ function ccReveal(c, opt) {
     const o = el.querySelector('.cc-o'), o2 = el.querySelector('.cc-o2'), clue = el.querySelector('.ccrv-clue'), cs = clue.querySelector('span'), cm = clue.querySelector('small');
     const fin = two ? c.bovr : c.ovr; if (o) o.textContent = String(Math.max(40, fin - 30)); if (o2) o2.textContent = String(Math.max(40, c.povr - 30));
     const st = { el, c, tm: [], done: false, opt };
-    const at = (ms, f) => st.tm.push(setTimeout(() => { if (!st.done || f.always) f(); }, ms * (opt.pack ? .8 : 1))); /* 팩에서 나온 카드는 조금 빠르게 */
+    const at = (ms, f) => st.tm.push(setTimeout(() => { if (!st.done || f.always) f(); }, ms)); /* 12/6 유저: 포지션·팀·투타는 조금 천천히 — 팩에서 나온 카드도 같은 속도 */
     const setClue = (a, b) => { clue.classList.remove("ccon"); st.tm.push(setTimeout(() => { cs.textContent = a; cm.textContent = b || ''; clue.classList.add("ccon"); }, 160)); };
     const count = () => { const t0 = performance.now(), D = 950, a0 = Math.max(40, fin - 30), b0 = two ? Math.max(40, c.povr - 30) : 0;
       const step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); if (o) o.textContent = String(Math.round(a0 + (fin - a0) * e)); if (o2) o2.textContent = String(Math.round(b0 + (c.povr - b0) * e)); if (k < 1 && !st.done) requestAnimationFrame(step); else { if (o) o.textContent = String(fin); if (o2) o2.textContent = String(c.povr); } };
@@ -28970,8 +28974,8 @@ function ccReveal(c, opt) {
     at(t0 + 80, () => el.classList.add('s1'));
     /* 12/6 유저: 포지션 → 팀(WAR 가장 높았던 팀 하나) → 투타 순서로 */
     const clues = [[ccPosKo(c) || ccPos(c), '']]; clues.push(c.tm ? [c.tm, `${c.y0}–${c.y1}`] : [lgTxt, `${c.y0}–${c.y1}`]); if (c.hand) clues.push([c.hand, '']);
-    clues.forEach((z, i) => at(t0 + 800 + i * 1050, () => { setClue(z[0], z[1]); setTimeout(() => ccTick(i, T.n), 160); }));
-    const tc0 = t0 + 800 + clues.length * 1050;
+    clues.forEach((z, i) => at(t0 + 800 + i * CC_CLUE, () => { setClue(z[0], z[1]); setTimeout(() => ccTick(i, T.n), 160); }));
+    const tc0 = t0 + 800 + clues.length * CC_CLUE;
     if (T.n >= 4) at(tc0, () => { el.classList.add('s3'); ccSwell(T.n); setClue(T.n >= 8 ? '…!' : '…', ''); });
     at(tc0 + (T.n >= 4 ? 700 : 0), flip);
     at(tc0 + (T.n >= 4 ? 2000 : 1300), () => el.classList.add('s5'));
@@ -29092,8 +29096,8 @@ function ccPackCss() {
 .ccpk-tilt{position:absolute;inset:0;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .32s cubic-bezier(.2,.8,.3,1);transform-style:preserve-3d;animation:ccPkSway 4s ease-in-out infinite alternate}
 @keyframes ccPkSway{from{translate:0 -3px}to{translate:0 5px}}
 .ccpk-card{position:absolute;left:8%;right:8%;top:6%;aspect-ratio:5/7;border-radius:10px;padding:2.5px;background:linear-gradient(150deg,#d4d4dc,#6b6b78 55%,#d4d4dc);box-shadow:0 0 34px 6px color-mix(in srgb,var(--tb) 65%,transparent);z-index:1}
-.ccpk-card i{position:absolute;inset:2.5px;border-radius:8px;background:radial-gradient(60% 45% at 50% 45%,color-mix(in srgb,var(--ta) 70%,#000),#0a0a0e 75%);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.ccpk-card i::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 10px)}
+.ccpk-card i{position:absolute;inset:2.5px;border-radius:8px;background:linear-gradient(160deg,#1b2b47,#13203a 55%,#0e182c);display:flex;align-items:center;justify-content:center;overflow:hidden;color:color-mix(in srgb,var(--ta) 55%,#e9edf5);box-shadow:inset 0 0 0 5px #13203a,inset 0 0 0 6px color-mix(in srgb,var(--ta) 60%,#c9d2e3)}
+.ccpk-card i::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 9px)}.ccpk-card .ccpk-dia{position:relative;width:62%;height:auto}
 .ccpk-card em{position:relative;font:italic 900 15px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.3em;color:rgba(255,255,255,.85);padding-left:.3em;text-align:center}
 .ccpk-body,.ccpk-cap{position:absolute;inset:0;z-index:2}
 .ccpk-body{clip-path:polygon(var(--cb))}
@@ -29142,7 +29146,7 @@ function ccPackCss() {
 .ccpk.torn .ccpk-burst{animation:ccPkBurst 1s .1s ease-out forwards}
 @keyframes ccPkBurst{25%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
 .ccpk.torn .ccpk-card{transform:translateY(-58%);transition:transform 1.15s .28s cubic-bezier(.22,1,.36,1)}
-.ccpk.drop .ccpk-body,.ccpk.drop .ccpk-crimp.b{transition:transform .36s cubic-bezier(.5,0,.75,.2),opacity .2s .06s;transform:translateY(130%);opacity:0}
+.ccpk.drop .ccpk-body,.ccpk.drop .ccpk-crimp.b{transition:transform .26s cubic-bezier(.5,0,.75,.2),opacity .16s .04s;transform:translateY(130%);opacity:0}
 .ccpk.out .ccpk-body,.ccpk.out .ccpk-crimp.b{transition:transform .7s cubic-bezier(.55,0,.7,.2),opacity .5s .1s;transform:translateY(130%);opacity:0}
 .ccpk.out .ccpk-card{transition:transform .85s cubic-bezier(.22,1,.36,1),box-shadow .85s;transform:translate(var(--cx,0px),calc(-58% + var(--cy))) scale(var(--cs));z-index:6}
 .ccpk-sp{position:absolute;left:50%;top:var(--cut);width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);opacity:0;z-index:6;pointer-events:none}
@@ -29182,7 +29186,7 @@ function ccPackOpen(cards, opt) {
     const tm = (typeof clubGet === 'function' ? clubGet().team : null) || {}; el.style.cssText = `--pa:${P.a};--pb:${P.b};--pt:${P.t};--pc:${P.c};--pf:${P.f};--ta:${tm.c1 || '#1e40af'};--tb:${T0.c[1]}`;
     el.innerHTML = `<button class="ccpk-x" aria-label="닫기">✕</button><div class="ccpk-top">${P.name}</div>
       <div class="ccpk-stage"><div class="ccpk-wrap" style="--cut:${CUT}%;--cb:${cb};--cc:${cc}"><div class="ccpk-floor"></div><div class="ccpk-tilt">
-        <div class="ccpk-card"><i><em>MY BASEBALL<br>LIFE</em></i></div>
+        <div class="ccpk-card"><i><svg class="ccpk-dia" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14 L86 50 L50 86 L14 50 Z" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/><path d="M50 26 L74 50 L50 74 L26 50 Z" fill="none" stroke="currentColor" stroke-width=".8" opacity=".28"/><rect x="47" y="11" width="6" height="6" transform="rotate(45 50 14)" fill="currentColor" opacity=".75"/><rect x="83" y="47" width="6" height="6" transform="rotate(45 86 50)" fill="currentColor" opacity=".75"/><rect x="11" y="47" width="6" height="6" transform="rotate(45 14 50)" fill="currentColor" opacity=".75"/><path d="M46 82 h8 v3 l-4 4 l-4 -4 Z" fill="currentColor" opacity=".75"/><circle cx="50" cy="50" r="9" fill="#f6f3ea"/><path d="M44.5 43.5 Q48 50 44.5 56.5 M55.5 43.5 Q52 50 55.5 56.5" stroke="#c8362f" stroke-width="1.1" fill="none" stroke-dasharray="1.6 1.2"/></svg></i></div>
         <div class="ccpk-body">${face()}</div><div class="ccpk-cap">${face(1)}</div>
         <div class="ccpk-burst"></div><div class="ccpk-guide"><b></b></div><div class="ccpk-cut"></div></div></div></div>
       <div class="ccpk-hint">위쪽 점선을 따라 옆으로 그어요</div>`;
@@ -29196,7 +29200,7 @@ function ccPackOpen(cards, opt) {
       wrap.style.setProperty('--ox', dir > 0 ? '0%' : '100%'); wrap.style.setProperty('--fx', (dir > 0 ? 190 : -190) + 'px'); wrap.style.setProperty('--fr', (dir > 0 ? 38 : -38) + 'deg');
       setLight(0, 0); el.classList.remove('cutting'); el.classList.add('torn'); try { haptic(24); } catch (e) {} ccRip(); setTimeout(() => ccWhoosh(T0.n), 330);
       setTimeout(() => { cut.style.transition = 'opacity .3s'; cut.style.opacity = '0'; }, 120);
-      setTimeout(() => el.classList.add('drop'), 380); /* 12/6 유저: 자른 뒤 아래 봉지가 더 빨리 빠지게 */
+      setTimeout(() => el.classList.add('drop'), 200); /* 12/6 유저: 자른 뒤 아래 봉지가 더 빨리 빠지게 */
       for (let i = 0; i < 18; i++) { const sp = document.createElement('b'); sp.className = 'ccpk-sp'; const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, r = 70 + Math.random() * 130; sp.style.cssText = `--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;--d:${(.08 + Math.random() * .25).toFixed(2)}s;--c:${T0.n >= 7 ? ['#ff6b6b', '#ffd166', '#7bed9f', '#4dabf7', '#b197fc'][i % 5] : i % 3 ? T0.c[1] : '#fff'}`; wrap.appendChild(sp); }
       let k = 0; const next = () => { if (k >= L.length) { if (opt.onDone) opt.onDone(); return; } const c = L[k++];
         ccReveal(c, { pack: 1, acts: k < L.length ? `<button class="pri" data-ccrv="next">다음 카드 (${k}/${L.length})</button>` : (opt.acts || null), onAct: a => { if (a === 'next') { ccClose(true); next(); } else if (a === 'sum' && opt.onDone) opt.onDone(); } }); };
