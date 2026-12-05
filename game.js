@@ -28345,7 +28345,7 @@ function vClubUnm() { const U = clubUnminted(); if (!U.length) return '';
 function clubPosKo(p) { return ({ SP: '선발', RP: '불펜', C: '포수', '1B': '1루수', '2B': '2루수', '3B': '3루수', SS: '유격수', LF: '좌익수', CF: '중견수', RF: '우익수', DH: '지명타자', P: '투수' })[p] || p || ''; }
 function vClub() {
   clubCss(); const o = clubGet(), u = ui.club, tv = clubTeamOvr(o), t = o.team, s = t.slots || {};
-  let h = `<div class="club">${vClubTeamHead(o, tv)}${typeof vClubWal === 'function' ? (drawCss(), vClubWal(o)) : ''}`; /* 12/6 유저: 골드볼·뽑기권 개수는 어느 탭에서나 보이게 */ if (u.tab !== 'cards') { const nU = clubUnminted().length; if (nU) h += `<button class="unmb" data-club="tab" data-v="cards"><span>발행 대기 커리어 ${nU}</span><b>카드 발행 ›</b></button>`; }
+  let h = `<div class="club">${vClubTeamHead(o, tv)}${typeof vClubWal === 'function' ? (drawCss(), vClubWal(o)) : ''}`; /* 12/6 유저: 골드볼·뽑기권 개수는 어느 탭에서나 보이게 */ { const nU = clubUnminted().length; if (nU) h += `<button class="unmb" data-club="tab" data-v="cards"><span>발행 대기 커리어 ${nU}</span><b>카드 발행 ›</b></button>`; }
   if (u.tab === 'cards') {
     const L = Object.values(o.cards).sort((a, b) => b.ovr - a.ovr);
     h += `${vClubTabs(u.tab, o)}`;
@@ -28501,7 +28501,11 @@ if (typeof document !== 'undefined') {
     if (typeof clubDrawAct === 'function' && clubDrawAct(a, o, id, v)) return;
     switch (a) {
       case 'close': ui.club = null; break;
-      case 'tab': u.tab = v; u.det = u.pick = u.put = null; if (v === 'rank') { CLUBR.list = null; CLUBR.err = 0; } break;
+      case 'tab': { /* 12/6 유저: 탭 바꿀 때 새로고침 느낌 없게 — 탭 줄 위치 그대로 · 순위는 1분 안엔 다시 안 불러옴 */
+        const tb = document.querySelector('.club .tabs'), y0 = tb ? tb.getBoundingClientRect().top : null; u.tab = v; u.det = u.pick = u.put = null;
+        if (v === 'rank' && (!CLUBR._t || Date.now() - CLUBR._t > 60000)) { CLUBR.list = null; CLUBR.err = 0; CLUBR._t = Date.now(); }
+        if (y0 != null) requestAnimationFrame(() => { const t2 = document.querySelector('.club .tabs'); if (t2) window.scrollBy(0, t2.getBoundingClientRect().top - y0); });
+        break; }
       case 'sub': u.sub = v; break;
       case 'slot': u.det = null; u.put = null; u.pick = k; break;
       case 'det': u.pick = u.put = null; u.det = id; u.detSlot = k || null; break;
@@ -28745,7 +28749,9 @@ button.clcard2:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.cc-burst,.cc::after{animation:none!important}}
 
 /* ---------- 공개 연출 ---------- */
-.ccrv{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:hidden;-webkit-tap-highlight-color:transparent;color:#fff;font-family:'Noto Sans KR',sans-serif}
+.ccrv{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:hidden;-webkit-tap-highlight-color:transparent;color:#fff;font-family:'Noto Sans KR',sans-serif}
+html:has(.ccrv),html:has(.ccpk),html:has(.ccsum){overflow:hidden}html:has(.ccrv) body,html:has(.ccpk) body,html:has(.ccsum) body{overflow:hidden;overscroll-behavior:none}
+.ccrv,.ccpk{overscroll-behavior:contain}
 .ccrv-bg{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 45%,color-mix(in srgb,var(--a) 30%,#0b0b10),#050507 70%);opacity:0;animation:ccFade .5s ease forwards}
 .ccrv-beam{position:absolute;left:50%;top:-10%;width:42vmin;height:120%;transform:translateX(-50%) scaleX(.2);background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--b) 55%,transparent) 30%,color-mix(in srgb,var(--b) 25%,transparent) 70%,transparent);filter:blur(18px);opacity:0}
 .ccrv.s1 .ccrv-beam{animation:ccBeam 1.1s cubic-bezier(.2,.7,.2,1) forwards}
@@ -28756,7 +28762,7 @@ button.clcard2:active{transform:scale(.97)}
 .ccrv.hi .ccrv-rays{background:repeating-conic-gradient(from 0deg,rgba(255,107,107,.22) 0 5deg,transparent 5deg 12deg,rgba(255,209,102,.22) 12deg 17deg,transparent 17deg 24deg,rgba(123,237,159,.2) 24deg 29deg,transparent 29deg 36deg,rgba(77,171,247,.22) 36deg 41deg,transparent 41deg 48deg,rgba(177,151,252,.22) 48deg 53deg,transparent 53deg 60deg)}
 .ccrv-top{position:relative;z-index:2;font:italic 800 12px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.32em;color:#d4d4dc;opacity:0;animation:ccFade .6s .2s ease forwards}
 .ccrv-stage{position:relative;z-index:2;perspective:1100px}
-.ccrv-flip{position:relative;width:min(78vw,300px);aspect-ratio:5/7;transform-style:preserve-3d;transform:translateY(40px) rotateY(180deg) scale(.86);transition:transform .85s cubic-bezier(.2,.9,.25,1.12)}
+.ccrv-flip{position:relative;width:min(74vw,284px,calc((100vh - 300px) * .714),calc((100dvh - 300px) * .714));aspect-ratio:5/7;transform-style:preserve-3d;transform:translateY(40px) rotateY(180deg) scale(.86);transition:transform .85s cubic-bezier(.2,.9,.25,1.12)}
 .ccrv-stage{opacity:0;transition:opacity .5s ease}.ccrv.s1 .ccrv-stage{opacity:1}
 .ccrv.s1 .ccrv-flip{transform:translateY(0) rotateY(180deg) scale(.92);animation:ccFloat 2.4s ease-in-out infinite alternate}
 .ccrv.s4 .ccrv-flip{transform:rotateY(0) scale(1);animation:none}
@@ -28966,7 +28972,7 @@ function ccPackCss() {
   s.textContent = `.ccpk{position:fixed;inset:0;z-index:10040;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(75% 55% at 50% 44%,color-mix(in srgb,var(--pa) 26%,#101018),#050507 74%);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;font-family:'Noto Sans KR',sans-serif;opacity:0;animation:ccFade .35s ease forwards;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));overflow:hidden}
 .ccpk-top{font:italic 800 12px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.32em;color:#d4d4dc;padding-left:.32em}
 .ccpk-stage{position:relative;perspective:900px}
-.ccpk-wrap{position:relative;width:min(60vw,236px);aspect-ratio:5/8;transform-style:preserve-3d;animation:ccPkIn .8s cubic-bezier(.2,.9,.3,1.15) both}
+.ccpk-wrap{position:relative;width:min(60vw,236px,calc((100vh - 240px) * .625),calc((100dvh - 240px) * .625));aspect-ratio:5/8;transform-style:preserve-3d;animation:ccPkIn .8s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes ccPkIn{from{transform:translateY(70px) scale(.82);opacity:0}to{transform:none;opacity:1}}
 .ccpk-tilt{position:absolute;inset:0;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .32s cubic-bezier(.2,.8,.3,1);transform-style:preserve-3d;animation:ccPkSway 4s ease-in-out infinite alternate}
 @keyframes ccPkSway{from{translate:0 -3px}to{translate:0 5px}}
@@ -29212,7 +29218,7 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 .ccb-bt button:first-child{background:#3b82f6}.ccb-bt.one{grid-template-columns:1fr}.ccb-bt.one button{background:rgba(255,255,255,.12)}
 .ccb-tr{text-align:center;font:italic 800 10px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.28em;color:var(--e);opacity:.9}
 .ccflh{text-align:center;font:500 12px 'Noto Sans KR',sans-serif;color:#b9b9c3;margin-top:6px}
-.club .tabs button{white-space:nowrap;padding-left:4px;padding-right:4px}
+.club .tabs button{white-space:nowrap;padding-left:4px;padding-right:4px}.club{min-height:calc(100vh + 120px)}
 .club .wal{display:flex;gap:8px;margin:0 0 10px}
 .club .wal>div{flex:1;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#1c2233}
 .club .wal img{width:30px;height:30px;image-rendering:pixelated;flex:none}
