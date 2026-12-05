@@ -28216,7 +28216,7 @@ function clubCss() {
 .club .sub4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .club .sub4 div{background:var(--card,#212128);border-radius:12px;padding:7px 10px;font-size:12px;color:#b9b9c3}
 .club .sub4 b{color:#f4f4f5;font:italic 900 15px 'Saira Condensed','Barlow Condensed',sans-serif;margin-left:4px}
-.club .fld{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:358/470;border-radius:18px;overflow:hidden;background:#2f6b3a}
+.club .fld{position:relative;width:100%;max-width:340px;margin:0 auto;aspect-ratio:358/470;border-radius:18px;overflow:hidden;background:#2f6b3a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 14px 30px rgba(0,0,0,.35)}
 .club .fld svg{position:absolute;inset:0;width:100%;height:100%}
 .club .mc{position:absolute;width:17.6%;aspect-ratio:62/90;transform:translateX(-50%);border-radius:9px;border:0;padding:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.45);font-family:inherit}
 .club .mc .mi{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;border-radius:7px;overflow:hidden;background:var(--d);position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
@@ -28321,7 +28321,22 @@ function vClubTeamHead(o, tv) {
 const CLUB_XY = { CF: [50, 3.4], LF: [16.8, 14.9], RF: [83.2, 14.9], SS: [32.4, 37.4], '2B': [67.6, 37.4], '3B': [13.4, 60.9], '1B': [86.6, 60.9], SP1: [50, 58.7], C: [50, 80.4], DH: [86.6, 80.4] };
 function vClubField(o) {
   const t = o.team, s = t.slots || {}, C = o.cards;
-  let h = `<div class="fld"><svg viewBox="0 0 358 470" preserveAspectRatio="none" aria-hidden="true"><rect width="358" height="470" fill="#2f6b3a"/><g fill="#275c31"><rect x="0" width="40" height="470"/><rect x="80" width="40" height="470"/><rect x="160" width="40" height="470"/><rect x="240" width="40" height="470"/><rect x="320" width="40" height="470"/></g><path d="M-50 160 Q179 -60 408 160" fill="none" stroke="#b9875a" stroke-width="16"/><path d="M179 470 L-20 272 M179 470 L378 272" stroke="#f4f4f5" stroke-width="2" opacity=".8"/><circle cx="179" cy="360" r="124" fill="#c99a6b"/><path d="M179 442 L253 368 L179 294 L105 368 Z" fill="#3a7d46"/><circle cx="179" cy="368" r="16" fill="#c99a6b"/></svg>`;
+  let h = `<div class="fld"><svg viewBox="0 0 358 470" preserveAspectRatio="none" aria-hidden="true"><defs>
+    <linearGradient id="flg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c6a39"/><stop offset=".55" stop-color="#358046"/><stop offset="1" stop-color="#2d6c3b"/></linearGradient>
+    <radialGradient id="fld1" cx="50%" cy="76%" r="40%"><stop offset="0" stop-color="#d6a776"/><stop offset=".85" stop-color="#c3925f"/><stop offset="1" stop-color="#a97a4c"/></radialGradient>
+    <radialGradient id="flv" cx="50%" cy="60%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+    <pattern id="flm" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="17" height="34" fill="#fff" opacity=".045"/></pattern>
+    <radialGradient id="flsun" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <rect width="358" height="470" fill="url(#flg)"/><rect width="358" height="470" fill="url(#flm)"/>
+    <path d="M-60 150 Q179 -70 418 150" fill="none" stroke="#a9784b" stroke-width="22"/><path d="M-60 139 Q179 -82 418 139" fill="none" stroke="#1d3b26" stroke-width="5" opacity=".8"/>
+    <path d="M179 470 L-20 272 M179 470 L378 272" stroke="#fff" stroke-width="2.2" opacity=".85"/>
+    <circle cx="179" cy="362" r="126" fill="url(#fld1)"/><circle cx="179" cy="362" r="126" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/>
+    <path d="M179 444 L255 368 L179 292 L103 368 Z" fill="#33784a"/><path d="M179 444 L255 368 L179 292 L103 368 Z" fill="url(#flm)"/>
+    <path d="M179 444 L255 368 L179 292 L103 368 Z" fill="none" stroke="#e8d9c3" stroke-opacity=".55" stroke-width="1.5"/>
+    <circle cx="179" cy="370" r="17" fill="#c99a68"/><circle cx="179" cy="370" r="17" fill="none" stroke="#000" stroke-opacity=".15"/><rect x="173" y="368.5" width="12" height="3" rx="1" fill="#fff"/>
+    <g fill="#fff" stroke="#000" stroke-opacity=".2"><rect x="250" y="363" width="10" height="10" transform="rotate(45 255 368)"/><rect x="174" y="287" width="10" height="10" transform="rotate(45 179 292)"/><rect x="98" y="363" width="10" height="10" transform="rotate(45 103 368)"/><path d="M173 441 h12 v4 l-6 5 l-6 -5 z"/></g>
+    <circle cx="179" cy="446" r="22" fill="#c99a68" opacity=".9"/><g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"><rect x="160" y="436" width="9" height="16"/><rect x="189" y="436" width="9" height="16"/></g>
+    <rect width="358" height="470" fill="url(#flsun)"/><rect width="358" height="470" fill="url(#flv)"/></svg>`;
   for (const k in CLUB_XY) {
     const [x, y] = CLUB_XY[k], c = C[s[k]], lab = k === 'SP1' ? 'SP' : k;
     if (!c) { h += `<button class="mc em" style="left:${x}%;top:${y}%" data-club="slot" data-k="${k}" aria-label="${esc(CLUB_PN[k] || '선발')} 자리 채우기"><span class="p">${lab}</span><span class="pl">+</span></button>`; continue; }
@@ -28338,6 +28353,16 @@ function vClubRow(o, k, i, extra) {
   const sub = /^SP|^RP|^CL/.test(k) ? `${CLUB_PN[c.role] || '투수'} · 구속 ${pr.velo || '-'} · 구위 ${pr.stf || '-'}` : `${CLUB_PN[k] || CLUB_PN[c.bpos] || ''}${k !== c.bpos && CLUB_PN[c.bpos] && !/^B/.test(k) ? ` (원래 ${CLUB_PN[c.bpos]})` : ''} · 컨택 ${r.con || '-'} · 파워 ${r.pow || '-'}`;
   return `<button class="r" data-club="det" data-id="${esc(c.id)}" data-k="${k}"><span class="k">${lab}</span><span class="fc">${clubFace(c, 64, t)}</span><span class="nm">${esc(c.name)}<small>${esc(sub)}</small></span>${extra || ''}<span class="ov" style="background:${tc[1]}">${ov}</span></button>`;
 }
+const CLUB_SORTS = [['ovr', 'OVR'], ['pos', '포지션'], ['st', '명단'], ['new', '최근'], ['name', '이름']];
+const CLUB_PORD = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'TWP', 'SP', 'RP', 'SU', 'CL', 'P'];
+function clubSortCards(L, k, o) { const pos = c => { const p = typeof ccPos === 'function' ? ccPos(c) : (c.bpos || c.role || ''); const i = CLUB_PORD.indexOf(p); return i < 0 ? 99 : i; }, st = c => ({ s: 0, r: 1, b: 2, x: 3 })[clubStatus(o, c)[1]];
+  const by = { ovr: (a, b) => b.ovr - a.ovr, pos: (a, b) => pos(a) - pos(b) || b.ovr - a.ovr, st: (a, b) => st(a) - st(b) || b.ovr - a.ovr, new: (a, b) => (b.made || 0) - (a.made || 0), name: (a, b) => String(a.name).localeCompare(String(b.name), 'ko') }[k] || ((a, b) => b.ovr - a.ovr);
+  return L.slice().sort(by); }
+function vClubCardBar(u) { const v = u.cview === 'list' ? 'list' : 'card', k = u.csort || 'ovr';
+  return `<div class="clbar"><div class="clseg">${[['card', '카드'], ['list', '목록']].map(([x, t]) => `<button class="${v === x ? 'on' : ''}" data-club="cview" data-v="${x}">${t}</button>`).join('')}</div><div class="clsort">${CLUB_SORTS.map(([x, t]) => `<button class="${k === x ? 'on' : ''}" data-club="csort" data-v="${x}">${t}</button>`).join('')}</div></div>`; }
+function vClubListRow(o, c, t) { const st = clubStatus(o, c), tr = cardTier(c.ovr), tc = CLUB_TIER_C[tr.en], two = c.kind === 'T' && c.bovr != null && c.povr != null;
+  const pk = typeof ccPosKo === 'function' ? ccPosKo(c) : (c.bpos || c.role || '');
+  return `<button class="clrow" data-club="det" data-id="${esc(c.id)}"><span class="fc">${clubFace(c, 64, t)}</span><span class="nm"><b>${esc(c.name)}</b><small>${esc(pk)}${c.hand ? ' · ' + esc(c.hand) : ''}</small></span><span class="clst-${st[1]} tg">${st[0]}</span><span class="ov" style="background:linear-gradient(160deg,${tc[1]},${tc[0]});color:${tc[2]}"><b>${two ? c.bovr + '/' + c.povr : c.ovr}</b><small>${esc(tr.ko)}</small></span></button>`; }
 function clubStatus(o, c) { const s = (o.team && o.team.slots) || {}; const k = Object.keys(s).find(x => s[x] === c.id && CLUB_SLOTS.includes(x));
   if (!k) return ['명단 제외', 'x']; if (/^B\d/.test(k)) return ['벤치', 'b']; if (/^RP/.test(k)) return ['불펜', 'r']; if (k === 'CL') return ['마무리', 'r']; return ['선발', 's']; }
 function vClubUnm() { const U = clubUnminted(); if (!U.length) return '';
@@ -28347,14 +28372,14 @@ function vClub() {
   clubCss(); const o = clubGet(), u = ui.club, tv = clubTeamOvr(o), t = o.team, s = t.slots || {};
   let h = `<div class="club">${vClubTeamHead(o, tv)}${typeof vClubWal === 'function' ? (drawCss(), vClubWal(o)) : ''}`; /* 12/6 유저: 골드볼·뽑기권 개수는 어느 탭에서나 보이게 */ { const nU = clubUnminted().length; if (nU) h += `<button class="unmb" data-club="tab" data-v="cards"><span>발행 대기 커리어 ${nU}</span><b>카드 발행 ›</b></button>`; }
   if (u.tab === 'cards') {
-    const L = Object.values(o.cards).sort((a, b) => b.ovr - a.ovr);
+    const L = clubSortCards(Object.values(o.cards), u.csort || 'ovr', o);
     h += `${vClubTabs(u.tab, o)}`;
     const P = (o.pend || []).slice().sort((a, b) => b.ovr - a.ovr), full = L.length >= CLUB_MAX;
     h += `<div class="clcnt"><b>카드 ${L.length} / ${CLUB_MAX}</b><span>${full ? '카드함이 꽉 찼어요 · 로스터에 없는 카드를 눌러 방출할 수 있어요' : `${CLUB_MAX - L.length}장 더 받을 수 있어요`}</span></div>`;
     h += vClubUnm();
     if (P.length) h += `<div class="pend"><div class="ph2">대기 카드 ${P.length}장 <small>${full ? '카드를 방출하면 받을 수 있어요' : '바로 받을 수 있어요'}</small></div><div class="grid">${P.map(c => `<div class="pw">${vClubCard(c, t).replace('data-club="det"', 'data-club="pdet"')}<button class="btn2 sm" data-club="recv" data-id="${esc(c.id)}" ${full ? 'disabled' : ''}>받기</button></div>`).join('')}</div></div>`;
     if (!L.length) h += `<div class="hint" style="padding:30px 0">아직 카드가 없어요.<br>선수가 은퇴하면 여기 카드가 생겨요.</div>`;
-    else h += `<div class="grid">${L.map(c => { const st = clubStatus(o, c); return `<div class="clst">${vClubCard(c, t)}<span class="clst-${st[1]}">${st[0]}</span></div>`; }).join('')}</div><div class="hint">능력치는 통산 누적 기록과 전성기 3시즌(가장 잘한 해 기준)을 함께 반영해요. KBO와 MLB는 리그 수준 차이를 보정했어요.</div>`;
+    else h += vClubCardBar(u) + (u.cview === 'list' ? `<div class="cllist">${L.map(c => vClubListRow(o, c, t)).join('')}</div>` : `<div class="grid g4">${L.map(c => { const st = clubStatus(o, c); return `<div class="clst">${vClubCard(c, t)}<span class="clst-${st[1]}">${st[0]}</span></div>`; }).join('')}</div>`) + `<div class="hint">능력치는 통산 누적 기록과 전성기 3시즌(가장 잘한 해 기준)을 함께 반영해요. KBO와 MLB는 리그 수준 차이를 보정했어요.</div>`;
     return h + '</div>';
   }
   if (u.tab === 'rank') return h + `${vClubTabs(u.tab, o)}` + vClubRank() + '</div>';
@@ -28501,6 +28526,8 @@ if (typeof document !== 'undefined') {
     if (typeof clubDrawAct === 'function' && clubDrawAct(a, o, id, v)) return;
     switch (a) {
       case 'close': ui.club = null; break;
+      case 'cview': u.cview = v; break;
+      case 'csort': u.csort = v; break;
       case 'tab': { /* 12/6 유저: 탭 바꿀 때 새로고침 느낌 없게 — 탭 줄 위치 그대로 · 순위는 1분 안엔 다시 안 불러옴 */
         const tb = document.querySelector('.club .tabs'), y0 = tb ? tb.getBoundingClientRect().top : null; u.tab = v; u.det = u.pick = u.put = null;
         if (v === 'rank' && (!CLUBR._t || Date.now() - CLUBR._t > 60000)) { CLUBR.list = null; CLUBR.err = 0; CLUBR._t = Date.now(); }
@@ -28648,6 +28675,9 @@ if (typeof document !== 'undefined') {
   /* 끌고 난 직후 클릭(상세 열기)은 무시 */
   document.addEventListener('click', e => { if (Date.now() - noClick < 400 && e.target.closest && e.target.closest('.club')) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
+
+/* 12/6 유저: 4탭(라인업·내 카드·선수 뽑기·팀 순위) 내용이 같은 판 위에 — 탭마다 크기가 확확 안 바뀌게 */
+if (CLUB_ON) { const _vcP = vClub; vClub = function () { const h = _vcP.apply(this, arguments); try { const i = h.indexOf('<div class="tabs">'); if (i < 0 || !h.endsWith('</div>')) return h; const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + '<div class="clpan">' + h.slice(j, h.length - 6) + '</div></div>'; } catch (e) { return h; } }; }
 /* ===================== 12/5 유저: 카드 디자인 v2 · 은퇴 카드 공개 연출 · 사인볼 카드 뽑기 연출 =====================
    참고한 연출: FC 얼티밋 팀 워크아웃(빛 기둥 → 포지션 → 리그 순서로 단서 → 카드 공개), 마구마구·컴프야 카드 오픈(뒷면 → 뒤집기 → 등급 빛),
    스포츠 카드 '리프랙터/프리즘' 패럴렐(높은 등급일수록 무지개 반사 · 움직이는 빛 띠)
@@ -29039,17 +29069,17 @@ function ccPackCss() {
 const CC_PACK = {
   gold: { name: 'PITCHER PACK', ttl: 'ACES', a: '#c99a2e', b: '#ffe08a', t: '#ffe7a3', c: 'linear-gradient(90deg,#8a6414,#f6d77a 30%,#b8871f 55%,#ffe9a8 80%,#8a6414)', f: 'radial-gradient(90% 60% at 50% 42%,#4a3510 0%,#1c1407 55%,#0b0804 100%)', ring: ['#ffe9a8', '#b8871f'] },
   blue: { name: 'BATTER PACK', ttl: 'SLUGGERS', a: '#2f6fd0', b: '#9fd0ff', t: '#cfe6ff', c: 'linear-gradient(90deg,#1d3f86,#8cc4ff 30%,#2a5bb8 55%,#bfe0ff 80%,#1d3f86)', f: 'radial-gradient(90% 60% at 50% 42%,#173a78 0%,#0c1c3e 55%,#060b18 100%)', ring: ['#cfe6ff', '#3d73d6'] } };
-function ccPackArt(P) { /* 가운데 문양: 빛살 + 야구공 + 월계수 (벡터) */
+function ccPackArt(P) { /* 가운데 문양: 빛살 + 야구공 + 월계수 (벡터) */ const uq = Math.random().toString(36).slice(2, 7);
   const rays = Array.from({ length: 16 }, (_, i) => { const a = i * 22.5 * Math.PI / 180, a2 = a + .09; return `<path d="M50 50 L${50 + 60 * Math.cos(a)} ${50 + 60 * Math.sin(a)} L${50 + 60 * Math.cos(a2)} ${50 + 60 * Math.sin(a2)}Z"/>`; }).join('');
   const leaf = (sd) => Array.from({ length: 7 }, (_, i) => { const th = (100 + i * 15) * Math.PI / 180, x = 50 + 34 * Math.cos(th), y = 50 + 34 * Math.sin(th), X = sd > 0 ? x : 100 - x, rot = (100 + i * 15) + 90 - 28, R = sd > 0 ? rot : 180 - rot; return `<ellipse cx="${X.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.3" ry="5.6" transform="rotate(${(R + 90).toFixed(0)} ${X.toFixed(1)} ${y.toFixed(1)})"/>`; }).join('');
-  return `<svg viewBox="0 0 100 100"><defs><radialGradient id="pkb" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f1efe8"/><stop offset="1" stop-color="#cfc9bb"/></radialGradient><linearGradient id="pkr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P.ring[0]}"/><stop offset="1" stop-color="${P.ring[1]}"/></linearGradient></defs>
+  return `<svg viewBox="0 0 100 100"><defs><radialGradient id="pkb${uq}" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f1efe8"/><stop offset="1" stop-color="#cfc9bb"/></radialGradient><linearGradient id="pkr${uq}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P.ring[0]}"/><stop offset="1" stop-color="${P.ring[1]}"/></linearGradient></defs>
   <g fill="${P.b}" opacity=".16">${rays}</g>
-  <g fill="url(#pkr)" opacity=".95">${leaf(1)}${leaf(-1)}</g>
-  <circle cx="50" cy="50" r="27" fill="none" stroke="url(#pkr)" stroke-width="2.4"/>
-  <circle cx="50" cy="50" r="22" fill="url(#pkb)"/>
+  <g fill="url(#pkr${uq})" opacity=".95">${leaf(1)}${leaf(-1)}</g>
+  <circle cx="50" cy="50" r="27" fill="none" stroke="url(#pkr${uq})" stroke-width="2.4"/>
+  <circle cx="50" cy="50" r="22" fill="url(#pkb${uq})"/>
   <g fill="none" stroke="#d6453d" stroke-width="1.3" stroke-linecap="round"><path d="M38 33 Q46 50 38 67"/><path d="M62 33 Q54 50 62 67"/></g>
   <g stroke="#d6453d" stroke-width="1" stroke-linecap="round">${[38, 42, 46, 50, 54, 58, 62].map(y => { const dx = 8 * (1 - Math.pow((y - 50) / 17, 2)); return `<path d="M${(38 + dx - 2).toFixed(1)} ${y - 1} l2.6 1.6"/><path d="M${(62 - dx + 2).toFixed(1)} ${y - 1} l-2.6 1.6"/>`; }).join('')}</g>
-  <path d="M50 14 l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="url(#pkr)"/></svg>`;
+  <path d="M50 14 l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="url(#pkr${uq})"/></svg>`;
 }
 /* cards: 카드 배열(첫 장부터 공개) · opt.pack: 'gold' | 'blue' · opt.onDone() */
 function ccPackOpen(cards, opt) {
@@ -29218,7 +29248,38 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 .ccb-bt button:first-child{background:#3b82f6}.ccb-bt.one{grid-template-columns:1fr}.ccb-bt.one button{background:rgba(255,255,255,.12)}
 .ccb-tr{text-align:center;font:italic 800 10px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.28em;color:var(--e);opacity:.9}
 .ccflh{text-align:center;font:500 12px 'Noto Sans KR',sans-serif;color:#b9b9c3;margin-top:6px}
-.club .tabs button{white-space:nowrap;padding-left:4px;padding-right:4px}.club{min-height:calc(100vh + 120px)}
+.club .tabs button{white-space:nowrap;padding-left:4px;padding-right:4px}
+.clwrap{width:100%}.club{width:100%}.club .clpan{width:100%;min-height:calc(min(92vw,340px) * 1.313 + 24px)}
+.club .grid.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.club .g4 .cc-S{--r:9px;padding:2px}.club .g4 .cc-S .cc-o{font-size:19px}.club .g4 .cc-S .cc-o2{font-size:13px}.club .g4 .cc-S .cc-p{font-size:9px}.club .g4 .cc-S .cc-nm{font-size:11px}.club .g4 .cc-S .cc-tr,.club .g4 .cc-S .cc-pt{font-size:8px}.club .g4 .cc-S .cc-bt{padding:4px 5% 5px}
+.club .g4 .clst>span{font-size:10px;padding:3px 6px}
+.club .clbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.club .clseg{display:flex;background:#1c2233;border-radius:10px;padding:3px;flex:none}
+.club .clseg button{border:0;background:none;color:#c4c4cc;font:700 12px 'Noto Sans KR',sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer}
+.club .clseg button.on{background:#3b82f6;color:#fff}
+.club .clsort{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.club .clsort::-webkit-scrollbar{display:none}
+.club .clsort button{flex:none;border:0;background:#1c2233;color:#c4c4cc;font:600 12px 'Noto Sans KR',sans-serif;padding:6px 10px;border-radius:999px;cursor:pointer}
+.club .clsort button.on{background:#f4f4f5;color:#111}
+.club .cllist{display:flex;flex-direction:column;gap:6px}
+.club .clrow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:12px;padding:8px 10px;background:#1c2233;color:#fff;cursor:pointer;text-align:left}
+.club .clrow .fc{width:40px;height:40px;border-radius:10px;overflow:hidden;flex:none;background:#262b3d;display:flex;align-items:flex-end;justify-content:center}
+.club .clrow .fc img,.club .clrow .fc svg{height:100%!important;width:auto!important}
+.club .clrow .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.club .clrow .nm b{font:400 15px 'Black Han Sans','Noto Sans KR',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.club .clrow .nm small{font:500 11px 'Noto Sans KR',sans-serif;color:#b9b9c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.club .clrow .tg{flex:none;font:700 10px/1 'Noto Sans KR',sans-serif;padding:4px 7px;border-radius:999px}
+.club .clrow .ov{flex:none;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 6px;border-radius:9px}.club .clrow .ov b{font:italic 900 18px/1 'Saira Condensed','Barlow Condensed',sans-serif}.club .clrow .ov small{font:700 9px/1 'Noto Sans KR',sans-serif;opacity:.85;white-space:nowrap}
+.club .drwt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.club .drwt button{position:relative;border:0;border-radius:18px;padding:16px 10px 14px;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:hidden;font-family:'Noto Sans KR',sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.35)}
+.club .drwt button::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 30%,color-mix(in srgb,var(--pa) 55%,transparent),transparent 75%),linear-gradient(180deg,#171a28,#0c0e16)}
+.club .drwt button>*{position:relative}
+.club .drwt button:disabled{opacity:.5;cursor:default}.club .drwt button:not(:disabled):active{transform:scale(.97)}
+.club .mpk{position:relative;width:62%;aspect-ratio:5/8;filter:drop-shadow(0 12px 14px rgba(0,0,0,.55));transform:rotate(-4deg);transition:transform .25s}
+.club .drwt button:not(:disabled):hover .mpk{transform:rotate(0) translateY(-3px)}
+.club .mpk .ccpk-face{border-radius:5px}.club .mpk .ccpk-brand{font-size:5px;top:11%}.club .mpk .ccpk-cnt{display:none}.club .mpk .ccpk-ttl{font-size:11px;letter-spacing:.02em}.club .mpk .ccpk-sub{font-size:6px;letter-spacing:.2em}
+.club .mpk .ccpk-sheen{animation-duration:2.8s}
+.club .drwt b{font:400 18px 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:.01em}
+.club .drwt small{font:600 11.5px 'Noto Sans KR',sans-serif;color:#d4d4dc}
+.club .drwt .cost{display:flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;border-radius:999px;background:rgba(255,255,255,.1);font:700 12px 'Noto Sans KR',sans-serif}
+.club .drwt .cost img{width:18px;height:18px;image-rendering:pixelated}.club{min-height:calc(100vh + 120px)}
 .club .wal{display:flex;gap:8px;margin:0 0 10px}
 .club .wal>div{flex:1;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#1c2233}
 .club .wal img{width:30px;height:30px;image-rendering:pixelated;flex:none}
@@ -29264,8 +29325,10 @@ function vClubWal(o) { const w = walGet(o); return `<div class="wal"><div><img s
 function vClubDraw(o) { drawCss(); const w = walGet(o), u = ui.club;
   if (u.grind) return vClubGrind(o);
   let h = '';
-  const blk = (k, t, sub) => `<button class="${k === 'B' ? 'b1' : 'b10'}" data-club="draw" data-id="${k}" data-v="1" ${w.tk < 1 ? 'disabled' : ''}><i class="pk ${k}"></i><b>${t}</b><small>${sub}</small><small class="cost">뽑기권 1개</small></button>`;
-  h += `<div class="drw">${blk('B', '타자 뽑기', '포수 · 내야 · 외야 · 지명')}${blk('P', '투수 뽑기', '선발 · 셋업 · 마무리')}</div>`;
+  try { ccPackCss(); } catch (e) {}
+  const face = P => `<div class="ccpk-face"><div class="ccpk-crimp t"></div><div class="ccpk-crimp b"></div><div class="ccpk-brand">MY BASEBALL LIFE</div><div class="ccpk-art">${ccPackArt(P)}<div class="ccpk-ttl">${P.ttl}</div><div class="ccpk-sub">${P.name}</div></div><div class="ccpk-holo"></div><div class="ccpk-bulge"></div><div class="ccpk-crink"></div><div class="ccpk-sheen"></div><div class="ccpk-spec"></div><div class="ccpk-rim"></div></div>`;
+  const blk = (k, t, sub) => { const P = CC_PACK[k === 'P' ? 'gold' : 'blue']; return `<button data-club="draw" data-id="${k}" data-v="1" ${w.tk < 1 ? 'disabled' : ''} style="--pa:${P.a};--pb:${P.b};--pt:${P.t};--pc:${P.c};--pf:${P.f}"><div class="mpk">${face(P)}</div><b>${t}</b><small>${sub}</small><span class="cost"><img src="${CC_ASSET.tg}" alt="">뽑기권 1개</span></button>`; };
+  h += `<div class="drwt">${blk('B', '타자 뽑기', '포수 · 내야 · 외야 · 지명')}${blk('P', '투수 뽑기', '선발 · 셋업 · 마무리')}</div>`;
   return h; }
 function clubGrindable(o) { const ros = new Set(CLUB_SLOTS.map(k => (o.team.slots || {})[k]).filter(Boolean)); return Object.values(o.cards).filter(c => !ros.has(c.id)).sort((a, b) => a.ovr - b.ovr); }
 function vClubGrind(o) { const u = ui.club, sel = u.gsel = u.gsel || [], L = clubGrindable(o), tk = Math.round(sel.map(id => o.cards[id]).filter(Boolean).reduce((a, c) => a + drawGrindVal(c.ovr), 0));
