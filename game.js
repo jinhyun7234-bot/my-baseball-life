@@ -22912,7 +22912,7 @@ const SBDB896 = {
         if (!m || !SBA.user) { const e = new Error('unsupported'); e.code = 'invalid_argument'; throw e; }
         const { name, sum, upd, ...pack } = v || {};
         /* 12/6 유저: 계정 저장은 30명까지 — 꽉 차면 새 커리어는 계정에 안 올림 (이 기기 저장은 그대로) */
-        const ids = await sbCloudIds(); if (ids && !ids.includes(m[1]) && ids.length >= SB_CLOUD_MAX) { if (!SBA._fullT || Date.now() - SBA._fullT > 600000) { SBA._fullT = Date.now(); try { toast(`계정 저장이 ${SB_CLOUD_MAX}명으로 꽉 찼어요 · 계정에서 하나 지우면 이 커리어도 저장돼요`); } catch (e) {} } return; }
+        const ids = m[1] === 'club_v1' ? null : await sbCloudIds(); if (ids && !ids.includes(m[1]) && ids.filter(x => x !== 'club_v1').length >= SB_CLOUD_MAX) { if (!SBA._fullT || Date.now() - SBA._fullT > 600000) { SBA._fullT = Date.now(); try { toast(`계정 저장이 ${SB_CLOUD_MAX}명으로 꽉 찼어요 · 계정에서 하나 지우면 이 커리어도 저장돼요`); } catch (e) {} } return; }
         await sbFetch('/rest/v1/cloud_saves?on_conflict=user_id,slot_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
           body: JSON.stringify({ user_id: SBA.user.id, slot_id: m[1], name: String(name || '').slice(0, 60), summary: sum || {}, data: JSON.stringify(pack), updated_at: new Date(upd || Date.now()).toISOString() }) });
         if (ids && !ids.includes(m[1])) ids.push(m[1]);
@@ -28493,12 +28493,12 @@ const CLUBR = { list: null, t: 0, err: 0, view: null };
 async function clubTeamPush() {
   try { if (typeof SBA === 'undefined' || !SBA.user || typeof sbFetch !== 'function') return; const o = clubGet(), tv = clubTeamOvr(o); if (tv.n < 1) return; const t = o.team, s = t.slots || {};
     const roster = CLUB_SLOTS.filter(k => s[k] && o.cards[s[k]]).map(k => { const c = o.cards[s[k]]; return { k, id: c.id, nm: c.name, ov: Math.round(clubSlotOvr(c, k)), o: c.ovr, b: c.bovr, p: c.povr, bp: c.bpos, rl: c.role, kd: c.kind, h: c.hand, y0: c.y0, y1: c.y1, lk: c.look, bd: c.body, nb: c.num, ag: c.age, br: c.br, pr: c.pr, pts: c.pts, sk: (c.skills || []).slice(0, 6) }; });
-    await sbFetch('/rest/v1/team_records?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: SBA.user.id, team_name: clubTeamName(t), city: t.city || '', mgr: (t.mgr || SBA.nick || '').slice(0, 10), c1: t.c1, c2: t.c2, ovr: tv.ovr, lineup: tv.lineup, sp: tv.sp, pen: tv.pen, bench: tv.bench, n: tv.n, roster, updated_at: new Date().toISOString() }) });
+    await sbFetch('/rest/v1/team_records?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: SBA.user.id, team_name: clubTeamName(t), city: t.city || '', mgr: (t.mgr || SBA.nick || '').slice(0, 10), c1: t.c1, c2: t.c2, lg: t.lg != null ? t.lg : null, ovr: tv.ovr, lineup: tv.lineup, sp: tv.sp, pen: tv.pen, bench: tv.bench, n: tv.n, roster, updated_at: new Date().toISOString() }) });
   } catch (e) {}
 }
 async function clubRankLoad() {
   if (CLUBR.busy) return; CLUBR.busy = 1;
-  try { const r = await hofReq('team_records?select=user_id,team_name,city,mgr,c1,c2,ovr,lineup,sp,pen,bench,n&order=ovr.desc,updated_at.asc&limit=100'); if (!r.ok) throw 0; CLUBR.list = await r.json(); CLUBR.err = 0;
+  try { const r = await hofReq('team_records?select=user_id,team_name,city,mgr,c1,c2,lg,ovr,lineup,sp,pen,bench,n&order=ovr.desc,updated_at.asc&limit=100'); if (!r.ok) throw 0; CLUBR.list = await r.json(); CLUBR.err = 0;
     try { const me = (typeof SBA !== 'undefined' && SBA.user) ? SBA.user.id : null; if (me && !CLUBR.list.some(x => x.user_id === me)) { const tv = clubTeamOvr(clubGet()); const r2 = await hofReq('team_records?select=user_id&ovr=gt.' + tv.ovr, { headers: { Prefer: 'count=exact', Range: '0-0' } }); const cr = r2.headers && r2.headers.get('content-range'); const n = cr ? +cr.split('/')[1] : NaN; if (isFinite(n)) CLUBR.my = n + 1; } } catch (e2) {}
   } catch (e) { CLUBR.err = 1; }
   CLUBR.t = Date.now(); CLUBR.busy = 0; try { render(); } catch (e) {}
@@ -28519,7 +28519,7 @@ function vClubRank() {
   return h;
 }
 async function clubRankView(uid) {
-  try { const r = await hofReq('team_records?select=team_name,city,mgr,c1,c2,ovr,lineup,sp,pen,bench,n,roster&user_id=eq.' + encodeURIComponent(uid)); if (!r.ok) throw 0; const d = (await r.json())[0]; if (!d) throw 0;
+  try { const r = await hofReq('team_records?select=team_name,city,mgr,c1,c2,lg,ovr,lineup,sp,pen,bench,n,roster&user_id=eq.' + encodeURIComponent(uid)); if (!r.ok) throw 0; const d = (await r.json())[0]; if (!d) throw 0;
     const cards = {}, slots = {}; (d.roster || []).forEach(x => { cards[x.id] = { id: x.id, name: x.nm, ovr: x.o, bovr: x.b, povr: x.p, bpos: x.bp, role: x.rl, kind: x.kd, hand: x.h, y0: x.y0, y1: x.y1, look: x.lk, body: x.bd, num: x.nb, age: x.ag, br: x.br, pr: x.pr, pts: x.pts, skills: x.sk }; slots[x.k] = x.id; });
     CLUBR.view = { cards, team: { name: d.team_name, c1: d.c1, c2: d.c2, city: d.city, mgr: d.mgr, slots, order: CLUB_POS.slice() }, tv: { ovr: d.ovr, lineup: d.lineup, sp: d.sp, pen: d.pen, bench: d.bench, n: d.n } };
   } catch (e) { CLUBR.view = { err: 1 }; } render();
@@ -28552,6 +28552,7 @@ function clubAuthed() { try { if (typeof sbCfg === 'function' && !sbCfg()) retur
 function clubLoginAsk(what) { try { fbModal(`<div class="fbm-h"><b>로그인이 필요해요</b><button class="ibtn" data-fb="close">✕</button></div><p class="small" style="line-height:1.7;margin:4px 0 14px">${esc(what)} 구글로 로그인한 계정에서 쓸 수 있어요.<br>카드와 팀은 계정에 저장돼서 다른 기기에서도 그대로 이어져요.</p><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="btn" data-fb="close">닫기</button><button class="btn pri" data-sb="google">구글로 로그인</button></div>`); } catch (e) { try { toast('구글로 로그인하면 쓸 수 있어요'); } catch (x) {} } }
 function clubOpen() {
   if (!clubAuthed()) { clubLoginAsk('클럽하우스는'); return; }
+  setTimeout(() => { try { clubTeamPush(); } catch (e) {} }, 3000); /* 12/6: 로그인 전에 꾸린 팀도 열 때 순위에 올림 */
   ui.club = { tab: 'field', sub: 'order' }; ui.screen = 'title'; ui.hof = null; ui.settings = false;
   try { clubImportLocal(); setTimeout(clubTlSend, 2000); } catch (e) {}
   render();
