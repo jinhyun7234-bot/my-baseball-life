@@ -22,4 +22,6 @@ drop policy if exists team_ins on public.team_records;
 create policy team_ins on public.team_records for insert to authenticated with check (auth.uid() = user_id);
 drop policy if exists team_upd on public.team_records;
 create policy team_upd on public.team_records for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select on public.team_records to anon, authenticated;
+grant insert, update on public.team_records to authenticated;
 notify pgrst, 'reload schema';
