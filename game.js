@@ -28068,11 +28068,13 @@ function clubSlotR(c, slot) {
   const d = clubMoveDrop(c.bpos, slot); return { ...r, rng: Math.max(20, r.rng - d.rng), fld: Math.max(20, r.fld - d.fld) };
 }
 function clubGet() { try { const o = JSON.parse(localStorage.getItem(CLUBK) || 'null'); if (o && o.cards) return o; } catch (e) {} return { v: 1, cards: {}, team: { name: '', c1: '#1e40af', c2: '#ffffff', city: '서울', mgr: '', slots: {}, order: CLUB_POS.slice() }, upd: 0 }; }
-function clubSet(o) { o.upd = Date.now(); try { localStorage.setItem(CLUBK, JSON.stringify(o)); } catch (e) {} clubCloudSoon(); }
+/* 12/6 유저 '팀 저장 안 됨': 폰·PC 둘 다 쓰면 다른 기기의 예전 팀이 동기화로 덮어씀 → 팀은 따로 '마지막으로 바꾼 시각(tu)'으로 비교 */
+function clubTeamKey(t) { try { const { tu, ...r } = t || {}; return JSON.stringify(r); } catch (e) { return ''; } }
+function clubSet(o) { try { const prev = JSON.parse(localStorage.getItem(CLUBK) || 'null'); if (o.team && (!prev || clubTeamKey(prev.team) !== clubTeamKey(o.team))) o.team.tu = Date.now(); } catch (e) {} o.upd = Date.now(); try { localStorage.setItem(CLUBK, JSON.stringify(o)); } catch (e) {} clubCloudSoon(); }
 let _clubT = null;
 function clubCloudSoon() { try { clearTimeout(_clubT); _clubT = setTimeout(() => { clubCloudPush(); clubTeamPush(); }, 2500); } catch (e) {} }
 async function clubCloudPush() { try { if (typeof clOK !== 'function' || !clOK()) return; const o = clubGet(); const pack = await gz(JSON.stringify(o)); await CL.db.doc('data/users/' + CL.uid + '/saves/club_v1').set({ ...pack, name: '클럽하우스', sum: { club: 1, n: Object.keys(o.cards).length }, upd: o.upd || Date.now() }); } catch (e) {} }
-async function clubCloudPull() { try { if (typeof clOK !== 'function' || !clOK()) return false; const d = await CL.db.doc('data/users/' + CL.uid + '/saves/club_v1').get(); if (!d.exists) return false; const o = JSON.parse(await gunz(d.data())); if (!o || !o.cards) return false; const L = clubGet(); const M = { ...o, cards: { ...o.cards, ...L.cards }, pend: [...(o.pend || []), ...(L.pend || [])].filter((x, i, a) => x && a.findIndex(y => y && y.id === x.id) === i) }; if ((L.upd || 0) > (o.upd || 0)) { M.team = L.team; M.wal = L.wal; M.mintR = { ...(o.mintR || {}), ...(L.mintR || {}) }; } else M.mintR = { ...(L.mintR || {}), ...(o.mintR || {}) };
+async function clubCloudPull() { try { if (typeof clOK !== 'function' || !clOK()) return false; const d = await CL.db.doc('data/users/' + CL.uid + '/saves/club_v1').get(); if (!d.exists) return false; const o = JSON.parse(await gunz(d.data())); if (!o || !o.cards) return false; const L = clubGet(); const M = { ...o, cards: { ...o.cards, ...L.cards }, pend: [...(o.pend || []), ...(L.pend || [])].filter((x, i, a) => x && a.findIndex(y => y && y.id === x.id) === i) }; const lt = (L.team && L.team.tu) || 0, ct = (o.team && o.team.tu) || 0; if (lt || ct) M.team = lt >= ct ? L.team : o.team; if ((L.upd || 0) > (o.upd || 0)) { if (!(lt || ct)) M.team = L.team; M.wal = L.wal; M.mintR = { ...(o.mintR || {}), ...(L.mintR || {}) }; } else M.mintR = { ...(L.mintR || {}), ...(o.mintR || {}) };
     M.gone = { ...(o.gone || {}), ...(L.gone || {}) }; for (const id in M.gone) delete M.cards[id]; M.pend = M.pend.filter(x => !M.gone[x.id]); /* 12/6: 방출·갈기한 카드가 계정 동기화로 되살아나지 않게 */
     { const ros = new Set(Object.values((M.team && M.team.slots) || {})), ex = Object.values(M.cards).filter(c => !ros.has(c.id)).sort((a, b) => a.ovr - b.ovr); while (Object.keys(M.cards).length > CLUB_MAX && ex.length) { const c = ex.shift(); delete M.cards[c.id]; c.pend = 1; M.pend.push(c); } M.pend = M.pend.filter(x => !M.cards[x.id]); } try { localStorage.setItem(CLUBK, JSON.stringify(M)); } catch (e) {} return true; } catch (e) { return false; } }
 /* 계정 저장 목록에선 클럽하우스 칸은 숨김 */
@@ -28148,7 +28150,7 @@ function clubMint(cid) { try { const o = clubGet(); if (clubHas(o, cid)) return 
     let c = null; if (S && S.cid === cid && S.stage === 'ret' && S.ended) { c = clubCardFromState(); try { save(); } catch (e) {} }
     if (!c) { const u = clubUnminted().find(x => x.cid === cid); if (u && u.src === 'l') { const raw = JSON.parse(localStorage.getItem('bb_slot_' + u.slot)); if (!raw.cid) { raw.cid = cid; try { localStorage.setItem('bb_slot_' + u.slot, JSON.stringify(raw)); } catch (e) {} } c = clubFromSnap(migrate(raw)); } else if (u) c = CLUB_UNM_CLOUD.find(x => x.id === cid); }
     if (!c) return null; const r = clubStore(o, c); try { drawMintReward(o, r); } catch (e) {} clubSet(o); return r; } catch (e) { return null; } }
-function clubMintGo(cid) { if (!clubAuthed()) { clubLoginAsk('카드 발행은'); return; } const c = clubMint(cid); if (c === 'done') { toast('이미 카드를 발행한 커리어예요'); try { render(); } catch (e) {} return; } if (!c) { toast('카드를 만들 수 없는 기록이에요'); return; } try { render(); } catch (e) {} if (typeof ccReveal === 'function') setTimeout(() => ccReveal(c), 60); if (c._rw) { const rw = c._rw; delete c._rw; setTimeout(() => toast(`발행 보상 · 선수 뽑기권 ${rw.tk}개 · 골드볼 ${rw.gb}개`), 400); } }
+function clubMintGo(cid) { if (!clubAuthed()) { clubLoginAsk('카드 발행은'); return; } const c = clubMint(cid); if (c === 'done') { toast('이미 카드를 발행한 커리어예요'); try { render(); } catch (e) {} return; } if (!c) { toast('카드를 만들 수 없는 기록이에요'); return; } try { render(); } catch (e) {} /* 12/6 유저: 내가 키운 선수도 카드팩을 까서 공개 */ setTimeout(() => { try { if (typeof ccPackOpen === 'function') ccPackOpen([c], { pack: 'career' }); else if (typeof ccReveal === 'function') ccReveal(c); } catch (e) { try { ccReveal(c); } catch (x) {} } }, 60); if (c._rw) { const rw = c._rw; delete c._rw; setTimeout(() => toast(`발행 보상 · 선수 뽑기권 ${rw.tk}개 · 골드볼 ${rw.gb}개`), 400); } }
 
 /* ---------- 팀 계산 ---------- */
 function clubSlotOvr(c, slot) {
@@ -29126,7 +29128,8 @@ function ccPackCss() {
 }
 const CC_PACK = {
   gold: { name: 'PITCHER PACK', ttl: 'ACES', a: '#c99a2e', b: '#ffe08a', t: '#ffe7a3', c: 'linear-gradient(90deg,#8a6414,#f6d77a 30%,#b8871f 55%,#ffe9a8 80%,#8a6414)', f: 'radial-gradient(90% 60% at 50% 42%,#4a3510 0%,#1c1407 55%,#0b0804 100%)', ring: ['#ffe9a8', '#b8871f'] },
-  blue: { name: 'BATTER PACK', ttl: 'SLUGGERS', a: '#2f6fd0', b: '#9fd0ff', t: '#cfe6ff', c: 'linear-gradient(90deg,#1d3f86,#8cc4ff 30%,#2a5bb8 55%,#bfe0ff 80%,#1d3f86)', f: 'radial-gradient(90% 60% at 50% 42%,#173a78 0%,#0c1c3e 55%,#060b18 100%)', ring: ['#cfe6ff', '#3d73d6'] } };
+  blue: { name: 'BATTER PACK', ttl: 'SLUGGERS', a: '#2f6fd0', b: '#9fd0ff', t: '#cfe6ff', c: 'linear-gradient(90deg,#1d3f86,#8cc4ff 30%,#2a5bb8 55%,#bfe0ff 80%,#1d3f86)', f: 'radial-gradient(90% 60% at 50% 42%,#173a78 0%,#0c1c3e 55%,#060b18 100%)', ring: ['#cfe6ff', '#3d73d6'] },
+  career: { name: 'CAREER PACK', ttl: 'MY CAREER', a: '#8f98ad', b: '#eef2f9', t: '#ffffff', c: 'linear-gradient(90deg,#4e566a,#e6ebf4 30%,#7f889d 55%,#ffffff 80%,#4e566a)', f: 'radial-gradient(90% 60% at 50% 42%,#394052 0%,#191c26 55%,#0a0c11 100%)', ring: ['#ffffff', '#7f889d'] } };
 function ccPackArt(P) { /* 가운데 문양: 빛살 + 야구공 + 월계수 (벡터) */ const uq = Math.random().toString(36).slice(2, 7);
   const rays = Array.from({ length: 16 }, (_, i) => { const a = i * 22.5 * Math.PI / 180, a2 = a + .09; return `<path d="M50 50 L${50 + 60 * Math.cos(a)} ${50 + 60 * Math.sin(a)} L${50 + 60 * Math.cos(a2)} ${50 + 60 * Math.sin(a2)}Z"/>`; }).join('');
   const leaf = (sd) => Array.from({ length: 7 }, (_, i) => { const th = (100 + i * 15) * Math.PI / 180, x = 50 + 34 * Math.cos(th), y = 50 + 34 * Math.sin(th), X = sd > 0 ? x : 100 - x, rot = (100 + i * 15) + 90 - 28, R = sd > 0 ? rot : 180 - rot; return `<ellipse cx="${X.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.3" ry="5.6" transform="rotate(${(R + 90).toFixed(0)} ${X.toFixed(1)} ${y.toFixed(1)})"/>`; }).join('');
@@ -29143,7 +29146,7 @@ function ccPackArt(P) { /* 가운데 문양: 빛살 + 야구공 + 월계수 (벡
 function ccPackOpen(cards, opt) {
   try {
     opt = opt || {}; ccCss(); ccPackCss(); const L = (Array.isArray(cards) ? cards : [cards]).filter(Boolean); if (!L.length) return null;
-    const P = CC_PACK[opt.pack === 'blue' ? 'blue' : 'gold'], CUT = 14, T0 = ccTier(L.reduce((m, c) => Math.max(m, c.ovr || 0), 0)) /* 팩 안 최고 카드 등급만큼 빛·소리가 화려해짐 */;
+    const P = CC_PACK[opt.pack] || CC_PACK.gold, CUT = 14, T0 = ccTier(L.reduce((m, c) => Math.max(m, c.ovr || 0), 0)) /* 팩 안 최고 카드 등급만큼 빛·소리가 화려해짐 */;
     /* 톱니 모양 가장자리 (위·아래 크림프) — 뜯는 선은 직선 */
     const zz = (y0, up) => { const n = 18, pts = []; for (let i = 0; i <= n; i++) pts.push(`${(i / n * 100).toFixed(2)}% ${(y0 + (i % 2 ? (up ? -1.1 : 1.1) : 0)).toFixed(2)}%`); return pts; };
     const top = zz(.6, false), bot = zz(99.4, true).reverse();
