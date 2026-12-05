@@ -28791,7 +28791,7 @@ function ccCard(c, size, team) {
   const T = ccTier(c.ovr), tc = T.c, two = c.kind === 'T' && c.bovr != null && c.povr != null, st = ccStats(c), pts = c.pr ? ccPitches(c, size === 'L' ? 4 : 2) : [];
   const t = team || (typeof clubGet === 'function' ? clubGet().team : { c1: '#1e40af', c2: '#fff' });
   const face = typeof clubFace === 'function' ? clubFace(c, size === 'L' ? 160 : 96, t) : '';
-  const lg = (c.lg || []).join(' · ');
+  const lg = c.tm ? String(c.tm).replace(/\s*\((MLB|NPB|KBO)\)$/, '') : (c.lg || []).join(' · '); /* 12/6 유저: 카드엔 리그(KBO) 대신 팀 */
   const fx = T.n >= 5 ? `<i class="cc-sheen"></i>` : '', sp = T.n >= 8 ? `<i class="cc-spark"></i>` : '';
   const ovr = two ? `<b class="cc-o">${c.bovr}</b><span class="cc-p">타자</span><b class="cc-o cc-o2">${c.povr}</b><span class="cc-p">투수</span>` : `<b class="cc-o">${c.ovr}</b><span class="cc-p">${esc(ccPos(c))}</span>`;
   if (size !== 'L') return `<span class="cc cc-S ${T.cls}" style="--a:${tc[0]};--b:${tc[1]};--d:${tc[2]};--e:${tc[3]}"><span class="cc-in"><i class="cc-burst"></i><i class="cc-orn"></i>${fx}${sp}<span class="cc-face">${face}</span><span class="cc-lt">${ovr}</span><span class="cc-bt"><b class="cc-nm">${esc(c.name)}</b>${pts.length ? `<small class="cc-pt">${esc(pts.join(' · '))}</small>` : `<small class="cc-tr">${T.en === 'GRAND MASTER' ? 'GRAND M.' : T.en}</small>`}</span></span></span>`;
@@ -28818,7 +28818,7 @@ function ccCss() {
 .cc-p{font:italic 800 13px/1.1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.06em;color:#fff;margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .cc-bt{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8% 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55) 22%,rgba(0,0,0,.72));z-index:2}
 .cc-nm{font:400 22px/1.1 'Black Han Sans','Noto Sans KR',sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
-.cc-meta{font:500 11.5px/1.3 'Noto Sans KR',sans-serif;color:#d9d9e0;text-align:center}
+.cc-meta{font:500 11.5px/1.3 'Noto Sans KR',sans-serif;color:#d9d9e0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cc-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;width:100%;margin-top:2px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--b) 45%,transparent)}
 .cc-st span{display:flex;align-items:baseline;justify-content:center;gap:5px}
 .cc-st b{font:italic 900 20px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#fff;font-variant-numeric:tabular-nums}
