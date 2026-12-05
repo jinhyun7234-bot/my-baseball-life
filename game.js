@@ -28216,7 +28216,7 @@ function clubCss() {
 .clwrap{max-width:640px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
 .club{display:flex;flex-direction:column;gap:12px;padding:12px 0 24px}
 .club .tm{display:flex;align-items:center;gap:12px;background:var(--card,#212128);border-radius:18px;padding:14px 16px}
-.club .clcrest{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:400 14px 'Black Han Sans','Noto Sans KR',sans-serif;flex:none}
+.club .clcrest{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:400 14px 'Black Han Sans','Noto Sans KR',sans-serif;flex:none}
 .club .tm b{font:400 18px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;display:block}
 .club .tm small{font-size:12px;color:#b9b9c3}
 .club .big{font:italic 900 34px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#5a9cf8;text-align:right}
@@ -28309,16 +28309,16 @@ function clubCss() {
 .club .btn2.sm{height:34px;font-size:13px;border-radius:10px}
 .club .btn2:disabled{opacity:.45}
 .cldet .acts button.warn{background:#3a1f24;color:#ffb4b4}
-.clform label{display:block;font-size:12px;color:#b9b9c3;margin:12px 0 6px}
+.clform>*,.sheet>.clform{flex-shrink:0}.clform label{display:block;font-size:12px;color:#b9b9c3;margin:12px 0 6px}
 .clform input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid #3f3f48;background:#1a1a20;color:#f4f4f5;padding:0 12px;font:700 15px 'Noto Sans KR',sans-serif}
 .clform .sw{display:flex;gap:8px;flex-wrap:wrap}
 .clform .sw button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer}
 .clform .sw button.on{border-color:#fff;box-shadow:0 0 0 2px #3182f6}
 .clform .ct{display:flex;gap:6px;flex-wrap:wrap}
-.clform .cllg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-height:190px;overflow-y:auto;padding:2px}
-.clform .cllg button{aspect-ratio:1;border:0;border-radius:10px;background:#22222a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:4px}
+.clform .cllg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:3px}
+.clform .cllg button{aspect-ratio:1;border:0;border-radius:10px;background:#22222a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:3px}.cllg button svg{max-width:100%;max-height:100%}
 .clform .cllg button.on{box-shadow:0 0 0 2px #3182f6;background:#2b3245}
-.clform .cllg-ini{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:400 13px 'Black Han Sans','Noto Sans KR',sans-serif}
+.clform .cllg-ini{width:80%;height:80%;border-radius:8px;display:flex;align-items:center;justify-content:center;font:400 12px 'Black Han Sans','Noto Sans KR',sans-serif}
 .club .rw{display:flex;align-items:stretch;border-bottom:1px solid #2c2c35}.club .rw .r{border-bottom:0;flex:1;min-width:0;padding-right:6px}.club .ra{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 6px 4px 0;flex:none}.club .ra button{border:0;border-radius:7px;padding:4px 8px;background:#2c2c35;color:#e4e4ea;font:700 11px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap}.club .ra button.x{background:transparent;color:#b9b9c3;box-shadow:inset 0 0 0 1px #3f3f48}
 .club .tmn{display:flex;align-items:center;gap:8px;min-width:0}.club .tmn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.club .tmed{flex:none;border:0;border-radius:8px;padding:4px 9px;background:rgba(255,255,255,.1);color:#e4e4ea;font:700 11px 'Noto Sans KR',sans-serif;cursor:pointer}
 .club .rkme{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:linear-gradient(120deg,#1d2a4a,#141a2c);box-shadow:inset 0 0 0 1px rgba(138,180,255,.25);margin-bottom:12px}
@@ -28335,7 +28335,7 @@ function clubCss() {
 .club .rkr .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.club .rkr .nm b{font:400 14px 'Black Han Sans','Noto Sans KR',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.club .rkr .nm small{font:500 11px 'Noto Sans KR',sans-serif;color:#b9b9c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .club .rkr .ov{flex:none;width:46px;text-align:center;padding:6px 0;border-radius:8px;font:italic 900 16px 'Saira Condensed','Barlow Condensed',sans-serif;color:#111}
 .club .rkr.em{background:rgba(255,255,255,.03);cursor:default;min-height:40px}.club .rkr.em .nm{font:500 12px 'Noto Sans KR',sans-serif;color:#6b6b78}.club .rkr.em .ov{background:none;color:#6b6b78}.club .rkr.em .k{color:#6b6b78}
-.club .clcrest.lgo{background:none!important;padding:0}.club .clcrest.lgo svg{width:44px;height:44px}
+.club .clcrest.lgo{background:none!important;padding:0}.club .clcrest.lgo svg{width:52px;height:52px}
 .clform .ct button{height:34px;padding:0 12px;border-radius:10px;border:0;background:#2c2c35;color:#d4d4d8;font:700 13px 'Noto Sans KR',sans-serif}
 .clform .ct button.on{background:#3182f6;color:#fff}`;
   document.head.appendChild(st);
@@ -28346,7 +28346,7 @@ function clubCrest(i, c1, c2, sz) { try { const d = CREST[i]; if (!d) return '';
 function clubTeamName(t) { return (t.name || '').trim() || '이름 없는 팀'; }
 function vClubTeamHead(o, tv) {
   const t = o.team, nm = clubTeamName(t);
-  return `<div class="tm">${t.lg != null && typeof CREST !== 'undefined' && CREST[t.lg] ? `<div class="clcrest lgo">${clubCrest(t.lg, t.c1, t.c2, 44)}</div>` : `<div class="clcrest" style="background:${esc(t.c1 || '#1e40af')};color:${esc(t.c2 || '#ffffff')}">${esc(nm.replace(/\s/g, '').slice(0, 2))}</div>`}<div style="flex:1;min-width:0"><span class="tmn"><b>${esc(nm)}</b>${ui.club && !ui.club.other ? '<button class="tmed" data-club="edit">팀 꾸미기</button>' : ''}</span><small>${esc([t.city, '감독 ' + (t.mgr || '나'), tv.n + '/26명'].filter(Boolean).join(' · '))}</small></div><div class="big">${tv.ovr}<small>팀 OVR</small></div></div>
+  return `<div class="tm">${t.lg != null && typeof CREST !== 'undefined' && CREST[t.lg] ? `<div class="clcrest lgo">${clubCrest(t.lg, t.c1, t.c2, 52)}</div>` : `<div class="clcrest" style="background:${esc(t.c1 || '#1e40af')};color:${esc(t.c2 || '#ffffff')}">${esc(nm.replace(/\s/g, '').slice(0, 2))}</div>`}<div style="flex:1;min-width:0"><span class="tmn"><b>${esc(nm)}</b>${ui.club && !ui.club.other ? '<button class="tmed" data-club="edit">팀 꾸미기</button>' : ''}</span><small>${esc([t.city, '감독 ' + (t.mgr || '나'), tv.n + '/26명'].filter(Boolean).join(' · '))}</small></div><div class="big">${tv.ovr}<small>팀 OVR</small></div></div>
   <div class="sub4"><div>타선<b>${tv.lineup}</b></div><div>선발<b>${tv.sp}</b></div><div>불펜<b>${tv.pen}</b></div><div>벤치<b>${tv.bench}</b></div></div>`;
 }
 const CLUB_XY = { CF: [50, 3.4], LF: [16.8, 14.9], RF: [83.2, 14.9], SS: [32.4, 37.4], '2B': [67.6, 37.4], '3B': [13.4, 60.9], '1B': [86.6, 60.9], SP1: [50, 58.7], C: [50, 80.4], DH: [86.6, 80.4] };
@@ -29207,6 +29207,8 @@ function drawCardFromHof(r) { try { const D = r.xd || {}, st = D.st || {}; let c
     return { id: 'h_' + r.career_id, src: r.career_id, name: r.nick || '', hand: D.hand || '', kind: c.kind, bpos: c.bat ? (/^(P|SP|RP)$/.test(c.bat.pos) ? null : c.bat.pos) : null, role: c.pit ? c.pit.role : null, y0: yrs.length ? Math.min(...yrs) : (r.end_y || 2050) - (r.years || 15) + 1, y1: yrs.length ? Math.max(...yrs) : (r.end_y || 2050),
       ovr: c.ovr, bovr: c.bat ? Math.round(c.bat.ovr) : null, povr: c.pit ? Math.round(c.pit.ovr) : null, br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pboost: c.pit ? Math.round(c.pit.boost * 10) / 10 : 0, pts, skills: st.sk || [], look: r.lk && r.lk.nh != null ? { nh: r.lk.nh } : null, body: (r.lk && r.lk.body) || '표준', hof: true, v: 3, tm: r.team || '', lg: [...new Set((D.rw || []).map(a => ({ K: 'KBO', M: 'MLB', N: 'NPB' })[a[1]]).filter(Boolean))] };
   } catch (e) { return null; } }
+let _drawPoolP = null;
+function drawPoolSoon() { if (DRAW_POOL && Date.now() - DRAW_POOL_T < 30 * 60000) return; if (!_drawPoolP) _drawPoolP = drawPool().catch(() => null).finally(() => { _drawPoolP = null; }); }
 async function drawPool() {
   if (DRAW_POOL && Date.now() - DRAW_POOL_T < 30 * 60000) return DRAW_POOL;
   if (typeof CLUB_DEMO !== 'undefined' && CLUB_DEMO) { DRAW_POOL = Object.values(CLUB_DEMO).concat(typeof CLUB_SIMPOOL !== 'undefined' ? CLUB_SIMPOOL : []); DRAW_POOL_T = Date.now(); return DRAW_POOL; }
@@ -29214,7 +29216,9 @@ async function drawPool() {
   const sel = 'career_id,nick,team,pos,kind,years,end_y,rings,xd:extra->D,lk:extra->look';
   const qs = ['order=wwar.desc.nullslast&limit=250', 'order=career_id.asc&limit=250', 'order=career_id.desc&limit=250'];
   const L = [], seen = new Set();
-  for (const q of qs) { try { const r = await hofReq('hof_records?select=' + sel + '&extra->D->rw=not.is.null&' + q); if (!r.ok) continue; for (const row of await r.json()) { if (seen.has(row.career_id)) continue; seen.add(row.career_id); const c = drawCardFromHof(row); if (c) L.push(c); } } catch (e) {} }
+  /* 12/6 유저: 뽑기 눌러도 반응이 없던 것 — 세 번 차례로 받던 걸 한꺼번에 받음 */
+  const R = await Promise.all(qs.map(q => hofReq('hof_records?select=' + sel + '&extra->D->rw=not.is.null&' + q).then(r => r.ok ? r.json() : []).catch(() => [])));
+  for (const rows of R) for (const row of rows || []) { try { if (seen.has(row.career_id)) continue; seen.add(row.career_id); const c = drawCardFromHof(row); if (c) L.push(c); } catch (e) {} }
   if (L.length < 10) throw new Error('pool');
   DRAW_POOL = L; DRAW_POOL_T = Date.now(); try { localStorage.setItem('bb_dpool', JSON.stringify({ t: Date.now(), L })); } catch (e) {} return L;
 }
@@ -29256,9 +29260,15 @@ function drawOvr() { let u = Math.random(), bi = DRAW_P.length - 1; for (let i =
 let _drawBusy = false;
 async function drawGo(n, kind) {
   if (_drawBusy) return; const o0 = clubGet(), w0 = walGet(o0); if (w0.tk < n) { toast(`뽑기권이 ${n - w0.tk}개 모자라요`); return; }
-  _drawBusy = true; let pool; try { pool = await drawPool(); } catch (e) { pool = Object.values(clubGet().cards).filter(c => c && (c.br || c.pr)); if (pool.length < 3) { _drawBusy = false; toast('선수 목록을 불러오지 못했어요 · 잠시 후 다시 해 주세요'); return; } }
-  const o = clubGet(), w = walGet(o); if (w.tk < n) { _drawBusy = false; return; } w.tk -= n;
-  const got = []; for (let i = 0; i < n; i++) { const c = drawGen(pool, drawOvr(), kind); c.id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); got.push(clubStore(o, c)); }
+  _drawBusy = true; const ready = DRAW_POOL && Date.now() - DRAW_POOL_T < 30 * 60000; let bt = null;
+  if (!ready) { try { bt = document.querySelector(`.club [data-club="draw"][data-id="${kind}"]`); if (bt) bt.classList.add('busy'); } catch (e) {} try { toast('선수 명단을 불러오고 있어요'); } catch (e) {} }
+  let pool; try { if (_drawPoolP) { pool = await _drawPoolP; if (!pool) throw new Error('pool'); } else pool = await drawPool(); } catch (e) { pool = Object.values(clubGet().cards).filter(c => c && (c.br || c.pr)); if (pool.length < 3) { _drawBusy = false; if (bt) bt.classList.remove('busy'); toast('선수 명단을 불러오지 못했어요 · 잠시 후 다시 눌러 주세요'); return; } }
+  try { if (bt) bt.classList.remove('busy'); } catch (e) {}
+  /* 12/6: 카드 만들다 오류가 나면 뽑기가 계속 잠겨서 이후 클릭이 다 씹히던 것 → 먼저 만들고, 성공했을 때만 뽑기권 차감 · 잠금은 항상 풀기 */
+  const o = clubGet(), w = walGet(o); if (w.tk < n) { _drawBusy = false; return; }
+  const got = []; try { for (let i = 0; i < n; i++) { const c = drawGen(pool, drawOvr(), kind); c.id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); got.push(c); } }
+  catch (e) { _drawBusy = false; try { toast('카드를 만들지 못했어요 · 다시 눌러 주세요'); } catch (x) {} return; }
+  w.tk -= n; for (let i = 0; i < got.length; i++) got[i] = clubStore(o, got[i]);
   clubSet(o); _drawBusy = false; try { render(); } catch (e) {}
   const order = got.slice().sort((a, b) => a.ovr - b.ovr); /* 낮은 등급부터 공개 → 마지막이 제일 좋은 카드 */
   ccPackOpen(order, { pack: kind === 'P' ? 'gold' : 'blue', onDone: n > 1 ? () => ccDrawSum(order) : null, acts: n > 1 ? `<button class="pri" data-ccrv="sum">결과 한눈에 보기</button>` : null });
@@ -29326,7 +29336,7 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 .club .clrow .ov{flex:none;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 6px;border-radius:9px}.club .clrow .ov b{font:italic 900 18px/1 'Saira Condensed','Barlow Condensed',sans-serif}.club .clrow .ov small{font:700 9px/1 'Noto Sans KR',sans-serif;opacity:.85;white-space:nowrap}
 .club .drwt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .club .drwt button{position:relative;border:0;border-radius:18px;padding:16px 10px 14px;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:hidden;font-family:'Noto Sans KR',sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.35)}
-.club .drwt button::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 30%,color-mix(in srgb,var(--pa) 55%,transparent),transparent 75%),linear-gradient(180deg,#171a28,#0c0e16)}
+.club .drwt button.busy{opacity:.6;pointer-events:none}.club .drwt button::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 30%,color-mix(in srgb,var(--pa) 55%,transparent),transparent 75%),linear-gradient(180deg,#171a28,#0c0e16)}
 .club .drwt button>*{position:relative}
 .club .drwt button:disabled{opacity:.5;cursor:default}.club .drwt button:not(:disabled):active{transform:scale(.97)}
 .club .mpk{position:relative;width:62%;aspect-ratio:5/8;filter:drop-shadow(0 12px 14px rgba(0,0,0,.55));transform:rotate(-4deg);transition:transform .25s}
@@ -29375,7 +29385,7 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 /* ---------- 클럽하우스 화면 ---------- */
 /* 출석: 하루 한 번 (이 기기 날짜 기준) 뽑기권 1 · 골드볼 1 */
 function clubAttend() { try { const o = clubGet(), d = new Date(), k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); if (o.att === k) return false; o.att = k; const w = walGet(o); w.tk += 1; w.gb += 1; clubSet(o); setTimeout(() => toast('오늘 출석 보상 · 선수 뽑기권 1개 · 골드볼 1개'), 500); return true; } catch (e) { return false; } }
-if (typeof clubOpen === 'function') { const _coA = clubOpen; clubOpen = function () { const r = _coA.apply(this, arguments); if (ui.club && clubAttend()) { try { render(); } catch (e) {} } return r; }; }
+if (typeof clubOpen === 'function') { const _coA = clubOpen; clubOpen = function () { const r = _coA.apply(this, arguments); if (ui.club) setTimeout(drawPoolSoon, 300); if (ui.club && clubAttend()) { try { render(); } catch (e) {} } return r; }; }
 function vClubTabs(cur, o) { const n = Object.keys(o.cards).length, b = (v, t) => `<button${cur === v ? ' class="on"' : ''} data-club="tab" data-v="${v}">${t}</button>`;
   return `<div class="tabs">${b('field', '라인업')}${b('cards', '내 카드 ' + n)}${b('draw', '선수 뽑기')}${b('rank', '팀 순위')}</div>`; }
 function vClubWal(o) { const w = walGet(o); return `<div class="wal"><div><img src="${CC_ASSET.ball}" alt=""><span><small>골드볼</small><b>${w.gb.toLocaleString()}</b></span></div><div><img src="${CC_ASSET.tg}" alt=""><span><small>선수 뽑기권</small><b>${w.tk.toLocaleString()}</b></span></div></div>`; }
