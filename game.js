@@ -29101,7 +29101,7 @@ function ccPackOpen(cards, opt) {
    선수 갈기: 20장 → 뽑기권 (OVR 높은 카드일수록 많이, 부드러운 곡선)
    커리어 카드 발행 보상: 뽑기권·골드볼 (OVR 높을수록 많이)
    뽑기 확률(장당): 플래티넘 이하 35% · 다이아 27% · 다이아+ 18% · 마스터 11% · 그마 6% · 레전드 2.5% · 이터널(105~109) 0.48% · 110 0.02% */
-const DRAW_P = [[110, 999, .0002], [105, 109, .0048], [101, 104, .025], [97, 100, .06], [93, 96, .11], [89, 92, .18], [85, 88, .27], [0, 84, .35]];
+const DRAW_P = [[110, 999, .0001], [105, 109, .003], [101, 104, .025], [97, 100, .06], [93, 96, .11], [89, 92, .18], [85, 88, .27], [0, 84, .3519]]; /* 12/6 유저: 이터널 조금 더 낮춤 (105~109 0.48→0.3% · 110 0.02→0.01%) · 확률표는 화면에 안 보임 */
 const DRAW_EX = 100, DRAW_GRIND = 20;
 function walGet(o) { o.wal = o.wal || { tk: 0, gb: 0 }; return o.wal; }
 function drawMintReward(o, c) { if (!c || !c.id) return; o.mintR = o.mintR || {}; if (o.mintR[c.id]) return; o.mintR[c.id] = 1; const w = walGet(o), x = Math.max(0, Math.min(1, (c.ovr - 70) / 40));
@@ -29180,7 +29180,7 @@ function ccBack(c, t, rv) { const T = ccTier(c.ovr), tc = T.c, sk = c.skills || 
   const sec = (h, b) => b ? `<div class="ccb-s"><div class="ccb-h">${h}</div>${b}</div>` : '';
   return `<span class="cc cc-L ccb ${T.cls || ''}" style="--a:${tc[0]};--b:${tc[1]};--d:${tc[2]};--e:${tc[3]}"><span class="ccb-in">
     <span class="ccb-top"><b>${esc(c.name)}</b><small>${esc([ccPosKo(c) || ccPos(c), c.tm || '', `${c.y0}–${c.y1}`].filter(Boolean).join(' · '))}</small></span>
-    ${sec('특성', sk.length ? `<div class="ccb-ch">${sk.map(s => `<button class="ccb-sk" data-club="skinfo" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div><div class="ccb-tip">특성을 누르면 설명이 나와요</div>` : '<div class="ccb-no">특성 없음</div>')}
+    ${sec('특성', sk.length ? `<div class="ccb-ch${sk.length > 16 ? ' many lots' : sk.length > 10 ? ' many' : ''}">${sk.map(s => `<button class="ccb-sk" data-club="skinfo" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div><div class="ccb-tip">특성을 누르면 설명이 나와요</div>` : '<div class="ccb-no">특성 없음</div>')}
     ${sec('통산', c.ln ? `<div class="ccb-ln">${esc(c.ln)}</div>` : '')}
     ${rv ? '<span class="ccb-bt"></span>' : `<span class="ccb-bt${c.gen ? ' one' : ''}">${c.gen ? '' : `<button data-club="recap" data-id="${esc(c.id)}">커리어 리캡</button>`}<button data-club="replay" data-id="${esc(c.id)}">공개 연출</button></span>`}
     <span class="ccb-tr">${T.en}${c.hof ? ' · HALL OF FAME' : ''}</span></span></span>`; }
@@ -29197,7 +29197,7 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 .ccb-top small{font:600 12px/1.3 'Noto Sans KR',sans-serif;color:#d4d4dc}
 .ccb-s{flex:none;display:flex;flex-direction:column;gap:6px}
 .ccb-h{font:italic 800 11px/1 'Saira Condensed','Barlow Condensed',sans-serif;letter-spacing:.24em;color:var(--e)}
-.ccb-ch{display:flex;flex-wrap:wrap;gap:5px;max-height:200px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.ccb-ch::-webkit-scrollbar{display:none}
+.ccb-ch{display:flex;flex-wrap:wrap;gap:5px}.ccb-ch.many{gap:4px}.ccb-ch.many .ccb-sk{font-size:11px;padding:4px 6px}.ccb-ch.lots .ccb-sk{font-size:10px;padding:3px 5px}
 .ccb-ch .ccb-sk{border:0;cursor:pointer;font:700 12px/1 'Noto Sans KR',sans-serif;color:#f4f4f5;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .ccb-ch.ccb-aw span{background:color-mix(in srgb,var(--b) 18%,rgba(255,255,255,.05))}
 .ccb-ch i{font-style:normal;color:var(--e)}
@@ -29259,9 +29259,6 @@ function vClubDraw(o) { drawCss(); const w = walGet(o), u = ui.club;
   let h = vClubWal(o);
   const blk = (k, t, sub) => `<button class="${k === 'B' ? 'b1' : 'b10'}" data-club="draw" data-id="${k}" data-v="1" ${w.tk < 1 ? 'disabled' : ''}><i class="pk ${k}"></i><b>${t}</b><small>${sub}</small><small class="cost">뽑기권 1개</small></button>`;
   h += `<div class="drw">${blk('B', '타자 뽑기', '포수 · 내야 · 외야 · 지명')}${blk('P', '투수 뽑기', '선발 · 셋업 · 마무리')}</div>`;
-  h += `<div class="dsec"><div class="ph2">재화</div><p>선수 뽑기권은 카드를 뽑을 때, 골드볼은 선수 훈련에 써요. 커리어 카드를 발행하면 잘 키운 만큼 뽑기권 1~5개와 골드볼 1~3개를 받고, 하루 한 번 출석하면 각각 1개씩 받아요.</p></div>`;
-  const pct = x => x >= .01 ? (x * 100).toFixed(x >= .1 ? 0 : 1) + '%' : (x * 100).toFixed(2) + '%';
-  h += `<div class="dsec"><div class="ph2">등급별 확률<small>1장 기준</small></div><div class="prt">${[['이터널 110', DRAW_P[0][2]], ['이터널 105~109', DRAW_P[1][2]], ['레전드 101~104', DRAW_P[2][2]], ['그랜드마스터 97~100', DRAW_P[3][2]], ['마스터 93~96', DRAW_P[4][2]], ['다이아+ 89~92', DRAW_P[5][2]], ['다이아 85~88', DRAW_P[6][2]], ['플래티넘 이하', DRAW_P[7][2]]].map(z => `<span>${z[0]}</span><em>${pct(z[1])}</em>`).join('')}</div><p>등급이 높을수록 특성도 많아요.</p></div>`;
   return h; }
 function clubGrindable(o) { const ros = new Set(CLUB_SLOTS.map(k => (o.team.slots || {})[k]).filter(Boolean)); return Object.values(o.cards).filter(c => !ros.has(c.id)).sort((a, b) => a.ovr - b.ovr); }
 function vClubGrind(o) { const u = ui.club, sel = u.gsel = u.gsel || [], L = clubGrindable(o), tk = Math.round(sel.map(id => o.cards[id]).filter(Boolean).reduce((a, c) => a + drawGrindVal(c.ovr), 0));
