@@ -29207,7 +29207,7 @@ function ccPackOpen(cards, opt) {
       setTimeout(() => el.classList.add('drop'), 200); /* 12/6 유저: 자른 뒤 아래 봉지가 더 빨리 빠지게 */
       for (let i = 0; i < 18; i++) { const sp = document.createElement('b'); sp.className = 'ccpk-sp'; const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, r = 70 + Math.random() * 130; sp.style.cssText = `--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;--d:${(.08 + Math.random() * .25).toFixed(2)}s;--c:${T0.n >= 7 ? ['#ff6b6b', '#ffd166', '#7bed9f', '#4dabf7', '#b197fc'][i % 5] : i % 3 ? T0.c[1] : '#fff'}`; wrap.appendChild(sp); }
       let k = 0; const next = () => { if (k >= L.length) { if (opt.onDone) opt.onDone(); return; } const c = L[k++];
-        ccReveal(c, { pack: 1, acts: k < L.length ? `<button class="pri" data-ccrv="next">다음 카드 (${k}/${L.length})</button>` : (opt.acts || null), onAct: a => { if (a === 'next') { ccClose(true); next(); } else if (a === 'sum' && opt.onDone) opt.onDone(); } }); };
+        ccReveal(c, { pack: 1, acts: k < L.length ? `<button class="pri" data-ccrv="next">다음 카드 (${k}/${L.length})</button>` : (opt.acts || null), onAct: a => { if (a === 'next') { ccClose(true); next(); } else if (a === 'sum' && opt.onDone) opt.onDone(); else if (opt.onAct) opt.onAct(a); } }); };
       /* 카드가 팩에서 올라온 뒤 → 팩은 아래로 빠지고 카드는 화면 가운데 공개 자리로 */
       setTimeout(() => { next(); const rv = document.querySelector('.ccrv'); if (rv) rv.classList.add('pkm', 'pkh');
         const r = card.getBoundingClientRect(), f = rv && rv.querySelector('.ccrv-flip'), q = f ? f.getBoundingClientRect() : { left: innerWidth / 2 - 130, top: innerHeight * .25, width: 260, height: 364 };
@@ -29308,7 +29308,7 @@ function drawOvr() { let u = Math.random(), bi = DRAW_P.length - 1; for (let i =
   const [a, b] = DRAW_P[bi]; if (a >= 110) return 110; const lo = Math.max(a, 72), hi = Math.min(b, 109); /* 플래티넘 이하는 72~84 */ return lo + Math.floor(Math.random() * (hi - lo + 1)); }
 let _drawBusy = false;
 async function drawGo(n, kind) {
-  if (_drawBusy) return; const o0 = clubGet(), w0 = walGet(o0); if (w0.tk < n) { toast(`뽑기권이 ${n - w0.tk}개 모자라요`); return; }
+  if (_drawBusy) return; const o0 = clubGet(), w0 = walGet(o0); if (w0.tk < n) { drawShort(n); return; }
   _drawBusy = true; const ready = DRAW_POOL && Date.now() - DRAW_POOL_T < 30 * 60000; let bt = null;
   /* 12/6: 서버 명단이 아직이면 기다리지 않고 기본 명단으로 바로 뽑음 (서버 명단은 뒤에서 받아 둠) */
   let pool; try { if (ready) pool = DRAW_POOL; else if (typeof DRAW_BASE !== 'undefined' && DRAW_BASE.length) { pool = DRAW_BASE; drawPoolSoon(); } else if (_drawPoolP) { pool = await _drawPoolP; if (!pool) throw new Error('pool'); } else pool = await drawPool(); } catch (e) { pool = Object.values(clubGet().cards).filter(c => c && (c.br || c.pr)); if (pool.length < 3) { _drawBusy = false; if (bt) bt.classList.remove('busy'); toast('선수 명단을 불러오지 못했어요 · 잠시 후 다시 눌러 주세요'); return; } }
@@ -29320,7 +29320,7 @@ async function drawGo(n, kind) {
   w.tk -= n; for (let i = 0; i < got.length; i++) got[i] = clubStore(o, got[i]);
   clubSet(o); _drawBusy = false; try { render(); } catch (e) {}
   const order = got.slice().sort((a, b) => a.ovr - b.ovr); /* 낮은 등급부터 공개 → 마지막이 제일 좋은 카드 */
-  ccPackOpen(order, { pack: kind === 'P' ? 'gold' : 'blue', onDone: n > 1 ? () => ccDrawSum(order) : null, acts: n > 1 ? `<button class="pri" data-ccrv="sum">결과 한눈에 보기</button>` : null });
+  ccPackOpen(order, { pack: kind === 'P' ? 'gold' : 'blue', onDone: n > 1 ? () => ccDrawSum(order) : null, acts: n > 1 ? `<button class="pri" data-ccrv="sum">결과 한눈에 보기</button>` : `<button data-ccrv="close">닫기</button><button class="pri" data-ccrv="again">다시 뽑기</button>`, onAct: a => { if (a !== 'again') return; try { ccClose(true); } catch (e) {} const w2 = walGet(clubGet()); if (w2.tk < 1) { try { render(); } catch (e) {} drawShort(1); return; } setTimeout(() => drawGo(1, kind), 60); } }); /* 12/6 유저: 한 장 뽑기 끝 → 닫기 · 다시 뽑기 */
 }
 /* 10장 결과 한눈에 */
 function ccDrawSum(L) { try { ccClose(true); const el = document.createElement('div'); el.className = 'ccsum'; const best = L.reduce((a, c) => c.ovr > a.ovr ? c : a, L[0]);
@@ -29443,7 +29443,7 @@ function vClubDraw(o) { drawCss(); const w = walGet(o), u = ui.club;
   let h = '';
   try { ccPackCss(); } catch (e) {}
   const face = P => `<div class="ccpk-face"><div class="ccpk-crimp t"></div><div class="ccpk-crimp b"></div><div class="ccpk-brand">MY BASEBALL LIFE</div><div class="ccpk-art">${ccPackArt(P)}<div class="ccpk-ttl">${P.ttl}</div><div class="ccpk-sub">${P.name}</div></div><div class="ccpk-holo"></div><div class="ccpk-bulge"></div><div class="ccpk-crink"></div><div class="ccpk-sheen"></div><div class="ccpk-spec"></div><div class="ccpk-rim"></div></div>`;
-  const blk = (k, t, sub) => { const P = CC_PACK[k === 'P' ? 'gold' : 'blue']; return `<button data-club="draw" data-id="${k}" data-v="1" ${w.tk < 1 ? 'disabled' : ''} style="--pa:${P.a};--pb:${P.b};--pt:${P.t};--pc:${P.c};--pf:${P.f}"><div class="mpk">${face(P)}</div><b>${t}</b><small>${sub}</small><span class="cost"><img src="${CC_ASSET.tg}" alt="">뽑기권 1개</span></button>`; };
+  const blk = (k, t, sub) => { const P = CC_PACK[k === 'P' ? 'gold' : 'blue']; return `<button data-club="draw" data-id="${k}" data-v="1" style="--pa:${P.a};--pb:${P.b};--pt:${P.t};--pc:${P.c};--pf:${P.f}"><div class="mpk">${face(P)}</div><b>${t}</b><small>${sub}</small><span class="cost"><img src="${CC_ASSET.tg}" alt="">뽑기권 1개</span></button>`; };
   h += `<div class="drwt">${blk('B', '타자 뽑기', '포수 · 내야 · 외야 · 지명')}${blk('P', '투수 뽑기', '선발 · 셋업 · 마무리')}</div>`;
   return h; }
 function clubGrindable(o) { const ros = new Set(CLUB_SLOTS.map(k => (o.team.slots || {})[k]).filter(Boolean)); return Object.values(o.cards).filter(c => !ros.has(c.id)).sort((a, b) => a.ovr - b.ovr); }
@@ -29490,22 +29490,36 @@ function ccbFit(root) { (root || document).querySelectorAll('.ccb-in').forEach(e
   const go = () => { if (!q) { q = 1; requestAnimationFrame(() => requestAnimationFrame(run)); } };
   const start = () => { try { new MutationObserver(m => { if (m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && (n.classList && n.classList.contains('ccb') || n.querySelector && n.querySelector('.ccb'))))) go(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {} };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start); window.addEventListener('resize', go); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); })();
+
+/* 12/6 유저: 뽑기권이 모자라면 안내 창 (골드볼이 충분하면 바로 교환) */
+function drawShort(n) { try { if (document.querySelector('.dshort')) return; const o = clubGet(), w = walGet(o), canEx = (w.gb || 0) >= DRAW_EX;
+  if (!document.getElementById('dshort-css')) { const s = document.createElement('style'); s.id = 'dshort-css'; s.textContent = `.dshort{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,6,10,.72)}
+.dshort-box{width:100%;max-width:360px;background:#1c1c22;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.5),inset 0 0 0 1px #2e2e38;padding:22px 20px 16px;color:#e4e4e7;font:500 14px/1.7 'Noto Sans KR',sans-serif}
+.dshort-box h3{margin:0 0 8px;font:800 18px/1.4 'Noto Sans KR',sans-serif;color:#fff}.dshort-box p{margin:0 0 6px}
+.dshort-w{display:flex;gap:8px;margin:12px 0 14px}.dshort-w div{flex:1;background:#262630;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.dshort-w small{font:600 12px 'Noto Sans KR',sans-serif;color:#c4c4cc}.dshort-w b{font:800 18px/1.2 'Noto Sans KR',sans-serif;color:#fff}
+.dshort-ft{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dshort-ft.one{grid-template-columns:1fr}.dshort-ft button{height:48px;border:0;border-radius:12px;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer;background:#2c2c35;color:#e4e4e7}.dshort-ft .ok{background:#3182f6;color:#fff}`; document.head.appendChild(s); }
+  const el = document.createElement('div'); el.className = 'dshort';
+  el.innerHTML = `<div class="dshort-box" role="dialog" aria-label="뽑기권 부족"><h3>뽑기권이 부족해요</h3><p>${canEx ? `골드볼 ${DRAW_EX}개로 뽑기권 1개를 바꿀 수 있어요.` : `매일 출석하거나 카드를 발행하면 뽑기권과 골드볼을 받을 수 있어요. 골드볼 ${DRAW_EX}개는 뽑기권 1개로 바꿀 수 있어요.`}</p><div class="dshort-w"><div><small>뽑기권</small><b>${(w.tk || 0).toLocaleString()}개</b></div><div><small>골드볼</small><b>${(w.gb || 0).toLocaleString()}개</b></div></div><div class="dshort-ft ${canEx ? '' : 'one'}">${canEx ? '<button data-ds="x">닫기</button><button class="ok" data-ds="ex">교환하기</button>' : '<button class="ok" data-ds="x">확인</button>'}</div></div>`;
+  el.addEventListener('click', e => { const b = e.target.closest('[data-ds]'); if (!b && e.target !== el) return; e.stopPropagation(); if (b && b.dataset.ds === 'ex') { const o2 = clubGet(), w2 = walGet(o2); if (w2.gb >= DRAW_EX) { w2.gb -= DRAW_EX; w2.tk += 1; clubSet(o2); toast('뽑기권 1개를 받았어요'); } } el.remove(); try { render(); } catch (x) {} });
+  document.body.appendChild(el); } catch (e) { try { toast('뽑기권이 부족해요'); } catch (x) {} } }
 /* ===== 12/6 유저: 유저에게 보내는 공지(편지) — 첫 화면에서 한 번 · 기기마다 '다시 보지 않기' / '닫기' ===== */
-const NTC_KEY = 'bb_ntc_1206', NTC_H0 = typeof location !== 'undefined' ? location.hash : '';
+const NTC_KEY = 'bb_ntc_1206b', NTC_H0 = typeof location !== 'undefined' ? location.hash : '';
 const NTC_HTML = `<h2>기록 초기화와 앞으로의 계획 안내</h2>
-<p>안녕하세요, 나의 야구 인생 제작자입니다. 아쉬운 소식과 앞으로의 계획을 함께 말씀드리려고 합니다.</p>
+<p>안녕하세요, 나의 야구 인생 제작자입니다.</p>
+<p>게임을 처음 연 날부터 지금까지 꾸준히 플레이해 주시고, 버그 제보와 건의도 아낌없이 보내 주셔서 진심으로 감사드립니다. 여러분 덕분에 게임이 여기까지 올 수 있었습니다. 오늘은 아쉬운 소식과 앞으로의 계획을 함께 말씀드리려고 합니다.</p>
 <h3>1. 기록 초기화와 정식 출시</h3>
-<p>지금 게임 밸런스를 처음부터 다시 맞추고 있습니다. 공정한 경쟁을 위해 지금까지의 명예의 전당 기록과 저장된 커리어는 정식 출시 때 모두 초기화됩니다. 애써 키워 주신 선수들을 지켜 드리지 못해 정말 죄송합니다. 정식 출시는 12월 말에서 내년 1월 사이로 예정하고 있습니다.</p>
-<h3>2. 처음부터 함께해 주신 분들께 드리는 보상</h3>
-<p>그동안 플레이해 주신 분들께는 정식 출시 때 인게임 재화인 선수 뽑기권과 골드볼을 넉넉히 드리겠습니다. 보상은 로그인한 계정을 기준으로 드리고, 명예의 전당에 올린 선수가 많을수록 더 많이 받으실 수 있습니다.</p>
+<p>지금 게임 밸런스를 처음부터 다시 맞추고 있습니다. 모든 분이 같은 조건에서 겨룰 수 있도록, 지금까지의 명예의 전당 기록과 저장된 커리어는 정식 출시 때 모두 초기화됩니다. 애써 키워 주신 선수들을 지켜 드리지 못해 정말 죄송합니다. 정식 출시는 12월 말에서 내년 1월 사이로 예정하고 있습니다.</p>
+<h3>2. 함께해 주신 만큼 넉넉히 보상해 드립니다</h3>
+<p>그동안 들여 주신 시간이 헛되지 않도록, 정식 출시 때 선수 뽑기권과 골드볼을 넉넉히 드리겠습니다. 지금까지 명예의 전당에 올려 주신 선수와 클럽하우스 체험판에서 플레이해 주신 만큼을 모두 반영해서, 오래 함께해 주신 분일수록 더 많이 받으실 수 있게 하겠습니다. 보상은 로그인한 계정을 기준으로 드립니다.</p>
 <h3>3. 클럽하우스 체험판을 열었습니다</h3>
-<p>정식 출시 전에 클럽하우스를 체험판으로 먼저 열어 두었습니다. 베타 테스트처럼 미리 해 보실 수 있고, 지금까지 키운 은퇴 선수로도 카드를 발행할 수 있습니다. 발행한 카드로 나만의 팀을 꾸리고, 다른 유저들과 팀 순위를 겨룰 수 있습니다.</p>
-<p>체험판은 아직 다듬는 중이라 부족한 점이 있을 수 있습니다. 버그를 발견하시면 알려 주세요. 체험판 기록도 정식 출시 때 함께 초기화됩니다.</p>
+<p>정식 출시 전에 클럽하우스를 체험판으로 먼저 열어 두었습니다. 지금까지 키운 은퇴 선수로 카드를 발행하고, 카드로 나만의 팀을 꾸려 다른 유저들과 팀 순위를 겨룰 수 있습니다. 체험판에 처음 들어오시면 선수 뽑기권 30개와 골드볼 5개를 먼저 드립니다.</p>
+<p>체험판은 아직 다듬는 중이라 부족한 점이 있을 수 있습니다. 체험판 기록은 정식 출시 때 초기화되지만, 체험판에서 해 주신 만큼은 위의 보상에 그대로 반영됩니다.</p>
 <h3>4. 앞으로 준비 중인 리그 대전</h3>
 <p>이후에는 유저 팀 10개가 한 리그에서 144경기를 치르는 리그 대전을 준비하고 있습니다. 내가 키운 선수들이 다른 유저의 팀과 한 시즌을 겨루는 모습을 볼 수 있게 만들겠습니다.</p>
 <h3>5. 구글 로그인 부탁드립니다</h3>
 <p>클럽하우스는 구글로 로그인한 계정에서만 열 수 있고, 보상도 로그인한 계정으로 드립니다. 로그인하시면 커리어와 카드가 계정에 저장돼서, 폰을 바꾸거나 PC와 폰을 오가도 그대로 이어서 하실 수 있습니다. 첫 화면 맨 위, 게임 이름 오른쪽의 로그인 버튼을 눌러 주세요.</p>
-<p>버그나 건의사항은 공식 인스타그램(@my_baseball_life7234) DM으로 보내 주시면 하나하나 확인하겠습니다. 더 재미있는 게임으로 돌아오겠습니다.</p>
+<p>버그나 건의사항은 공식 인스타그램(@my_baseball_life7234) DM으로 보내 주시면 하나하나 확인하겠습니다.</p>
+<p>처음부터 지금까지 함께해 주셔서 다시 한번 감사드립니다. 더 재미있는 게임으로 보답하겠습니다.</p>
 <p class="ntc-sign">나의 야구 인생 제작자 드림</p>`;
 function ntcCss() { if (document.getElementById('ntc-css')) return; const s = document.createElement('style'); s.id = 'ntc-css'; s.textContent = `
 .ntc{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,6,10,.72);animation:ntcIn .2s ease-out both}
