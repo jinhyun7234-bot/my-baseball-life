@@ -24058,7 +24058,7 @@ let RESD1204=null;
 {const _msPY=monthStep;monthStep=function(rep){const r=_msPY.apply(this,arguments);try{(S.queue||[]).forEach(q=>{if(q&&q.type==='psflow'&&!q.y)q.y=S.y})}catch(e){}return r}}
 
 /* 에이전트 수수료 분할 납부: 월급 들어올 때마다 */
-if (typeof income === 'function') { const _incAF = income; income = function () { const out = _incAF.apply(this, arguments); try { const f = S && S.agFee874; if (f && f.left > 0 && S.stage === 'pro') { S.money -= f.mo; f.left--; if (f.left <= 0) S.agFee874 = null; } } catch (e) {} return out; }; }
+if (typeof income === 'function') { const _incAF = income; income = function () { const out = _incAF.apply(this, arguments); try { const f = S && S.agFee874; if (f && f.left > 0 && S.stage === 'pro') { S.money = Math.max(0, S.money - f.mo); f.left--; if (f.left <= 0) S.agFee874 = null; } } catch (e) {} return out; }; }
 
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
