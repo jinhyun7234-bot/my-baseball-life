@@ -22844,7 +22844,7 @@ function tTitles877(upto){try{const tn=String(S.pro.tname||'').replace(/\s*\(.*\
 /* 우승 확정 경기: 3년 안에 2번째 이상이면 "못 참겠어서 왕조 선언" */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!x||!x.ps||!x.win||!x.clinch||!/한국시리즈|월드시리즈/.test(String(x.title||''))||!Array.isArray(out))return out;
   const n=tTitles877(S.y-1)+1;if(n<2)return out;const nick=myTeamNick(),s=n>=3?`3년에 우승 ${n}번… 못 참겠어서 왕조 선언합니다`:`이번 우승으로 못 참고 왕조 선언 들어갑니다 ${nick} 왕조 반박 안 받음`;
-  if(!seenHas(s)){seenAdd(s);out=[mkC(josaFix(s),shuffle(['왕조는 3연패부터라는 사람 나와라 ㅋㅋ','이건 인정 반박 불가','내년에도 하면 그때 진짜 왕조','선언 늦었다 이미 왕조였음']).slice(0,2).map(t=>({nk:pick(NICKS),t,up:ri(100,1500)})),{up:ri(3000,9000),must:1})].concat(out)}}catch(e){}return out}}
+  if(!seenHas(s)){seenAdd(s);out=[mkC(josaFix(s),shuffle(['왕조는 3연패부터라는 사람 나와라 ㅋㅋ','이건 인정 반박 불가',n>=3?'이 정도면 누가 봐도 왕조':'내년에도 하면 그때 진짜 왕조','선언 늦었다 이미 왕조였음']).slice(0,2).map(t=>({nk:pick(NICKS),t,up:ri(100,1500)})),{up:ri(3000,9000),must:1})].concat(out)}}catch(e){}return out}}
 let _cmG877=null,_cmG877n=0;
 function cmG877(){if(_cmG877)return _cmG877;try{_cmG877=JSON.parse(localStorage.getItem('mbl_cmG')||'{}')||{}}catch(e){_cmG877={}}return _cmG877}
 function cmG877s(){try{if(++_cmG877n%25)return;const G=cmG877(),ks=Object.keys(G);if(ks.length>5000)ks.forEach(k=>{G[k]=Math.floor(G[k]/2);if(!G[k])delete G[k]});localStorage.setItem('mbl_cmG',JSON.stringify(G))}catch(e){}}
