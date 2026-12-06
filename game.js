@@ -24048,8 +24048,12 @@ function st0Diff1204(x){try{const st=tl1204(x);if(!st||!st.length)return 0;const
 {const _cm4b1204=comments;comments=function(tone,x){let out=_cm4b1204.apply(this,arguments);try{if(!Array.isArray(out)||!S||!ME||isP())return out;const od=S.order||0;
   const B4=od!==4?/4번 타자 그 자체|왜 4번임|4번 타자입니다|4번 타자 .{1,6}, 4타점/:null,BC=(od<3||od>5)?/중심 ?타선에 .{0,8}있으니까/:null;if(!B4&&!BC)return out;const bad=t=>{t=String(t||'');return(B4&&B4.test(t))||(BC&&BC.test(t))};
   out=out.filter(c=>!(c&&bad(c.t)));out.forEach(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!bad(r&&r.t!=null?r.t:r))})}catch(e){}return out}}
+/* 12/7 유저 'WBC 8년 만 맞냐': 내가 안 나간 WBC(고사·부상·명단 제외)는 대표팀 성적이 기록이 안 돼서 마지막 8강을 2026으로 보고 'N년 만'을 셌음
+   → 안 나간 대회는 그 커리어마다 고정된 결과(8강 갈 확률 절반)로 채워서 마지막 8강 해를 정함 */
+function wbcLastQF1207(){try{let last=S._wbcQFL1204||2026;const pl=S.wbcPl||[],sd=String(S.cid||(ME&&ME.name)||'x');for(let y=last+4;y<S.y;y+=4){if(pl.includes(y)||(S.intlPick&&S.intlPick[wbcName(y)]===true)||(S.awards||[]).some(z=>z&&z.y===y&&/WBC/.test(String(z.n||''))))continue;let h=0;const k=sd+':'+y;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;if(h%1000<500)last=y}return last}catch(e){return S._wbcQFL1204||2026}}
+{const _wr1207=wbcRun;wbcRun=function(){try{(S.wbcPl=S.wbcPl||[]).includes(S.y)||S.wbcPl.push(S.y)}catch(e){}return _wr1207.apply(this,arguments)}}
 /* 12/4 WBC 8강 확정 콜 (김나진 2026 '우리가 마이애미로 갑니다! 이것은 도쿄돔의 기적!' · 정용검 '대한민국이 마이애미로 날아갑니다') — 실제 마지막 8강 2026 + 게임 속 기록으로 'N년 만' */
-{const _wPC1204=wbcPostCm;wbcPostCm=function(g){const r=_wPC1204.apply(this,arguments);try{if(g&&g.win&&S._wbcQ===S.y+''&&S._wbcQFY1204!==S.y){const a=(S.arts||[]).find(x=>x.id===g.aid);if(a&&a.cmQ){const last=S._wbcQFL1204||2026,gap=S.y-last;S._wbcQFY1204=S.y;S._wbcQFL1204=S.y;
+{const _wPC1204=wbcPostCm;wbcPostCm=function(g){const r=_wPC1204.apply(this,arguments);try{if(g&&g.win&&S._wbcQ===S.y+''&&S._wbcQFY1204!==S.y){const a=(S.arts||[]).find(x=>x.id===g.aid);if(a&&a.cmQ){const last=wbcLastQF1207(),gap=S.y-last;S._wbcQFY1204=S.y;S._wbcQFL1204=S.y;
   const L=gap>=8?[`우리가! 우리가 마이애미로 갑니다! 이것은 도쿄돔의 기적! ${gap}년 만에 8강에 진출하는 대한민국입니다!`,`그토록 꿈꿨던 이 순간! 우리 야구 ${gap}년의 꿈, 그 이야기를 드디어 외칩니다! 대한민국이 마이애미로 날아갑니다!`]:[`대한민국이 마이애미로 날아갑니다! 8강 진출, 대한민국입니다!`,`도쿄돔을 넘어 이제 마이애미로! 8강에 진출하는 대한민국입니다!`];
   a.cm=a.cm||[];a.cm.unshift(mkC(josaFix(`캐스터 "${pick(L)}" ${pick(['새벽에 소리 질렀다','이 콜 듣고 울컥','중계진도 울먹이더라'])}`),[{nk:pick(NICKS),t:'마이애미 가자!!!',up:ri(200,1500)},{nk:pick(NICKS),t:'이 순간 기다렸다',up:ri(100,900)}],{up:ri(6000,14000),must:1}))}}}catch(e){}return r}}
 /* 12/4 시뮬: 이긴 가을·국제대회 기사 캐스터 멘트 밑 '스탯 보고 말하자'는 댓글 생성 뒤(기사 단계)에 붙는 답글이라 기사 단계에서 한 번 더 정리 */
