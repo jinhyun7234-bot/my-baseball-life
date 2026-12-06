@@ -3363,7 +3363,7 @@ const PSTYLE=[['적극 육아','아이와 시간을 많이 보낸다 · 피로�
   const ks=S.children||[];if(S.married&&ks.length&&S.stage!=='ret'){const st=S.pstyle??1,n=ks.filter(k=>kidAge(k)<12).length||ks.length*.5;
     ME.fat=cl(ME.fat+[2.4,1.1,0][st]*n,0,100);S.rel.fame=cl(S.rel.fame+[.35,.15,0][st]*Math.min(2,ks.length),0,100);if(st===0)ME.hid.men=cl(ME.hid.men+.06,20,80);
     ks.forEach(k=>k.bond=cl(k.bond+[.8,.2,-.6][st],0,100));S.married.aff=cl((S.married.aff??70)+[.5,.1,-.7][st],0,100);
-    S.money-=ks.reduce((a,k)=>a+(kidAge(k)>=7?60:30),0)}}catch(e){}}}
+    S.money=Math.max(0,S.money-ks.reduce((a,k)=>a+(kidAge(k)>=7?60:30),0))}}catch(e){}}}
 /* 생활 이벤트 확장 */
 {const _le=lifeEvents;lifeEvents=function(){let out=_le();try{
   const bi=out.findIndex(q=>q.title==='👶 아빠가 됐다');if(bi>=0){out.splice(bi,1);ME.hid.men=cl(ME.hid.men-3,20,80);S.kids=(S.children||[]).length}
@@ -3397,7 +3397,7 @@ ACT.nameKid=function(){let n='';try{n=(document.getElementById('kidname').value|
   ME.hid.men=cl(ME.hid.men+3,20,80);S.rel.fame=cl(S.rel.fame+4,0,100);news(`${k.sex} ${n} 출생.`);if(S.rel.fame>=20)article(`${ME.name}, ${k.sex==='딸'?'득녀':'득남'}! 이름은 '${n}'`,`${jo(ME.name,'이','가')} ${S.children.length===1?'첫':S.children.length+'번째'} 아이를 품에 안았다. "${k.sex==='딸'?'딸바보':'아들바보'} 예약입니다."`,'baby',{kid:n,sex:k.sex});
   celebrate('trophy',`${n} 탄생`,`${S.y} · ${k.sex}`);return`${n}. 부를 때마다 웃음이 나는 이름이다. (멘탈 +3 · 인기↑)`};
 ACT.parent=function(a){S.pstyle=a.i;return['아이들과 보내는 시간이 늘어난다. 몸은 피곤하겠지만 행복하다.','훈련과 육아, 둘 다 놓치지 않기로 했다.','올해는 야구에 집중한다. 배우자에게 미안한 마음이 든다.'][a.i]};
-ACT.kidT=function(a){const f=a.f,k=(S.children||[])[a.i];if(f.fat)ME.fat=cl(ME.fat+f.fat,0,100);if(f.bond&&k)k.bond=cl(k.bond+f.bond,0,100);if(f.sp&&S.married)S.married.aff=cl((S.married.aff??70)+f.sp*2,0,100);if(f.fame)S.rel.fame=cl(S.rel.fame+f.fame,0,100);if(f.money)S.money-=f.money;if(f.form)ME.form=cl(ME.form+f.form,-6,6);if(f.men)ME.hid.men=cl(ME.hid.men+f.men,20,80);return a.m};
+ACT.kidT=function(a){const f=a.f,k=(S.children||[])[a.i];if(f.fat)ME.fat=cl(ME.fat+f.fat,0,100);if(f.bond&&k)k.bond=cl(k.bond+f.bond,0,100);if(f.sp&&S.married)S.married.aff=cl((S.married.aff??70)+f.sp*2,0,100);if(f.fame)S.rel.fame=cl(S.rel.fame+f.fame,0,100);if(f.money)S.money=Math.max(0,S.money-f.money);if(f.form)ME.form=cl(ME.form+f.form,-6,6);if(f.men)ME.hid.men=cl(ME.hid.men+f.men,20,80);return a.m};
 /* 이름 입력 칸 */
 {const _vs3=vSheet;vSheet=function(){let h=_vs3();try{const q=nextQ();if(q&&q.nameKid&&ui.sheet==='q'&&!ui.tip&&!ui.guide&&ui.art==null&&ui.res==null){if(!S._kidPh){const used=(S.children||[]).map(k=>k.n),pool=KIDN[S._kidSex||'아들'].filter(x=>!used.includes(x));S._kidPh=pick(pool.length?pool:KIDN[S._kidSex||'아들'])}const ph=S._kidPh;h=h.replace(/(<p style="white-space:pre-line">[^<]*<\/p>)/,`$1<input type="text" id="kidname" maxlength="6" placeholder="${ph} (비워두면 이 이름)" class="kidin" aria-label="아이 이름">`)}}catch(e){}return h}}
 /* 가족 카드 (능력치 화면) */
