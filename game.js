@@ -29634,12 +29634,16 @@ if (typeof clubMint === 'function') { const _cm = clubMint; clubMint = function 
   const m = slotsGet(); if (m.list.some(x => x.id === 'pvret1')) { m.list = m.list.filter(x => x.id !== 'pvret1'); if (m.active === 'pvret1') m.active = null; slotsSet(m); }
   localStorage.removeItem('bb_slot_pvret1'); localStorage.removeItem('bb_pvret1');
 } catch (e) {} })();
-/* 12/6 유저: 체험판 테스터 선물 — 뽑기권 30 · 골드볼 5 (계정당 한 번 · 체험판 주소에서만) */
+/* 12/6 유저: 체험판 테스터 선물 — 뽑기권 30 · 골드볼 10 (계정당 한 번 · 체험판 주소에서만) */
 (function () { try {
   const pvHost = () => { try { return /^club-preview\./.test(location.hostname) || /(^|\.)my-baseball-life\.(com|pages\.dev)$/.test(location.hostname) || location.hostname === '127.0.0.1'; /* 12/7 유저: 체험판 그대로 정식 게임에 — 정식 주소에서도 선물 */ } catch (e) { return false; } };
   const PVG = 'pvG1';
-  const grant = () => { try { if (!pvHost()) return false; const o = clubGet(); if (o[PVG]) return false; const w = walGet(o); w.tk += 30; w.gb += 5; o[PVG] = 1; clubSet(o); setTimeout(() => { try { toast('체험판 선물로 뽑기권 30개와 골드볼 5개를 받았어요'); } catch (e) {} }, 600); return true; } catch (e) { return false; } };
-  if (typeof clubCloudPull === 'function') { const _p = clubCloudPull; clubCloudPull = async function () { let L0 = null; try { L0 = clubGet()[PVG]; } catch (e) {} const r = await _p.apply(this, arguments);
-    try { if (L0) { const o = clubGet(); if (!o[PVG]) { o[PVG] = L0; localStorage.setItem(CLUBK, JSON.stringify(o)); } } } catch (e) {}
+  /* 12/7 유저: 선물 골드볼 5 → 10 · 이미 5개 받은 계정은 5개 더 (pvG2) */
+  const grant = () => { try { if (!pvHost()) return false; const o = clubGet(), w = walGet(o); let msg = null;
+      if (!o[PVG]) { w.tk += 30; w.gb += 10; o[PVG] = 1; o.pvG2 = 1; msg = '체험판 선물로 뽑기권 30개와 골드볼 10개를 받았어요'; }
+      else if (!o.pvG2) { w.gb += 5; o.pvG2 = 1; msg = '체험판 선물 골드볼 5개를 더 받았어요'; }
+      if (!msg) return false; clubSet(o); setTimeout(() => { try { toast(msg); } catch (e) {} }, 2600); /* 출석 보상 안내 다음에 */ return true; } catch (e) { return false; } };
+  if (typeof clubCloudPull === 'function') { const _p = clubCloudPull; clubCloudPull = async function () { let L0 = null, L2 = null; try { const o0 = clubGet(); L0 = o0[PVG]; L2 = o0.pvG2; } catch (e) {} const r = await _p.apply(this, arguments);
+    try { if (L0 || L2) { const o = clubGet(); let ch = false; if (L0 && !o[PVG]) { o[PVG] = L0; ch = true; } if (L2 && !o.pvG2) { o.pvG2 = L2; ch = true; } if (ch) localStorage.setItem(CLUBK, JSON.stringify(o)); } } catch (e) {}
     const g = grant(); if (g) { try { render(); } catch (e) {} } return r || g; }; }
 } catch (e) {} })();
