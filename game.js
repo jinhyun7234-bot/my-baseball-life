@@ -861,7 +861,10 @@ function releaseCut(o,w,a,L){try{if(a<27)return false;
   let ww=w;const cur=S.rows.filter(x=>x.y===S.y&&x.lv===S.pro.league),pa=cur.reduce((s,x)=>s+((x.b&&x.b.PA)||0)+((x.p&&x.p.O)||0)/2,0);
   if(pa<200){const prev=S.rows.filter(x=>x.y===S.y-1&&PRO.includes(x.lv)).reduce((s,x)=>s+rowWAR(x),0);ww=Math.max(w,(w+prev)/2)}
   return .8*(ww-needW)*4+.2*(o-thr)<0}catch(e){return(a>=31&&o<L-6)||(a>=34&&o<L-2)||(a>=27&&o<L-11)||(a>=38&&o<L+2)}}
-function releaseEvent(o){
+function releaseEvent(o){try{/* 12/7 유저 'oWAR 1.51인데 dWAR −1.28이라 은퇴는 말이 안 됨': 방망이가 되는데 수비 때문에 WAR가 깎인 야수는 방출 대신 지명타자 제안 먼저 */
+  if(!isP()&&S.stage==='pro'&&S.pro&&!S.pro.dev&&!S.dhConv&&ME.pos!=='DH'&&S.dhRelY!==S.y){const R0=S.rows.filter(r=>r.y===S.y&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150);const ow=R0.reduce((a,r)=>a+bWARsplit(r.b,r.lv).o,0),dw=R0.reduce((a,r)=>a+bWARsplit(r.b,r.lv).d,0);
+    if(R0.length&&ow>=1&&dw<0){S.dhRelY=S.y;S.dhAskY=S.y;const pn=posMe()||'수비';return{title:'🧢 감독 면담 — 지명타자',text:`시즌이 끝나고 감독이 불렀다.\n"구단에서 재계약을 두고 말이 많았다. ${pn} 수비가 발목을 잡는다는 얘기야. 그래도 방망이는 아직 쓸 만하다. 내년부터 지명타자로 뛴다면 같이 가자."\n\n지명타자 자리는 하나뿐이라 팀 운용에 부담이 생긴다. 컨디션이나 상대 투수에 따라 대타로 나가는 날이 조금 늘어날 수 있다.`,
+      ch:[{t:'지명타자로 전향한다',s:'재계약 · 수비 부담·실책 없음 · 대타 출전 비율 조금↑',act:'dhyes',arg:{}},{t:`${pn} 자리를 지키겠다`,s:'구단과 재계약 불발 · 다른 팀을 알아본다',act:'dhrel',arg:{}}]}}}}catch(e){}
   const offers=[],lg867=legend867();TEAMS.forEach((t,i)=>{if(i!==S.pro.team&&R()<cl((o-(LV.KBO-9))/12,0,.5)*knot(age(),[33,35.5,38],[1,.6,.25])*(lg867?1.7:1))offers.push(i)});
   const ch=offers.slice(0,3).map(t=>({t:`${TEAMS[t].city} ${TEAMS[t].nick}와 계약`,s:'1년 · 최저 수준 연봉',act:'fa',arg:{team:t,yrs:1,tot:Math.max(3300,Math.round(S.pro.salary*.5/100)*100),cheap:true}}));
   ch.push({t:'은퇴한다',s:'커리어 종료',act:'retire'});if(!offers.length)ch.unshift({t:'입단 테스트를 받는다',s:'성공 확률 낮음',act:'tryout'});
@@ -7763,13 +7766,16 @@ function tradeComments(from,to,star,rich,big){const gn=giv(ME.name),cln=v=>Strin
    - 수락: 이후 지명타자 출전(수비·실책 없음, 대신 dWAR는 지명타자 보정) · 팀 로스터 부담으로 대타 출전 비율 조금↑
      (지명타자로 OPS가 좋으면 대타 비율은 다시 내려감 — 유저 설명 없음)
    - 거절: 원래 포지션 유지 · 감독 신뢰 −3 */
-{const _ms=monthStep;monthStep=function(rep){_ms(rep);try{if(isP()||S.stage!=='pro'||!S.pro||S.pro.dev||S.dhConv||ME.pos==='DH'||S.m!==12||age()<29||S.queue.length>=3)return;if(S.dhAskY&&S.y-S.dhAskY<2)return;
+{const _ms=monthStep;monthStep=function(rep){_ms(rep);try{if(isP()||S.stage!=='pro'||!S.pro||S.pro.dev||S.dhConv||ME.pos==='DH'||S.m!==12||age()<24||S.queue.length>=3)return;if(S.dhAskY&&S.y-S.dhAskY<2)return;
   const dw=S.rows.filter(r=>r.y===S.y&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150).reduce((a,r)=>a+bWARsplit(r.b,r.lv).d,0),fit=(()=>{try{return posFit()-ovrE()}catch(e){return 0}})();
   /* v840: 36세 전이라도 수비가 아주 심하게 무너진 주전(수비 WAR −1.5 이하 또는 수비 적합도 −13 이하)이면 29세부터 제안 */
-  if(age()<36?!(dw<=-1.2||fit<=-12):!(dw<=-.8||fit<=-8))return;S.dhAskY=S.y;const pn=posMe()||'수비';
+  /* 12/7 유저: 수비 WAR가 플러스였다가 크게 마이너스(−1.0 이하)로 돌아서면 나이 상관없이 제안 */
+  const dwP=S.rows.filter(r=>r.y===S.y-1&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150).reduce((a,r)=>a+bWARsplit(r.b,r.lv).d,0),flip=S.rows.some(r=>r.y===S.y-1&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150)&&dwP>=0&&dw<=-1;
+  if(!flip&&(age()<29||(age()<36?!(dw<=-1.2||fit<=-12):!(dw<=-.8||fit<=-8))))return;S.dhAskY=S.y;const pn=posMe()||'수비';
   S.queue.push({title:'🧢 감독 면담 — 지명타자',text:`시즌이 끝나고 감독이 불렀다.\n"솔직히 말하마. 요즘 ${pn} 수비가 많이 힘들어 보인다. ${age()<36?'방망이는 확실하니까':'방망이는 아직 쓸 만하니까'}, 내년부터 지명타자로 뛰어보는 건 어떠냐?"\n\n지명타자 자리는 하나뿐이라 팀 운용에 부담이 생긴다. 컨디션이나 상대 투수에 따라 대타로 나가는 날이 조금 늘어날 수 있다.`,
     ch:[{t:'지명타자로 전향한다',s:'수비 부담·실책 없음 · 체력 관리↑ · 대타 출전 비율 조금↑ · 팀 부담',act:'dhyes',arg:{}},{t:`${pn} 자리를 지키겠다`,s:'포지션 유지 · 매일 선발 출전 · 수비 부담은 그대로',act:'dhno',arg:{}}]})}catch(e){}}}
-ACT.dhyes=function(){S.dhConv=S.y+1;news(`${S.y+1}시즌부터 지명타자 전향.`);try{article(`${ME.name}, 내년부터 지명타자 전향`,`${jo(ME.name,'은','는')} 수비 부담을 덜고 타격에 집중한다.`,'mix',{})}catch(e){}return'글러브를 내려놓기로 했다. 이제 방망이로만 말한다.'};
+ACT.dhyes=function(){S.dhConv=S.y+1;try{if(S.dhRelY===S.y&&S.pro&&S.pro.league==='KBO'&&!S._dhRe){S._dhRe=S.y;ACT.fa({team:S.pro.team,yrs:1,tot:Math.max(3300,Math.round((S.pro.salary||5000)*.7/100)*100),cheap:true})}}catch(e){}/* 방출 대신 지명타자 → 1년 재계약 */news(`${S.y+1}시즌부터 지명타자 전향.`);try{article(`${ME.name}, 내년부터 지명타자 전향`,`${jo(ME.name,'은','는')} 수비 부담을 덜고 타격에 집중한다.`,'mix',{})}catch(e){}return'글러브를 내려놓기로 했다. 이제 방망이로만 말한다.'};
+ACT.dhrel=function(){try{S.queue.unshift(releaseEvent(ovrE()))}catch(e){}return'"수비도 아직 할 수 있습니다." 구단은 재계약을 하지 않기로 했다.'};
 ACT.dhno=function(){return'"아직 수비 자신 있습니다." 감독은 "지켜보겠다"고만 했다.'};
 {const _dr=decideRole;decideRole=function(){let r=_dr();try{if(!S.dhConv||S.y<S.dhConv||isP()||S.stage!=='pro')return r;ME.fat=cl(ME.fat+(ME.tw?-2:2),0,100);/* 12/5 유저: 지명타자 피로 매달 −2 → +2 (이도류는 그대로 −2) */if(r==='start'){S.dhNow=1;
   const {ops,pa}=batOPS(),p=pa>=100&&ops!=null?knot(ops,[.70,.75,.815,.87],[.18,.12,.07,.03]):.10;if(R()<p){S.dhNow=0;r='bench'}}}catch(e){}return r}}
@@ -12327,7 +12333,7 @@ function cRoll739(){try{S._cHot739=null;return;/* v842s: 포수 전용 타격 �
 /* v743: 계약 기간과 상관없이 매 시즌 끝 WAR 곡선으로 방출 판정 (KBO·MLB 공통)
    기준 WAR: 27세 0 → 31세 0.5 → 34세 1.0 → 38세 1.5 (knot 곡선). 기준보다 모자란 만큼 방출 확률이 곡선으로 오름.
    최근 1년 안에 MVP·타이틀·골든글러브 등 수상 시 제외. 출전 적은 해는 최근 2년 평균. */
-function relNeed743(a){return knot(a,[27,31,34,38],[0,.5,1,1.5])}
+function relNeed743(a){return knot(a,[27,31,34,38],[0,.4,.8,1.2])}/* 12/7 유저 '은퇴 너무 빡빡': 방출 기준 WAR 조금 낮춤 (.5/1/1.5 → .4/.8/1.2) */
 function relProb743(w,a){if(a<27)return 0;const d=relNeed743(a)-w,ag=.35+.65*s01((a-29)/7);return ag/(1+Math.exp(-(d-.8)/.35))*(legend867()&&w>=.3?.4:1)}
 /* v867t: 레전드(통산 WAR 35+ 또는 MVP·골글·사이영 5개+)는 아직 1인분 하면 쉽게 방출 안 하고, 방출돼도 관심 구단이 더 붙음 (시뮬: 36살 올스타 명예의 전당급이 방출 → 연락 0 → 테스트 탈락 은퇴가 6명 중 5명) */
 function legend867(){try{const tw=careerTot(PRO).w||0,aw=(S.awards||[]).filter(z=>/정규시즌 MVP|골든글러브|골드글러브|사이영|리그 MVP/.test(String(z.n||''))).length;return tw>=35||aw>=5}catch(e){return false}}
@@ -12773,7 +12779,7 @@ function bc813(d){return d<=BK813?d:BK813+BA813*Math.log(1+(d-BK813)/BA813)}
 {const _mb813=meBatPA;meBatPA=function(pR,risp){const pv=S._bpL813;S._bpL813=(S&&S.stage==='pro'&&S.pro)?(LV[S.pro.league]||pR):null;try{return _mb813.apply(this,arguments)}finally{S._bpL813=pv}}}
 {const _sp813=spBonus;spBonus=function(k){let v=_sp813(k);try{const L=S&&S._bpL813;if(L!=null&&(k==='con'||k==='pow'||k==='eye'||k==='vis')&&S.me===ME&&!isP()){const x0=E(k)+ME.form*.8-Math.max(0,ME.fat-60)/3-mlbPen(k)+v,T=BT813!=null?BT813:L+BK813,d=x0-T;if(d>0)v+=BA813*Math.log(1+d/BA813)-d}}catch(e){}return v}}
 /* v813: 수비 나이 곡선(현실) — 수비 범위·첫발은 타격보다 일찍 꺾임: 28세 이후 수비 기여 능력이 곡선으로 줄어듦(능력치 표시와 별개로 실제 수비 득점 계산에만, 그 시즌 기록에 저장) */
-function dAge813(a){return a<=28?0:.25*Math.pow(a-28,1.5)}
+function dAge813(a){return a<=28?0:.235*Math.pow(a-28,1.5)}/* 12/7 유저: 나이 수비 감점 아주 살짝 완화 (.25→.235) */
 {const _sbA813=simBat;simBat=function(role,tg,L,row,lvk){const r=_sbA813.apply(this,arguments);try{if(!isP()&&row&&row.b&&r&&r.m&&r.m.G&&row.b._dg){const p=dAge813(age());if(p>0)row.b._dsum-=p*r.m.G}}catch(e){}return r}}
 /* ===================== v815: 수비 시즌 변동 + 수비 가치 현실 보정 =====================
    현실 수비 지표는 같은 선수도 해마다 크게 흔들림 → 시즌(연도·리그)마다 운을 하나(정규분포) 뽑아 그 시즌 수비 득점에 더함 — 경기 수에 비례해서 쌓이고, 반기·시즌·통산 어디서 합쳐도 같은 값
