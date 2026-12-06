@@ -1906,7 +1906,7 @@ function kboReturnPer(o,w){const mw=mlbW(),lw=lastLgWAR('MLB')||0,base=faValue(o
 function optOf(tot,yrs,lg){return Math.round(tot*.14/yrs/1000)*1000}
 /* 해외 제안 (포스팅/해외 FA) */
 abroadOffers=function(o){const out=[],proven=S.rows.some(r=>r.lv==='MLB'),w=lastLgWAR('MLB')??lastWAR();
-  const lucky=!proven&&o>=60&&o<64&&R()<.08;if((o>=64&&R()<cl((o-62)/10,.12,.9))||lucky||proven&&o>=LV.MLB-4){const n=proven?(w>=4?ri(2,3):1):lucky?1:o>=74?ri(2,3):o>=70?ri(1,2):1;for(let i=0;i<n;i++){const usd=+Math.min(proven?70:34,mlbUSD(o,w,proven)*rn(1,.07)).toFixed(1),yrs=mlbYears(usd,proven),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8;out.push({t:`${pick(ABROAD.MLB)} (MLB)`,s:`${yrs}년 총액 ${usd2(usd*yrs)} (연 ${usd2(usd)})`,d:`연봉 ${usd2(usd)} (약 ${money(per)}) · 옵션 연 ${usd2(usd*.14)} · 마이너 거부권 ${nm?'있음':'없음'}`,act:'abroad',arg:{lg:'MLB',yrs,per,noMinor:nm,opt:optOf(per*yrs,yrs)}})}}
+  const lucky=!proven&&o>=60&&o<64&&R()<.08;if((o>=64&&R()<cl((o-62)/10,.12,.9))||lucky||proven&&o>=LV.MLB-4){const n=proven?(w>=4?ri(2,3):1):lucky?1:o>=74?ri(2,3):o>=70?ri(1,2):1;for(let i=0;i<n;i++){const usd=+Math.min(proven?70:34,mlbUSD(o,w,proven)*rn(1,.07)).toFixed(1),yrs=mlbYears(usd,proven),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8*infl1203();out.push({t:`${pick(ABROAD.MLB)} (MLB)`,s:`${yrs}년 총액 ${usd2(usd*yrs)} (연 ${usd2(usd)})`,d:`연봉 ${usd2(usd)} (약 ${money(per)}) · 옵션 연 ${usd2(usd*.14)} · 마이너 거부권 ${nm?'있음':'없음'}`,act:'abroad',arg:{lg:'MLB',yrs,per,noMinor:nm,opt:optOf(per*yrs,yrs)}})}}
   if(o>=54&&R()<cl((o-52)/8,.25,.95)){const yrs=ri(2,3),per=npbPer(o);out.push({t:`${pick(ABROAD.NPB)} (NPB)`,s:`${yrs}년 연평균 ${money(per)}`,d:`옵션 연 ${money(per*.12)} (WAR 1.5 이상)`,act:'abroad',arg:{lg:'NPB',yrs,per,opt:optOf(per*yrs,yrs)}})}
   return out};
 const usd2=m=>m>=100?`$${Math.round(m)}M`:`$${(+m).toFixed(1)}M`;
@@ -4148,7 +4148,7 @@ function vSeasonRecap(q){const t=q.team;
 {const _aq=afterQueue;afterQueue=function(){_aq();try{const q=nextQ();if(q&&q.type==='srecap')ui.sheet=null}catch(e){}}}
 if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="srecok"]');if(!b||!S)return;e.stopPropagation();const q=nextQ();if(q&&q.type==='srecap'){S.queue.splice(S.queue.indexOf(q),1);save();afterQueue();ui.anim=true;render();window.scrollTo(0,0)}},true);
 /* MLB 마이너 거부권은 큰 계약(≈250억 이상)에만 */
-{const _ao4=abroadOffers;abroadOffers=function(o){const out=_ao4(o);try{out.forEach(c=>{if(c.arg&&c.arg.lg==='MLB'){const nm=c.arg.per>=2500000;c.arg.noMinor=nm;if(c.d)c.d=c.d.replace(/마이너 거부권 (있음|없음)/,`마이너 거부권 ${nm?'있음':'없음 (성적이 나쁘면 마이너행)'}`)}})}catch(e){}return out}}
+{const _ao4=abroadOffers;abroadOffers=function(o){const out=_ao4(o);try{out.forEach(c=>{if(c.arg&&c.arg.lg==='MLB'){const nm=c.arg.per>=2500000*infl1203();c.arg.noMinor=nm;if(c.d)c.d=c.d.replace(/마이너 거부권 (있음|없음)/,`마이너 거부권 ${nm?'있음':'없음 (성적이 나쁘면 마이너행)'}`)}})}catch(e){}return out}}
 /* 랜덤성: 시즌마다 다른 컨디션 기복 · 가끔 슬럼프/불방망이(불꽃투) 구간 */
 {const _ny11=newYear;newYear=function(){const r=_ny11();try{S.luck=cl(rn(0,1.6),-3,3);S.streak=null}catch(e){}return r}}
 {const _sb4=spBonus;spBonus=function(k){let v=_sb4(k);try{if(S&&S.me===ME&&S.stage==='pro'&&k!=='sta'&&k!=='spd'){v+=(S.luck||0)+(S.streak?S.streak.v:0)}}catch(e){}return v}}
@@ -4854,7 +4854,7 @@ function gfExtra(){const g=S.gf,nm=jo(g.n,'이','가'),wa=jo(g.n,'과','와'),bi
 /* ===================== 리그 탑급·MVP 2회면 MLB 제안 거의 확정 · 입단 댓글에 약한 툴 걱정 ===================== */
 function eliteKBO(){const mvp=S.awards.filter(a=>/정규시즌 MVP/.test(a.n)).length;return ovrE()>=68||mvp>=2}
 {const _ao6=abroadOffers;abroadOffers=function(o){let out=_ao6(o);try{if(!S.rows.some(r=>r.lv==='MLB')&&eliteKBO()&&!out.some(c=>c.arg&&c.arg.lg==='MLB')&&R()<.92){
-  const w=lastWAR(),wt=weakTools().length,usd=+Math.min(34,mlbUSD(o,w,false)*rn(1,.08)*(wt?.85:1)).toFixed(1),yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8&&!wt,tn=pick(ABROAD.MLB);
+  const w=lastWAR(),wt=weakTools().length,usd=+Math.min(34*infl1203(),mlbUSD(o,w,false)*rn(1,.08)*(wt?.85:1)).toFixed(1),yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8*infl1203()&&!wt,tn=pick(ABROAD.MLB);
   out.unshift({t:`${tn} (MLB)`,s:`${yrs}년 총액 ${usd2(usd*yrs)} (연 ${usd2(usd)})`,d:`연봉 ${usd2(usd)} (약 ${money(per)}) · 옵션 연 ${usd2(usd*.14)} · 마이너 거부권 ${nm?'있음':'없음'}`,act:'abroad',arg:{lg:'MLB',yrs,per,noMinor:nm,opt:optOf(per*yrs,yrs),tname:tn}})}}catch(e){}return out}}
 function weakestTool(){try{const ks=keyTools();let k=ks[0],v=99;ks.forEach(x=>{const e=E(x);if(e>0&&e<v){v=e;k=x}});if(isP()){const n=PITCHES.filter(p=>(ME.pt[p]||0)>0&&E(p)>=50).length;if(n<(ME.pos==='SP'?3:2)&&v>=50)return{k:'pitches',n:'구종 수',v:45}}return{k,n:TOOLN[k]||LBL[k],v}}catch(e){return null}}
 {const _c78=comments;comments=function(tone,x){let out=_c78(tone,x);try{if(!S||!ME||!['draft','abroad'].includes(tone))return out;const w=weakestTool();if(!w)return out;const gn=giv(ME.name),mlb=S.pro&&S.pro.league==='MLB',lv=mlb?'메이저':tone==='draft'?'프로':'거기';let z;
@@ -4872,7 +4872,7 @@ function postFee(usdTot){return .2*Math.min(usdTot,25)+.175*cl(usdTot-25,0,25)+.
 BOOK0.sR=135;BOOKN.sR='시즌 최다 득점';
 {const _bc=bookCheck;bookCheck=function(k,v,f){if(S.book&&S.book[k]==null&&BOOK0[k]!=null)S.book[k]=BOOK0[k];return _bc(k,v,f)}}
 /* 3) 골든글러브 4회 이상이면 MLB 제안 98% */
-{const _ao8=abroadOffers;abroadOffers=function(o){let out=_ao8(o);try{const gg=S.awards.filter(a=>/^골든글러브/.test(a.n)).length;if(!S.rows.some(r=>r.lv==='MLB')&&gg>=99&&!out.some(c=>c.arg&&c.arg.lg==='MLB')&&R()<.98){const w=lastWAR(),wt=weakTools().length,usd=+Math.min(32,mlbUSD(o,w,false)*rn(1,.08)*(wt?.85:1)).toFixed(1),yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8&&!wt,tn=pick(ABROAD.MLB);
+{const _ao8=abroadOffers;abroadOffers=function(o){let out=_ao8(o);try{const gg=S.awards.filter(a=>/^골든글러브/.test(a.n)).length;if(!S.rows.some(r=>r.lv==='MLB')&&gg>=99&&!out.some(c=>c.arg&&c.arg.lg==='MLB')&&R()<.98){const w=lastWAR(),wt=weakTools().length,usd=+Math.min(32*infl1203(),mlbUSD(o,w,false)*rn(1,.08)*(wt?.85:1)).toFixed(1),yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8*infl1203()&&!wt,tn=pick(ABROAD.MLB);
   out.unshift({t:`${tn} (MLB)`,s:`${yrs}년 총액 ${usd2(usd*yrs)} (연 ${usd2(usd)})`,d:`골든글러브 ${gg}회 수상 경력 · 연봉 ${usd2(usd)} (약 ${money(per)}) · 마이너 거부권 ${nm?'있음':'없음'}`,act:'abroad',arg:{lg:'MLB',yrs,per,noMinor:nm,opt:optOf(per*yrs,yrs),tname:tn}})}}catch(e){}return out}}
 /* 4) MLB 마이너행이면 감독(단장)이 이유를 말해줌 */
 {const _dr9=decideRole;decideRole=function(){const k0=S.mlbFarm&&S.mlbFarm.k;const r=_dr9();try{if(S.mlbFarm&&S.mlbFarm.f&&S.mlbFarm.k!==k0&&!(S.farmToldY>=S.y-1)){S.farmToldY=S.y;const w=weakTools().map(k=>TOOLN[k]||LBL[k]);if(w.length)S.queue.push({title:'📋 감독 면담',text:`감독이 조용히 불렀다.\n"${isP()?'공 자체는':'방망이는'} 메이저에서도 통한다. 그런데 ${w.join(', ')}${w.length>1?' 쪽이':jo(w[0],'이','가').slice(-1)} 지금 수준으로는 여기서 쓰기 힘들다. 트리플A에서 그 부분 만들어서 다시 올라와라."`,ch:(()=>{const wk=weakTools();const n=wk.length,amt=n<=1?1.5:n===2?.7:.5,nm=wk.map(k=>TOOLN[k]||LBL[k]).join('·');return[{t:'"알겠습니다. 보완해서 꼭 올라오겠습니다"',s:`${nm}${n>1?' 각각':''} +${amt} · 멘탈 조금↑`,act:'toolFix',arg:{ks:wk,amt}},{t:'아무 말 없이 고개를 끄덕인다',s:'감독 신뢰 유지 · 속은 답답함',act:'lifeok'}]})()})}}catch(e){}return r}}
@@ -6919,7 +6919,7 @@ if(typeof document!=='undefined'){const auOff=()=>{try{if(AU.timer)AU._wasOn=tru
   ITEMS.forEach(it=>{if(/^te2_/.test(it.id))it.p=2400})})();
 /* 5) 투수는 MLB 제의를 조금 더 자주 */
 {const _ao=abroadOffers;abroadOffers=function(o){let out=_ao(o);try{if(isP()&&S.pro&&S.pro.league==='KBO'&&!S.rows.some(r=>r.lv==='MLB')&&!out.some(c=>c.arg&&c.arg.lg==='MLB')&&(()=>{const mvp=S.awards.filter(a=>/정규시즌 MVP/.test(a.n)).length;return mvp>=1?(o>=55&&R()<.85):(o>=61&&R()<cl((o-59)/12,.12,.5))})()){
-  const w=lastWAR(),wt=weakTools().length,usd=+Math.min(30,mlbUSD(o,w,false)*rn(1,.08)*(wt?.85:1)).toFixed(1),yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8&&!wt,tn=pick(ABROAD.MLB);
+  const w=lastWAR(),wt=weakTools().length,usd=+Math.min(30*infl1203(),mlbUSD(o,w,false)*rn(1,.08)*(wt?.85:1)).toFixed(1),yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8*infl1203()&&!wt,tn=pick(ABROAD.MLB);
   out.push({t:`${tn} (MLB)`,s:`${yrs}년 총액 ${usd2(usd*yrs)} (연 ${usd2(usd)})${wt?' · 툴 보완 필요':''}`,d:`연봉 ${usd2(usd)} (약 ${money(per)}) · 옵션 연 ${usd2(usd*.14)} · 마이너 거부권 ${nm?'있음':'없음 (성적이 나쁘면 마이너행)'}`,act:'abroad',arg:{lg:'MLB',yrs,per,noMinor:nm,opt:optOf(per*yrs,yrs),tname:tn,toolsWeak:wt||undefined}})}}catch(e){}return out}}
 /* 6) 잘 던진 날: 주무기 구종 칭찬 · 가을 완봉은 확실하게 */
 function bestPitch(){try{let k=null,v=0;PITCHES.forEach(p=>{if(p==='FB'||!(ME.pt[p]>0))return;const d=DV(eff(p));if(d>v){v=d;k=p}});const fb=(DV(E('velo'))+DV(E('stf')))/2;if(fb>=80&&fb>v+3)return{k:'FB',v:fb};return k?{k,v}:null}catch(e){return null}}
@@ -12452,7 +12452,7 @@ function mlbMainTop771(){try{if(isP()){const W={stf:.3,ctl:.3,velo:.25,pcl:.15};
   const ev=DV(mlbO(o)),aw=mlbAwardP771(),tb=.25*s01((ev-62)/18),floor=s01((ev-45)/10),mt=mlbMainTop771();
   const pAw=aw.a>0?Math.min(.95,aw.a+tb):0,pMain=.55*s01((mt-79)/7.5)+(mt>=79?tb:0);let p=Math.max(pAw,pMain)*floor;p=Math.min(.95,p);
   const used=new Set(out.map(c=>String(c.t||'').split(' (')[0]));const tnP=()=>pick(ABROAD.MLB.filter(t=>!used.has(t)))||pick(ABROAD.MLB);
-  if(p>0&&R()<p){const w=lastWAR(),oE=Math.max(mlbO(o),60+aw.gg*.8+aw.mvp*2+Math.max(0,mt-79)*.3),usd=+Math.min(32,mlbUSD(oE,w,false)*rn(1,.08)).toFixed(1),yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8,tn=tnP();
+  if(p>0&&R()<p){const w=lastWAR(),oE=Math.max(mlbO(o),60+aw.gg*.8+aw.mvp*2+Math.max(0,mt-79)*.3),usd=+Math.min(32*infl1203(),mlbUSD(oE,w,false)*rn(1,.08)).toFixed(1),yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8*infl1203(),tn=tnP();
     const why=aw.a>0?[aw.gg>=3?`골든글러브 ${aw.gg}회`:'',aw.mvp>=1?`정규시즌 MVP ${aw.mvp}회`:''].filter(Boolean).join(' · ')+' 경력':'수준급 '+(isP()?'투구':'툴')+' 평가';
     out.unshift({t:`${tn} (MLB)`,s:`${yrs}년 총액 ${usd2(usd*yrs)} (연 ${usd2(usd)})`,d:`${why} · 연봉 ${usd2(usd)} (약 ${money(per)}) · 마이너 거부권 ${nm?'있음':'없음'}`,act:'abroad',arg:{lg:'MLB',yrs,per,noMinor:nm,opt:optOf(per*yrs,yrs),tname:tn}});return out}
   if(hasMin)return out;
@@ -13822,7 +13822,7 @@ function hofLikely841(){try{const w=careerTot(PRO).w,sc=hofScore(w),role=isP()?(
 /* · KBO 정상급(최근 3년 가중 WAR 5.5 이상)이 해외 진출을 노렸는데 메이저 계약 없이 스플릿(마이너) 제의만 오던 것(약 1/6) → 최소 한 구단은 메이저 계약 제시 */
 {const _aoK841=abroadOffers;abroadOffers=function(o){let out=_aoK841.apply(this,arguments);try{if(!Array.isArray(out)||!S||!S.pro||S.pro.league!=='KBO'||S.rows.some(r=>r.lv==='MLB'))return out;
    const wa=typeof wAvg==='function'?wAvg('KBO'):0;if(wa<5.5||age()>=34)return out;const maj=out.some(c=>c&&c.act==='abroad'&&c.arg&&c.arg.lg==='MLB'&&!c.arg.split&&c.arg.act!=='mlbSplit'&&!/마이너 계약|스플릿/.test(String(c.t||'')+String(c.s||'')));if(maj)return out;
-   const usd=+Math.max(1.5,Math.min(34,mlbUSD(o,lastWAR(),false)*rn(1,.07))).toFixed(1),yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8,used=new Set(out.map(c=>String((c&&c.t)||'').split(' (')[0]));
+   const usd=+Math.max(1.5,Math.min(34*infl1203(),mlbUSD(o,lastWAR(),false)*rn(1,.07))).toFixed(1),yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000,nm=usd>=8*infl1203(),used=new Set(out.map(c=>String((c&&c.t)||'').split(' (')[0]));
    const tn=pick(ABROAD.MLB.filter(t=>!used.has(t)).concat([]).length?ABROAD.MLB.filter(t=>!used.has(t)):ABROAD.MLB);
    out.unshift({t:`${tn} (MLB)`,s:`${yrs}년 총액 ${usd2(usd*yrs)} (연 ${usd2(usd)})`,d:`연봉 ${usd2(usd)} (약 ${money(per)}) · 옵션 연 ${usd2(usd*.14)} · 마이너 거부권 ${nm?'있음':'없음'}`,act:'abroad',arg:{lg:'MLB',yrs,per,noMinor:nm,opt:optOf(per*yrs,yrs)}})}catch(e){}return out}}
 /* · '우리 팀이었으면 4번 박았다'는 장타가 있는 타자에게만 (도루·단타형에 4번 타자 얘기 X) */
@@ -14974,7 +14974,7 @@ function mgSplitOffer852(T,tn){const maj=mgSplitMaj852(T),mn=.15;
   return{t:`${tn} (MLB) 마이너 계약`,s:`스플릿 계약 · 스프링캠프 초청 · 1년`,d:`메이저 진입 시 연봉 ${usd2(maj)} (약 ${money(Math.round(maj*USDM))}) · 마이너에선 연 ${usdS852(mn)} · 마이너 거부권 없음 · 6월 옵트아웃`,act:'mlbSplit',arg:{lg:'MLB',yrs:1,per:Math.round(mn*USDM),maj,mn,tn}}}
 function mgTxt852(c){const A=c.arg,u=A.per/USDM,y=A.yrs||1,post=S.pro&&S.pro.posted&&!S._faAbroad;
   c.s=`${y}년 총액 ${usd2(u*y)} (연 ${usd2(u)})`;c.d=`연봉 ${usd2(u)} (약 ${money(A.per)}) · 옵션 연 ${usd2(u*.12)} · 마이너 거부권 ${A.noMinor?'있음':'없음'}`+(post&&typeof postFee==='function'?` · 원 소속팀 포스팅 이적료 약 ${usd2(postFee(u*y))}`:'')}
-function mgMajOffer852(T,tn,o){let usd=1.5;try{usd=+Math.max(1,Math.min(34,mlbUSD(o,lastWAR(),false)*rn(1,.07))).toFixed(1)}catch(e){}const yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000;
+function mgMajOffer852(T,tn,o){let usd=1.5;try{usd=+Math.max(1,Math.min(34*infl1203(),mlbUSD(o,lastWAR(),false)*rn(1,.07))).toFixed(1)}catch(e){}const yrs=mlbYears(usd,false),per=Math.round(usd*USDM/1000)*1000;
   const c={t:`${tn} (MLB)`,s:'',d:'',act:'abroad',arg:{lg:'MLB',yrs,per,noMinor:usd>=8,opt:optOf(per*yrs,yrs),tname:tn}};mgTxt852(c);return c}
 /* 보장 연봉: 메인툴 상한보다 비싸면 상한 근처로, 싸면 차이의 30%만 올림 · 소액이면 기간도 짧게 · 애매하면 마이너 거부권 없음 */
 function mgRescale852(c,cap,T){const A=c.arg,u0=A.per/USDM;if(!(u0>0))return;const mn=typeof MLB_MIN==='number'?MLB_MIN:.78;let u=u0>cap?cap*rn(1,.05):u0+.3*(cap-u0);u=Math.max(mn,u);
@@ -22197,13 +22197,13 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
   function hub874(note) {
     const F = S.faN, r = rec874(), A = act874();
     const list = A.length ? A.map(x => `· ${T(x.t)}${x.orig ? ' (원소속)' : ''} — ${off874(x)}${x.met === F.day ? ' · 오늘 만남' : ''}${x.fin ? ' · 🔒 최종 제안' : ''}${x.pend ? ' · ⏳ 검토 중' : ''}`).join('\n') : '· 남은 제안이 없다';
-    const ch = [];
-    if (A.length) ch.push({ t: '🗣️ 협상 테이블에 앉는다', s: '구단 하나 골라 조건 얘기 (구단마다 하루 한 번)', act: 'fa874', arg: { k: 'pickT' } });
+    const ch = []; /* 12/7 유저: 구단 옆에 바로 '테이블 차리기' · '계약하기' (메이저 위, KBO 아래) */
+    A.sort((a, b) => ((b.kind === 'mlb') - (a.kind === 'mlb')) || (b.tot - a.tot));
+    A.forEach(x => { ch.push({ t: '테이블 차리기', act: 'fa874', arg: { k: x.met === F.day ? 'hub' : 'table', t: x.t }, row: x.t, rk: 'table', dis: x.met === F.day }); ch.push({ t: '계약하기', act: 'fa874', arg: { k: 'sign', t: x.t }, row: x.t, rk: 'sign' }); });
     if (!Object.keys(F.med || {}).length) ch.push({ t: '📰 언론 플레이', s: '인터뷰·기사로 판을 흔든다 (FA 기간에 한 번만)', act: 'fa874', arg: { k: 'media' } });
     ch.push({ t: '⏳ 며칠 기다린다', s: F.day >= 45 ? `스프링캠프까지 ${DAY_END - F.day}일 · 더 끌면 제안이 빠질 수 있음` : '새 제안·금액 변화·소식이 오면 알려 준다', act: 'fa874', arg: { k: 'wait' } });
-    if (A.length) ch.push({ t: '✍️ 사인한다', s: '지금 조건 중 하나로 도장', act: 'fa874', arg: { k: 'signPick' } });
     ch.push({ t: '은퇴를 선언한다', s: '커리어 종료', act: 'fa874', arg: { k: 'retire' } });
-    return { title: `🤝 FA 협상 ${F.day}일째`, text: `${note ? note + '\n\n' : ''}${F.agent ? `에이전트: ${AG[F.agent].n} · ` : ''}FA ${F.grade}등급\n${recTxt(r)}\n\n📋 받은 제안\n${list}`, ch, fa874: 1, scene: 'hub', note: note || '', offers: A.map(x => ({ nm: T(x.t), t: x.t, orig: x.orig, ts: tStr874(x), mlb: x.kind === 'mlb' && S.faN.mode !== 'MLB', off: off874(x), tot: x.tot, met: x.met === F.day, fin: !!x.fin, d: x.tot - (x.start || x.tot), st: x.start || x.tot })), gone: Object.values(F.tm).filter(x => x.out).map(x => ({ nm: NK(x.t), t: x.t, why: x.why || '철수', orig: x.orig })), rec: recTxt(r), first: F.day <= 1 };
+    return { title: `🤝 FA 협상 ${F.day}일째`, text: `${note ? note + '\n\n' : ''}${F.agent ? `에이전트: ${AG[F.agent].n} · ` : ''}FA ${F.grade}등급\n${recTxt(r)}\n\n📋 받은 제안\n${list}`, ch, fa874: 1, scene: 'hub', note: note || '', offers: A.map(x => ({ nm: T(x.t), t: x.t, orig: x.orig, ts: tStr874(x), mlb: x.kind === 'mlb' && S.faN.mode !== 'MLB', mk: x.kind === 'mlb', off: off874(x), tot: x.tot, met: x.met === F.day, fin: !!x.fin, d: x.tot - (x.start || x.tot), st: x.start || x.tot })), gone: Object.values(F.tm).filter(x => x.out).map(x => ({ nm: NK(x.t), t: x.t, why: x.why || '철수', orig: x.orig })), rec: recTxt(r), first: F.day <= 1 };
   }
   let FID874 = 0;
   function push874(q) { q.fid = (++FID874) + '-' + Date.now(); S.queue.unshift(q); }
@@ -22215,7 +22215,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     const ch = [];
     ch.push({ t: '📊 기록을 내세운다', s: `최근 3시즌 평균 WAR ${r.avg3.toFixed(1)}로 밀어붙인다`, act: 'fa874', arg: { k: 'arg', t, v: 'rec' } });
     if (r.rp && r.sv3 + r.hd3 >= 15) ch.push({ t: '🔒 마무리·필승조 경력을 강조한다', s: `최근 3시즌 세이브 ${r.sv3} · 홀드 ${r.hd3} · 뒷문은 돈 주고도 못 산다`, act: 'fa874', arg: { k: 'arg', t, v: 'pen' } });
-    if (r.ring || r.psm) ch.push({ t: '🏆 우승·가을 활약을 강조한다', s: `${r.ring ? `반지 ${r.ring}개` : ''}${r.ring && r.psm ? ' · ' : ''}${r.psm ? `가을 MVP ${r.psm}번` : ''}`, act: 'fa874', arg: { k: 'arg', t, v: 'ps' } });
+    if ((r.ring || r.psm) && x.kind !== 'mlb') ch.push({ t: '🏆 우승·가을 활약을 강조한다', s: `${r.ring ? `반지 ${r.ring}개` : ''}${r.ring && r.psm ? ' · ' : ''}${r.psm ? `가을 MVP ${r.psm}번` : ''}`, act: 'fa874', arg: { k: 'arg', t, v: 'ps' } });
     if (x.orig && age() >= 37 && !x.pc) ch.push({ t: '플레잉코치 겸직 제안을 받아들인다', s: '연봉 조금↓ · 은퇴 후 코치 자리 약속 · 팬 반응↑', act: 'fa874', arg: { k: 'pcoach', t } });
     if (x.orig) { const cb = contrib874(); if (cb.yrs >= 3) ch.push({ t: '이 팀에서 해 온 걸 얘기한다', s: `${cb.yrs}시즌 · 통산 WAR ${cb.war.toFixed(1)}${cb.ring ? ` · 우승 ${cb.ring}번` : ''}`, act: 'fa874', arg: { k: 'arg', t, v: 'contrib' } }); }
     if (x.orig) ch.push({ t: '❤️ "이 팀에 남고 싶습니다"', s: '금액은 조금 · 팬 인기↑ · 구단 분위기↑', act: 'fa874', arg: { k: 'arg', t, v: 'loyal' } });
@@ -22473,7 +22473,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
   function elite874() { try { const r = rec874(), ag = age(); return 1 / (1 + Math.exp(-((r.avg3 || 0) - 5) / 1.1)) * (ag >= 34 ? Math.exp(-(ag - 33) / 2.5) : 1); /* 나이 들수록 메이저 관심 곡선으로↓ */ } catch (e) { return 0; } }
   function mlbFill874() {
     const F = S.faN; if (!F || !F.mlb) return; const e = elite874(), tn = c => String(c.t).split(' · ')[0];
-    const sg = 1 / (1 + Math.exp(-((F.o || 60) - 70) / 4)), target = Math.min(6, Math.round(1 + 1.5 * sg + 3.5 * e));
+    const sg = 1 / (1 + Math.exp(-((F.o || 60) - 70) / 4)), target = Math.min(7, Math.round(1 + 1.5 * sg + 4.5 * e)); /* 12/7 유저: 잘한 선수면 메이저 제안 더 */
     for (let k = 0; k < 8 && new Set(F.mlb.map(tn)).size < target; k++) { let L = []; try { L = (abroadOffers(F.o) || []).filter(c => c && c.arg && c.arg.lg === 'MLB'); } catch (er) {} const have = new Set(F.mlb.map(tn)); const nw = wShuf874(L.filter(c => !have.has(tn(c))), c => mStr874(tn(c)), perf874()); if (nw.length) F.mlb.push(nw[0]); }
   }
   function mlb874(force) {
@@ -22488,7 +22488,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     if (a && a.k === 'unsOk') { const r = ACT.fa({ team: a.team, yrs: 1, tot: a.tot, cheap: true }); try { article(`미계약 FA ${ME.name}, 결국 원소속 ${jo(TEAMS[a.team].nick, '과', '와')} 1년 ${money(a.tot)} 계약`, `스프링캠프가 시작될 때까지 새 팀을 찾지 못한 ${jo(ME.name, '이', '가')} 결국 원소속팀과 1년 계약을 맺었다. 시장 평가보다 크게 낮은 금액이다.`, 'faUns', { tot: a.tot }); const ar = S.arts && S.arts[0]; if (ar) { const L = [['결국 이렇게 될 거 뭐 하러 시간 끌었냐', ['에이전트 말만 믿다가 이렇게 됨', '그래도 야구는 계속하니까 다행']], ['1년 헐값이면 올해 보여 주고 내년에 다시 FA 노리는 거지', ['이게 제일 현실적인 선택', '올해 잘하면 다 해결됨']], [`시장 평가가 냉정하네 ${giv(ME.name)} 정도도 이렇게 되는구나`, ['FA 한파 무섭다', '구단들이 다 계산기 두드림']], ['원소속이 그래도 다시 불러 준 건 고마운 거다', ['자존심은 상해도 다행', '여기서 증명하자']], ['미계약 FA 엔딩 진짜 나왔네 ㅋㅋ', ['예언한 사람 나와라', '웃을 일이 아님 ㅠ']]]; ar.cm = shuffle(L).slice(0, 3).map(([t, re]) => mkC(josaFix(t), [{ nk: pick(NICKS), t: pick(re), up: ri(20, 600) }], { up: ri(300, 2500) })).concat((ar.cm || []).slice(0, 3)); } } catch (e) {} return r; }
     const F = S.faN; if (!F) return '';
     const k = a.k, x = a.t != null ? F.tm[a.t] : null;
-    if (k === 'agent') { F.agent = a.v; setMax874(); if (a.v === 'self') S.rel.coach = cl(S.rel.coach + 3, 0, 100); news(`FA 협상: ${AG[a.v].n} 선임.`); push874(hub874(`${AG[a.v].n}${a.v === 'self' ? '으로 직접 테이블에 앉기로 했다.' : '와 손잡았다.'} 시장이 열렸다.`)); return ''; }
+    if (k === 'agent') { F.agent = a.v; setMax874(); if (a.v === 'self') S.rel.coach = cl(S.rel.coach + 3, 0, 100); news(`FA 협상: ${AG[a.v].n} 선임.`); push874(hub874()); return ''; } /* 12/7 유저: 에이전트 선임 문구 없앰 */
     if (k === 'hub') { push874(hub874()); return ''; }
     if (k === 'news') { push874({ title: '🗞️ FA 관련 기사·댓글', text: '협상 기간 기사와 반응', ch: [{ t: '↩️ 상황실로 돌아간다', s: '', act: 'fa874', arg: { k: 'hub' } }], fa874: 1, scene: 'news', ids: (F.arts || []).slice(0, 8) }); return ''; }
     if (k === 'pickT') { const A = act874(); push874({ title: '🗣️ FA 협상 — 어느 구단부터?', text: '오늘 만날 구단을 고른다.', ch: A.map(y => ({ t: `${T(y.t)}${y.orig ? ' (원소속)' : ''}`, s: y.met === F.day ? '오늘은 이미 만났다' : off874(y), act: 'fa874', arg: { k: y.met === F.day ? 'hub' : 'table', t: y.t } })).concat([{ t: '↩️ 돌아간다', s: '', act: 'fa874', arg: { k: 'hub' } }]), fa874: 1 }); return ''; }
@@ -22616,6 +22616,9 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     S.faN = { mode: 'MLB', baseYrs: yl.length ? Math.round(yl.reduce((a, b) => a + b, 0) / yl.length) : 2, y: S.y, day: 1, agent: null, tm, fv, grade: 'MLB', o, w, med: {}, log: [], abroad: false, cur: curKey, late: [], dirty: 0, loyal: 0, fid: 0, pp };
     const used = mlbO.map(x => x.name), rest = wShuf874((ABROAD.MLB || []).filter(n => !used.includes(n) && n !== cur), mStr874, pp), n = Math.max(0, Math.min(2, Math.floor(1.8 * pp + R() - .4)));
     S.faN.late = rest.slice(0, n).map((nm, j) => ({ t: 'L' + j, name: nm, day: ri(5, 24) }));
+    /* 12/7 유저: 메이저에서 잘한 선수면 FA 첫날부터 메이저 구단 1~2곳 더 (최근 3시즌 WAR 곡선) */
+    try { const ex = Math.round(2 / (1 + Math.exp(-(r.avg3 - 3.5) / 1))), lateN = new Set(S.faN.late.map(z => z.name)), pool = rest.filter(nm => !lateN.has(nm)); let j = 0;
+      pool.slice(0, ex).forEach(nm => { const yrs = S.faN.baseYrs, tot = Math.round(fv * yrs * rn(1, .06) / 1000) * 1000, k = 'mx' + (j++); tm[k] = { t: k, name: nm, kind: 'mlb', arg: { lg: 'MLB', yrs, per: Math.round(tot / yrs / 1000) * 1000, noMinor: true }, yrs, tot, start: tot, base: tot, optY: 0, mood: 60, out: false, met: -1, orig: false }; }); } catch (e) {}
     setMax874();
   }
   const _ae874 = abroadExpire;
@@ -22680,7 +22683,8 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
   .fa8-off .n{flex:1;min-width:0}.fa8-off .n b{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px;font-weight:700}.fa8-off .n span{display:block;font-size:13px;color:var(--muted,#a1a1aa);margin-top:2px}
   .fa8-tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--soft,#2c2c35);color:var(--ink2,#e4e4e7)}
   .fa8-tag.best{background:rgba(49,130,246,.18);color:#64a8ff}.fa8-tag.fin{background:rgba(255,184,77,.16);color:#ffb84d}
-  .fa8-up{text-align:right;color:var(--g6,#3dd68c);font-weight:700;font-size:14px;white-space:nowrap}.fa8-up small{display:block;font-size:11px;font-weight:500;color:var(--muted,#a1a1aa)}
+  .fa8-rbs{display:flex;flex-direction:column;gap:6px;flex:none}.fa8-rb{border:0;border-radius:10px;padding:8px 12px;min-width:92px;font:inherit;font-size:13px;font-weight:600;background:var(--soft,#2c2c35);color:var(--ink,#fff);cursor:pointer;white-space:nowrap}.fa8-rb.pri{background:var(--seam,#3182f6);color:#fff}.fa8-rb[disabled]{opacity:.45;cursor:default}.fa8-rb:active{filter:brightness(.92)}.fa8-off .n .fa8-upl{color:var(--g6,#3dd68c);font-weight:600;font-size:12px}.fa8-sec{font-size:13px;font-weight:700;color:var(--ink2,#e4e4e7);margin:14px 2px 8px}
+.fa8-up{text-align:right;color:var(--g6,#3dd68c);font-weight:700;font-size:14px;white-space:nowrap}.fa8-up small{display:block;font-size:11px;font-weight:500;color:var(--muted,#a1a1aa)}
   .fa8-gone{font-size:13px;color:var(--muted,#a1a1aa);margin:2px 2px 12px;line-height:1.6}
   .fa8-head{text-align:center;margin:4px 0 14px}.fa8-head .fa8-logo{margin:0 auto 8px}.fa8-head b{display:block;font-size:18px;font-weight:700}.fa8-head span{font-size:13px;color:var(--muted,#a1a1aa)}
   .fa8-offer{background:var(--surface,#202027);border-radius:16px;padding:16px;margin-bottom:10px}
@@ -22690,7 +22694,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
   .fa8-say{border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.6;white-space:pre-line;background:var(--soft,#2c2c35);color:var(--ink2,#e4e4e7)}
   .fa8-say.me{background:rgba(49,130,246,.14)}
   .fa8-chg{display:block;margin-top:6px;font-weight:700;color:var(--g6,#3dd68c)}
-  .fa8-ch{display:grid;gap:8px;margin-top:4px}
+  .fa8-ch{display:grid;gap:8px;margin-top:4px}.fa8-ch+.fa8-board{margin-top:14px}
   .fa8-btn{display:block;width:100%;text-align:left;border:0;background:var(--soft,#2c2c35);color:var(--ink,#fff);border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
   .fa8-btn span{display:block;font-size:12px;font-weight:400;color:var(--muted,#a1a1aa);margin-top:2px}
   .fa8-btn.pri{background:var(--seam,#3182f6)}.fa8-btn.pri span{color:rgba(255,255,255,.8)}
@@ -22731,7 +22735,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     const F = S.faN || {}, day = F.day || 1, left = Math.max(0, 60 - day), pct = Math.min(100, day / 60 * 100);
     const top = `<div class="fa8-top"><span>FA 협상${F.agent ? ' · ' + e8(({ big: '제노스포츠', bou: '한빛매니지먼트', self: '직접 협상' })[F.agent]) : ''}${F.grade ? ' · ' + F.grade + '등급' : ''}</span><span><b>${day}일째</b> · 캠프까지 ${left}일</span></div><div class="fa8-prog"><i style="width:${pct}%"></i></div>`;
     const isBack = c => /돌아간다|돌아가기|여기까지|그만둔다|아직이다|생각해 보겠다|답을 기다린다/.test(c.t);
-    const btns = `<div class="fa8-ch">${(q.ch || []).map((c, i) => `<button class="fa8-btn${(/사인한다|받아들인다|이 조건으로 제안/.test(c.t)) ? ' pri' : ''}${isBack(c) ? ' ghost' : ''}" data-act="fa874c" data-i="${i}" data-q="${e8(q.fid || '')}">${d8(c.t)}${c.s && !isBack(c) ? `<span>${d8(c.s)}</span>` : ''}</button>`).join('')}</div>`;
+    const btns = `<div class="fa8-ch">${(q.ch || []).map((c, i) => c.row != null ? '' : `<button class="fa8-btn${(/사인한다|받아들인다|이 조건으로 제안/.test(c.t)) ? ' pri' : ''}${isBack(c) ? ' ghost' : ''}" data-act="fa874c" data-i="${i}" data-q="${e8(q.fid || '')}">${d8(c.t)}${c.s && !isBack(c) ? `<span>${d8(c.s)}</span>` : ''}</button>`).join('')}</div>`;
     let body = '';
     if (q.scene === 'table' || q.scene === 'table2') {
       const t = q.t;
@@ -22751,9 +22755,12 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     } else if (q.scene === 'hub') {
       const bestOf = m => Math.max(0, ...(q.offers || []).filter(o => !!o.mlb === m).map(o => o.tot));
       body = `<div class="fa8-tt">협상 현황</div>
-      ${q.note ? `<div class="fa8-card">${d8(q.note)}</div>` : ''}
-      <div class="fa8-board">${(q.offers || []).length ? q.offers.map(o => `<div class="fa8-off"><div class="fa8-logo">${crest8(o.t, 44)}</div><div class="n"><b>${e8(o.nm || '')}${o.orig ? '<span class="fa8-tag">원소속</span>' : ''}${o.mlb ? '<span class="fa8-tag">MLB</span>' : ''}${o.tot === Math.max(bestOf(true), bestOf(false)) && (q.offers || []).length > 1 ? '<span class="fa8-tag best">최고액</span>' : ''}${o.fin ? '<span class="fa8-tag fin">최종 제안</span>' : ''}${o.met ? '<span class="fa8-tag">오늘 만남</span>' : ''}</b><span>${d8(o.off)}</span>${o.ts ? `<span class="fa8-ts"><i class="fa8-tier">${e8(o.ts.tier)}</i>${e8(o.ts.line)}</span>` : ''}</div>${o.d >= 5000 ? `<div class="fa8-up">+${e8(money(Math.round(o.d / 10000) * 10000))}<small>처음 대비</small></div>` : ''}</div>`).join('') : '<div class="fa8-card">남은 제안이 없다.</div>'}</div>
-      ${(q.gone || []).length ? `<div class="fa8-gone">빠진 구단 · ${q.gone.map(g => `${e8(g.nm || '')} (${e8(g.why)})`).join(', ')}</div>` : ''}${statTbl874()}${btns}`;
+      ${q.note ? `<div class="fa8-card">${d8(q.note)}</div>` : ''}${btns}
+      ${(() => { const O = q.offers || []; if (!O.length) return '<div class="fa8-board"><div class="fa8-card">남은 제안이 없다.</div></div>'; const rb = t => { const out = []; (q.ch || []).forEach((c, i) => { if (c.row === t) out.push(`<button class="fa8-rb${c.rk === 'sign' ? ' pri' : ''}"${c.dis ? ' disabled' : ''} data-act="fa874c" data-i="${i}" data-q="${e8(q.fid || '')}">${c.dis && c.rk === 'table' ? '오늘 만남' : e8(c.t)}</button>`); }); return out.join(''); };
+        const row = o => `<div class="fa8-off"><div class="fa8-logo">${crest8(o.t, 44)}</div><div class="n"><b>${e8(o.nm || '')}${o.orig ? '<span class="fa8-tag">원소속</span>' : ''}${o.tot === Math.max(bestOf(true), bestOf(false)) && O.length > 1 ? '<span class="fa8-tag best">최고액</span>' : ''}${o.fin ? '<span class="fa8-tag fin">최종 제안</span>' : ''}</b><span>${d8(o.off)}</span>${o.d >= 5000 ? `<span class="fa8-upl">처음 대비 +${e8(money(Math.round(o.d / 10000) * 10000))}</span>` : ''}${o.ts ? `<span class="fa8-ts">${e8(o.ts.tier)}</span>` : ''}</div><div class="fa8-rbs">${rb(o.t)}</div></div>`;
+        const M = O.filter(o => o.mk), K = O.filter(o => !o.mk), both = M.length && K.length;
+        return `${both ? '<div class="fa8-sec">메이저리그</div>' : ''}${M.length ? `<div class="fa8-board">${M.map(row).join('')}</div>` : ''}${both ? '<div class="fa8-sec">KBO</div>' : ''}${K.length ? `<div class="fa8-board">${K.map(row).join('')}</div>` : ''}`; })()}
+      ${(q.gone || []).length ? `<div class="fa8-gone">빠진 구단 · ${q.gone.map(g => `${e8(g.nm || '')} (${e8(g.why)})`).join(', ')}</div>` : ''}`;
     } else {
       body = `<div class="fa8-tt">${d8(q.title)}</div><div class="fa8-card">${d8(q.text || '')}</div>${btns}`;
     }
@@ -22844,7 +22851,7 @@ function tTitles877(upto){try{const tn=String(S.pro.tname||'').replace(/\s*\(.*\
 /* 우승 확정 경기: 3년 안에 2번째 이상이면 "못 참겠어서 왕조 선언" */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!x||!x.ps||!x.win||!x.clinch||!/한국시리즈|월드시리즈/.test(String(x.title||''))||!Array.isArray(out))return out;
   const n=tTitles877(S.y-1)+1;if(n<2)return out;const nick=myTeamNick(),s=n>=3?`3년에 우승 ${n}번… 못 참겠어서 왕조 선언합니다`:`이번 우승으로 못 참고 왕조 선언 들어갑니다 ${nick} 왕조 반박 안 받음`;
-  if(!seenHas(s)){seenAdd(s);out=[mkC(josaFix(s),shuffle(['왕조는 3연패부터라는 사람 나와라 ㅋㅋ','이건 인정 반박 불가',n>=3?'이 정도면 누가 봐도 왕조':'내년에도 하면 그때 진짜 왕조','선언 늦었다 이미 왕조였음']).slice(0,2).map(t=>({nk:pick(NICKS),t,up:ri(100,1500)})),{up:ri(3000,9000),must:1})].concat(out)}}catch(e){}return out}}
+  if(!seenHas(s)){seenAdd(s);out=[mkC(josaFix(s),shuffle([(S.pro.league==='KBO'&&typeof ksStreak1207==='function'&&ksStreak1207(S.pro.team)>=3?'왕조는 3연패부터라는 사람 나와라 ㅋㅋ':'3연패는 해야 왕조라던 사람들 내년에 보자'),/* 12/7 시뮬: 연속 우승 아닌데 3연패 답글 */'이건 인정 반박 불가',n>=3?'이 정도면 누가 봐도 왕조':'내년에도 하면 그때 진짜 왕조','선언 늦었다 이미 왕조였음']).slice(0,2).map(t=>({nk:pick(NICKS),t,up:ri(100,1500)})),{up:ri(3000,9000),must:1})].concat(out)}}catch(e){}return out}}
 let _cmG877=null,_cmG877n=0;
 function cmG877(){if(_cmG877)return _cmG877;try{_cmG877=JSON.parse(localStorage.getItem('mbl_cmG')||'{}')||{}}catch(e){_cmG877={}}return _cmG877}
 function cmG877s(){try{if(++_cmG877n%25)return;const G=cmG877(),ks=Object.keys(G);if(ks.length>5000)ks.forEach(k=>{G[k]=Math.floor(G[k]/2);if(!G[k])delete G[k]});localStorage.setItem('mbl_cmG',JSON.stringify(G))}catch(e){}}
@@ -23514,7 +23521,12 @@ try { const st = document.createElement('style'); st.textContent = '@keyframes r
    · 구단별 제시액: 그해 구단마다 지갑 사정이 조금씩 다름(표준편차 5%) + 가끔(약 12%) "우리는 살아야 한다" 올인 구단(+8~15%) · 같은 겨울엔 같은 구단 같은 배율
    · 댓글(실제 기사·커뮤 논점): 몇 년 전 계약은 혜자였다 · 물가처럼 몸값도 오른다 · 이 금액도 몇 년 뒤엔 평범 · 중계권료·관중 늘어 지갑 두꺼워짐 · 경쟁균형세 상한 · 모기업 지갑 닫히는 건 한순간
      다른 팀 오퍼 알려지며 값이 뜀 · 에이전트 일 잘했다 · 오버페이 논란 · 제일 많이 준 팀이 아닌데 간 경우 */
-function infl1203(){try{return Math.pow(1.01,Math.max(0,(S.y||2026)-2026))}catch(e){return 1}}
+/* 12/7 유저: 인플레이션 조금 더 → 해마다 1.5% 복리 (10년 뒤 약 +16%, 20년 뒤 약 +35%) */
+function infl1203(){try{return Math.pow(1.015,Math.max(0,(S.y||2026)-2026))}catch(e){return 1}}
+/* 12/7 유저: 메이저 몸값도 같은 인플레이션 (FA·포스팅·재계약 등 메이저 금액 계산 전부 mlbUSD를 거침) */
+{const _muI=mlbUSD;mlbUSD=function(o,w,proven){return _muI.apply(this,arguments)*infl1203()}}
+/* 계약 기간·마이너 거부권 기준은 그해 시세로 환산해서 판단 (인플레이션만으로 계약이 길어지지 않게) */
+{const _myI=mlbYears;mlbYears=function(usd,proven){return _myI.call(this,usd/infl1203(),proven)}}
 function tBid1203(t){try{const Y=S.y;if(!S._tb1203||S._tb1203.y!==Y)S._tb1203={y:Y,f:{}};const F=S._tb1203.f;if(F[t]==null){let f=1+rn(0,.05);if(R()<.12)f+=.08+R()*.07;F[t]=Math.round(Math.max(.88,Math.min(1.25,f))*1000)/1000}return F[t]}catch(e){return 1}}
 /* 인플레이션은 구단 제시액에 바로 곱함 (협상판 시작 start874 · 협상판 없는 경로는 아래 faEvent 래퍼) */
 {const _feB1203=faEvent;faEvent=function(){const q=_feB1203.apply(this,arguments);try{if(!q||!Array.isArray(q.ch))return q;let mx=0;
@@ -23645,6 +23657,8 @@ const PSK1204={2015:[1,6],2016:[1,9],2017:[7,1],2018:[3,1],2019:[1,2],2020:[9,1]
 function psYo1204(y){try{return(S.tH874&&S.tH874[y])||PSO1204[y]||null}catch(e){return null}}
 /* 12/7 유저 제보 '3연속 우승인데 2연속으로 나옴': 팀 기준 연속 우승 수 (올해 포함) */
 function ksStreak1207(t){let st=1;try{for(let y=S.y-1;y>=2015;y--){const o=psYo1204(y);if(o&&o[0]===t)st++;else break}}catch(e){}return st}
+/* 12/7 댓글 점검: 이미 메이저에서 뛰던 선수가 메이저 팀과 FA 계약해도 '크보 자존심 보여주고 와라' 같은 첫 진출 댓글이 붙던 것 */
+{const _cmA=comments;comments=function(tone,x){let out=_cmA.apply(this,arguments);try{if(String(tone)==='abroad'&&Array.isArray(out)&&(S.rows||[]).some(r=>r.lv==='MLB'&&((r.b&&r.b.PA)||(r.p&&r.p.outs)))){const bad=/크보|KBO|국위선양|해외에서도|현지 적응|통할까|자존심|돌아와라|넘어가서|진출/;out=out.filter(c=>c&&!bad.test(String(c.t||''))).map(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!bad.test(String(typeof r==='string'?r:r&&r.t||'')));return c})}}catch(e){}return out}}
 function psKp1204(y){try{const h=(S.psH1203||[]).find(z=>z.y===y);if(h)return[h.top[0],h.po];return PSK1204[y]||null}catch(e){return null}}
 function psGapT1204(t,kind){try{for(let y=S.y-1;y>=2015;y--){if(kind==='ks'){const k=psKp1204(y);if(k&&k.includes(t))return S.y-y}else{const o=psYo1204(y);if(o){const i=o.indexOf(t);if(i>=0&&i<5)return S.y-y}}}if(kind==='ks'&&PSK0_1204[t])return S.y-PSK0_1204[t];return null}catch(e){return null}}
 function psStreak1204(t){let n=0;try{for(let y=S.y-1;y>=2015;y--){const o=psYo1204(y);if(!o)break;const i=o.indexOf(t);if(i>=0&&i<5)n++;else break}}catch(e){}return n}
