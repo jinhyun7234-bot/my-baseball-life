@@ -28343,7 +28343,7 @@ function clubCss() {
 .cldet .acts{display:flex;gap:8px;margin-top:14px}
 .cldet .acts button{flex:1;height:48px;border-radius:14px;border:0;font:700 14px 'Noto Sans KR',sans-serif;background:#2c2c35;color:#f4f4f5}
 .cldet .acts button.pri{background:#3182f6;color:#fff}
-.club .clcnt{display:flex;flex-direction:column;gap:2px;background:var(--card,#212128);border-radius:14px;padding:10px 14px}
+.club .clcnt{display:flex;flex-direction:column;gap:2px;background:var(--card,#212128);border-radius:14px;padding:10px 14px}.club .clcnt2{flex-direction:row;align-items:center;gap:12px}.club .clcnt2>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.club .clrelb{flex:none;border:0;border-radius:10px;padding:9px 14px;background:#2c2c35;color:#f4f4f5;font:700 13px 'Noto Sans KR',sans-serif;cursor:pointer}.club .relhd{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 6px}.club .relhd b{font:800 17px 'Noto Sans KR',sans-serif;color:#fff}.club .relhd small{font:600 13px 'Noto Sans KR',sans-serif;color:#c4c4cc}.club .relp{margin:0 2px 10px;font:500 13px/1.6 'Noto Sans KR',sans-serif;color:#c4c4cc}.club .dbtn.red{background:#e5484d}.club .relbar .dbtn{flex:none;white-space:nowrap;padding:12px 16px}.club .relbar span{min-width:0}
 .club .clcnt b{font:italic 900 18px/1.1 'Saira Condensed','Barlow Condensed',sans-serif;color:#f4f4f5}
 .club .clcnt span{font-size:12px;color:#b9b9c3}
 .club .pend{background:#1c2233;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -28453,7 +28453,8 @@ function vClub() {
     const L = clubSortCards(Object.values(o.cards), u.csort || 'ovr', o);
     h += `${vClubTabs(u.tab, o)}`;
     const P = (o.pend || []).slice().sort((a, b) => b.ovr - a.ovr), full = L.length >= CLUB_MAX;
-    h += `<div class="clcnt"><b>카드 ${L.length} / ${CLUB_MAX}</b><span>${full ? '카드함이 꽉 찼어요 · 라인업에 없는 카드를 방출하거나 선수 갈기로 자리를 비워 주세요' : `${CLUB_MAX - L.length}장 더 받을 수 있어요`}</span></div>`;
+    if (u.relm) return h + vClubRelM(o) + '</div>'; /* 12/7 유저: 카드 여러 장 골라서 한 번에 방출 */
+    h += `<div class="clcnt clcnt2"><div><b>카드 ${L.length} / ${CLUB_MAX}</b><span>${full ? '카드함이 꽉 찼어요 · 라인업에 없는 카드를 방출해서 자리를 비워 주세요' : `${CLUB_MAX - L.length}장 더 받을 수 있어요`}</span></div>${L.length ? '<button class="clrelb" data-club="relm">방출하기</button>' : ''}</div>`;
     h += vClubUnm();
     if (false && P.length) h += `<div class="pend"><div class="ph2">대기 카드 ${P.length}장 <small>${full ? '카드를 방출하면 받을 수 있어요' : '바로 받을 수 있어요'}</small></div><div class="grid">${P.map(c => `<div class="pw">${vClubCard(c, t).replace('data-club="det"', 'data-club="pdet"')}<button class="btn2 sm" data-club="recv" data-id="${esc(c.id)}" ${full ? 'disabled' : ''}>받기</button></div>`).join('')}</div></div>`;
     if (!L.length) h += `<div class="hint" style="padding:30px 0">아직 카드가 없어요.<br>선수가 은퇴하면 여기 카드가 생겨요.</div>`;
@@ -28634,7 +28635,7 @@ if (typeof document !== 'undefined') {
       case 'cview': u.cview = v; break;
       case 'csort': u.csort = v; break;
       case 'tab': { /* 12/6 유저: 탭 바꿀 때 새로고침 느낌 없게 — 탭 줄 위치 그대로 · 순위는 1분 안엔 다시 안 불러옴 */
-        const tb = document.querySelector('.club .tabs'), y0 = tb ? tb.getBoundingClientRect().top : null; u.tab = v; u.det = u.pick = u.put = null;
+        const tb = document.querySelector('.club .tabs'), y0 = tb ? tb.getBoundingClientRect().top : null; u.tab = v; u.det = u.pick = u.put = null; u.relm = 0; u.rsel = [];
         if (v === 'rank' && (!CLUBR._t || Date.now() - CLUBR._t > 60000)) { CLUBR.list = null; CLUBR.err = 0; CLUBR._t = Date.now(); }
         if (y0 != null) requestAnimationFrame(() => { const t2 = document.querySelector('.club .tabs'); if (t2) window.scrollBy(0, t2.getBoundingClientRect().top - y0); });
         break; }
@@ -28645,6 +28646,11 @@ if (typeof document !== 'undefined') {
       case 'put': u.det = null; u.put = id; u.pick = null; u.rel = null; break;
       case 'pdet': u.det = id; u.detSlot = null; break;
       case 'rel': u.rel = id; break;
+      case 'relm': u.relm = 1; u.rsel = []; break;
+      case 'relx': u.relm = 0; u.rsel = []; break;
+      case 'rsel': { const sl = u.rsel = u.rsel || [], i = sl.indexOf(id); if (i >= 0) sl.splice(i, 1); else sl.push(id); break; }
+      case 'rall': { const L2 = clubRelable(o); u.rsel = (u.rsel || []).length === L2.length ? [] : L2.map(c => c.id); break; }
+      case 'rgo': clubRelAsk(); return;
       case 'relok': { if (CLUB_SLOTS.some(x => (o.team.slots || {})[x] === id)) break; delete o.cards[id]; (o.gone = o.gone || {})[id] = 1; clubSet(o); u.det = null; u.rel = null; toast('카드를 방출했어요'); break; }
       case 'recv': { o.pend = o.pend || []; const i = o.pend.findIndex(x => x && x.id === id); if (i >= 0 && Object.keys(o.cards).length < CLUB_MAX) { const c = o.pend.splice(i, 1)[0]; delete c.pend; o.cards[c.id] = c; clubSet(o); toast('카드를 받았어요'); } break; }
       case 'pick': clubPlace(o, k, id); if (!o.team.order || o.team.order.length !== 9) o.team.order = CLUB_POS.slice(); clubSet(o); u.pick = u.put = null; u.det = null; break;
@@ -28817,10 +28823,29 @@ clubPendFold();
 function clubFullAsk(need) { try { if (document.querySelector('.dshort')) return; const n = Object.keys(clubGet().cards).length, room = Math.max(0, CLUB_MAX - n);
   try { dshortCss(); } catch (x) {} /* 스타일은 뽑기권 부족 창과 같이 씀 */
   const el = document.createElement('div'); el.className = 'dshort';
-  el.innerHTML = `<div class="dshort-box" role="dialog" aria-label="카드함 가득 참"><h3>카드함이 가득 찼어요</h3><p>${room > 0 ? `카드함에 ${room}장 자리가 남았어요. ${need}장을 받으려면 ${need - room}장 더 비워야 해요.` : '새 카드를 받으려면 라인업에 없는 카드를 방출하거나 선수 갈기로 자리를 비워 주세요.'}</p><div class="dshort-w"><div><small>카드</small><b>${n} / ${CLUB_MAX}</b></div><div><small>받으려는 카드</small><b>${need}장</b></div></div><div class="dshort-ft"><button data-ds="x">닫기</button><button class="ok" data-ds="cards">내 카드 정리하기</button></div></div>`;
+  el.innerHTML = `<div class="dshort-box" role="dialog" aria-label="카드함 가득 참"><h3>카드함이 가득 찼어요</h3><p>${room > 0 ? `카드함에 ${room}장 자리가 남았어요. ${need}장을 받으려면 ${need - room}장 더 비워야 해요.` : '새 카드를 받으려면 라인업에 없는 카드를 방출해서 자리를 비워 주세요.'}</p><div class="dshort-w"><div><small>카드</small><b>${n} / ${CLUB_MAX}</b></div><div><small>받으려는 카드</small><b>${need}장</b></div></div><div class="dshort-ft"><button data-ds="x">닫기</button><button class="ok" data-ds="cards">내 카드 정리하기</button></div></div>`;
   el.addEventListener('click', e => { const b = e.target.closest('[data-ds]'); if (!b && e.target !== el) return; e.stopPropagation(); el.remove(); if (b && b.dataset.ds === 'cards') { try { ui.club = Object.assign(ui.club || {}, { tab: 'cards', grind: false }); } catch (x) {} } try { render(); } catch (x) {} });
   document.body.appendChild(el); } catch (e) { try { toast('카드함이 가득 찼어요'); } catch (x) {} } }
 
+/* 12/7 유저: 방출하기 — 라인업에 없는 카드를 골라서 한 번에 · OVR 90 이상이 끼어 있으면 제일 높은 카드를 짚어서 한 번 더 확인 */
+function clubRelable(o) { const ros = new Set(CLUB_SLOTS.map(k => (o.team.slots || {})[k]).filter(Boolean)); return Object.values(o.cards).filter(c => c && !ros.has(c.id)).sort((a, b) => a.ovr - b.ovr); }
+function vClubRelM(o) { const u = ui.club, L = clubRelable(o), sel = u.rsel = (u.rsel || []).filter(id => L.some(c => c.id === id));
+  let h = `<div class="relhd"><b>방출할 카드 고르기</b></div><p class="relp">${L.length ? '라인업에 있는 카드는 방출할 수 없어요. 방출한 카드는 다시 받을 수 없어요.' : '라인업에 없는 카드가 없어요. 라인업에서 먼저 빼야 방출할 수 있어요.'}</p>`;
+  if (L.length) h += `<div class="ggrid">${L.map(c => `<button class="${sel.includes(c.id) ? 'sel' : ''}" data-club="rsel" data-id="${esc(c.id)}" aria-label="${esc(c.name)} OVR ${c.ovr}">${typeof ccCard === 'function' ? ccCard(c, 'S') : esc(c.name)}</button>`).join('')}</div>`;
+  h += `<div class="gbar relbar"><span>${sel.length ? `${sel.length}장 골랐어요` : '카드를 눌러서 골라요'}</span><button class="dbtn g" data-club="relx">취소</button>${L.length ? `<button class="dbtn g" data-club="rall">${sel.length === L.length ? '선택 해제' : '전부'}</button>` : ''}<button class="dbtn red" data-club="rgo" ${sel.length ? '' : 'disabled'}>방출</button></div>`;
+  return h; }
+function clubRelAsk() { try { if (document.querySelector('.dshort')) return; const o = clubGet(), u = ui.club || {}, L = clubRelable(o), ids = (u.rsel || []).filter(id => L.some(c => c.id === id)); if (!ids.length) return;
+  try { dshortCss(); } catch (x) {}
+  const cs = ids.map(id => o.cards[id]).sort((a, b) => b.ovr - a.ovr), hi = cs.filter(c => c.ovr >= 90), top = cs[0], n = cs.length;
+  const body = hi.length
+    ? `<h3>${esc(top.name)} 선수가 포함돼 있어요</h3><p>${top.kind === 'T' && top.bovr != null && top.povr != null ? `타자 ${top.bovr} · 투수 ${top.povr}` : `OVR ${top.ovr}`} 카드예요.${hi.length > 1 ? ` 이 선수 말고도 OVR 90 이상 카드가 ${hi.length - 1}장 더 있어요.` : ''} 방출한 카드는 다시 받을 수 없어요.</p><p>그래도 ${n}장을 방출할까요?</p>`
+    : `<h3>카드 ${n}장을 방출할까요?</h3><p>가장 높은 카드는 ${esc(top.name)} (${top.kind === 'T' && top.bovr != null && top.povr != null ? `타자 ${top.bovr} · 투수 ${top.povr}` : `OVR ${top.ovr}`})예요. 방출한 카드는 다시 받을 수 없어요.</p><p>정말 방출할까요?</p>`;
+  const el = document.createElement('div'); el.className = 'dshort';
+  el.innerHTML = `<div class="dshort-box" role="dialog" aria-label="카드 방출 확인">${typeof ccCard === 'function' ? `<div style="width:84px;margin:0 auto 12px">${ccCard(top, 'S')}</div>` : ''}${body}<div class="dshort-ft" style="margin-top:14px"><button data-ds="x">취소</button><button class="ok" data-ds="go" style="background:#e5484d">${n}장 방출하기</button></div></div>`;
+  el.addEventListener('click', e => { const b = e.target.closest('[data-ds]'); if (!b && e.target !== el) return; e.stopPropagation(); el.remove();
+    if (b && b.dataset.ds === 'go') { const o2 = clubGet(), ok = new Set(clubRelable(o2).map(c => c.id)); let k = 0; o2.gone = o2.gone || {}; ids.forEach(id => { if (ok.has(id) && o2.cards[id]) { delete o2.cards[id]; o2.gone[id] = 1; k++; } }); if (k) clubSet(o2); if (ui.club) { ui.club.relm = 0; ui.club.rsel = []; } toast(`카드 ${k}장을 방출했어요`); }
+    try { render(); } catch (x) {} });
+  document.body.appendChild(el); } catch (e) {} }
 /* 12/7 유저: 라인업 자동 채우기 — 가진 카드로 팀 OVR이 가장 높게 (자리마다 그 자리 OVR 높은 순으로 짝짓기) */
 function clubAutoFill(o) { try { const C = o.cards, cards = Object.values(C).filter(c => c && c.id); const s = o.team.slots = {};
     const used = new Set(), usedP = new Set(); let tw = null; const isT = c => c.kind === 'T';
