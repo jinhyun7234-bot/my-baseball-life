@@ -28287,7 +28287,7 @@ function clubCss() {
 .club .mc.drop,.club .r.drop{outline:3px solid #3182f6;outline-offset:2px}
 .club .mc.src,.club .r.src{opacity:.35}
 .clghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-55%) scale(1.12);filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}
-.club .tabs{display:flex;gap:6px}
+.club .tabs{display:flex;gap:6px}.club .tabs+.lst{margin-top:10px}
 .club .tabs button{flex:1;height:38px;border-radius:10px;border:0;background:#2c2c35;color:#d4d4d8;font:700 13px 'Noto Sans KR',sans-serif}
 .club .tabs button.on{background:#3182f6;color:#fff}
 .club .lst{background:var(--card,#212128);border-radius:16px;overflow:hidden}
