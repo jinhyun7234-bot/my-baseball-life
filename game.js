@@ -7770,7 +7770,7 @@ function tradeComments(from,to,star,rich,big){const gn=giv(ME.name),cln=v=>Strin
   const dw=S.rows.filter(r=>r.y===S.y&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150).reduce((a,r)=>a+bWARsplit(r.b,r.lv).d,0),fit=(()=>{try{return posFit()-ovrE()}catch(e){return 0}})();
   /* v840: 36세 전이라도 수비가 아주 심하게 무너진 주전(수비 WAR −1.5 이하 또는 수비 적합도 −13 이하)이면 29세부터 제안 */
   /* 12/7 유저: 수비 WAR가 플러스였다가 크게 마이너스(−1.0 이하)로 돌아서면 나이 상관없이 제안 */
-  const dwP=S.rows.filter(r=>r.y===S.y-1&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150).reduce((a,r)=>a+bWARsplit(r.b,r.lv).d,0),flip=S.rows.some(r=>r.y===S.y-1&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150)&&dwP>=0&&dw<=-1;
+  const dwP=S.rows.filter(r=>r.y===S.y-1&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150).reduce((a,r)=>a+bWARsplit(r.b,r.lv).d,0),flip=S.rows.some(r=>r.y===S.y-1&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150)&&dw<0&&dwP-dw>=1;/* 12/7 유저: 꼭 −1.0 아니어도 — 작년보다 1.0 이상 크게 떨어져서 마이너스가 되면 */
   if(!flip&&(age()<29||(age()<36?!(dw<=-1.2||fit<=-12):!(dw<=-.8||fit<=-8))))return;S.dhAskY=S.y;const pn=posMe()||'수비';
   S.queue.push({title:'🧢 감독 면담 — 지명타자',text:`시즌이 끝나고 감독이 불렀다.\n"솔직히 말하마. 요즘 ${pn} 수비가 많이 힘들어 보인다. ${age()<36?'방망이는 확실하니까':'방망이는 아직 쓸 만하니까'}, 내년부터 지명타자로 뛰어보는 건 어떠냐?"\n\n지명타자 자리는 하나뿐이라 팀 운용에 부담이 생긴다. 컨디션이나 상대 투수에 따라 대타로 나가는 날이 조금 늘어날 수 있다.`,
     ch:[{t:'지명타자로 전향한다',s:'수비 부담·실책 없음 · 체력 관리↑ · 대타 출전 비율 조금↑ · 팀 부담',act:'dhyes',arg:{}},{t:`${pn} 자리를 지키겠다`,s:'포지션 유지 · 매일 선발 출전 · 수비 부담은 그대로',act:'dhno',arg:{}}]})}catch(e){}}}
@@ -12779,7 +12779,7 @@ function bc813(d){return d<=BK813?d:BK813+BA813*Math.log(1+(d-BK813)/BA813)}
 {const _mb813=meBatPA;meBatPA=function(pR,risp){const pv=S._bpL813;S._bpL813=(S&&S.stage==='pro'&&S.pro)?(LV[S.pro.league]||pR):null;try{return _mb813.apply(this,arguments)}finally{S._bpL813=pv}}}
 {const _sp813=spBonus;spBonus=function(k){let v=_sp813(k);try{const L=S&&S._bpL813;if(L!=null&&(k==='con'||k==='pow'||k==='eye'||k==='vis')&&S.me===ME&&!isP()){const x0=E(k)+ME.form*.8-Math.max(0,ME.fat-60)/3-mlbPen(k)+v,T=BT813!=null?BT813:L+BK813,d=x0-T;if(d>0)v+=BA813*Math.log(1+d/BA813)-d}}catch(e){}return v}}
 /* v813: 수비 나이 곡선(현실) — 수비 범위·첫발은 타격보다 일찍 꺾임: 28세 이후 수비 기여 능력이 곡선으로 줄어듦(능력치 표시와 별개로 실제 수비 득점 계산에만, 그 시즌 기록에 저장) */
-function dAge813(a){return a<=28?0:.235*Math.pow(a-28,1.5)}/* 12/7 유저: 나이 수비 감점 아주 살짝 완화 (.25→.235) */
+function dAge813(a){return a<=28?0:.225*Math.pow(a-28,1.5)}/* 12/7 유저: 나이 수비 감점 아주 살짝 완화 (.25→.235→.225) */
 {const _sbA813=simBat;simBat=function(role,tg,L,row,lvk){const r=_sbA813.apply(this,arguments);try{if(!isP()&&row&&row.b&&r&&r.m&&r.m.G&&row.b._dg){const p=dAge813(age());if(p>0)row.b._dsum-=p*r.m.G}}catch(e){}return r}}
 /* ===================== v815: 수비 시즌 변동 + 수비 가치 현실 보정 =====================
    현실 수비 지표는 같은 선수도 해마다 크게 흔들림 → 시즌(연도·리그)마다 운을 하나(정규분포) 뽑아 그 시즌 수비 득점에 더함 — 경기 수에 비례해서 쌓이고, 반기·시즌·통산 어디서 합쳐도 같은 값
