@@ -29579,6 +29579,55 @@ if (typeof document !== 'undefined') {
       const o = clubGet(), w = walGet(o); if ((w.gb || 0) < n) { e.preventDefault(); e.stopImmediatePropagation(); cr.gbn = 0; toast('골드볼이 모자라서 취소했어요 · 포인트를 다시 나눠 주세요'); render(); return; }
       w.gb -= n; clubSet(o); cr.gbPaid = n; } catch (x) {} }, true);
 }
+
+/* ===================== 12/7 유저: 유저 플레이 데이터 전부 기록 (익명) — 나중에 '유저처럼 선택하는 시뮬' 학습용 =====================
+   기존 play_log(12/3)를 넓힘 · 여전히 기기/커리어 랜덤 ID만 (이름·닉네임·로그인 정보 X)
+   ① 선택지마다: 고른 것 + 보기 전체 + 그때 상태(나이·단계·리그·OVR·돈·인기·피로·감독 신뢰·컨디션·부상·연애/결혼·보직·생활비)
+   ② 해마다: 능력치 전부·구종·숨은 성향 없이 보이는 값·장비/관리·특성 수·남은 성장 포인트·훈련 설정·지난 시즌 기록 한 줄
+   ③ 은퇴: 카드 계산에 쓰는 재료 전부 (시즌별 기록·전성기 능력치·구종·부상·가을야구·수상)
+   ④ 클럽하우스: 뽑기(몇 장·나온 OVR)·발행·라인업·방출·갈기·팀 꾸미기·교환 */
+const TL2 = { v: '2', chunk: 60 };
+function tl2St() { try { const r = S.rel || {}; let o = null; try { o = Math.round(DV(ovrE())); } catch (e) {}
+    return { o, m: Math.round((S.money || 0) / 1000) / 10, f: Math.round(r.fame || 0), c: Math.round(r.coach || 0), ch: Math.round(r.chem || 0), ft: Math.round(ME.fat || 0), fm: Math.round((ME.form || 0) * 10) / 10, inj: ME.inj ? 1 : 0, ro: S.role || null, b: S.budget || null, gf: S.gf ? 1 : 0, mr: S.married ? 1 : 0, kd: (S.children || []).length, xp: Math.round(ME.xp || 0), tw: ME.tw && !ME.twEnd ? 1 : 0, ps: ME.pos || null };
+  } catch (e) { return null; } }
+/* ① 선택지: 기존 'p' 기록 대신 상태·보기까지 넣은 'q' 기록 */
+if (typeof document !== 'undefined') document.addEventListener('click', e => { try {
+  const el = e.target && e.target.closest && e.target.closest('[data-act="pick"]'); if (!el || el.disabled || !S || !ME || S.me !== ME) return;
+  const q = typeof nextQ === 'function' ? nextQ() : S.queue && S.queue[0], i = +el.dataset.i, c = q && q.ch && q.ch[i]; if (!c) return;
+  tl1203({ k: 'q', t: tlNorm1203(q.title), i, o: q.ch.slice(0, 8).map(x => tlNorm1203(x.t).slice(0, 40)), act: c.act || null, st: tl2St() });
+} catch (x) {} }, true);
+/* ② 해마다 상태 · 지난 시즌 기록 */
+function tl2Line(y) { try { const R = (S.rows || []).filter(r => r.y === y && ['KBO', 'MLB', 'NPB', 'fut', 'AAA', 'hs', 'univ'].includes(r.lv)); return R.map(r => { const b = r.b, p = r.p; return [r.lv, b ? [b.G, b.PA, b.AB, b.H, b.D, b.T, b.HR, b.BB, b.K, b.SB, b.E || 0] : null, p ? [p.G, p.GS || 0, p.outs, p.H, p.R, p.BB, p.K, p.HR, p.W || 0, p.SV || 0, p.HLD || 0] : null]; }); } catch (e) { return null; } }
+if (typeof newYear === 'function') { const _nyT2 = newYear; newYear = function () { const r = _nyT2.apply(this, arguments); try { if (S && ME && S.me === ME && S.stage !== 'ret') {
+    const rr = {}; for (const k in (ME.r || {})) rr[k] = Math.round(DV(ME.r[k])); const pt = {}; for (const k in (ME.pt || {})) if (ME.pt[k] > 0) pt[k] = Math.round(DV(ME.pt[k]));
+    const it = Object.keys((S.me && S.me.items) || {}), pl = S.plan || {};
+    tl1203({ k: 'ys', st: tl2St(), r: rr, pt, it, sk: (ME.skills || []).length, plan: [pl.main || null, pl.sub || null, pl.sub2 || null], sal: S.pro && S.pro.salary || null, tm: S.pro && TEAMS[S.pro.team] ? TEAMS[S.pro.team].nick : null, prev: tl2Line(S.y - 1) }); tlFlush1203(true); } } catch (e) {} return r; }; }
+/* ③ 은퇴: 카드 재료 전부 (명예의 전당에 못 간 커리어도) */
+if (typeof save === 'function') { const _svT2 = save; save = function () { const r = _svT2.apply(this, arguments); try { if (S && S.stage === 'ret' && !S._tl2Ret) { S._tl2Ret = 1;
+    const rw = (S.rows || []).filter(x => ['KBO', 'MLB', 'NPB'].includes(x.lv)).map(x => [x.y, x.lv[0], x.b ? [x.b.G, x.b.PA, x.b.AB, x.b.H, x.b.D, x.b.T, x.b.HR, x.b.BB, x.b.K, x.b.SB, x.b.E || 0] : null, x.p ? [x.p.G, x.p.GS || 0, x.p.outs, x.p.H, x.p.R, x.p.BB, x.p.K, x.p.HR, x.p.W || 0, x.p.SV || 0, x.p.HLD || 0, x.p.CG || 0] : null]);
+    const me = S.me || ME || {}, pk = {}, cur = {}; for (const k in (me.pk || {})) if (typeof me.pk[k] === 'number') pk[k] = Math.round(me.pk[k] * 10) / 10; for (const k in (me.r || {})) cur[k] = Math.round(me.r[k] * 10) / 10;
+    const ptv = {}; for (const k in (me.pt || {})) if (me.pt[k] > 0) ptv[k] = Math.round(me.pt[k] * 10) / 10;
+    const aw = (S.awards || []).map(a => tlNorm1203(a[1]).slice(0, 30)).slice(0, 80);
+    let ps = null; try { ps = S.ps ? { b: S.ps.b ? [S.ps.b.PA, S.ps.b.AB, S.ps.b.H, S.ps.b.D, S.ps.b.T, S.ps.b.HR, S.ps.b.BB] : null, p: S.ps.p ? [S.ps.p.outs, S.ps.p.R] : null } : null; } catch (e) {}
+    let ty = null; try { ty = me.tw ? 'T' : (isP() ? 'P' : 'B'); } catch (e) {}
+    tl1203({ k: 'rc', type: ty, pos: me.pos || null, bpos: S.bpos || null, dh: !!S.dh, tw: !!me.tw, rw, pk, cur, pt: ptv, inj: S.injN || 0, aw, ps, sk: (me.skills || []).slice(0, 30), score: (S.ended || {}).score || null });
+    tlFlush1203(true); } } catch (e) {} return r; }; }
+/* 한 번에 보내는 양: 상태가 붙어서 커졌으니 60개씩 */
+if (typeof tlFlush1203 === 'function') { const _fl = tlFlush1203; tlFlush1203 = function (force) { try { if (S && S._tl && S._tl.length > TL2.chunk && !_tlBusy1203) { const rest = S._tl.splice(TL2.chunk); const out = _fl(true); S._tl.push(...rest); return out; } } catch (e) {} return _fl(force); }; }
+try { TL1203.max = 2000; TL1203.v = TL2.v; } catch (e) {}
+/* ④ 클럽하우스 행동 (커리어와 따로 'club' 묶음) */
+const TLC = { b: [], busy: false };
+function tlc(o) { try { if (TLC.b.length < 500) TLC.b.push(Object.assign({ ts: Math.round(Date.now() / 1000) }, o)); if (TLC.b.length >= 30) tlcFlush(); } catch (e) {} }
+function tlcFlush() { try { if (!TLC.b.length || TLC.busy) return; const c = window.HOF_CFG; if (!c || !c.url || !c.key || typeof fetch !== 'function') return; const ev = TLC.b.slice(0, TL2.chunk); TLC.busy = true;
+  fetch(c.url + '/rest/v1/play_log', { method: 'POST', keepalive: true, headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ did: tlDid1203(), cid: 'club', v: TL2.v, ev }) })
+    .then(r => { if (r && r.ok) TLC.b.splice(0, ev.length); }).catch(() => {}).finally(() => { TLC.busy = false; }); } catch (e) { TLC.busy = false; } }
+if (typeof document !== 'undefined') { document.addEventListener('click', e => { try { const el = e.target && e.target.closest && e.target.closest('[data-club],[data-ccrv],[data-ds],[data-sum]'); if (!el) return; const d = el.dataset;
+    const a = d.club || (d.ccrv ? 'rv:' + d.ccrv : d.ds ? 'ds:' + d.ds : d.sum ? 'sum:' + d.sum : null); if (!a || /^(noop|shut)$/.test(a)) return; let w = null; try { w = walGet(clubGet()); } catch (x) {}
+    tlc({ k: 'c', a, id: d.id ? String(d.id).slice(0, 20) : null, v: d.v || d.k || null, tk: w ? w.tk : null, gb: w ? w.gb : null }); } catch (x) {} }, true);
+  document.addEventListener('visibilitychange', () => { try { if (document.visibilityState === 'hidden') tlcFlush(); } catch (e) {} }); }
+if (typeof drawGo === 'function') { const _dg = drawGo; drawGo = async function (n, kind) { const before = (() => { try { return new Set(Object.keys(clubGet().cards)); } catch (e) { return new Set(); } })(); const r = await _dg.apply(this, arguments);
+    try { const C = clubGet().cards, got = Object.keys(C).filter(id => !before.has(id)).map(id => C[id]); if (got.length) tlc({ k: 'draw', n, kind, ovr: got.map(c => c.ovr), role: got.map(c => c.kind === 'P' ? (c.role === 'SP' ? 'SP' : (c.rp || 'RP')) : c.bpos) }); } catch (e) {} return r; }; }
+if (typeof clubMint === 'function') { const _cm = clubMint; clubMint = function (cid) { const r = _cm.apply(this, arguments); try { if (r && typeof r === 'object') tlc({ k: 'mint', ovr: r.ovr, kind: r.kind, pos: r.bpos || r.role || null, tier: (cardTier(r.ovr) || {}).en || null }); } catch (e) {} return r; }; }
 /* 정식 구성 (club-preview에서 정식처럼 확인용): 체험판에서 넣었던 가짜 카드·재화·체험 커리어를 한 번 지움 */
 (function () { try { const o = JSON.parse(localStorage.getItem(CLUBK) || 'null');
   if (o && (o.demoV || o.demoS) && !o.relV) { o.cards = {}; o.pend = []; o.wal = { tk: 0, gb: 0 }; o.mintR = {}; o.gone = {}; delete o.att; if (o.team) { o.team.slots = {}; o.team.order = CLUB_POS.slice(); } delete o.demoV; delete o.demoS; o.relV = 1; o.upd = Date.now(); localStorage.setItem(CLUBK, JSON.stringify(o)); }
@@ -29587,7 +29636,7 @@ if (typeof document !== 'undefined') {
 } catch (e) {} })();
 /* 12/6 유저: 체험판 테스터 선물 — 뽑기권 30 · 골드볼 5 (계정당 한 번 · 체험판 주소에서만) */
 (function () { try {
-  const pvHost = () => { try { return /^club-preview\./.test(location.hostname) || location.hostname === '127.0.0.1'; } catch (e) { return false; } };
+  const pvHost = () => { try { return /^club-preview\./.test(location.hostname) || /(^|\.)my-baseball-life\.(com|pages\.dev)$/.test(location.hostname) || location.hostname === '127.0.0.1'; /* 12/7 유저: 체험판 그대로 정식 게임에 — 정식 주소에서도 선물 */ } catch (e) { return false; } };
   const PVG = 'pvG1';
   const grant = () => { try { if (!pvHost()) return false; const o = clubGet(); if (o[PVG]) return false; const w = walGet(o); w.tk += 30; w.gb += 5; o[PVG] = 1; clubSet(o); setTimeout(() => { try { toast('체험판 선물로 뽑기권 30개와 골드볼 5개를 받았어요'); } catch (e) {} }, 600); return true; } catch (e) { return false; } };
   if (typeof clubCloudPull === 'function') { const _p = clubCloudPull; clubCloudPull = async function () { let L0 = null; try { L0 = clubGet()[PVG]; } catch (e) {} const r = await _p.apply(this, arguments);
