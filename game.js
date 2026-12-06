@@ -24043,6 +24043,16 @@ function st0Diff1204(x){try{const st=tl1204(x);if(!st||!st.length)return 0;const
 /* 12/4: 가을·국제대회 기사 캐스터 인용은 최대 2개 (앞쪽=새 진출콜·우승콜 우선) — 시뮬: 한 기사에 캐스터 멘트 4~5개 몰림 */
 {const _cmCap1204=comments;comments=function(tone,x){let out=_cmCap1204.apply(this,arguments);try{if(!Array.isArray(out)||!x||!(x.ps||x.intl))return out;let n=0;out=out.filter(c=>{if(!c||typeof c.t!=='string'||!/^캐스터 "/.test(c.t))return true;n++;return n<=2})}catch(e){}return out}}
 /* 12/4 유저: 이벤트 선택 결과에 '뭐가 올랐고 뭐가 내렸는지' 칩으로 보여 주기 (능력치·구종·워크에식·멘탈·감독 신뢰·팀 분위기·인기·돈·피로·컨디션·성장 포인트) */
+/* 12/7 유저 제보 '인기↑라고 했는데 결과에 인기+가 없을 때가 있다': 선택지에 적힌 ↑/↓는 꼭 지킴 — 실제 변화가 1 미만이면 그 방향으로 1 채움 · 이미 최대/최소면 결과에 'MAX'/'MIN' 표시 */
+let PROM1207=null;
+{const PK=[['인기','fame',()=>S.rel,0,100],['멘탈','men',()=>ME.hid,20,80],['워크에식','we',()=>ME.hid,20,80],['내구성','dur',()=>ME.hid,20,80],['감독 신뢰','coach',()=>S.rel,0,100],['팀 분위기','chem',()=>S.rel,0,100],['피로','fat',()=>ME,0,100]];
+ const _chP=choose;choose=function(i){PROM1207=null;let q=null,c=null,b={};try{q=typeof nextQ==='function'?nextQ():S.queue&&S.queue[0];c=q&&q.ch&&q.ch[i];for(const [,k,o] of PK){const O=o();if(O)b[k]=O[k]}}catch(e){}
+  const me0=ME;const r=_chP.apply(this,arguments);
+  try{if(!c||ME!==me0)return r;const txt=String(c.s||'');const P=[];
+   for(const [lb,k,o,lo,hi] of PK){const m=txt.match(new RegExp(lb+'\\s*(↑|↓)'));if(!m)continue;const O=o();if(!O||typeof O[k]!=='number'||typeof b[k]!=='number')continue;const up=m[1]==='↑',d=O[k]-b[k];
+    if(up&&d<1){if(b[k]>=hi-.01){P.push([lb,'MAX']);continue}O[k]=Math.min(hi,b[k]+Math.max(1,d))}
+    else if(!up&&d>-1){if(b[k]<=lo+.01){P.push([lb,'MIN']);continue}O[k]=Math.max(lo,b[k]-Math.max(1,-d))}}
+   if(P.length)PROM1207=P}catch(e){}return r}}
 let RESD1204=null;
 {const snap=()=>{try{return{r:{...(ME.r||{})},pt:{...(ME.pt||{})},we:ME.hid&&ME.hid.we,men:ME.hid&&ME.hid.men,dur:ME.hid&&ME.hid.dur,coach:S.rel&&S.rel.coach,chem:S.rel&&S.rel.chem,fame:S.rel&&S.rel.fame,money:S.money,fat:ME.fat,xp:ME.xp,form:ME.form,me:ME,tm:S.pro?(S.pro.league+':'+S.pro.team+':'+(S.pro.mlbTeam!=null?S.pro.mlbTeam:'')+':'+(S.pro.tname||'')):''}}catch(e){return null}};
  const NM={we:'워크에식',men:'멘탈',dur:'내구성',coach:'감독 신뢰',chem:'팀 분위기',fame:'인기',fat:'피로',form:'컨디션',xp:'성장 포인트'};/* 12/5 유저 버그: 내구성 변화가 결과 칩에서 빠져 있었음 */
@@ -24053,8 +24063,9 @@ let RESD1204=null;
    if(typeof a.fat==='number'&&typeof b.fat==='number'){const d=Math.round(a.fat-b.fat);if(d)L.push({t:'피로',d,good:d<0})}
    if(typeof a.xp==='number'&&typeof b.xp==='number'){const d=Math.round((a.xp-b.xp)*10)/10;if(d>=.5||d<=-.5)L.push({t:'성장 포인트',d:Math.round(d),good:d>0})}
    if(typeof a.money==='number'&&typeof b.money==='number'){const d=a.money-b.money;if(Math.abs(d)>=1)L.push({t:'돈',d,money:1,good:d>0})}
+   try{if(PROM1207)PROM1207.forEach(([t,w])=>{if(!L.some(x=>x.t===t))L.push({t,d:w,cap:1,good:w==='MAX'?t!=='피로':t==='피로'})})}catch(e){}
    if(L.length)RESD1204=L.slice(0,10)}catch(e){}return r}}
-{const chips=()=>{if(!RESD1204||!RESD1204.length)return'';return`<div class="row wrap" style="margin:6px 0 10px">${RESD1204.map(x=>`<span class="chip ${x.good?'up':'dn'}">${esc(x.t)} ${x.money?(x.d>0?'+':'-')+money(Math.abs(x.d)):(x.d>0?'+':'')+x.d}</span>`).join('')}</div>`};
+{const chips=()=>{if(!RESD1204||!RESD1204.length)return'';return`<div class="row wrap" style="margin:6px 0 10px">${RESD1204.map(x=>`<span class="chip ${x.good?'up':'dn'}">${esc(x.t)} ${x.money?(x.d>0?'+':'-')+money(Math.abs(x.d)):(x.cap?x.d:(x.d>0?'+':'')+x.d)}</span>`).join('')}</div>`};
  const _rdD=_render;_render=function(app,nav,bar,ov){_rdD(app,nav,bar,ov);try{if(ui.res==null){RESD1204=null;return}if(!RESD1204)return;const ey=[...ov.querySelectorAll('.sheet .ey')].find(e=>e.textContent==='결과');if(!ey)return;const sh=ey.closest('.sheet');if(!sh||sh.querySelector('[data-resd]'))return;const p=sh.querySelector('p');const w=document.createElement('div');w.setAttribute('data-resd','1');w.innerHTML=chips();(p||ey).after(w)}catch(e){}}}
 /* 12/4 유저 "가을야구 엔트리에 빠졌는데 '생애 첫 가을야구'" — 정규시즌 종료 화면의 본인 가을 문구(생애 첫·N년 만의 가을 무대)는 실제로 가을 엔트리에 들어 경기에 나갔을 때만 (가을 경기는 같은 달에 미리 진행됨) */
 {const ME_RE=/의 생애 첫 가을야구$|에게는 \d+년 만의 가을 무대$/;const _msPN=monthStep;monthStep=function(rep){const r=_msPN.apply(this,arguments);try{if(S&&S.stage==='pro'&&S.m===10&&S.regEndY===S.y&&Array.isArray(S.queue)){const py=S.postY&&S.postY[S.y],played=!!(py&&(((py.b||{}).G||0)+((py.p||{}).G||0))>0);if(!played)S.queue.forEach(q=>{if(q&&q.type==='regend'&&Array.isArray(q.note)){q.note=q.note.filter(n=>!ME_RE.test(String(n)));if(!q.note.length)delete q.note}})}}catch(e){}return r}}
