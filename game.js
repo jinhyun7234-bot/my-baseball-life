@@ -24120,6 +24120,8 @@ if (typeof income === 'function') { const _incAF = income; income = function () 
 try{const st=document.createElement('style');st.textContent='.set-acct{flex:none;border:0;border-radius:10px;padding:8px 14px;font:700 13px "Noto Sans KR",sans-serif;background:rgba(127,127,127,.18);color:inherit;cursor:pointer}.set-acct.pri{background:#3182f6;color:#fff}';document.head.appendChild(st)}catch(e){}
 /* 로그아웃하면 열려 있던 설정 창도 새 상태로 */
 {const _sbLo=sbLogout;sbLogout=async function(){const r=await _sbLo.apply(this,arguments);try{if(ui.settings){const ov=document.getElementById('ov');if(ov&&ov.querySelector('[data-st="close"]'))ov.innerHTML=vSettings()}}catch(e){}return r}}
+/* 12/7 시뮬 점검: 폭 360 이하 폰에서 첫 화면 머리줄(제목·구글 버튼·아이콘 4개)이 화면보다 넓어 가로로 5px 밀리던 것 */
+try{const st=document.createElement('style');st.textContent='@media (max-width:380px){html .lp-hd .lp-brand{font-size:1.15rem}html .lp-hd .lp-ic{gap:0}html .lp-hd .lp-ib{width:26px!important}html .lp-brow{gap:5px}html .lp-hd .sbp{padding:0 8px 0 7px;gap:4px}}@media (max-width:340px){html .lp-hd .lp-brand{font-size:1.02rem}html .lp-hd .lp-ib{width:24px!important;font-size:.9rem}}';document.head.appendChild(st)}catch(e){}
 
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
