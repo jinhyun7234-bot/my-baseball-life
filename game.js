@@ -7383,7 +7383,7 @@ function loveWin(){try{return!!((S.gf&&S.gf.since!=null&&S.y-S.gf.since<=1)||(S.
   out.splice(0,0,...add)}catch(e){}return out}}
 /* MLB에서는 '한국시리즈' 표현을 그 시리즈 이름으로 · 한국시리즈 MVP 출신이면 짬밥 드립 */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!S||!ME||!S.pro||S.pro.league==='KBO'||!x||x.intl)return out;const ser=String(x.title||'').replace(/\s*\d+차전.*$/,'')||'가을야구';
-  out.forEach(c=>{if(!c)return;const f=t=>typeof t==='string'?t.replace(/한국시리즈 7차전/g,'월드시리즈 7차전').replace(/한국시리즈(?! ?MVP 출신)/g,ser):t;c.t=f(c.t);if(Array.isArray(c.re))c.re.forEach(r=>{if(r&&typeof r==='object')r.t=f(r.t)})});
+  out.forEach(c=>{if(!c)return;const f=t=>typeof t==='string'?t.replace(/한국시리즈 7차전/g,'월드시리즈 7차전').replace(/한국시리즈(?! ?MVP 출신)/g,ser):t;c.t=f(c.t);if(Array.isArray(c.re))c.re=c.re.map(r=>{if(r&&typeof r==='object'){r.t=f(r.t);return r}return typeof r==='string'?f(r):r})});
   const ksMvp=S.awards.some(a=>/한국시리즈 MVP/.test(a.n)),good=isP()?(((x.ipO||0)>=15&&(x.ra||0)<=2)||((x.ipO||0)>=3&&!(x.ra))):((x.gH||0)>=2||(x.gHR||0)>=1);
   if(x.ps&&ksMvp&&good&&R()<.5){const t=josaFix(pick([`역시 한국시리즈 MVP 출신 가을야구 짬밥 어디 안 가네`,`한국시리즈 MVP 출신답다 ${giv(ME.name)} 큰 경기는 믿고 본다`]));if(!seenHas(t)){seenAdd(t);out.splice(1,0,mkC(t,[{nk:pick(NICKS),t:pick(['경험은 못 속인다','가을 DNA는 국적을 안 가린다','짬바 ㄷㄷ']),up:ri(80,900)}],{up:ri(2000,7000),must:1}))}}}catch(e){}return out}}
 /* 같은 유형 반복 방지: 대○○ 연호 · 도파민 · 국뽕 · 개추 · 눈물 · 벽 침 같은 드립은 한 기사에 한 번씩만 */
@@ -23768,7 +23768,7 @@ function psGames1203(x){try{const t=String((x&&x.title)||''),m=t.match(/^(.+?) (
     if(R()<pr&&!FK.u[gn+sname]){FK.u[gn+sname]=1;const F=[];
       F.push([`가을야구만 벌써 ${nGames}경기째다`,['체력 걱정된다 진짜','이쯤 되면 정신력으로 하는 거다','선수들 다리 무거워 보임']]);
       F.push([x.win?`${nGames}경기째인데 아직 힘이 남아 있네`:`${nGames}경기째라 그런지 방망이가 무겁다`,x.win?['정신력 미쳤다','이게 가을 DNA지','쉬는 날 없이 이긴다 ㅋㅋ']:['지칠 만하다 솔직히','불펜도 다 갈렸다','하루만 쉬었으면']]);
-      F.push(['불펜 투수들 팔 남아나는지 모르겠다',['매일 나오는 사람 또 나옴','한국시리즈 가면 팔 빠지겠다','감독 투수 운용 갈아 넣는 중']]);
+      F.push(['불펜 투수들 팔 남아나는지 모르겠다',['매일 나오는 사람 또 나옴',`${kbo?'한국시리즈':'월드시리즈'} 가면 팔 빠지겠다`,'감독 투수 운용 갈아 넣는 중']]);
       if(kbo&&nGames===16)F.push([`가을야구 16경기면 역대 최다 경기 타이 기록이다`,['철인들이다 진짜','기록 세우면서 우승까지 가자','이 팀 가을 내내 야구만 함 ㅋㅋ']]);
       if(kbo&&nGames>=17)F.push([`가을야구 ${nGames}경기 역대 최다 신기록 ㅋㅋ`,['이거 다시는 안 깨진다','선수들 겨울잠 자야 함','기록은 기록이다 박수']]);
       const f=nGames>=16&&kbo?F[F.length-1]:pick(F);put(f[0],shuffle(f[1].slice()).slice(0,ri(2,3)),ri(800,4000))}}
