@@ -7383,7 +7383,7 @@ function loveWin(){try{return!!((S.gf&&S.gf.since!=null&&S.y-S.gf.since<=1)||(S.
   out.splice(0,0,...add)}catch(e){}return out}}
 /* MLB에서는 '한국시리즈' 표현을 그 시리즈 이름으로 · 한국시리즈 MVP 출신이면 짬밥 드립 */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!S||!ME||!S.pro||S.pro.league==='KBO'||!x||x.intl)return out;const ser=String(x.title||'').replace(/\s*\d+차전.*$/,'')||'가을야구';
-  out.forEach(c=>{if(!c)return;const f=t=>typeof t==='string'?t.replace(/한국시리즈 7차전/g,'월드시리즈 7차전').replace(/한국시리즈(?! ?MVP 출신)/g,ser):t;c.t=f(c.t);if(Array.isArray(c.re))c.re=c.re.map(r=>{if(r&&typeof r==='object'){r.t=f(r.t);return r}return typeof r==='string'?f(r):r})});
+  if(S.pro.league==='MLB')out=out.filter(c=>!(c&&typeof c.t==='string'&&/이게 크보다/.test(c.t)));/* 12/7 시뮬: 메이저 기사에 'ㅋㅋㅋ 이게 크보다' */out.forEach(c=>{if(!c)return;const f=t=>typeof t==='string'?t.replace(/한국시리즈 7차전/g,'월드시리즈 7차전').replace(/한국시리즈(?! ?MVP 출신)/g,ser):t;c.t=f(c.t);if(Array.isArray(c.re))c.re=c.re.map(r=>{if(r&&typeof r==='object'){r.t=f(r.t);return r}return typeof r==='string'?f(r):r})});
   const ksMvp=S.awards.some(a=>/한국시리즈 MVP/.test(a.n)),good=isP()?(((x.ipO||0)>=15&&(x.ra||0)<=2)||((x.ipO||0)>=3&&!(x.ra))):((x.gH||0)>=2||(x.gHR||0)>=1);
   if(x.ps&&ksMvp&&good&&R()<.5){const t=josaFix(pick([`역시 한국시리즈 MVP 출신 가을야구 짬밥 어디 안 가네`,`한국시리즈 MVP 출신답다 ${giv(ME.name)} 큰 경기는 믿고 본다`]));if(!seenHas(t)){seenAdd(t);out.splice(1,0,mkC(t,[{nk:pick(NICKS),t:pick(['경험은 못 속인다','가을 DNA는 국적을 안 가린다','짬바 ㄷㄷ']),up:ri(80,900)}],{up:ri(2000,7000),must:1}))}}}catch(e){}return out}}
 /* 같은 유형 반복 방지: 대○○ 연호 · 도파민 · 국뽕 · 개추 · 눈물 · 벽 침 같은 드립은 한 기사에 한 번씩만 */
