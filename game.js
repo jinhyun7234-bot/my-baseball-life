@@ -29330,8 +29330,8 @@ function drawSkills(g, ovr) { const t = cardTier(ovr).en; let i = DRAW_TIERS.ind
   if (!e) return []; const lo = e.c[0], hi = Math.max(e.c[0], e.c[2]), n = lo + Math.floor(Math.random() * (hi - lo + 1)), pool = e.f.slice(), out = [];
   while (out.length < n && pool.length) { const tot = pool.reduce((a, z) => a + z[1], 0); let u = Math.random() * tot, j = 0; for (; j < pool.length - 1; j++) { u -= pool[j][1]; if (u <= 0) break; } const id = pool.splice(j, 1)[0][0];
     const k = (typeof SKILLS !== 'undefined' ? SKILLS : []).find(z => z.id === id); if (k && k.n) out.push(k.n); }
-  const all = out.concat(drawBuy(g, ovr, out)); /* 12/7 유저 '특성이 너무 많다 · 적당히 줄이자': 60%만 · 최대 10개 (원래 특성부터 남김) */
-  return all.slice(0, Math.min(10, Math.max(1, Math.round(all.length * .6)))); }
+  const all = out.concat(drawBuy(g, ovr, out)); /* 12/7 유저 '특성이 너무 많다 · 적당히 줄이자' → '조금만 더 늘려줘': 70% · 최대 12개 (원래 특성부터 남김) */
+  return all.slice(0, Math.min(12, Math.max(1, Math.round(all.length * .7)))); }
 /* 12/6 유저 '특성이 너무 적다' → 실제 유저 기록(play_log)으로: 시뮬 봇은 성장 포인트로 특성을 안 사서 '산 특성'이 빠져 있었음
    실제 유저 1,783 커리어의 '직접 산 특성' 수 (은퇴 점수별 중앙값): 50~100점 4 · 100~150점 7 · 150~200점 9 · 200~300점 13 · 300점+ 13
    은퇴 점수 ↔ OVR은 최신 시뮬 중앙값으로 이어서 OVR 기준 곡선으로 씀 · 어떤 특성을 사는지도 실제 유저가 산 비율대로 */
