@@ -6403,7 +6403,7 @@ function render(){
 function full(app,nav,bar,ov,html,cls){app.innerHTML=html;nav.hidden=true;bar.innerHTML=vBar();bar.className='abar nonav'+(cls||'');ov.innerHTML=''}
 function _render(app,nav,bar,ov){
   if(ui.screen==='title')return full(app,nav,bar,ov,vTitle(),' dark');
-  if(S&&ui.simming){ME=S.me;full(app,nav,bar,ov,vSim(),' empty');return}
+  if(S&&ui.simming){ME=S.me;const h=vSim();/* 12/7 유저 '반기 월이 하나씩 안 채워지고 이상하게': 진행 중에 다른 일(알림·저장·동기화)로 화면을 다시 그리면 월 칩 애니메이션이 처음부터 다시 돌던 것 → 같은 진행 화면이면 그대로 둠 */if(app._simH===h&&app.querySelector('.simov'))return;full(app,nav,bar,ov,h,' empty');app._simH=h;return}
   if(S&&S.stage==='ret'&&!S.recapSeen&&!nextQ()){S.recapSeen=1;ui.recap=0;save()}
   if(S&&ui.recap!=null){ME=S.me;full(app,nav,bar,ov,vRecap(),' dark');bar.innerHTML='';return}
   if(S&&nextQ()&&nextQ().type==='award'){ME=S.me;return full(app,nav,bar,ov,vAward(nextQ().a),' dark')}
