@@ -28108,13 +28108,14 @@ function clubSlotR(c, slot) {
 function clubGet() { try { const o = JSON.parse(localStorage.getItem(CLUBK) || 'null'); if (o && o.cards) return o; } catch (e) {} return { v: 1, cards: {}, team: { name: '', c1: '#1e40af', c2: '#ffffff', city: '서울', mgr: '', slots: {}, order: CLUB_POS.slice() }, upd: 0 }; }
 /* 12/6 유저 '팀 저장 안 됨': 폰·PC 둘 다 쓰면 다른 기기의 예전 팀이 동기화로 덮어씀 → 팀은 따로 '마지막으로 바꾼 시각(tu)'으로 비교 */
 function clubTeamKey(t) { try { const { tu, ...r } = t || {}; return JSON.stringify(r); } catch (e) { return ''; } }
-function clubSet(o) { try { const prev = JSON.parse(localStorage.getItem(CLUBK) || 'null'); if (o.team && (!prev || clubTeamKey(prev.team) !== clubTeamKey(o.team))) o.team.tu = Date.now(); } catch (e) {} o.upd = Date.now(); try { localStorage.setItem(CLUBK, JSON.stringify(o)); } catch (e) {} clubCloudSoon(); }
+function clubSet(o) { try { const prev = JSON.parse(localStorage.getItem(CLUBK) || 'null'); if (o.team && (!prev || clubTeamKey(prev.team) !== clubTeamKey(o.team))) o.team.tu = Date.now(); } catch (e) {} o.upd = Date.now(); const js = JSON.stringify(o); try { localStorage.setItem(CLUBK, js); } catch (e) { /* 12/7: 기기 저장 공간이 꽉 차면 팀 배치가 조용히 안 저장되던 것 → 은퇴 커리어 저장분의 다시 안 쓰는 기록을 덜어 내고 다시 저장 */ try { clubFreeSpace(); localStorage.setItem(CLUBK, js); } catch (e2) {} } clubCloudSoon(); }
+function clubFreeSpace() { try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (!/^bb_slot_/.test(k)) continue; try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.stage === 'ret' && typeof snapTrimRet === 'function' && !o._trim) { snapTrimRet(o); o._trim = 1; localStorage.setItem(k, JSON.stringify(o)); } } catch (e) {} } } catch (e) {} }
 let _clubT = null;
 function clubCloudSoon() { try { clearTimeout(_clubT); _clubT = setTimeout(() => { clubCloudPush(); clubTeamPush(); }, 2500); } catch (e) {} }
 async function clubCloudPush() { try { if (typeof clOK !== 'function' || !clOK()) return; const o = clubGet(); const pack = await gz(JSON.stringify(o)); await CL.db.doc('data/users/' + CL.uid + '/saves/club_v1').set({ ...pack, name: '클럽하우스', sum: { club: 1, n: Object.keys(o.cards).length }, upd: o.upd || Date.now() }); } catch (e) {} }
 async function clubCloudPull() { try { if (typeof clOK !== 'function' || !clOK()) return false; const d = await CL.db.doc('data/users/' + CL.uid + '/saves/club_v1').get(); if (!d.exists) return false; const o = JSON.parse(await gunz(d.data())); if (!o || !o.cards) return false; const L = clubGet(); const M = { ...o, cards: { ...o.cards, ...L.cards }, pend: [...(o.pend || []), ...(L.pend || [])].filter((x, i, a) => x && a.findIndex(y => y && y.id === x.id) === i) }; const lt = (L.team && L.team.tu) || 0, ct = (o.team && o.team.tu) || 0; if (lt || ct) M.team = lt >= ct ? L.team : o.team; if ((L.upd || 0) > (o.upd || 0)) { if (!(lt || ct)) M.team = L.team; M.wal = L.wal; M.mintR = { ...(o.mintR || {}), ...(L.mintR || {}) }; } else M.mintR = { ...(L.mintR || {}), ...(o.mintR || {}) };
     M.gone = { ...(o.gone || {}), ...(L.gone || {}) }; for (const id in M.gone) delete M.cards[id]; M.pend = M.pend.filter(x => !M.gone[x.id]); /* 12/6: 방출·갈기한 카드가 계정 동기화로 되살아나지 않게 */
-    (M.pend || []).forEach(c => { if (c && c.id && !M.cards[c.id] && !(M.gone || {})[c.id]) { delete c.pend; M.cards[c.id] = c; } }); M.pend = []; /* 12/7 유저: 대기 카드 없앰 */ try { localStorage.setItem(CLUBK, JSON.stringify(M)); } catch (e) {} return true; } catch (e) { return false; } }
+    (M.pend || []).forEach(c => { if (c && c.id && !M.cards[c.id] && !(M.gone || {})[c.id]) { delete c.pend; M.cards[c.id] = c; } }); M.pend = []; /* 12/7 유저: 대기 카드 없앰 */ delete M.demoV; delete M.demoS; M.relV = 1; /* 12/7 유저 '팀 짰는데 새로고침하면 다시 짜야 함': 체험판 시절 계정 저장에 남은 체험 표시가 동기화로 돌아와서, 다음에 열 때 '체험 카드 정리'가 팀 배치를 계속 비우던 것 */ try { localStorage.setItem(CLUBK, JSON.stringify(M)); } catch (e) {} return true; } catch (e) { return false; } }
 /* 계정 저장 목록에선 클럽하우스 칸은 숨김 */
 if (typeof cloudList === 'function') { const _cl = cloudList; cloudList = async function () { const r = await _cl.apply(this, arguments); return (r || []).filter(x => x && x.id !== 'club_v1'); }; }
 
@@ -28269,9 +28270,9 @@ function clubCss() {
 .club .sub4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .club .sub4 div{background:var(--card,#212128);border-radius:12px;padding:7px 10px;font-size:12px;color:#b9b9c3}
 .club .sub4 b{color:#f4f4f5;font:italic 900 15px 'Saira Condensed','Barlow Condensed',sans-serif;margin-left:4px}
-.club .fld{position:relative;width:100%;max-width:340px;margin:0 auto;aspect-ratio:358/470;border-radius:18px;overflow:hidden;background:#2f6b3a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 14px 30px rgba(0,0,0,.35)}
+.club .fld{position:relative;width:100%;max-width:340px;margin:0 auto 12px;aspect-ratio:358/505;border-radius:18px;overflow:hidden;background:#2f6b3a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 14px 30px rgba(0,0,0,.35)}
 .club .fld svg{position:absolute;inset:0;width:100%;height:100%}
-.club .mc{position:absolute;width:17.6%;aspect-ratio:62/90;transform:translateX(-50%);border-radius:9px;border:0;padding:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.45);font-family:inherit}
+.club .mc{position:absolute;width:16.5%;aspect-ratio:62/90;transform:translateX(-50%);border-radius:9px;border:0;padding:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.45);font-family:inherit}
 .club .mc .mi{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;border-radius:7px;overflow:hidden;background:var(--d);position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
 .club .mc .p{position:absolute;left:4px;top:3px;font:italic 900 10.5px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:var(--e);letter-spacing:.02em;text-shadow:0 1px 0 #000}
 .club .mc .q{position:absolute;right:3px;top:2px;font:italic 800 9.5px/1 'Saira Condensed','Barlow Condensed',sans-serif;color:#fff;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);border-radius:3px;padding:1px 3px 1px 2px;letter-spacing:.02em}
@@ -28394,7 +28395,7 @@ function vClubTeamHead(o, tv) {
   return `<div class="tm">${t.lg != null && typeof CREST !== 'undefined' && CREST[t.lg] ? `<div class="clcrest lgo">${clubCrest(t.lg, t.c1, t.c2, 52)}</div>` : `<div class="clcrest" style="background:${esc(t.c1 || '#1e40af')};color:${esc(t.c2 || '#ffffff')}">${esc(nm.replace(/\s/g, '').slice(0, 2))}</div>`}<div style="flex:1;min-width:0"><span class="tmn"><b>${esc(nm)}</b>${ui.club && !ui.club.other ? '<button class="tmed" data-club="edit">팀 꾸미기</button>' : ''}</span><small>${esc([t.city, '감독 ' + (t.mgr || '나'), tv.n + '/26명'].filter(Boolean).join(' · '))}</small></div><div class="big">${tv.ovr}<small>팀 OVR</small></div></div>
   <div class="sub4"><div>타선<b>${tv.lineup}</b></div><div>선발<b>${tv.sp}</b></div><div>불펜<b>${tv.pen}</b></div><div>벤치<b>${tv.bench}</b></div></div>`;
 }
-const CLUB_XY = { CF: [50, 3.4], LF: [16.8, 14.9], RF: [83.2, 14.9], SS: [32.4, 37.4], '2B': [67.6, 37.4], '3B': [13.4, 60.9], '1B': [86.6, 60.9], SP1: [50, 58.7], C: [50, 80.4], DH: [86.6, 80.4] };
+const CLUB_XY = { CF: [50, 3], LF: [16.8, 13.5], RF: [83.2, 13.5], SS: [32.4, 34.5], '2B': [67.6, 34.5], '3B': [13.4, 55.5], '1B': [86.6, 55.5], SP1: [50, 53.5], C: [50, 77.5], DH: [86.6, 78.5] }; /* 12/7 유저: 카드끼리 겹치지 않게 (필드 조금 길게 · 카드 조금 작게 · 1루와 지명타자 사이 띄움) */
 function vClubField(o) {
   const t = o.team, s = t.slots || {}, C = o.cards;
   let h = `<div class="fld"><svg viewBox="0 0 358 470" preserveAspectRatio="none" aria-hidden="true"><defs>
@@ -28478,7 +28479,7 @@ function vClub() {
   else h += ['CL', 'RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7'].map(k => vClubRow(o, k, null, HD)).join('');
   h += `</div>`;
   h += `<div class="clauto"><button class="btn2" data-club="autofill">라인업 자동 채우기</button>${sub === 'order' ? `<button class="btn2" data-club="auto">타순 자동 추천</button>` : ''}</div>`; /* 12/7 유저: 라인업 자동 채우기 */
-  return h + `<div class="hint">선수 카드나 ≡를 끌어서 자리·타순을 바꿀 수 있어요 · 빈 자리는 0점 · 내야는 내야끼리, 외야는 외야끼리 옮길 수 있어요 · 지명타자는 누구나 설 수 있어요</div></div>`;
+  return h + `</div>`; /* 12/7 유저: 안내 문구 없앰 */
 }
 function vClubCard(c, t) {
   if (typeof ccCard === 'function') { ccCss(); return `<button class="clcard2" data-club="det" data-id="${esc(c.id)}" aria-label="${esc(c.name)} OVR ${c.ovr}">${ccCard(c, 'S', t)}</button>`; }
@@ -29697,7 +29698,10 @@ if (typeof drawGo === 'function') { const _dg = drawGo; drawGo = async function 
 if (typeof clubMint === 'function') { const _cm = clubMint; clubMint = function (cid) { const r = _cm.apply(this, arguments); try { if (r && typeof r === 'object') tlc({ k: 'mint', ovr: r.ovr, kind: r.kind, pos: r.bpos || r.role || null, tier: (cardTier(r.ovr) || {}).en || null }); } catch (e) {} return r; }; }
 /* 정식 구성 (club-preview에서 정식처럼 확인용): 체험판에서 넣었던 가짜 카드·재화·체험 커리어를 한 번 지움 */
 (function () { try { const o = JSON.parse(localStorage.getItem(CLUBK) || 'null');
-  if (o && (o.demoV || o.demoS) && !o.relV) { o.cards = {}; o.pend = []; o.wal = { tk: 0, gb: 0 }; o.mintR = {}; o.gone = {}; delete o.att; if (o.team) { o.team.slots = {}; o.team.order = CLUB_POS.slice(); } delete o.demoV; delete o.demoS; o.relV = 1; o.upd = Date.now(); localStorage.setItem(CLUBK, JSON.stringify(o)); }
+  let relDone = false; try { relDone = !!localStorage.getItem('bb_relV1'); } catch (e) {}
+  if (o && (o.demoV || o.demoS) && !o.relV && !relDone && !o.pvG1 && !o.pvG2) { o.cards = {}; o.pend = []; o.wal = { tk: 0, gb: 0 }; o.mintR = {}; o.gone = {}; delete o.att; if (o.team) { o.team.slots = {}; o.team.order = CLUB_POS.slice(); } delete o.demoV; delete o.demoS; o.relV = 1; o.upd = Date.now(); localStorage.setItem(CLUBK, JSON.stringify(o)); }
+  else if (o && (o.demoV || o.demoS)) { delete o.demoV; delete o.demoS; o.relV = 1; localStorage.setItem(CLUBK, JSON.stringify(o)); } /* 12/7: 체험 정리는 기기당 한 번만 — 동기화로 표시가 돌아와도 팀 배치를 다시 비우지 않음 */
+  try { if (o && o.relV) localStorage.setItem('bb_relV1', '1'); } catch (e) {}
   const m = slotsGet(); if (m.list.some(x => x.id === 'pvret1')) { m.list = m.list.filter(x => x.id !== 'pvret1'); if (m.active === 'pvret1') m.active = null; slotsSet(m); }
   localStorage.removeItem('bb_slot_pvret1'); localStorage.removeItem('bb_pvret1');
 } catch (e) {} })();
