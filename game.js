@@ -9113,7 +9113,7 @@ retireNo=function(){const L=retireNos();return L.length?L.sort((a,b)=>(a.lv==='K
  const KID=/👶|👧|👦|아이|육아|아들|딸|자녀|학예회|운동회|유치원|초등|첫째|둘째/;
  const _msE=monthStep;monthStep=function(rep){const before=new Set(S&&Array.isArray(S.queue)?S.queue:[]);const r=_msE(rep);try{if(!Array.isArray(S.queue))return r;const a=age(),late=S.stage==='pro'&&a>=36;
   S.queue=S.queue.filter(q=>{if(!q||before.has(q)||q.type||q._inj||!Array.isArray(q.ch)||!q.ch.length)return true;const t=String(q.title||'');
-    if(KEEP.test(t)||q.ch.some(c=>c&&c.act&&CRIT.has(c.act)))return true;let drop=.2;if(late)drop=.42;if(late&&KID.test(t+String(q.text||'')))drop=.65;return R()>=drop})}catch(e){}return r}}
+    if(KEEP.test(t)||q.ch.some(c=>c&&c.act&&CRIT.has(c.act)))return true;let drop=.3;if(late)drop=.5;if(late&&KID.test(t+String(q.text||'')))drop=.7;/* 12/7 유저 '이벤트 좀만 더 줄이자 · 모든 포지션': 일반 20→30% · 말년 42→50% · 말년 육아 65→70% 버림 */return R()>=drop})}catch(e){}return r}}
 
 /* ===== 비FA 연봉 협상: 1년 인상 폭 최대 4억 ===== */
 const SAL_UP_MAX=40000;
@@ -28104,6 +28104,10 @@ async function clubCloudPull() { try { if (typeof clOK !== 'function' || !clOK()
 /* 계정 저장 목록에선 클럽하우스 칸은 숨김 */
 if (typeof cloudList === 'function') { const _cl = cloudList; cloudList = async function () { const r = await _cl.apply(this, arguments); return (r || []).filter(x => x && x.id !== 'club_v1'); }; }
 
+/* 12/7 유저 '좌익수로 키웠는데 중간에 지명타자로 바뀌면 카드가 지명타자': 카드 포지션 = 더 많이 뛴 쪽 (프로 150타석 이상 시즌 수 · 같으면 원래 포지션) */
+function clubDhMain() { try { if (ME.pos === 'DH' && !S.dhConv) return true; if (ME.tw && ME.dh0) return true; if (!S.dhConv) return false;
+  const PRO = ['KBO', 'MLB', 'NPB'], ys = {}; (S.rows || []).forEach(r => { if (PRO.includes(r.lv) && r.b && r.b.PA) ys[r.y] = (ys[r.y] || 0) + r.b.PA; });
+  let pre = 0, post = 0; for (const y in ys) if (ys[y] >= 150) { if (+y < S.dhConv) pre++; else post++; } return post > pre; } catch (e) { return !!(S && S.dhConv); } }
 /* ---------- 카드 만들기 (지금 S/ME 기준 — 은퇴 직후 또는 슬롯 스냅샷을 잠깐 S로 바꿔서) ---------- */
 function clubPeak() {
   const pk = { ...(S.pkR1204 || {}) }; const pt = { ...((S.pkR1204 && S.pkR1204.pt) || {}) };
@@ -28117,7 +28121,7 @@ function clubPeak() {
 }
 function clubCardFromState() {
   const { pk, pt } = clubPeak();
-  const tw = !!(ME.tw || ME.twEnd), d = { type: tw ? 'B' : ME.type, tw, pos: ME.pos, bpos: ME.bpos || (ME.type === 'B' ? ME.pos : null), ppos: ME.ppos, dh: !!(S.dhConv || ME.pos === 'DH' || (ME.tw && ME.dh0)), rows: S.rows || [], awards: (S.awards || []).map(a => [a.y, a.n]), injN: S.injN || 0, ps: S.post || null, me: { r: ME.r, pk, pt, hid: ME.hid || {} } };
+  const tw = !!(ME.tw || ME.twEnd), d = { type: tw ? 'B' : ME.type, tw, pos: ME.pos, bpos: ME.bpos || (ME.type === 'B' ? ME.pos : null), ppos: ME.ppos, dh: clubDhMain(), rows: S.rows || [], awards: (S.awards || []).map(a => [a.y, a.n]), injN: S.injN || 0, ps: S.post || null, me: { r: ME.r, pk, pt, hid: ME.hid || {} } };
   if (ME.type === 'P' && !tw) d.pos = ME.pos;
   const c = cardCalc(d);
   const yrs = (S.rows || []).filter(r => PRO.includes(r.lv)).map(r => r.y);
@@ -28693,7 +28697,7 @@ if (CLUB_ON) if (typeof window !== 'undefined') setTimeout(() => { try { clubImp
     /* 클러치 재료: 시리즈 MVP 수 · 가을 통산 기록 / 포지션 재료: 타자 포지션 · 지명 전향 · 이도류 */
     try { st.smvp = (S.awards || []).filter(a => /시리즈 MVP|한국시리즈 MVP|포스트시즌 MVP|와일드카드.*MVP/.test(a.n || '')).length; } catch (e) {}
     try { const pb = (S.post && S.post.b) || {}, pp = (S.post && S.post.p) || {}; st.ps = { b: pb.PA ? [pb.PA, pb.AB || 0, pb.H || 0, pb.D || 0, pb.T || 0, pb.HR || 0, pb.BB || 0] : 0, p: pp.outs ? [pp.outs, pp.R || 0, pp.K || 0, pp.BB || 0, pp.H || 0] : 0 }; } catch (e) {}
-    st.cpos = { b: ME.bpos || (ME.type === 'B' ? ME.pos : null), p: ME.ppos || (ME.type === 'P' ? ME.pos : null), dh: !!(S.dhConv || ME.pos === 'DH' || (ME.tw && ME.dh0)), tw: !!(ME.tw || ME.twEnd) };
+    st.cpos = { b: ME.bpos || (ME.type === 'B' ? ME.pos : null), p: ME.ppos || (ME.type === 'P' ? ME.pos : null), dh: clubDhMain(), tw: !!(ME.tw || ME.twEnd) };
     const pk = S.pkR1204; if (pk) { st.pk = {}; for (const k in pk) if (typeof pk[k] === 'number') st.pk[k] = Math.round(pk[k]); if (pk.pt) { st.pk.pt = {}; for (const k in pk.pt) if (pk.pt[k] > 0) st.pk.pt[k] = Math.round(pk.pt[k]); } }
     if (ME.hid) st.hid = { men: Math.round(ME.hid.men || 0), we: Math.round(ME.hid.we || 0), dur: Math.round(ME.hid.dur || 0) };
     try { const c = clubCardFromState(); st.card = { o: c.ovr, b: c.bovr, p: c.povr, k: c.kind, bp: c.bpos, rl: c.role, br: c.br, pr: c.pr }; } catch (e) {}
