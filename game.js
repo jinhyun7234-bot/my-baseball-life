@@ -7767,14 +7767,15 @@ function tradeComments(from,to,star,rich,big){const gn=giv(ME.name),cln=v=>Strin
      (지명타자로 OPS가 좋으면 대타 비율은 다시 내려감 — 유저 설명 없음)
    - 거절: 원래 포지션 유지 · 감독 신뢰 −3 */
 {const _ms=monthStep;monthStep=function(rep){_ms(rep);try{if(isP()||S.stage!=='pro'||!S.pro||S.pro.dev||S.dhConv||ME.pos==='DH'||S.m!==12||age()<24||S.queue.length>=3)return;if(S.dhAskY&&S.y-S.dhAskY<2)return;
-  const dw=S.rows.filter(r=>r.y===S.y&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150).reduce((a,r)=>a+bWARsplit(r.b,r.lv).d,0),fit=(()=>{try{return posFit()-ovrE()}catch(e){return 0}})();
+  const sy=S.phase===0?S.y-1:S.y;/* 12/7 시뮬 버그: 12월은 스프링캠프 구간이라 S.y가 이미 다음 해 → 지난 시즌 기록이 아니라 빈 기록(dWAR 0)을 보고 있어서 수비 때문에 제안하는 경우가 거의 안 나왔음 */
+  const dw=S.rows.filter(r=>r.y===sy&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150).reduce((a,r)=>a+bWARsplit(r.b,r.lv).d,0),fit=(()=>{try{return posFit()-ovrE()}catch(e){return 0}})();
   /* v840: 36세 전이라도 수비가 아주 심하게 무너진 주전(수비 WAR −1.5 이하 또는 수비 적합도 −13 이하)이면 29세부터 제안 */
   /* 12/7 유저: 수비 WAR가 플러스였다가 크게 마이너스(−1.0 이하)로 돌아서면 나이 상관없이 제안 */
-  const dwP=S.rows.filter(r=>r.y===S.y-1&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150).reduce((a,r)=>a+bWARsplit(r.b,r.lv).d,0),flip=S.rows.some(r=>r.y===S.y-1&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150)&&dw<0&&dwP-dw>=1;/* 12/7 유저: 꼭 −1.0 아니어도 — 작년보다 1.0 이상 크게 떨어져서 마이너스가 되면 */
+  const dwP=S.rows.filter(r=>r.y===sy-1&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150).reduce((a,r)=>a+bWARsplit(r.b,r.lv).d,0),flip=S.rows.some(r=>r.y===sy-1&&PRO.includes(r.lv)&&r.b&&r.b.PA>=150)&&dw<0&&dwP-dw>=1;/* 12/7 유저: 꼭 −1.0 아니어도 — 작년보다 1.0 이상 크게 떨어져서 마이너스가 되면 */
   if(!flip&&(age()<29||(age()<36?!(dw<=-1.2||fit<=-12):!(dw<=-.8||fit<=-8))))return;S.dhAskY=S.y;const pn=posMe()||'수비';
   S.queue.push({title:'🧢 감독 면담 — 지명타자',text:`시즌이 끝나고 감독이 불렀다.\n"솔직히 말하마. 요즘 ${pn} 수비가 많이 힘들어 보인다. ${age()<36?'방망이는 확실하니까':'방망이는 아직 쓸 만하니까'}, 내년부터 지명타자로 뛰어보는 건 어떠냐?"\n\n지명타자 자리는 하나뿐이라 팀 운용에 부담이 생긴다. 컨디션이나 상대 투수에 따라 대타로 나가는 날이 조금 늘어날 수 있다.`,
     ch:[{t:'지명타자로 전향한다',s:'수비 부담·실책 없음 · 체력 관리↑ · 대타 출전 비율 조금↑ · 팀 부담',act:'dhyes',arg:{}},{t:`${pn} 자리를 지키겠다`,s:'포지션 유지 · 매일 선발 출전 · 수비 부담은 그대로',act:'dhno',arg:{}}]})}catch(e){}}}
-ACT.dhyes=function(){S.dhConv=S.y+1;try{if(S.dhRelY===S.y&&S.pro&&S.pro.league==='KBO'&&!S._dhRe){S._dhRe=S.y;ACT.fa({team:S.pro.team,yrs:1,tot:Math.max(3300,Math.round((S.pro.salary||5000)*.7/100)*100),cheap:true})}}catch(e){}/* 방출 대신 지명타자 → 1년 재계약 */news(`${S.y+1}시즌부터 지명타자 전향.`);try{article(`${ME.name}, 내년부터 지명타자 전향`,`${jo(ME.name,'은','는')} 수비 부담을 덜고 타격에 집중한다.`,'mix',{})}catch(e){}return'글러브를 내려놓기로 했다. 이제 방망이로만 말한다.'};
+ACT.dhyes=function(){S.dhConv=S.phase===0?S.y:S.y+1;/* 12월(캠프 구간)에 받으면 바로 다가오는 시즌부터 */try{if(S.dhRelY===S.y&&S.pro&&S.pro.league==='KBO'&&!S._dhRe){S._dhRe=S.y;ACT.fa({team:S.pro.team,yrs:1,tot:Math.max(3300,Math.round((S.pro.salary||5000)*.7/100)*100),cheap:true})}}catch(e){}/* 방출 대신 지명타자 → 1년 재계약 */news(`${S.dhConv}시즌부터 지명타자 전향.`);try{article(`${ME.name}, 내년부터 지명타자 전향`,`${jo(ME.name,'은','는')} 수비 부담을 덜고 타격에 집중한다.`,'mix',{})}catch(e){}return'글러브를 내려놓기로 했다. 이제 방망이로만 말한다.'};
 ACT.dhrel=function(){try{S.queue.unshift(releaseEvent(ovrE()))}catch(e){}return'"수비도 아직 할 수 있습니다." 구단은 재계약을 하지 않기로 했다.'};
 ACT.dhno=function(){return'"아직 수비 자신 있습니다." 감독은 "지켜보겠다"고만 했다.'};
 {const _dr=decideRole;decideRole=function(){let r=_dr();try{if(!S.dhConv||S.y<S.dhConv||isP()||S.stage!=='pro')return r;ME.fat=cl(ME.fat+(ME.tw?-2:2),0,100);/* 12/5 유저: 지명타자 피로 매달 −2 → +2 (이도류는 그대로 −2) */if(r==='start'){S.dhNow=1;
@@ -12779,7 +12780,10 @@ function bc813(d){return d<=BK813?d:BK813+BA813*Math.log(1+(d-BK813)/BA813)}
 {const _mb813=meBatPA;meBatPA=function(pR,risp){const pv=S._bpL813;S._bpL813=(S&&S.stage==='pro'&&S.pro)?(LV[S.pro.league]||pR):null;try{return _mb813.apply(this,arguments)}finally{S._bpL813=pv}}}
 {const _sp813=spBonus;spBonus=function(k){let v=_sp813(k);try{const L=S&&S._bpL813;if(L!=null&&(k==='con'||k==='pow'||k==='eye'||k==='vis')&&S.me===ME&&!isP()){const x0=E(k)+ME.form*.8-Math.max(0,ME.fat-60)/3-mlbPen(k)+v,T=BT813!=null?BT813:L+BK813,d=x0-T;if(d>0)v+=BA813*Math.log(1+d/BA813)-d}}catch(e){}return v}}
 /* v813: 수비 나이 곡선(현실) — 수비 범위·첫발은 타격보다 일찍 꺾임: 28세 이후 수비 기여 능력이 곡선으로 줄어듦(능력치 표시와 별개로 실제 수비 득점 계산에만, 그 시즌 기록에 저장) */
-function dAge813(a){return a<=28?0:.225*Math.pow(a-28,1.5)}/* 12/7 유저: 나이 수비 감점 아주 살짝 완화 (.25→.235→.225) */
+function dAge813(a){return a<=28?0:.15*Math.pow(a-28,1.5)}/* 12/7 유저: 나이 수비 숨은 감점 .25→.225→.15 · 줄인 .075만큼은 아래 dAgeVis1207에서 수비범위·타구처리가 실제로 조금씩 더 떨어지게 옮김 (결과는 거의 같고, 한 해씩 늦게 반영돼서 아주 살짝 덜 늙음) */
+const DAGE_MV1207=.075;
+function dAgeVis1207(){try{if(!ME||!ME.r||isP()&&!ME.tw)return;if(S.stage!=='pro')return;const a=age();if(a<=28)return;const pos=ME.tw?(ME.bpos||ME.pos):ME.pos;if(pos==='DH'||(S.dhConv&&S.y>=S.dhConv))return;const w=DEFW[pos];if(!w)return;const ws=w[0]+w[1];if(!(ws>0))return;
+  const step=DAGE_MV1207*(Math.pow(a-28,1.5)-Math.pow(Math.max(0,a-29),1.5))/12/ws;for(const k of['rng','fld'])if(typeof ME.r[k]==='number')ME.r[k]=cl(ME.r[k]-step,20,80)}catch(e){}}
 {const _sbA813=simBat;simBat=function(role,tg,L,row,lvk){const r=_sbA813.apply(this,arguments);try{if(!isP()&&row&&row.b&&r&&r.m&&r.m.G&&row.b._dg){const p=dAge813(age());if(p>0)row.b._dsum-=p*r.m.G}}catch(e){}return r}}
 /* ===================== v815: 수비 시즌 변동 + 수비 가치 현실 보정 =====================
    현실 수비 지표는 같은 선수도 해마다 크게 흔들림 → 시즌(연도·리그)마다 운을 하나(정규분포) 뽑아 그 시즌 수비 득점에 더함 — 경기 수에 비례해서 쌓이고, 반기·시즌·통산 어디서 합쳐도 같은 값
@@ -24103,6 +24107,9 @@ let RESD1204=null;
 /* 에이전트 수수료 분할 납부: 월급 들어올 때마다 */
 if (typeof income === 'function') { const _incAF = income; income = function () { const out = _incAF.apply(this, arguments); try { const f = S && S.agFee874; if (f && f.left > 0 && S.stage === 'pro') { S.money = Math.max(0, S.money - f.mo); f.left--; if (f.left <= 0) S.agFee874 = null; } } catch (e) {} return out; }; }
 
+/* 12/7: 수비 노화를 숨은 감점에서 실제 능력치로 일부 옮김 (dAgeVis1207 참고) */
+{const _agV1207=agingTick;agingTick=function(){const r=_agV1207.apply(this,arguments);dAgeVis1207();return r}}
+
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
    · 시즌: 같은 달에 타격·투구 둘 다 시뮬 (선발이면 6일 로테이션 → 시즌 선발 20~24번, 체력이 아주 높고 피로가 낮은 달은 5일 간격(시즌 환산 29번), 등판 전후 휴식으로 타석 경기 4/6~5/6 · 등판일은 지명타자로 타석 · 체력 곡선)
@@ -29489,7 +29496,7 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 .club .clseg button{border:0;background:none;color:#c4c4cc;font:700 12px 'Noto Sans KR',sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer}
 .club .clseg button.on{background:#3b82f6;color:#fff}
 .club .clsort{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.club .clsort::-webkit-scrollbar{display:none}
-.club .clsort button{flex:none;border:0;background:#1c2233;color:#c4c4cc;font:600 12px 'Noto Sans KR',sans-serif;padding:6px 10px;border-radius:999px;cursor:pointer}
+.club .clsort button{flex:none;border:0;background:#1c2233;color:#c4c4cc;font:600 12px 'Noto Sans KR',sans-serif;padding:6px 8px;border-radius:999px;cursor:pointer}
 .club .clsort button.on{background:#f4f4f5;color:#111}
 .club .cllist{display:flex;flex-direction:column;gap:6px}
 .club .clrow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:12px;padding:8px 10px;background:#1c2233;color:#fff;cursor:pointer;text-align:left}
