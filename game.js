@@ -29330,8 +29330,8 @@ async function drawGo(n, kind) {
 }
 /* 10장 결과 한눈에 */
 function ccDrawSum(L) { try { ccClose(true); const el = document.createElement('div'); el.className = 'ccsum'; const best = L.reduce((a, c) => c.ovr > a.ovr ? c : a, L[0]);
-    el.innerHTML = `<div class="ccsum-in"><div class="ccsum-h">뽑기 결과 <small>${L.length}장 · 최고 ${cardTier(best.ovr).ko} ${best.ovr}</small></div><div class="ccsum-g">${L.slice().sort((a, b) => b.ovr - a.ovr).map((c, i) => `<div style="animation-delay:${i * 60}ms">${ccCard(c, 'S')}</div>`).join('')}</div><button class="ccsum-ok">확인</button></div>`;
-    el.querySelector('.ccsum-ok').addEventListener('click', () => { el.remove(); try { render(); } catch (e) {} }); document.body.appendChild(el); } catch (e) {} }
+    el.innerHTML = `<div class="ccsum-in"><div class="ccsum-h">뽑기 결과 <small>${L.length}장 · 최고 ${cardTier(best.ovr).ko} ${best.ovr}</small></div><div class="ccsum-g">${L.slice().sort((a, b) => b.ovr - a.ovr).map((c, i) => `<div style="animation-delay:${i * 60}ms">${ccCard(c, 'S')}</div>`).join('')}</div><div class="ccsum-ft"><button class="ccsum-ok">확인</button><button class="ccsum-ok pri" data-sum="again">10장 더 뽑기</button></div></div>`;
+    el.querySelectorAll('.ccsum-ok').forEach(b => b.addEventListener('click', () => { el.remove(); try { render(); } catch (e) {} if (b.dataset.sum === 'again') { const k = L[0] && L[0].kind === 'P' ? 'P' : 'B'; if (walGet(clubGet()).tk < 10) drawShort(10); else setTimeout(() => drawGo(10, k), 60); } })); document.body.appendChild(el); } catch (e) {} }
 /* ---------- 카드 뒷면 (특성 · 수상 · 통산 · 리캡) ---------- */
 function ccBack(c, t, rv) { const T = ccTier(c.ovr), tc = T.c, sk = c.skills || [], aw = c.aw || [];
   const sec = (h, b) => b ? `<div class="ccb-s"><div class="ccb-h">${h}</div>${b}</div>` : '';
@@ -29399,9 +29399,11 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 .club .mpk .ccpk-face{border-radius:5px}.club .mpk .ccpk-brand{font-size:5px;top:11%}.club .mpk .ccpk-cnt{display:none}.club .mpk .ccpk-ttl{font-size:11px;letter-spacing:.02em}.club .mpk .ccpk-sub{font-size:6px;letter-spacing:.2em}
 .club .mpk .ccpk-sheen{animation-duration:2.8s}
 .club .drwt b{font:400 18px 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:.01em}
+
+.club .drw10{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.club .drw10 button{border:0;border-radius:14px;padding:12px 8px;cursor:pointer;color:#fff;background:#1c2233;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;gap:8px;font-family:'Noto Sans KR',sans-serif}.club .drw10 button:active{transform:scale(.97)}.club .drw10 b{font:700 14px 'Noto Sans KR',sans-serif}
 .club .drwt small{font:600 11.5px 'Noto Sans KR',sans-serif;color:#d4d4dc}
-.club .drwt .cost{display:flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;border-radius:999px;background:rgba(255,255,255,.1);font:700 12px 'Noto Sans KR',sans-serif}
-.club .drwt .cost img{width:18px;height:18px;image-rendering:pixelated}.club{min-height:calc(100vh + 120px)}
+.club .drwt .cost,.club .drw10 .cost{display:flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;border-radius:999px;background:rgba(255,255,255,.1);font:700 12px 'Noto Sans KR',sans-serif}
+.club .drwt .cost img,.club .drw10 .cost img{width:18px;height:18px;image-rendering:pixelated}.club{min-height:calc(100vh + 120px)}
 .club .wal{display:flex;gap:8px;margin:0 0 10px}
 .club .wal>div{flex:1;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#1c2233}
 .club .wal img{width:30px;height:30px;image-rendering:pixelated;flex:none}
@@ -29436,7 +29438,7 @@ function drawCss() { if (document.getElementById('draw-css')) return; const s = 
 .ccsum-g>div{min-width:0;animation:ccSumIn .45s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes ccSumIn{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
 @media (max-width:420px){.ccsum-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.ccsum-ok{border:0;border-radius:12px;padding:13px;background:#3b82f6;color:#fff;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer}`; document.head.appendChild(s); }
+.ccsum-ft{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ccsum-ok{border:0;border-radius:12px;padding:13px;background:#2c2c35;color:#e4e4e7;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer}.ccsum-ok.pri{background:#3b82f6;color:#fff}`; document.head.appendChild(s); }
 /* ---------- 클럽하우스 화면 ---------- */
 /* 출석: 하루 한 번 (이 기기 날짜 기준) 뽑기권 1 · 골드볼 1 */
 function clubAttend() { try { const o = clubGet(), d = new Date(), k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); if (o.att === k) return false; o.att = k; const w = walGet(o); w.tk += 1; w.gb += 1; clubSet(o); setTimeout(() => toast('오늘 출석 보상 · 선수 뽑기권 1개 · 골드볼 1개'), 500); return true; } catch (e) { return false; } }
@@ -29451,6 +29453,8 @@ function vClubDraw(o) { drawCss(); const w = walGet(o), u = ui.club;
   const face = P => `<div class="ccpk-face"><div class="ccpk-crimp t"></div><div class="ccpk-crimp b"></div><div class="ccpk-brand">MY BASEBALL LIFE</div><div class="ccpk-art">${ccPackArt(P)}<div class="ccpk-ttl">${P.ttl}</div><div class="ccpk-sub">${P.name}</div></div><div class="ccpk-holo"></div><div class="ccpk-bulge"></div><div class="ccpk-crink"></div><div class="ccpk-sheen"></div><div class="ccpk-spec"></div><div class="ccpk-rim"></div></div>`;
   const blk = (k, t, sub) => { const P = CC_PACK[k === 'P' ? 'gold' : 'blue']; return `<button data-club="draw" data-id="${k}" data-v="1" style="--pa:${P.a};--pb:${P.b};--pt:${P.t};--pc:${P.c};--pf:${P.f}"><div class="mpk">${face(P)}</div><b>${t}</b><small>${sub}</small><span class="cost"><img src="${CC_ASSET.tg}" alt="">뽑기권 1개</span></button>`; };
   h += `<div class="drwt">${blk('B', '타자 뽑기', '포수 · 내야 · 외야 · 지명')}${blk('P', '투수 뽑기', '선발 · 셋업 · 마무리')}</div>`;
+  /* 12/7 유저 '연속 뽑기': 10장 연속 */
+  h += `<div class="drw10">${[['B', '타자'], ['P', '투수']].map(([k, n]) => `<button data-club="draw" data-id="${k}" data-v="10"><b>${n} 10장 연속 뽑기</b><span class="cost"><img src="${CC_ASSET.tg}" alt="">뽑기권 10개</span></button>`).join('')}</div>`;
   return h; }
 function clubGrindable(o) { const ros = new Set(CLUB_SLOTS.map(k => (o.team.slots || {})[k]).filter(Boolean)); return Object.values(o.cards).filter(c => !ros.has(c.id)).sort((a, b) => a.ovr - b.ovr); }
 function vClubGrind(o) { const u = ui.club, sel = u.gsel = u.gsel || [], L = clubGrindable(o), tk = Math.round(sel.map(id => o.cards[id]).filter(Boolean).reduce((a, c) => a + drawGrindVal(c.ovr), 0));
