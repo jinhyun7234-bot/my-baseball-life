@@ -740,7 +740,7 @@ h1,h2{font-family:var(--fd);font-weight:400;letter-spacing:0}
 .vs-l,.vs-r{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:10px}
 .vs-l{animation:vsL .35s cubic-bezier(.2,.9,.2,1) both}.vs-r{animation:vsR .35s cubic-bezier(.2,.9,.2,1) both}
 
-.vs-n{font-size:.72rem;font-weight:800;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:5px;white-space:nowrap}
+.vs-n{font-size:.72rem;font-weight:800;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:5px;white-space:nowrap;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
 .vs-vs{position:relative;align-self:center;font-family:var(--fn);font-style:italic;font-weight:800;font-size:2.4rem;color:var(--seam-t);text-shadow:0 3px 0 #000,0 0 18px rgba(244,196,48,.5);animation:kpop .4s .15s both}
 @keyframes vsL{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
 @keyframes vsR{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
