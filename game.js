@@ -935,7 +935,7 @@ const ACT={
 function applyFx(fx){if(!fx)return;for(const k in fx){const v=fx[k];
   if(['we','men','dur'].includes(k))ME.hid[k]=cl(ME.hid[k]+v,20,80);
   else if(['coach','chem','fame'].includes(k))S.rel[k]=cl(S.rel[k]+v,0,100);
-  else if(k==='money')S.money+=v;else if(k==='fat')ME.fat=cl(ME.fat+v,0,100);
+  else if(k==='money')S.money=v<0?Math.max(0,S.money+v):S.money+v;else if(k==='fat')ME.fat=cl(ME.fat+v,0,100);
   else if(k==='xp')ME.xp+=XPS(v);else if(k==='form')ME.form=cl(ME.form+v,-6,6);
   else if(k==='skill'){if(!sk(v))ME.skills.push(v)}else if(k==='unskill')ME.skills=ME.skills.filter(s=>s!==v);
   else if(k==='stat')for(const s in v){if(s in ME.r)ME.r[s]=cl(ME.r[s]+v[s],20,capOf(s));else if(ME.pt&&ME.pt[s])ME.pt[s]=cl(ME.pt[s]+v[s],20,capOf(s))}
