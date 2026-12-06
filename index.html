@@ -65,6 +65,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 }catch(e){}})();</script>
 <meta name="description" content="나의 야구 인생 — 고교 야구부에서 드래프트, KBO, 메이저리그, 명예의 전당까지. 훈련과 선택으로 내 선수를 키우는 무료 야구 커리어 웹게임. 설치 없이 폰·PC에서 바로 플레이.">
 <meta name="theme-color" content="#08111f">
+<meta name="color-scheme" content="only dark">
+<meta name="supported-color-schemes" content="dark">
+<meta name="darkreader-lock">
+<style id="force-dark-off">/* 12/6: 폰 브라우저(삼성 인터넷·크롬 자동 어둡게)가 화면을 한 번 더 어둡게 칠하던 것 — 이 사이트는 원래 다크 화면이라고 알려 줌 */:root{color-scheme:only dark}@media (prefers-color-scheme:dark){:root{color-scheme:only dark}html,body{background:#17171c}}@media (prefers-color-scheme:light){:root{color-scheme:only dark}}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나의 야구 인생">
@@ -102,7 +106,7 @@ img{max-width:100%}[hidden]{display:none!important}
 </style>
 <script>window.WEB_BUILD=true;window.APP_VER='1.0.0'</script>
 <script defer src="config.js"></script>
-<script defer src="game.js?v=04b490c927"></script>
+<script defer src="game.js?v=957ba6bc7f"></script>
 <title>나의 야구 인생 - 무료 야구 선수 키우기 웹게임 | KBO·메이저리그 커리어</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
@@ -1291,7 +1295,7 @@ a.lp-ib{display:inline-grid;place-items:center;text-decoration:none;color:var(--
 @media (min-width:900px){#app:not(:has(.fieldw)){padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))!important}}
 .crpt858{display:flex;align-items:center;gap:10px;padding:6px 0 8px;border-bottom:1px solid var(--line)}.crpt858 .sp{font-size:.88rem;color:var(--sub,#9aa4b2)}.crpt858 b.num{font-size:1.05rem;color:var(--ink,#fff);margin-left:4px;font-variant-numeric:tabular-nums}.crpt858.hot b.num{color:#f59e0b}.crpt858.hot{animation:crpt858 .5s ease 2}.lnk858{background:none;border:0;color:var(--sub,#9aa4b2);font-size:.8rem;padding:4px 2px;cursor:pointer}.lnk858:disabled{opacity:.35;cursor:default}.leg858{color:#d4a017;margin-top:-2px}.al858{margin-left:3px;font-size:.72rem;color:#34d399;font-weight:800}@keyframes crpt858{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .nofade:not(.hitfx){animation:none!important}.sb-btn{flex:1 1 140px!important;min-height:42px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;font-weight:800!important;border-radius:10px!important}.sb-ic{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:.8rem;font-weight:900}.sb-g{color:#4285f4;background:#fff;border:1px solid #dadce0}html body button.btn.sm.sb-btn.sb-top[data-sb="google"]{background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;flex:0 0 auto!important;min-height:40px!important;padding:6px 14px!important}</style>
-</head>
+<style id="fit1206">.pfoot{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr) minmax(0,1fr)!important}.pfoot .k{white-space:nowrap;font-size:clamp(.6rem,2.9vw,.68rem)!important}.pcard .meta .mp{white-space:nowrap}.pcard .tpill{flex:0 0 auto;max-width:none;overflow:visible}.pcard .row .ibtn{padding:5px 2px;font-size:clamp(.64rem,2.9vw,.72rem)}@media (max-width:420px){.pcard .tpill .tc1{display:none}}.pcard>.row:first-child{flex-wrap:wrap;row-gap:4px}</style></head>
 <body class="lp-on fs">
 <div id="app"><div class="lp"><header class="lp-hd"><div><div class="lp-brand">나의 야구 인생</div><div class="lp-tag">⚾ 시즌 2026</div></div><div class="lp-ic"><button class="lp-ib" data-hof="open" data-v="hall" aria-label="명예의 전당" title="명예의 전당">🏆</button><a class="lp-ib lp-ig" href="https://www.instagram.com/my_baseball_life7234/" target="_blank" rel="noopener" aria-label="공식 인스타그램 @my_baseball_life7234 (새 탭)" title="공식 인스타그램"><span class="ig-ic" aria-hidden="true"></span></a><button class="lp-ib" data-fb="open" aria-label="건의사항" title="건의사항">📝</button><button class="lp-ib" data-st="open" aria-label="설정" title="설정">⚙️</button><button class="lp-ib" data-act="guide" aria-label="게임 가이드" title="게임 가이드" style="font-weight:800">?</button></div></header><section class="lp-card sb-bar" id="skAcct" style="display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><div style="font-weight:800">👤 비회원</div><div class="tiny muted">기록은 이 기기에 저장돼요 · 로그인하면 계정에도 저장</div></div><button class="btn sm sb-btn sb-top" data-sb="google"><b class="sb-ic sb-g">G</b>구글로 로그인</button></section><button class="tip-bar" data-tip="open"><span>☕ 제작자 용돈 주기</span><span class="tip-go">500원도 환영해요 ›</span></button>
   <section class="lp-card lp-hero"><h1>나의 야구 인생</h1><p>고교 야구부에서 드래프트, KBO, 메이저리그까지.<br>매 시즌의 선택이 내 기록과 팬들의 반응을 바꿔요.</p></section>
