@@ -11219,7 +11219,7 @@ function champLines(c){const S1=[],S2=[],S3=[],gn=c.gn,N=c.dr;
   else{if(c.ks&&N==='never')S1.push('창단 첫 우승… 이 팀 역사가 오늘 새로 쓰였다','우승 한 번 없는 팀 응원한다고 놀림받던 날들 오늘 다 끝났다','창단 첫 우승 순간을 내 눈으로 봤다 평생 자랑할 거다');
     else if(c.ks&&N>=10){S1.push(`${N}년을 기다렸다… 오늘 다 보상받았다`,`${N}년 동안 '내년엔 다르다'만 외쳤는데 진짜 그 내년이 왔다`,`아버지랑 같이 응원하던 팀이 ${N}년 만에 우승했다 내일 아버지 산소 가서 소식 전해드려야겠다`,`${N}년 묵혀둔 우승 기념 술 드디어 딴다`,'내 인생에 이 팀 우승을 볼 수 있을 줄 몰랐다');
       const nk=c.tm&&c.tm.nick;if(nk==='자이언츠')S1.push(`${N}년 만에 부산이 뒤집어졌다 오늘 광안리는 다 같이 부산 갈매기다`);if(nk==='이글스')S1.push('보살 소리 들으며 버틴 세월 오늘 다 보상받았다');if(nk==='트윈스')S1.push('장롱 속 유광점퍼 오늘 드디어 제대로 입는다')}
-    else if(c.ks&&N===1)S1.push('2년 연속 정상… 이제 왕조라는 말 붙여도 된다','이기는 게 습관이 된 팀 그 중심에 '+gn+' 있다');
+    else if(c.ks&&N===1){const st1207=(()=>{try{return ksStreak1207(S.pro.team)}catch(e){return 2}})();S1.push(`${Math.max(2,st1207)}년 연속 정상… ${st1207>=3?'이건 진짜 왕조다':'이제 왕조라는 말 붙여도 된다'}`,'이기는 게 습관이 된 팀 그 중심에 '+gn+' 있다')}
     if(c.ws)S1.push(`${jo(c.city,'이','가')} 얼마나 오래 기다렸는지 오늘 퍼레이드 보면 알 거다`,`${c.city} 시내 지금 경적 소리로 난리 났다더라`);
     if(c.fromWC)S1.push(c.ks&&c.rank?`정규시즌 ${c.rank}위 팀이 우승할 줄 누가 알았냐 이게 진짜 미라클`:'와일드카드부터 올라와서 우승… 이게 진짜 미라클','가을엔 순위가 숫자에 불과하다는 걸 보여줬다');
     if(c.lastGn===7)S1.push('7차전까지 가서 우승… 심장 몇 번 멈췄는지 모른다','끝장 승부에서 웃었다 이 맛에 야구 본다');else if(c.lastGn===4)S1.push('한 판도 안 내주고 스윕 우승… 상대가 불쌍할 정도','4전 전승 우승은 진짜 아무나 못 한다')}
@@ -13477,7 +13477,7 @@ const KN840=['','첫','두','세','네','다섯','여섯','일곱','여덟','아
   /* 우승 */
   if(['ring','ws'].includes(tone)&&S._rgY840!==S.y){S._rgY840=S.y;const k=(S.hist.rings||0)+((S.awards||[]).some(a=>a.y===S.y&&/^(한국시리즈|월드시리즈) 우승$/.test(a.n))?0:1),ru=myRunnerUps840();
     if(tone==='ring'&&kbo){const tm=TEAMS[S.pro.team],N=teamTitles840(S.pro.team)+1,d=S.drought;
-      if(N>=2)put([`V${N} 달성!! ${tm.nick} 통산 ${N}번째 우승`,N>=5?`통산 ${N}번째 우승 이 팀 우승 DNA는 진짜다`:`통산 ${N}번째 우승 이 맛에 이 팀 응원한다`,typeof d==='number'&&d<=2?`${d===1?'2연패':'또 우승'} ㄷㄷ 통산 ${N}번째 왕조 소리 나온다`:`${N}번째 우승 트로피 오늘 밤 술맛 다르다`],pick(['내년엔 V'+(N+1)+' 가즈아','이 팀 팬이라 행복하다','오늘은 다 같이 취하자']))}
+      if(N>=2)put([`V${N} 달성!! ${tm.nick} 통산 ${N}번째 우승`,N>=5?`통산 ${N}번째 우승 이 팀 우승 DNA는 진짜다`:`통산 ${N}번째 우승 이 맛에 이 팀 응원한다`,typeof d==='number'&&d<=2?`${d===1?Math.max(2,ksStreak1207(S.pro.team))+'연패':'또 우승'} ㄷㄷ 통산 ${N}번째 왕조 소리 나온다`:`${N}번째 우승 트로피 오늘 밤 술맛 다르다`],pick(['내년엔 V'+(N+1)+' 가즈아','이 팀 팬이라 행복하다','오늘은 다 같이 취하자']))}
     if(k>=3)put([`${gn} 통산 ${k}번째 반지 유관기운 말이 안 된다`,`${gn} 반지만 ${k}개 ㅋㅋ 손가락이 모자라겠다`,`우승할 때마다 ${gn}${jo(gn,'이','가').slice(gn.length)} 있다 이쯤 되면 우승 토템`],pick(['유관의 신','반지 콜렉터 ㅋㅋ','이게 위닝 멘탈리티지']));
     else if(k===2)put([`${gn} 벌써 두 번째 반지`,`${gn} 반지 2개째 이제 유관 선수 확정`],null);
     if(ru>=2&&k===1)put([`준우승만 ${ru}번 하던 ${gn} 드디어 콩라인 탈출 ㅠㅠ`,`${ru}번의 준우승 끝에 드디어 정상 이 맛에 버텼다`],pick(['콩라인 졸업 축하한다','2등 설움 다 털었다']));
@@ -23643,6 +23643,8 @@ const PS_ID={트윈스:'자존심',베어스:'끈기',히어로즈:'반란',랜�
 const PSO1204={2015:[1,6,9,2,3,5,7,8,0,4],2016:[1,9,2,0,7,3,5,8,6,4],2017:[7,1,8,9,3,0,2,5,6,4],2018:[3,1,5,2,7,6,8,0,4,9],2019:[1,2,3,0,9,4,7,6,5,8],2020:[9,1,4,0,2,7,8,6,3,5],2021:[4,1,6,0,2,3,9,8,7,5],2022:[3,2,0,4,7,9,6,8,1,5],2023:[0,4,3,9,1,7,8,6,5,2],2024:[7,6,0,1,4,3,8,5,9,2],2025:[0,5,3,6,9,4,8,7,1,2],2026:[6,4,7,0,1,3,8,9,5,2]};
 const PSK1204={2015:[1,6],2016:[1,9],2017:[7,1],2018:[3,1],2019:[1,2],2020:[9,1],2021:[4,1],2022:[3,2],2023:[0,4],2024:[7,6],2025:[0,5],2026:[6,4]},PSK0_1204={0:2002,5:2006,8:1999};/* 2015년 전 마지막 KS: 트윈스 2002·이글스 2006·자이언츠 1999 */
 function psYo1204(y){try{return(S.tH874&&S.tH874[y])||PSO1204[y]||null}catch(e){return null}}
+/* 12/7 유저 제보 '3연속 우승인데 2연속으로 나옴': 팀 기준 연속 우승 수 (올해 포함) */
+function ksStreak1207(t){let st=1;try{for(let y=S.y-1;y>=2015;y--){const o=psYo1204(y);if(o&&o[0]===t)st++;else break}}catch(e){}return st}
 function psKp1204(y){try{const h=(S.psH1203||[]).find(z=>z.y===y);if(h)return[h.top[0],h.po];return PSK1204[y]||null}catch(e){return null}}
 function psGapT1204(t,kind){try{for(let y=S.y-1;y>=2015;y--){if(kind==='ks'){const k=psKp1204(y);if(k&&k.includes(t))return S.y-y}else{const o=psYo1204(y);if(o){const i=o.indexOf(t);if(i>=0&&i<5)return S.y-y}}}if(kind==='ks'&&PSK0_1204[t])return S.y-PSK0_1204[t];return null}catch(e){return null}}
 function psStreak1204(t){let n=0;try{for(let y=S.y-1;y>=2015;y--){const o=psYo1204(y);if(!o)break;const i=o.indexOf(t);if(i>=0&&i<5)n++;else break}}catch(e){}return n}
@@ -28087,7 +28089,7 @@ function clubCloudSoon() { try { clearTimeout(_clubT); _clubT = setTimeout(() =>
 async function clubCloudPush() { try { if (typeof clOK !== 'function' || !clOK()) return; const o = clubGet(); const pack = await gz(JSON.stringify(o)); await CL.db.doc('data/users/' + CL.uid + '/saves/club_v1').set({ ...pack, name: '클럽하우스', sum: { club: 1, n: Object.keys(o.cards).length }, upd: o.upd || Date.now() }); } catch (e) {} }
 async function clubCloudPull() { try { if (typeof clOK !== 'function' || !clOK()) return false; const d = await CL.db.doc('data/users/' + CL.uid + '/saves/club_v1').get(); if (!d.exists) return false; const o = JSON.parse(await gunz(d.data())); if (!o || !o.cards) return false; const L = clubGet(); const M = { ...o, cards: { ...o.cards, ...L.cards }, pend: [...(o.pend || []), ...(L.pend || [])].filter((x, i, a) => x && a.findIndex(y => y && y.id === x.id) === i) }; const lt = (L.team && L.team.tu) || 0, ct = (o.team && o.team.tu) || 0; if (lt || ct) M.team = lt >= ct ? L.team : o.team; if ((L.upd || 0) > (o.upd || 0)) { if (!(lt || ct)) M.team = L.team; M.wal = L.wal; M.mintR = { ...(o.mintR || {}), ...(L.mintR || {}) }; } else M.mintR = { ...(L.mintR || {}), ...(o.mintR || {}) };
     M.gone = { ...(o.gone || {}), ...(L.gone || {}) }; for (const id in M.gone) delete M.cards[id]; M.pend = M.pend.filter(x => !M.gone[x.id]); /* 12/6: 방출·갈기한 카드가 계정 동기화로 되살아나지 않게 */
-    { const ros = new Set(Object.values((M.team && M.team.slots) || {})), ex = Object.values(M.cards).filter(c => !ros.has(c.id)).sort((a, b) => a.ovr - b.ovr); while (Object.keys(M.cards).length > CLUB_MAX && ex.length) { const c = ex.shift(); delete M.cards[c.id]; c.pend = 1; M.pend.push(c); } M.pend = M.pend.filter(x => !M.cards[x.id]); } try { localStorage.setItem(CLUBK, JSON.stringify(M)); } catch (e) {} return true; } catch (e) { return false; } }
+    (M.pend || []).forEach(c => { if (c && c.id && !M.cards[c.id] && !(M.gone || {})[c.id]) { delete c.pend; M.cards[c.id] = c; } }); M.pend = []; /* 12/7 유저: 대기 카드 없앰 */ try { localStorage.setItem(CLUBK, JSON.stringify(M)); } catch (e) {} return true; } catch (e) { return false; } }
 /* 계정 저장 목록에선 클럽하우스 칸은 숨김 */
 if (typeof cloudList === 'function') { const _cl = cloudList; cloudList = async function () { const r = await _cl.apply(this, arguments); return (r || []).filter(x => x && x.id !== 'club_v1'); }; }
 
@@ -28128,8 +28130,7 @@ const CLUB_MAX = 50; /* 12/6 유저: 30 → 50 */
 function clubStore(o, c) {
   if (!c || !c.id) return null; o.pend = o.pend || [];
   if (o.cards[c.id]) return o.cards[c.id]; const pi = o.pend.findIndex(x => x && x.id === c.id); if (pi >= 0) return o.pend[pi];
-  if (Object.keys(o.cards).length < CLUB_MAX) { o.cards[c.id] = c; return c; }
-  c.pend = 1; o.pend.push(c); return c;
+  o.cards[c.id] = c; return c; /* 12/7 유저: 대기 카드 없앰 — 꽉 차면 받기 전에 막음(clubFullAsk) */
 }
 function clubAddCurrent() {
   try { if (!S || !ME || S.stage !== 'ret' || !S.ended) return null; const o = clubGet(); const c = clubCardFromState(); const had = o.cards[c.id] || (o.pend || []).find(x => x && x.id === c.id); if (had) return had; const r = clubStore(o, c); clubSet(o); return r; } catch (e) { return null; }
@@ -28161,7 +28162,7 @@ function clubMint(cid) { try { const o = clubGet(); if (clubHas(o, cid)) return 
     let c = null; if (S && S.cid === cid && S.stage === 'ret' && S.ended) { c = clubCardFromState(); try { save(); } catch (e) {} }
     if (!c) { const u = clubUnminted().find(x => x.cid === cid); if (u && u.src === 'l') { const raw = JSON.parse(localStorage.getItem('bb_slot_' + u.slot)); if (!raw.cid) { raw.cid = cid; try { localStorage.setItem('bb_slot_' + u.slot, JSON.stringify(raw)); } catch (e) {} } c = clubFromSnap(migrate(raw)); } else if (u) c = CLUB_UNM_CLOUD.find(x => x.id === cid); }
     if (!c) return null; const r = clubStore(o, c); try { drawMintReward(o, r); } catch (e) {} clubSet(o); return r; } catch (e) { return null; } }
-function clubMintGo(cid) { if (!clubAuthed()) { clubLoginAsk('카드 발행은'); return; } const c = clubMint(cid); if (c === 'done') { toast('이미 카드를 발행한 커리어예요'); try { render(); } catch (e) {} return; } if (!c) { toast('카드를 만들 수 없는 기록이에요'); return; } try { render(); } catch (e) {} /* 12/6 유저: 내가 키운 선수도 카드팩을 까서 공개 */ setTimeout(() => { try { if (typeof ccPackOpen === 'function') ccPackOpen([c], { pack: 'career' }); else if (typeof ccReveal === 'function') ccReveal(c); } catch (e) { try { ccReveal(c); } catch (x) {} } }, 60); if (c._rw) { const rw = c._rw; delete c._rw; setTimeout(() => toast(`발행 보상 · 선수 뽑기권 ${rw.tk}개 · 골드볼 ${rw.gb}개`), 400); } }
+function clubMintGo(cid) { if (!clubAuthed()) { clubLoginAsk('카드 발행은'); return; } if (Object.keys(clubGet().cards).length >= CLUB_MAX) { clubFullAsk(1); return; } const c = clubMint(cid); if (c === 'done') { toast('이미 카드를 발행한 커리어예요'); try { render(); } catch (e) {} return; } if (!c) { toast('카드를 만들 수 없는 기록이에요'); return; } try { render(); } catch (e) {} /* 12/6 유저: 내가 키운 선수도 카드팩을 까서 공개 */ setTimeout(() => { try { if (typeof ccPackOpen === 'function') ccPackOpen([c], { pack: 'career' }); else if (typeof ccReveal === 'function') ccReveal(c); } catch (e) { try { ccReveal(c); } catch (x) {} } }, 60); if (c._rw) { const rw = c._rw; delete c._rw; setTimeout(() => toast(`발행 보상 · 선수 뽑기권 ${rw.tk}개 · 골드볼 ${rw.gb}개`), 400); } }
 
 /* ---------- 팀 계산 ---------- */
 function clubSlotOvr(c, slot) {
@@ -28324,7 +28325,7 @@ function clubCss() {
 .club .btn2.sm{height:34px;font-size:13px;border-radius:10px}
 .club .btn2:disabled{opacity:.45}
 .cldet .acts button.warn{background:#3a1f24;color:#ffb4b4}
-.clform>*,.sheet>.clform{flex-shrink:0}.scrim .sheet .ibtn[data-club="shut"]{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;margin:-8px -8px 0 0}.clform label{display:block;font-size:12px;color:#b9b9c3;margin:12px 0 6px}
+.clform>*,.sheet>.clform{flex-shrink:0}.club .clauto{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:10px}.scrim .sheet .ibtn[data-club="shut"]{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;margin:-8px -8px 0 0}.clform label{display:block;font-size:12px;color:#b9b9c3;margin:12px 0 6px}
 .clform input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid #3f3f48;background:#1a1a20;color:#f4f4f5;padding:0 12px;font:700 15px 'Noto Sans KR',sans-serif}
 .clform .sw{display:flex;gap:8px;flex-wrap:wrap}
 .clform .sw button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer}
@@ -28422,9 +28423,9 @@ function vClub() {
     const L = clubSortCards(Object.values(o.cards), u.csort || 'ovr', o);
     h += `${vClubTabs(u.tab, o)}`;
     const P = (o.pend || []).slice().sort((a, b) => b.ovr - a.ovr), full = L.length >= CLUB_MAX;
-    h += `<div class="clcnt"><b>카드 ${L.length} / ${CLUB_MAX}</b><span>${full ? '카드함이 꽉 찼어요 · 로스터에 없는 카드를 눌러 방출할 수 있어요' : `${CLUB_MAX - L.length}장 더 받을 수 있어요`}</span></div>`;
+    h += `<div class="clcnt"><b>카드 ${L.length} / ${CLUB_MAX}</b><span>${full ? '카드함이 꽉 찼어요 · 라인업에 없는 카드를 방출하거나 선수 갈기로 자리를 비워 주세요' : `${CLUB_MAX - L.length}장 더 받을 수 있어요`}</span></div>`;
     h += vClubUnm();
-    if (P.length) h += `<div class="pend"><div class="ph2">대기 카드 ${P.length}장 <small>${full ? '카드를 방출하면 받을 수 있어요' : '바로 받을 수 있어요'}</small></div><div class="grid">${P.map(c => `<div class="pw">${vClubCard(c, t).replace('data-club="det"', 'data-club="pdet"')}<button class="btn2 sm" data-club="recv" data-id="${esc(c.id)}" ${full ? 'disabled' : ''}>받기</button></div>`).join('')}</div></div>`;
+    if (false && P.length) h += `<div class="pend"><div class="ph2">대기 카드 ${P.length}장 <small>${full ? '카드를 방출하면 받을 수 있어요' : '바로 받을 수 있어요'}</small></div><div class="grid">${P.map(c => `<div class="pw">${vClubCard(c, t).replace('data-club="det"', 'data-club="pdet"')}<button class="btn2 sm" data-club="recv" data-id="${esc(c.id)}" ${full ? 'disabled' : ''}>받기</button></div>`).join('')}</div></div>`;
     if (!L.length) h += `<div class="hint" style="padding:30px 0">아직 카드가 없어요.<br>선수가 은퇴하면 여기 카드가 생겨요.</div>`;
     else h += vClubCardBar(u) + (u.cview === 'list' ? `<div class="cllist">${L.map(c => vClubListRow(o, c, t)).join('')}</div>` : `<div class="grid g4">${L.map(c => { const st = clubStatus(o, c); return `<div class="clst">${vClubCard(c, t)}<span class="clst-${st[1]}">${st[0]}</span></div>`; }).join('')}</div>`) + `<div class="hint">능력치는 통산 누적 기록과 전성기 3시즌(가장 잘한 해 기준)을 함께 반영해요. KBO와 MLB는 리그 수준 차이를 보정했어요.</div>`;
     return h + '</div>';
@@ -28447,7 +28448,7 @@ function vClub() {
       : `<div class="hint" style="padding:18px 0;text-align:center">명단에서 빠진 선수가 없어요</div>`; }
   else h += ['CL', 'RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7'].map(k => vClubRow(o, k, null, HD)).join('');
   h += `</div>`;
-  if (sub === 'order') h += `<button class="btn2" data-club="auto">타순 자동 추천</button>`;
+  h += `<div class="clauto"><button class="btn2" data-club="autofill">라인업 자동 채우기</button>${sub === 'order' ? `<button class="btn2" data-club="auto">타순 자동 추천</button>` : ''}</div>`; /* 12/7 유저: 라인업 자동 채우기 */
   return h + `<div class="hint">선수 카드나 ≡를 끌어서 자리·타순을 바꿀 수 있어요 · 빈 자리는 0점 · 내야는 내야끼리, 외야는 외야끼리 옮길 수 있어요 · 지명타자는 누구나 설 수 있어요</div></div>`;
 }
 function vClubCard(c, t) {
@@ -28620,6 +28621,7 @@ if (typeof document !== 'undefined') {
       case 'out': { const s = o.team.slots || {}; s[k] = null; clubSet(o); u.det = null; break; }
       case 'mv': { const i = +b.getAttribute('data-i'), d = +b.getAttribute('data-d'), ord = (o.team.order && o.team.order.length === 9) ? o.team.order : CLUB_POS.slice(), j = i + d; if (j >= 0 && j < 9) { [ord[i], ord[j]] = [ord[j], ord[i]]; o.team.order = ord; clubSet(o); } break; }
       case 'auto': clubAutoOrder(o); clubSet(o); toast('타순을 추천대로 바꿨어요'); break;
+      case 'autofill': { const n = clubAutoFill(o); clubSet(o); toast(n ? '가장 강한 라인업으로 채웠어요' : '넣을 수 있는 카드가 없어요'); break; }
       case 'edit': u.edit = true; u.ed = null; break;
       case 'lg': u.ed.lg = +v < 0 ? null : +v; break; case 'c1': u.ed.c1 = v; break; case 'c2': u.ed.c2 = v; break; case 'city': u.ed.city = v; break;
       case 'edok': { try { const nm = document.getElementById('cl-nm'), mg = document.getElementById('cl-mg'); if (nm) u.ed.name = nm.value; if (mg) u.ed.mgr = mg.value; } catch (x) {}
@@ -28778,6 +28780,37 @@ if (CLUB_ON && typeof window !== 'undefined') { try { if (/handoff/.test(locatio
   const okO = o => CLUB_HO_OK.includes(o) || (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(o) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname));
   window.addEventListener('message', e => { try { if (!okO(e.origin) || !e.data || e.data.type !== 'mbl-handoff') return; const n = clubHandoffIn(e.data.slots); try { e.source.postMessage({ type: 'mbl-handoff-ok', n }, e.origin); } catch (x) {} if (n) { window.__clubHoN = n; if (ui.club) clubHoShow(); } if (window.__clubHoFull) setTimeout(() => { try { toast('기기 저장 공간이 꽉 차서 일부 커리어는 못 가져왔어요 · 이미 발행한 커리어를 지우고 다시 눌러 주세요'); } catch (x) {} }, 2600); } catch (x) {} });
   const ping = () => { try { window.opener.postMessage({ type: 'mbl-handoff-ready' }, '*'); } catch (e) {} }; ping(); setTimeout(ping, 800); setTimeout(ping, 2000); } } catch (e) {} }
+
+/* 12/7 유저: 카드함 50장 — 대기 카드 없이, 넘치게 받으려 하면 안내 창 */
+function clubPendFold() { try { const o = JSON.parse(localStorage.getItem(CLUBK) || 'null'); if (!o || !Array.isArray(o.pend) || !o.pend.length) return; o.cards = o.cards || {}; o.pend.forEach(c => { if (c && c.id && !o.cards[c.id] && !(o.gone || {})[c.id]) { delete c.pend; o.cards[c.id] = c; } }); o.pend = []; localStorage.setItem(CLUBK, JSON.stringify(o)); } catch (e) {} }
+clubPendFold();
+function clubFullAsk(need) { try { if (document.querySelector('.dshort')) return; const n = Object.keys(clubGet().cards).length, room = Math.max(0, CLUB_MAX - n);
+  try { dshortCss(); } catch (x) {} /* 스타일은 뽑기권 부족 창과 같이 씀 */
+  const el = document.createElement('div'); el.className = 'dshort';
+  el.innerHTML = `<div class="dshort-box" role="dialog" aria-label="카드함 가득 참"><h3>카드함이 가득 찼어요</h3><p>${room > 0 ? `카드함에 ${room}장 자리가 남았어요. ${need}장을 받으려면 ${need - room}장 더 비워야 해요.` : '새 카드를 받으려면 라인업에 없는 카드를 방출하거나 선수 갈기로 자리를 비워 주세요.'}</p><div class="dshort-w"><div><small>카드</small><b>${n} / ${CLUB_MAX}</b></div><div><small>받으려는 카드</small><b>${need}장</b></div></div><div class="dshort-ft"><button data-ds="x">닫기</button><button class="ok" data-ds="cards">내 카드 정리하기</button></div></div>`;
+  el.addEventListener('click', e => { const b = e.target.closest('[data-ds]'); if (!b && e.target !== el) return; e.stopPropagation(); el.remove(); if (b && b.dataset.ds === 'cards') { try { ui.club = Object.assign(ui.club || {}, { tab: 'cards', grind: false }); } catch (x) {} } try { render(); } catch (x) {} });
+  document.body.appendChild(el); } catch (e) { try { toast('카드함이 가득 찼어요'); } catch (x) {} } }
+
+/* 12/7 유저: 라인업 자동 채우기 — 가진 카드로 팀 OVR이 가장 높게 (자리마다 그 자리 OVR 높은 순으로 짝짓기) */
+function clubAutoFill(o) { try { const C = o.cards, cards = Object.values(C).filter(c => c && c.id); const s = o.team.slots = {};
+    const used = new Set(), usedP = new Set(); let tw = null; const isT = c => c.kind === 'T';
+    const okT = c => !isT(c) || !tw || tw === c.id;
+    /* 투수: 선발 5 · 마무리 · 불펜 7 */
+    const sps = cards.filter(c => clubCanSlot(c, 'SP1')).sort((a, b) => b.povr - a.povr);
+    ['SP1', 'SP2', 'SP3', 'SP4', 'SP5'].forEach(k => { const c = sps.find(x => !usedP.has(x.id) && okT(x)); if (c) { s[k] = c.id; usedP.add(c.id); if (isT(c)) tw = c.id; } });
+    const rps = cards.filter(c => clubCanSlot(c, 'RP1')).sort((a, b) => (b.povr + (b.rp === 'CL' ? 1.5 : 0)) - (a.povr + (a.rp === 'CL' ? 1.5 : 0)));
+    { const c = rps.find(x => !usedP.has(x.id) && okT(x)); if (c) { s.CL = c.id; usedP.add(c.id); if (isT(c)) tw = c.id; } }
+    const rps2 = rps.slice().sort((a, b) => b.povr - a.povr);
+    ['RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7'].forEach(k => { const c = rps2.find(x => !usedP.has(x.id) && okT(x)); if (c) { s[k] = c.id; usedP.add(c.id); if (isT(c)) tw = c.id; } });
+    /* 야수 9자리: (카드, 자리) 짝을 그 자리 OVR 높은 순으로 */
+    const P = []; cards.forEach(c => { if (c.bovr == null) return; CLUB_POS.forEach(k => { if (clubCanSlot(c, k)) { const v = clubSlotOvr(c, k); if (v > 0) P.push([v + (k === c.bpos ? .01 : 0), c, k]); } }); });
+    P.sort((a, b) => b[0] - a[0]); const filled = new Set();
+    for (const [, c, k] of P) { if (filled.has(k) || used.has(c.id) || !okT(c)) continue; if (isT(c) && usedP.has(c.id) && tw !== c.id) continue; s[k] = c.id; used.add(c.id); filled.add(k); if (isT(c)) tw = c.id; if (filled.size === CLUB_POS.length) break; }
+    /* 벤치 4 */
+    const bn = cards.filter(c => c.bovr != null && !used.has(c.id) && !usedP.has(c.id) && !isT(c)).sort((a, b) => b.bovr - a.bovr);
+    ['B1', 'B2', 'B3', 'B4'].forEach((k, i) => { const c = bn[i]; if (c) { s[k] = c.id; used.add(c.id); } });
+    o.team.order = CLUB_POS.slice(); try { clubAutoOrder(o); } catch (e) {}
+    return Object.values(s).filter(Boolean).length; } catch (e) { return 0; } }
 /* ===================== 12/5 유저: 카드 디자인 v2 · 은퇴 카드 공개 연출 · 사인볼 카드 뽑기 연출 =====================
    참고한 연출: FC 얼티밋 팀 워크아웃(빛 기둥 → 포지션 → 리그 순서로 단서 → 카드 공개), 마구마구·컴프야 카드 오픈(뒷면 → 뒤집기 → 등급 빛),
    스포츠 카드 '리프랙터/프리즘' 패럴렐(높은 등급일수록 무지개 반사 · 움직이는 빛 띠)
@@ -29316,7 +29349,7 @@ function drawOvr() { let u = Math.random(), bi = DRAW_P.length - 1; for (let i =
   const [a, b] = DRAW_P[bi]; if (a >= 110) return 110; const lo = Math.max(a, 72), hi = Math.min(b, 109); /* 플래티넘 이하는 72~84 */ return lo + Math.floor(Math.random() * (hi - lo + 1)); }
 let _drawBusy = false;
 async function drawGo(n, kind) {
-  if (_drawBusy) return; const o0 = clubGet(), w0 = walGet(o0); if (w0.tk < n) { drawShort(n); return; }
+  if (_drawBusy) return; const o0 = clubGet(), w0 = walGet(o0); if (w0.tk < n) { drawShort(n); return; } if (Object.keys(o0.cards).length + n > CLUB_MAX) { clubFullAsk(n); return; } /* 12/7 유저: 카드함 50장 넘게는 못 받음 */
   _drawBusy = true; const ready = DRAW_POOL && Date.now() - DRAW_POOL_T < 30 * 60000; let bt = null;
   /* 12/6: 서버 명단이 아직이면 기다리지 않고 기본 명단으로 바로 뽑음 (서버 명단은 뒤에서 받아 둠) */
   let pool; try { if (ready) pool = DRAW_POOL; else if (typeof DRAW_BASE !== 'undefined' && DRAW_BASE.length) { pool = DRAW_BASE; drawPoolSoon(); } else if (_drawPoolP) { pool = await _drawPoolP; if (!pool) throw new Error('pool'); } else pool = await drawPool(); } catch (e) { pool = Object.values(clubGet().cards).filter(c => c && (c.br || c.pr)); if (pool.length < 3) { _drawBusy = false; if (bt) bt.classList.remove('busy'); toast('선수 명단을 불러오지 못했어요 · 잠시 후 다시 눌러 주세요'); return; } }
@@ -29505,15 +29538,17 @@ function ccbFit(root) { (root || document).querySelectorAll('.ccb-in').forEach(e
 
 /* 12/6 유저: 뽑기권이 모자라면 안내 창 (골드볼이 충분하면 바로 교환) */
 function drawShort(n) { try { if (document.querySelector('.dshort')) return; const o = clubGet(), w = walGet(o), canEx = false; /* 12/7 유저: 골드볼→뽑기권 교환 안내·버튼 빼기 */
-  if (!document.getElementById('dshort-css')) { const s = document.createElement('style'); s.id = 'dshort-css'; s.textContent = `.dshort{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,6,10,.72)}
-.dshort-box{width:100%;max-width:360px;background:#1c1c22;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.5),inset 0 0 0 1px #2e2e38;padding:22px 20px 16px;color:#e4e4e7;font:500 14px/1.7 'Noto Sans KR',sans-serif}
-.dshort-box h3{margin:0 0 8px;font:800 18px/1.4 'Noto Sans KR',sans-serif;color:#fff}.dshort-box p{margin:0 0 6px}
-.dshort-w{display:flex;gap:8px;margin:12px 0 14px}.dshort-w div{flex:1;background:#262630;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.dshort-w small{font:600 12px 'Noto Sans KR',sans-serif;color:#c4c4cc}.dshort-w b{font:800 18px/1.2 'Noto Sans KR',sans-serif;color:#fff}
-.dshort-ft{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dshort-ft.one{grid-template-columns:1fr}.dshort-ft button{height:48px;border:0;border-radius:12px;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer;background:#2c2c35;color:#e4e4e7}.dshort-ft .ok{background:#3182f6;color:#fff}`; document.head.appendChild(s); }
+  dshortCss();
   const el = document.createElement('div'); el.className = 'dshort';
   el.innerHTML = `<div class="dshort-box" role="dialog" aria-label="뽑기권 부족"><h3>뽑기권이 부족해요</h3><p>매일 출석하거나 카드를 발행하면 뽑기권과 골드볼을 받을 수 있어요.</p><div class="dshort-w"><div><small>뽑기권</small><b>${(w.tk || 0).toLocaleString()}개</b></div><div><small>골드볼</small><b>${(w.gb || 0).toLocaleString()}개</b></div></div><div class="dshort-ft ${canEx ? '' : 'one'}">${canEx ? '<button data-ds="x">닫기</button><button class="ok" data-ds="ex">교환하기</button>' : '<button class="ok" data-ds="x">확인</button>'}</div></div>`;
   el.addEventListener('click', e => { const b = e.target.closest('[data-ds]'); if (!b && e.target !== el) return; e.stopPropagation(); if (b && b.dataset.ds === 'ex') { const o2 = clubGet(), w2 = walGet(o2); if (w2.gb >= DRAW_EX) { w2.gb -= DRAW_EX; w2.tk += 1; clubSet(o2); toast('뽑기권 1개를 받았어요'); } } el.remove(); try { render(); } catch (x) {} });
   document.body.appendChild(el); } catch (e) { try { toast('뽑기권이 부족해요'); } catch (x) {} } }
+
+function dshortCss() { try {if (!document.getElementById('dshort-css')) { const s = document.createElement('style'); s.id = 'dshort-css'; s.textContent = `.dshort{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,6,10,.72)}
+.dshort-box{width:100%;max-width:360px;background:#1c1c22;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.5),inset 0 0 0 1px #2e2e38;padding:22px 20px 16px;color:#e4e4e7;font:500 14px/1.7 'Noto Sans KR',sans-serif}
+.dshort-box h3{margin:0 0 8px;font:800 18px/1.4 'Noto Sans KR',sans-serif;color:#fff}.dshort-box p{margin:0 0 6px}
+.dshort-w{display:flex;gap:8px;margin:12px 0 14px}.dshort-w div{flex:1;background:#262630;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.dshort-w small{font:600 12px 'Noto Sans KR',sans-serif;color:#c4c4cc}.dshort-w b{font:800 18px/1.2 'Noto Sans KR',sans-serif;color:#fff}
+.dshort-ft{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dshort-ft.one{grid-template-columns:1fr}.dshort-ft button{height:48px;border:0;border-radius:12px;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer;background:#2c2c35;color:#e4e4e7}.dshort-ft .ok{background:#3182f6;color:#fff}`; document.head.appendChild(s); } } catch (e) {} }
 /* ===== 12/6 유저: 유저에게 보내는 공지(편지) — 첫 화면에서 한 번 · 기기마다 '다시 보지 않기' / '닫기' ===== */
 const NTC_KEY = 'bb_ntc_1206b', NTC_H0 = typeof location !== 'undefined' ? location.hash : '';
 const NTC_HTML = `<h2>기록 초기화와 앞으로의 계획 안내</h2>
