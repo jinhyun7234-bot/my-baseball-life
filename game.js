@@ -24063,21 +24063,25 @@ function wbcLastQF1207(){try{let last=S._wbcQFL1204||2026;const pl=S.wbcPl||[],s
 /* 12/4 유저: 이벤트 선택 결과에 '뭐가 올랐고 뭐가 내렸는지' 칩으로 보여 주기 (능력치·구종·워크에식·멘탈·감독 신뢰·팀 분위기·인기·돈·피로·컨디션·성장 포인트) */
 /* 12/7 유저 제보 '인기↑라고 했는데 결과에 인기+가 없을 때가 있다': 선택지에 적힌 ↑/↓는 꼭 지킴 — 실제 변화가 1 미만이면 그 방향으로 1 채움 · 이미 최대/최소면 결과에 'MAX'/'MIN' 표시 */
 let PROM1207=null;
-{const PK=[['인기','fame',()=>S.rel,0,100],['멘탈','men',()=>ME.hid,20,80],['워크에식','we',()=>ME.hid,20,80],['내구성','dur',()=>ME.hid,20,80],['감독 신뢰','coach',()=>S.rel,0,100],['팀 분위기','chem',()=>S.rel,0,100],['피로','fat',()=>ME,0,100]];
- const _chP=choose;choose=function(i){PROM1207=null;let q=null,c=null,b={};try{q=typeof nextQ==='function'?nextQ():S.queue&&S.queue[0];c=q&&q.ch&&q.ch[i];for(const [,k,o] of PK){const O=o();if(O)b[k]=O[k]}}catch(e){}
+{/* 12/7 유저 '멘탈↑ 컨디션↑인데 결과엔 하나만': '멘탈 조금↑'·'신뢰·멘탈↑'·'컨디션↑'·'호감↑'·'성장 포인트↑'도 지킴 */
+ const PK={fame:['인기',()=>S.rel,0,100],men:['멘탈',()=>ME.hid,20,80],we:['워크에식',()=>ME.hid,20,80],dur:['내구성',()=>ME.hid,20,80],coach:['감독 신뢰',()=>S.rel,0,100],chem:['팀 분위기',()=>S.rel,0,100],fat:['피로',()=>ME,0,100],form:['컨디션',()=>ME,-6,6],xp:['성장 포인트',()=>ME,0,1e9],aff:['호감',()=>S.gf,0,100]};
+ const AL={'인기':'fame','멘탈':'men','워크에식':'we','내구성':'dur','감독 신뢰':'coach','신뢰':'coach','팀 분위기':'chem','분위기':'chem','피로':'fat','피로도':'fat','컨디션':'form','성장 포인트':'xp','포인트':'xp','성장':'xp','호감':'aff'};
+ const parse=txt=>{const out={};String(txt||'').split(/\s·\s|,|\(|\)|·\s|\s·/).forEach(seg=>{for(const m of seg.matchAll(/([^↑↓]*?)(↑+|↓+)/g)){const up=m[2][0]==='↑';m[1].replace(/(조금|크게|살짝|약간|소폭|많이|대폭|더)\s*$/,'').trim().split(/[·\/]/).forEach(w=>{w=w.trim().replace(/^.*\s(?=(감독 신뢰|팀 분위기|성장 포인트)$)/,'');const k=AL[w]||AL[w.split(/\s+/).pop()];if(k&&out[k]==null)out[k]=up})}});return out};
+ window.__promParse1207=parse;
+ const _chP=choose;choose=function(i){PROM1207=null;let q=null,c=null,b={};try{q=typeof nextQ==='function'?nextQ():S.queue&&S.queue[0];c=q&&q.ch&&q.ch[i];for(const k in PK){const O=PK[k][1]();if(O&&typeof O[k]==='number')b[k]=O[k]}}catch(e){}
   const me0=ME;const r=_chP.apply(this,arguments);
-  try{if(!c||ME!==me0)return r;const txt=String(c.s||'');const P=[];
-   for(const [lb,k,o,lo,hi] of PK){const m=txt.match(new RegExp(lb+'\\s*(↑|↓)'));if(!m)continue;const O=o();if(!O||typeof O[k]!=='number'||typeof b[k]!=='number')continue;const up=m[1]==='↑',d=O[k]-b[k];
+  try{if(!c||ME!==me0)return r;const W=parse(c.s);const P=[];
+   for(const k in W){const [lb,o,lo,hi]=PK[k],O=o();if(!O||typeof O[k]!=='number'||typeof b[k]!=='number')continue;const up=W[k],d=O[k]-b[k];
     if(up&&d<1){if(b[k]>=hi-.01){P.push([lb,'MAX']);continue}O[k]=Math.min(hi,b[k]+Math.max(1,d))}
     else if(!up&&d>-1){if(b[k]<=lo+.01){P.push([lb,'MIN']);continue}O[k]=Math.max(lo,b[k]-Math.max(1,-d))}}
    if(P.length)PROM1207=P}catch(e){}return r}}
 let RESD1204=null;
-{const snap=()=>{try{return{r:{...(ME.r||{})},pt:{...(ME.pt||{})},we:ME.hid&&ME.hid.we,men:ME.hid&&ME.hid.men,dur:ME.hid&&ME.hid.dur,coach:S.rel&&S.rel.coach,chem:S.rel&&S.rel.chem,fame:S.rel&&S.rel.fame,money:S.money,fat:ME.fat,xp:ME.xp,form:ME.form,me:ME,tm:S.pro?(S.pro.league+':'+S.pro.team+':'+(S.pro.mlbTeam!=null?S.pro.mlbTeam:'')+':'+(S.pro.tname||'')):''}}catch(e){return null}};
- const NM={we:'워크에식',men:'멘탈',dur:'내구성',coach:'감독 신뢰',chem:'팀 분위기',fame:'인기',fat:'피로',form:'컨디션',xp:'성장 포인트'};/* 12/5 유저 버그: 내구성 변화가 결과 칩에서 빠져 있었음 */
+{const snap=()=>{try{return{r:{...(ME.r||{})},pt:{...(ME.pt||{})},we:ME.hid&&ME.hid.we,men:ME.hid&&ME.hid.men,dur:ME.hid&&ME.hid.dur,coach:S.rel&&S.rel.coach,chem:S.rel&&S.rel.chem,fame:S.rel&&S.rel.fame,aff:S.gf&&typeof S.gf.aff==='number'?S.gf.aff:null,money:S.money,fat:ME.fat,xp:ME.xp,form:ME.form,me:ME,tm:S.pro?(S.pro.league+':'+S.pro.team+':'+(S.pro.mlbTeam!=null?S.pro.mlbTeam:'')+':'+(S.pro.tname||'')):''}}catch(e){return null}};
+ const NM={we:'워크에식',men:'멘탈',dur:'내구성',coach:'감독 신뢰',chem:'팀 분위기',fame:'인기',fat:'피로',form:'컨디션',xp:'성장 포인트',aff:'호감'};/* 12/5 유저 버그: 내구성 변화가 결과 칩에서 빠져 있었음 */
  const _chD=choose;choose=function(i){const b=snap();const r=_chD.apply(this,arguments);RESD1204=null;
   try{const a=snap();if(!b||!a||b.me!==a.me)return r;if(b.tm!==a.tm)return r;/* 12/5 유저: 이적(트레이드·FA·해외 진출·복귀) 결과엔 칩 안 보여 줌 (새 팀에서 팀 분위기 리셋 등이 '하락'으로 보여 어색) */const L=[];
    for(const g of['r','pt'])for(const k in a[g]){const d=Math.floor(a[g][k]||0)-Math.floor(b[g][k]||0);if(d&&LBL[k])L.push({t:LBL[k],d,good:d>0})}
-   for(const k of['we','men','dur','coach','chem','fame','form']){if(typeof a[k]!=='number'||typeof b[k]!=='number')continue;const d=Math.round(a[k]-b[k]);if(d)L.push({t:NM[k],d,good:d>0})}
+   for(const k of['we','men','dur','coach','chem','fame','form','aff']){if(typeof a[k]!=='number'||typeof b[k]!=='number')continue;const d=Math.round(a[k]-b[k]);if(d)L.push({t:NM[k],d,good:d>0})}
    if(typeof a.fat==='number'&&typeof b.fat==='number'){const d=Math.round(a.fat-b.fat);if(d)L.push({t:'피로',d,good:d<0})}
    if(typeof a.xp==='number'&&typeof b.xp==='number'){const d=Math.round((a.xp-b.xp)*10)/10;if(d>=.5||d<=-.5)L.push({t:'성장 포인트',d:Math.round(d),good:d>0})}
    if(typeof a.money==='number'&&typeof b.money==='number'){const d=a.money-b.money;if(Math.abs(d)>=1)L.push({t:'돈',d,money:1,good:d>0})}
