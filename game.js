@@ -24110,6 +24110,16 @@ if (typeof income === 'function') { const _incAF = income; income = function () 
 /* 12/7: 수비 노화를 숨은 감점에서 실제 능력치로 일부 옮김 (dAgeVis1207 참고) */
 {const _agV1207=agingTick;agingTick=function(){const r=_agV1207.apply(this,arguments);dAgeVis1207();return r}}
 
+/* 12/7 유저: 구글 버튼(첫 화면 오른쪽 위 계정 표시)을 누르면 나오는 설정 맨 위에 계정 칸 — 로그인 상태 · 로그아웃 (로그인 안 했으면 로그인) */
+{const _vstSB=vSettings;vSettings=function(){let h=_vstSB.apply(this,arguments);try{if(typeof sbCfg!=='function'||!sbCfg())return h;const me=SBA.user||SBA.hint,nk=SBA.nick!=null?SBA.nick:(SBA.hint?SBA.hint.nick:null);
+  const G='<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>';
+  const row=me?`<div class="set-row"><span class="set-ic">${G}</span><div class="set-t"><b>${esc(nk||'내 계정')}</b><span>구글 계정 로그인 중 · 커리어 자동 저장</span></div><button class="set-acct" data-sb="logout">로그아웃</button></div>`
+    :`<div class="set-row"><span class="set-ic">${G}</span><div class="set-t"><b>구글 계정</b><span>로그인하면 커리어가 계정에 자동 저장돼요</span></div><button class="set-acct pri" data-sb="google">로그인</button></div>`;
+  h=h.replace('<div class="set-sec">',`<div class="set-sec">${row}</div><div class="set-sec">`)}catch(e){}return h}}
+try{const st=document.createElement('style');st.textContent='.set-acct{flex:none;border:0;border-radius:10px;padding:8px 14px;font:700 13px "Noto Sans KR",sans-serif;background:rgba(127,127,127,.18);color:inherit;cursor:pointer}.set-acct.pri{background:#3182f6;color:#fff}';document.head.appendChild(st)}catch(e){}
+/* 로그아웃하면 열려 있던 설정 창도 새 상태로 */
+{const _sbLo=sbLogout;sbLogout=async function(){const r=await _sbLo.apply(this,arguments);try{if(ui.settings){const ov=document.getElementById('ov');if(ov&&ov.querySelector('[data-st="close"]'))ov.innerHTML=vSettings()}}catch(e){}return r}}
+
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
    · 시즌: 같은 달에 타격·투구 둘 다 시뮬 (선발이면 6일 로테이션 → 시즌 선발 20~24번, 체력이 아주 높고 피로가 낮은 달은 5일 간격(시즌 환산 29번), 등판 전후 휴식으로 타석 경기 4/6~5/6 · 등판일은 지명타자로 타석 · 체력 곡선)
