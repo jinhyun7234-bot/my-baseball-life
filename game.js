@@ -18567,6 +18567,7 @@ const TEAMRE861 = { 트윈스: '무적 트윈스', 베어스: '허슬두!', 히�
         S._r861Y = S.y;
         let tl = TEAMRING861[nick] || [];
         if (nick === '타이거스' && S.tgsKSL861) tl = tl.filter(t => !/불패/.test(t));
+        try { if (typeof psYo1204 === 'function') { let rec = 0; for (let y = S.y - 1; y >= S.y - 5; y--) { const o = psYo1204(y); if (o && o[0] === S.pro.team) { rec = 1; break; } } if (rec) tl = tl.filter(t => !/드디어|마침내|버티고 버틴|오랜만|기다린/.test(t)); } } catch (e) {} /* 12/7 시뮬: 최근 5년 안에 우승한 팀인데 '키워서 보내기만 하던 팀이 드디어 우승' */
         if (tl.length) put(tl, TEAMRE861[nick], 0);
         const ru = typeof myRunnerUps840 === 'function' ? myRunnerUps840() : 0;
         const has = re => out.some(c => c && re.test(String(c.t || '')));
