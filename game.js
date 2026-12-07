@@ -28542,7 +28542,7 @@ function vClub() {
     h += `${vClubTabs(u.tab, o)}`;
     const P = (o.pend || []).slice().sort((a, b) => b.ovr - a.ovr), full = L.length >= CLUB_MAX;
     if (u.relm) return h + vClubRelM(o) + '</div>'; /* 12/7 유저: 카드 여러 장 골라서 한 번에 방출 */
-    h += `<div class="clcnt clcnt2"><div><b>카드 ${L.length} / ${CLUB_MAX}</b><span>${full ? '카드함이 꽉 찼어요 · 라인업에 없는 카드를 방출해서 자리를 비워 주세요' : `${CLUB_MAX - L.length}장 더 받을 수 있어요`}</span></div>${L.length ? '<button class="clrelb" data-club="relm">방출하기</button>' : ''}</div>`;
+    h += `<div class="clcnt clcnt2"><div><b>카드 ${L.length} / ${CLUB_MAX}</b><span>${full ? '카드함이 꽉 찼어요 · 라인업에 없는 카드를 팔아서 자리를 비워 주세요' : `${CLUB_MAX - L.length}장 더 받을 수 있어요`}</span></div>${L.length ? '<button class="clrelb" data-club="relm">팔기</button>' : ''}</div>`;
     h += vClubUnm();
     if (false && P.length) h += `<div class="pend"><div class="ph2">대기 카드 ${P.length}장 <small>${full ? '카드를 방출하면 받을 수 있어요' : '바로 받을 수 있어요'}</small></div><div class="grid">${P.map(c => `<div class="pw">${vClubCard(c, t).replace('data-club="det"', 'data-club="pdet"')}<button class="btn2 sm" data-club="recv" data-id="${esc(c.id)}" ${full ? 'disabled' : ''}>받기</button></div>`).join('')}</div></div>`;
     if (!L.length) h += `<div class="hint" style="padding:30px 0">아직 카드가 없어요.<br>선수가 은퇴하면 여기 카드가 생겨요.</div>`;
@@ -28594,7 +28594,7 @@ function clubDetBody(o, c, slot) { const id = c.id;
   if (c.skills && c.skills.length && typeof ccBack !== 'function') h += `<div class="chips">${c.skills.map(s => `<span>${esc(s)}</span>`).join('')}</div>`;
   h += `<div class="clnote">능력치는 통산 누적 기록과 전성기 3시즌(가장 잘한 해 기준)을 함께 반영해요. KBO와 MLB는 리그 수준 차이를 보정했어요.</div>`;
   const inRoster = CLUB_SLOTS.some(k => (t.slots || {})[k] === id);
-  h += `<div class="acts">${typeof ccBack === 'function' ? '' : `<button data-club="recap" data-id="${esc(id)}">리캡 보기</button>`}${slot ? `<button data-club="out" data-k="${esc(slot)}">빼기</button><button class="pri" data-club="slot" data-k="${esc(slot)}">바꾸기</button>` : (inRoster ? '' : `${ui.club && ui.club.rel === id ? `<button class="warn" data-club="relok" data-id="${esc(id)}">정말 방출</button>` : `<button data-club="rel" data-id="${esc(id)}">방출</button>`}<button class="pri" data-club="put" data-id="${esc(id)}">자리 넣기</button>`)}</div>${!slot && !inRoster ? '<div class="hint" style="margin-top:8px">방출한 카드는 다시 받을 수 없어요.</div>' : ''}</div>`;
+  h += `<div class="acts">${typeof ccBack === 'function' ? '' : `<button data-club="recap" data-id="${esc(id)}">리캡 보기</button>`}${slot ? `<button data-club="out" data-k="${esc(slot)}">빼기</button><button class="pri" data-club="slot" data-k="${esc(slot)}">바꾸기</button>` : (inRoster ? '' : `${ui.club && ui.club.rel === id ? `<button class="warn" data-club="relok" data-id="${esc(id)}">골드볼 ${clubSellGb(c)}개 받고 팔기</button>` : `<button data-club="rel" data-id="${esc(id)}">팔기</button>`}<button class="pri" data-club="put" data-id="${esc(id)}">자리 넣기</button>`)}</div>${!slot && !inRoster ? '<div class="hint" style="margin-top:8px">판 카드는 다시 받을 수 없어요.</div>' : ''}</div>`;
   return h;
 }
 function vClubPick(slot, putId) {
@@ -28739,7 +28739,7 @@ if (typeof document !== 'undefined') {
       case 'rsel': { const sl = u.rsel = u.rsel || [], i = sl.indexOf(id); if (i >= 0) sl.splice(i, 1); else sl.push(id); break; }
       case 'rall': { const L2 = clubRelable(o); u.rsel = (u.rsel || []).length === L2.length ? [] : L2.map(c => c.id); break; }
       case 'rgo': clubRelAsk(); return;
-      case 'relok': { if (CLUB_SLOTS.some(x => (o.team.slots || {})[x] === id)) break; delete o.cards[id]; (o.gone = o.gone || {})[id] = 1; clubSet(o); u.det = null; u.rel = null; toast('카드를 방출했어요'); break; }
+      case 'relok': { if (CLUB_SLOTS.some(x => (o.team.slots || {})[x] === id) || !o.cards[id]) break; const g = clubSellGb(o.cards[id]); delete o.cards[id]; (o.gone = o.gone || {})[id] = 1; walGet(o).gb += g; clubSet(o); u.det = null; u.rel = null; toast(`카드를 팔고 골드볼 ${g}개를 받았어요`); break; }
       case 'recv': { o.pend = o.pend || []; const i = o.pend.findIndex(x => x && x.id === id); if (i >= 0 && Object.keys(o.cards).length < CLUB_MAX) { const c = o.pend.splice(i, 1)[0]; delete c.pend; o.cards[c.id] = c; clubSet(o); toast('카드를 받았어요'); } break; }
       case 'pick': clubPlace(o, k, id); if (!o.team.order || o.team.order.length !== 9) o.team.order = CLUB_POS.slice(); clubSet(o); u.pick = u.put = null; u.det = null; break;
       case 'out': { const s = o.team.slots || {}; s[k] = null; clubSet(o); u.det = null; break; }
@@ -28911,27 +28911,29 @@ clubPendFold();
 function clubFullAsk(need) { try { if (document.querySelector('.dshort')) return; const n = Object.keys(clubGet().cards).length, room = Math.max(0, CLUB_MAX - n);
   try { dshortCss(); } catch (x) {} /* 스타일은 뽑기권 부족 창과 같이 씀 */
   const el = document.createElement('div'); el.className = 'dshort';
-  el.innerHTML = `<div class="dshort-box" role="dialog" aria-label="카드함 가득 참"><h3>카드함이 가득 찼어요</h3><p>${room > 0 ? `카드함에 ${room}장 자리가 남았어요. ${need}장을 받으려면 ${need - room}장 더 비워야 해요.` : '새 카드를 받으려면 라인업에 없는 카드를 방출해서 자리를 비워 주세요.'}</p><div class="dshort-w"><div><small>카드</small><b>${n} / ${CLUB_MAX}</b></div><div><small>받으려는 카드</small><b>${need}장</b></div></div><div class="dshort-ft"><button data-ds="x">닫기</button><button class="ok" data-ds="cards">내 카드 정리하기</button></div></div>`;
+  el.innerHTML = `<div class="dshort-box" role="dialog" aria-label="카드함 가득 참"><h3>카드함이 가득 찼어요</h3><p>${room > 0 ? `카드함에 ${room}장 자리가 남았어요. ${need}장을 받으려면 ${need - room}장 더 비워야 해요.` : '새 카드를 받으려면 라인업에 없는 카드를 팔아서 자리를 비워 주세요.'}</p><div class="dshort-w"><div><small>카드</small><b>${n} / ${CLUB_MAX}</b></div><div><small>받으려는 카드</small><b>${need}장</b></div></div><div class="dshort-ft"><button data-ds="x">닫기</button><button class="ok" data-ds="cards">내 카드 정리하기</button></div></div>`;
   el.addEventListener('click', e => { const b = e.target.closest('[data-ds]'); if (!b && e.target !== el) return; e.stopPropagation(); el.remove(); if (b && b.dataset.ds === 'cards') { try { ui.club = Object.assign(ui.club || {}, { tab: 'cards', grind: false }); } catch (x) {} } try { render(); } catch (x) {} });
   document.body.appendChild(el); } catch (e) { try { toast('카드함이 가득 찼어요'); } catch (x) {} } }
 
 /* 12/7 유저: 방출하기 — 라인업에 없는 카드를 골라서 한 번에 · OVR 90 이상이 끼어 있으면 제일 높은 카드를 짚어서 한 번 더 확인 */
+/* 12/8 유저: 선수 팔면 골드볼 — 카드 발행 보상과 같은 곡선 (OVR 75 이하 1개 · 108 이상 3개) */
+function clubSellGb(c) { const f = Math.max(0, Math.min(1, (((c && c.ovr) || 0) - 75) / 33)); return Math.round(1 + 2 * f); }
 function clubRelable(o) { const ros = new Set(CLUB_SLOTS.map(k => (o.team.slots || {})[k]).filter(Boolean)); return Object.values(o.cards).filter(c => c && !ros.has(c.id)).sort((a, b) => a.ovr - b.ovr); }
 function vClubRelM(o) { const u = ui.club, L = clubRelable(o), sel = u.rsel = (u.rsel || []).filter(id => L.some(c => c.id === id));
-  let h = `<div class="relhd"><b>방출할 카드 고르기</b></div><p class="relp">${L.length ? '라인업에 있는 카드는 방출할 수 없어요. 방출한 카드는 다시 받을 수 없어요.' : '라인업에 없는 카드가 없어요. 라인업에서 먼저 빼야 방출할 수 있어요.'}</p>`;
+  let h = `<div class="relhd"><b>팔 카드 고르기</b></div><p class="relp">${L.length ? '라인업에 있는 카드는 팔 수 없어요. 판 카드는 다시 받을 수 없어요. OVR이 높을수록 골드볼을 더 받아요.' : '라인업에 없는 카드가 없어요. 라인업에서 먼저 빼야 팔 수 있어요.'}</p>`;
   if (L.length) h += `<div class="ggrid">${L.map(c => `<button class="${sel.includes(c.id) ? 'sel' : ''}" data-club="rsel" data-id="${esc(c.id)}" aria-label="${esc(c.name)} OVR ${c.ovr}">${typeof ccCard === 'function' ? ccCard(c, 'S') : esc(c.name)}</button>`).join('')}</div>`;
-  h += `<div class="gbar relbar"><span>${sel.length ? `${sel.length}장 골랐어요` : '카드를 눌러서 골라요'}</span><button class="dbtn g" data-club="relx">취소</button>${L.length ? `<button class="dbtn g" data-club="rall">${sel.length === L.length ? '선택 해제' : '전부'}</button>` : ''}<button class="dbtn red" data-club="rgo" ${sel.length ? '' : 'disabled'}>방출</button></div>`;
+  h += `<div class="gbar relbar"><span>${sel.length ? `${sel.length}장 · 골드볼 ${sel.reduce((t, id) => t + clubSellGb(L.find(c => c.id === id)), 0)}개` : '카드를 눌러서 골라요'}</span><button class="dbtn g" data-club="relx">취소</button>${L.length ? `<button class="dbtn g" data-club="rall">${sel.length === L.length ? '선택 해제' : '전부'}</button>` : ''}<button class="dbtn red" data-club="rgo" ${sel.length ? '' : 'disabled'}>팔기</button></div>`;
   return h; }
 function clubRelAsk() { try { if (document.querySelector('.dshort')) return; const o = clubGet(), u = ui.club || {}, L = clubRelable(o), ids = (u.rsel || []).filter(id => L.some(c => c.id === id)); if (!ids.length) return;
   try { dshortCss(); } catch (x) {}
-  const cs = ids.map(id => o.cards[id]).sort((a, b) => b.ovr - a.ovr), hi = cs.filter(c => c.ovr >= 90), top = cs[0], n = cs.length;
+  const cs = ids.map(id => o.cards[id]).sort((a, b) => b.ovr - a.ovr), hi = cs.filter(c => c.ovr >= 90), top = cs[0], n = cs.length, gsum = cs.reduce((t, c) => t + clubSellGb(c), 0);
   const body = hi.length
-    ? `<h3>${esc(top.name)} 선수가 포함돼 있어요</h3><p>${top.kind === 'T' && top.bovr != null && top.povr != null ? `타자 ${top.bovr} · 투수 ${top.povr}` : `OVR ${top.ovr}`} 카드예요.${hi.length > 1 ? ` 이 선수 말고도 OVR 90 이상 카드가 ${hi.length - 1}장 더 있어요.` : ''} 방출한 카드는 다시 받을 수 없어요.</p><p>그래도 ${n}장을 방출할까요?</p>`
-    : `<h3>카드 ${n}장을 방출할까요?</h3><p>가장 높은 카드는 ${esc(top.name)} (${top.kind === 'T' && top.bovr != null && top.povr != null ? `타자 ${top.bovr} · 투수 ${top.povr}` : `OVR ${top.ovr}`})예요. 방출한 카드는 다시 받을 수 없어요.</p><p>정말 방출할까요?</p>`;
+    ? `<h3>${esc(top.name)} 선수가 포함돼 있어요</h3><p>${top.kind === 'T' && top.bovr != null && top.povr != null ? `타자 ${top.bovr} · 투수 ${top.povr}` : `OVR ${top.ovr}`} 카드예요.${hi.length > 1 ? ` 이 선수 말고도 OVR 90 이상 카드가 ${hi.length - 1}장 더 있어요.` : ''} 판 카드는 다시 받을 수 없어요.</p><p>그래도 ${n}장을 팔고 골드볼 ${gsum}개를 받을까요?</p>`
+    : `<h3>카드 ${n}장을 팔까요?</h3><p>가장 높은 카드는 ${esc(top.name)} (${top.kind === 'T' && top.bovr != null && top.povr != null ? `타자 ${top.bovr} · 투수 ${top.povr}` : `OVR ${top.ovr}`})예요. 판 카드는 다시 받을 수 없어요.</p><p>골드볼 ${gsum}개를 받아요.</p>`;
   const el = document.createElement('div'); el.className = 'dshort';
-  el.innerHTML = `<div class="dshort-box" role="dialog" aria-label="카드 방출 확인">${typeof ccCard === 'function' ? `<div style="width:84px;margin:0 auto 12px">${ccCard(top, 'S')}</div>` : ''}${body}<div class="dshort-ft" style="margin-top:14px"><button data-ds="x">취소</button><button class="ok" data-ds="go" style="background:#e5484d">${n}장 방출하기</button></div></div>`;
+  el.innerHTML = `<div class="dshort-box" role="dialog" aria-label="카드 팔기 확인">${typeof ccCard === 'function' ? `<div style="width:84px;margin:0 auto 12px">${ccCard(top, 'S')}</div>` : ''}${body}<div class="dshort-ft" style="margin-top:14px"><button data-ds="x">취소</button><button class="ok" data-ds="go" style="background:#e5484d">${n}장 팔기</button></div></div>`;
   el.addEventListener('click', e => { const b = e.target.closest('[data-ds]'); if (!b && e.target !== el) return; e.stopPropagation(); el.remove();
-    if (b && b.dataset.ds === 'go') { const o2 = clubGet(), ok = new Set(clubRelable(o2).map(c => c.id)); let k = 0; o2.gone = o2.gone || {}; ids.forEach(id => { if (ok.has(id) && o2.cards[id]) { delete o2.cards[id]; o2.gone[id] = 1; k++; } }); if (k) clubSet(o2); if (ui.club) { ui.club.relm = 0; ui.club.rsel = []; } toast(`카드 ${k}장을 방출했어요`); }
+    if (b && b.dataset.ds === 'go') { const o2 = clubGet(), ok = new Set(clubRelable(o2).map(c => c.id)); let k = 0, g = 0; o2.gone = o2.gone || {}; ids.forEach(id => { if (ok.has(id) && o2.cards[id]) { g += clubSellGb(o2.cards[id]); delete o2.cards[id]; o2.gone[id] = 1; k++; } }); if (k) { walGet(o2).gb += g; clubSet(o2); } if (ui.club) { ui.club.relm = 0; ui.club.rsel = []; } toast(k ? `카드 ${k}장을 팔고 골드볼 ${g}개를 받았어요` : '팔 수 있는 카드가 없어요'); }
     try { render(); } catch (x) {} });
   document.body.appendChild(el); } catch (e) {} }
 /* 12/7 유저: 라인업 자동 채우기 — 가진 카드로 팀 OVR이 가장 높게 (자리마다 그 자리 OVR 높은 순으로 짝짓기) */
@@ -29824,10 +29826,10 @@ if (typeof clubMint === 'function') { const _cm = clubMint; clubMint = function 
   const PVG = 'pvG1';
   /* 12/7 유저: 선물 골드볼 5 → 10 · 이미 5개 받은 계정은 5개 더 (pvG2) */
   const grant = () => { try { if (!pvHost()) return false; const o = clubGet(), w = walGet(o); let msg = null;
-      if (!o[PVG]) { w.tk += 30; w.gb += 10; o[PVG] = 1; o.pvG2 = 1; msg = '체험판 선물로 뽑기권 30개와 골드볼 10개를 받았어요'; }
-      else if (!o.pvG2) { w.gb += 5; o.pvG2 = 1; msg = '체험판 선물 골드볼 5개를 더 받았어요'; }
+      if (!o[PVG]) { w.tk += 30; w.gb += 10; o[PVG] = 1; o.pvG2 = 1; o.pvG3 = 1; msg = '체험판 선물로 뽑기권 30개와 골드볼 10개를 받았어요'; }
+      else { let g = 0; if (!o.pvG2) { g += 5; o.pvG2 = 1; } if (!o.pvG3) { g += 5; o.pvG3 = 1; } /* 12/8 유저: 지금 유저들한테 골드볼 5개씩 더 */ if (g) { w.gb += g; msg = `선물 골드볼 ${g}개를 받았어요`; } }
       if (!msg) return false; clubSet(o); setTimeout(() => { try { toast(msg); } catch (e) {} }, 2600); /* 출석 보상 안내 다음에 */ return true; } catch (e) { return false; } };
-  if (typeof clubCloudPull === 'function') { const _p = clubCloudPull; clubCloudPull = async function () { let L0 = null, L2 = null; try { const o0 = clubGet(); L0 = o0[PVG]; L2 = o0.pvG2; } catch (e) {} const r = await _p.apply(this, arguments);
-    try { if (L0 || L2) { const o = clubGet(); let ch = false; if (L0 && !o[PVG]) { o[PVG] = L0; ch = true; } if (L2 && !o.pvG2) { o.pvG2 = L2; ch = true; } if (ch) localStorage.setItem(CLUBK, JSON.stringify(o)); } } catch (e) {}
+  if (typeof clubCloudPull === 'function') { const _p = clubCloudPull; clubCloudPull = async function () { let L0 = null, L2 = null, L3 = null; try { const o0 = clubGet(); L0 = o0[PVG]; L2 = o0.pvG2; L3 = o0.pvG3; } catch (e) {} const r = await _p.apply(this, arguments);
+    try { if (L0 || L2 || L3) { const o = clubGet(); let ch = false; if (L0 && !o[PVG]) { o[PVG] = L0; ch = true; } if (L2 && !o.pvG2) { o.pvG2 = L2; ch = true; } if (L3 && !o.pvG3) { o.pvG3 = L3; ch = true; } if (ch) localStorage.setItem(CLUBK, JSON.stringify(o)); } } catch (e) {}
     const g = grant(); if (g) { try { render(); } catch (e) {} } return r || g; }; }
 } catch (e) {} })();
