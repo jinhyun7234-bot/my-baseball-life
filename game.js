@@ -22957,6 +22957,20 @@ async function sbUser() {
   } catch (e) { return null; }
 }
 /* 12/2: 서버 설정(구글 로그인 켜짐 · 저장 표 있음)이 끝났을 때만 로그인 버튼을 보여 줌 — 설정 전에 올려도 안 되는 버튼이 안 보이게, 설정되면 자동으로 켜짐 */
+
+/* 12/7 유저 제보: 네이버 앱 안에서 구글 로그인 안 됨 — 구글이 앱 내장 브라우저 로그인을 막음. 토스트 대신 안내창 + 안드로이드는 크롬으로 바로 열기 */
+function inApp1207() { const u = navigator.userAgent || ''; return /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|NAVER\(|DaumApps|everytimeApp|BAND\/|; wv\)/i.test(u); }
+function inAppOpen1207() { const u = navigator.userAgent || '', url = location.href.split('#')[0];
+  if (/KAKAOTALK/i.test(u)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); return true; }
+  if (/Android/i.test(u)) { location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end'; return true; }
+  return false; }
+function inAppAsk1207() { const u = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(u), canOpen = /KAKAOTALK|Android/i.test(u), app = /NAVER\(/i.test(u) ? '네이버 앱' : /KAKAOTALK/i.test(u) ? '카카오톡' : /Instagram/i.test(u) ? '인스타그램' : /FBAN|FBAV|FB_IAB/i.test(u) ? '페이스북' : '이 앱';
+  const how = ios ? '화면의 <b>⋯</b> 또는 공유 버튼을 눌러 <b>Safari로 열기</b>를 고른 다음 로그인해 주세요.' : '아래 버튼을 누르면 크롬에서 바로 열려요.';
+  try { fbModal(`<div class="fbm-h"><b>브라우저에서 로그인해 주세요</b><button class="ibtn" data-fb="close">✕</button></div><p class="small" style="line-height:1.7;margin:4px 0 12px">${app} 안에서는 구글이 로그인을 막고 있어요.<br>${how}</p><p class="small" style="line-height:1.7;margin:0 0 14px">로그인 없이 여기서 계속해도 돼요. 이 기기에 저장된 기록은 지금 쓰는 앱 안에 남아 있어요.</p><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="btn" data-iab="copy">주소 복사</button>${canOpen ? '<button class="btn pri" data-iab="open">크롬으로 열기</button>' : '<button class="btn pri" data-fb="close">확인</button>'}</div>`); } catch (e) { try { toast('이 앱 안에서는 구글 로그인이 막혀 있어요. 크롬이나 사파리로 열어 주세요'); } catch (x) {} } }
+if (typeof document !== 'undefined') document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-iab]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const url = location.href.split('#')[0];
+  if (t.dataset.iab === 'open') inAppOpen1207();
+  else { const ok = () => { try { toast('주소를 복사했어요. 크롬이나 사파리에 붙여 넣어 주세요'); } catch (x) {} };
+    try { navigator.clipboard.writeText(url).then(ok, () => { try { const a = document.createElement('textarea'); a.value = url; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); ok(); } catch (x) {} }); } catch (x) { try { const a = document.createElement('textarea'); a.value = url; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); ok(); } catch (y) {} } } }, true);
 const NAVER_ON896 = false; /* 12/2 유저: 네이버 로그인은 안 하기로 */
 SBA.ready = null;
 async function sbProbe() {
@@ -22988,12 +23002,12 @@ async function sbStart() {
   try { if (S) save(); } catch (e) {} /* 지금 하던 커리어 바로 올림 */
 }
 function sbLogin(p) {
+  if (p !== 'naver' && inApp1207()) { inAppAsk1207(); return; }
   const c = sbCfg(); if (!c) return;
   const RD = SBA.ready; if (!(RD && RD.table && RD.google)) { try { toast(RD ? '구글 로그인은 곧 열려요. 지금 기록은 이 기기에 그대로 저장돼요' : '서버 확인 중이에요. 잠시 후 다시 눌러 주세요'); } catch (e) {} return; }
   const prov = p === 'naver' ? 'custom:naver' : 'google';
   const back = location.origin + location.pathname; /* 앱(TWA) 표시는 sessionStorage에 남아 있어서 주소에 안 붙임 (Supabase 허용 주소 맞추기) */
   /* 카톡·인스타·페북 같은 앱 안 브라우저에선 구글이 로그인을 막음(disallowed_useragent) → 미리 안내 */
-  if (p !== 'naver' && /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent || '')) { try { toast('이 앱 안 브라우저에선 구글 로그인이 막혀 있어요. 크롬·사파리로 열어 주세요'); } catch (e) {} return; }
   location.href = c.url + '/auth/v1/authorize?provider=' + encodeURIComponent(prov) + '&redirect_to=' + encodeURIComponent(back);
 }
 async function sbLogout() {
