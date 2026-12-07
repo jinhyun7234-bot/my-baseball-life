@@ -20987,7 +20987,7 @@ function cmDedupe874(a, again) {
     injury: [['부상 소식에 렉카들 "시즌 아웃?" 썸네일 올라옴', ['물음표 붙이면 다 되는 줄 앎', '선수 아픈 걸로 장사하지 마라', '빨리 낫기나 해라 제발']]],
     slump: [['부진하니까 렉카들 "에이징커브?" 영상 올리기 시작함', ['한 달 부진으로 끝났다고 하는 게 렉카', '조회수 뽑으려고 별소리 다 한다', '반등하면 또 "부활" 영상 올리겠지 ㅋㅋ']]]
   };
-  const KIND874 = t => /^(scandal)$/.test(t) ? 'scandal' : /^(love|wedding)$/.test(t) ? 'love' : /^(move|franMove|kmove|trade)$/.test(t) ? 'move' : /^(faBig|mlbBig)$/.test(t) ? 'money' : /^(injury)$/.test(t) ? 'injury' : null;
+  const KIND874 = t => /^(scandal)$/.test(t) ? 'scandal' : /^(love)$/.test(t) && !S.married ? 'love' : /^(move|franMove|kmove|trade)$/.test(t) ? 'move' : /^(faBig|mlbBig)$/.test(t) ? 'money' : /^(injury)$/.test(t) ? 'injury' : null;
   const _ar874r = article;
   article = function (head, body, tone, x) {
     const id0 = S && S.arts && S.arts[0] && S.arts[0].id; const r = _ar874r.apply(this, arguments);
@@ -22857,11 +22857,11 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     const ttl=tTitles877(y-1);if(gb>=5&&ttl>=1&&!K.dyn&&R()<.25&&put(`못 참겠어서 왕조 선언합니다`,shuffle(['아직 이르다 진정해라','선언하는 순간 끝나는 거 모르냐 ㅋㅋ','인정합니다 왕조 맞습니다','우승 반지부터 끼고 말해라','이번엔 진짜 같다 전력이 다름']).slice(0,ri(2,3)),ri(2500,8000)))K.dyn=1}}
   S.k877=K;out=add.concat(out)}catch(e){}return out}}
 /* 최근 3년 중 지금 팀으로 우승한 횟수 (팀 기준 왕조 판정) */
-function tTitles877(upto){try{const tn=String(S.pro.tname||'').replace(/\s*\(.*\)$/,''),rowT=yy=>{const r=S.rows.find(r=>r.y===yy&&PRO.includes(r.lv));return r?String(r.team||''):''};
-  return (S.awards||[]).filter(a=>/^(한국시리즈|월드시리즈) 우승$/.test(a.n)&&a.y<=upto&&a.y>=upto-2&&(!tn||rowT(a.y).includes(tn.split(' ').pop()))).length}catch(e){return 0}}
+function tTitles877(upto,span){try{span=span||3;const tn=String(S.pro.tname||'').replace(/\s*\(.*\)$/,''),rowT=yy=>{const r=S.rows.find(r=>r.y===yy&&PRO.includes(r.lv));return r?String(r.team||''):''};
+  return (S.awards||[]).filter(a=>/^(한국시리즈|월드시리즈) 우승$/.test(a.n)&&a.y<=upto&&a.y>upto-span&&(!tn||rowT(a.y).includes(tn.split(' ').pop()))).length}catch(e){return 0}}
 /* 우승 확정 경기: 3년 안에 2번째 이상이면 "못 참겠어서 왕조 선언" */
 {const _cm=comments;comments=function(tone,x){let out=_cm(tone,x);try{if(!x||!x.ps||!x.win||!x.clinch||!/한국시리즈|월드시리즈/.test(String(x.title||''))||!Array.isArray(out))return out;
-  const n=tTitles877(S.y-1)+1;if(n<2)return out;const nick=myTeamNick(),s=n>=3?`3년에 우승 ${n}번… 못 참겠어서 왕조 선언합니다`:`이번 우승으로 못 참고 왕조 선언 들어갑니다 ${nick} 왕조 반박 안 받음`;
+  const n=tTitles877(S.y-1,2)+1;/* 12/7 시뮬: 올해 포함 3년 창 — 예전엔 지난 3년+올해(4년)를 세서 '3년에 우승 3번'이 실제 2번 */if(n<2)return out;const nick=myTeamNick(),s=n>=3?`3년에 우승 ${n}번… 못 참겠어서 왕조 선언합니다`:`이번 우승으로 못 참고 왕조 선언 들어갑니다 ${nick} 왕조 반박 안 받음`;
   if(!seenHas(s)){seenAdd(s);out=[mkC(josaFix(s),shuffle([(S.pro.league==='KBO'&&typeof ksStreak1207==='function'&&ksStreak1207(S.pro.team)>=3?'왕조는 3연패부터라는 사람 나와라 ㅋㅋ':'3연패는 해야 왕조라던 사람들 내년에 보자'),/* 12/7 시뮬: 연속 우승 아닌데 3연패 답글 */'이건 인정 반박 불가',n>=3?'이 정도면 누가 봐도 왕조':'내년에도 하면 그때 진짜 왕조','선언 늦었다 이미 왕조였음']).slice(0,2).map(t=>({nk:pick(NICKS),t,up:ri(100,1500)})),{up:ri(3000,9000),must:1})].concat(out)}}catch(e){}return out}}
 let _cmG877=null,_cmG877n=0;
 function cmG877(){if(_cmG877)return _cmG877;try{_cmG877=JSON.parse(localStorage.getItem('mbl_cmG')||'{}')||{}}catch(e){_cmG877={}}return _cmG877}
