@@ -8716,9 +8716,9 @@ function retStory(){try{
     const bigC=hof||tour||!!S.retNo||t.w>=45,midC=seasons>=8||t.w>=15,hofSp=/연설/.test(LP.join(' '));
     const IN=!seasons?['유니폼을 벗으며 그가 남긴 마지막 인사는 짧았습니다.','글러브를 내려놓으며 그는 조용히 이렇게 말했습니다.']
       :hofSp?['그리고 그 연설의 마지막 문장은 이것이었습니다.','그 연설을 맺는 마지막 한마디는 이랬습니다.']
-      :tour?['은퇴 투어의 마지막 무대였던 홈 구장에서, 그는 마이크를 잡고 한참 동안 관중석을 바라보다 이렇게 말했습니다.','은퇴 투어를 모두 마친 날, 홈 팬들 앞에 선 그는 끝내 참았던 눈물을 보이며 이렇게 인사했습니다.']
-      :bigC?['은퇴식 마지막 순서, 마이크 앞에 선 그는 한참 동안 관중석을 바라보다 천천히 입을 열었습니다.','만원 관중의 기립 박수 속에 마이크를 잡은 그는 끝내 참았던 눈물을 보이며 이렇게 말했습니다.','은퇴식의 마지막, 그는 모자를 벗고 사방의 관중석을 향해 차례로 고개를 숙인 뒤 이렇게 인사했습니다.']
-      :midC?['마지막 경기를 마친 뒤 더그아웃 앞에 선 그는 짧지만 진심을 담아 인사했습니다.','마지막 경기가 끝나고 그라운드를 천천히 한 바퀴 돈 그는 관중석을 향해 이렇게 말했습니다.']
+      :tour?['은퇴 투어를 마무리하는 홈 경기, 마이크를 잡은 그는 한동안 말을 잇지 못하다 이렇게 말했습니다.','은퇴 투어를 모두 마친 날, 홈 팬들 앞에 선 그는 끝내 참았던 눈물을 보이며 인사했습니다.']
+      :bigC?['은퇴식 순서가 모두 끝나고 마이크 앞에 선 그는 천천히 입을 열었습니다.','기립 박수 속에 마이크를 잡은 그는 끝내 참았던 눈물을 보이며 이렇게 말했습니다.','은퇴식에서 그는 모자를 벗고 사방을 향해 차례로 고개를 숙인 뒤 이렇게 인사했습니다.']
+      :midC?['마지막 경기를 마친 뒤 더그아웃 앞에 선 그는 짧지만 진심을 담아 인사했습니다.','마지막 경기가 끝나고 그라운드를 천천히 한 바퀴 돈 그는 팬들을 향해 이렇게 말했습니다.']
       :['유니폼을 벗으며 그가 남긴 마지막 인사는 짧았습니다.','조용히 사물함을 정리하던 그가 남긴 마지막 인사는 이랬습니다.'];
     const qp=[`${pk('fqi',IN)} "${pk('fq',FQ)}"`],qj=(B,a,c)=>{const ch=B.charCodeAt(B.length-1);return'"'+B+'"'+((ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28)?a:c)};
     /* 팬들의 대답(현수막) */
@@ -8728,7 +8728,7 @@ function retStory(){try{
       const BN=['당신이 있어 행복했습니다','당신은 우리의 자부심이었습니다','당신의 야구는 끝나도 우리의 응원은 끝나지 않습니다','수고했어요, 우리의 영웅'];
       if(AB[arch])BN.push(AB[arch],AB[arch]);if(num)BN.push(`고마웠어요, 우리의 ${num}번`);if(num&&S.retNo)BN.push(`${num}번은 영원히 당신의 것`);if(role)BN.push(`영원한 우리의 ${role}`);
       const B=pk('bnt',BN);
-      qp.push(pk('bnf',[`관중석에서는 ${qj(B,'이라는','라는')} 현수막이 경기가 끝날 때까지 내려가지 않았습니다.`,`그 말에 답하듯 관중석 한가운데에는 ${qj(B,'이라는','라는')} 현수막이 펼쳐졌습니다.`,`팬들은 ${qj(B,'이라고','라고')} 적힌 카드섹션으로 그의 마지막 인사에 답했습니다.`]))}
+      qp.push(pk('bnf',[`외야에는 ${qj(B,'이라는','라는')} 현수막이 경기가 끝날 때까지 걸려 있었습니다.`,`그 말에 답하듯 외야 한가운데에 ${qj(B,'이라는','라는')} 현수막이 펼쳐졌습니다.`,`팬들은 ${qj(B,'이라고','라고')} 적힌 카드섹션으로 그 인사에 답했습니다.`]))}
     out.push(qp)}catch(e){}
   let txt=out.map(x=>x.join(' ')).join('\n\n');if((txt.match(/가장 어려운/g)||[]).length>1)txt=txt.replace('오래도록 꾸준히 잘하는 것은 야구에서 가장 어려운 재능이고 그는 그것을 커리어 내내 증명했습니다.','이제 정든 그라운드를 떠나지만 그가 남긴 시간들은 팬들의 기억 속에 꺼지지 않는 불빛으로 남을 것입니다.');return txt}catch(e){return''}}
 /* 은퇴 화면: 카드 바로 아래 멘트 */
@@ -8737,7 +8737,12 @@ function retStory(){try{
 {const _rs=recapSlides;recapSlides=function(){const sl=_rs.apply(this,arguments);try{const s=retStory();if(s&&sl.length){const L=sl[sl.length-1],lf=L&&L.last;if(L)delete L.last;sl.push({th:'green',ey:'은퇴 카드',sub:s,last:lf||true})}}catch(e){}return sl}}
 
 /* 은퇴 스토리: 리캡과 은퇴 화면이 같은 문장을 쓰도록 한 번만 생성해서 저장 */
-{const _rsC=retStory;retStory=function(){try{const k=(ME&&ME.name)+'|'+(S.retY||S.y)+'|v3|'+(S.retNo2?1:0);if(S._rsK===k&&S._rsT!=null)return S._rsT;const t=_rsC();S._rsK=k;S._rsT=t;return t}catch(e){return _rsC()}}}
+
+/* 12/7 유저 '비슷한 멘트 두 번 쓰지 마': 한 리캡 안에서 같은 소재(관중석·함성·여름·무대·정상…)가 여러 문장에 겹치면 다른 문장 조합으로 다시 뽑아 제일 덜 겹치는 걸 씀 */
+const RSM1207=[/메이저리그/,/빅리그/,/관중석/,/함성/,/박수/,/현수막|카드섹션/,/여름/,/무대/,/정상/,/영원히/,/기억/,/역사/,/가을/,/심장/,/왕관/,/시계/,/징검다리/,/눈물/,/명예의 전당/,/산의|산인데|산이었/,/등불|불빛/,/깃발/,/달력/,/추억/,/전설/,/남을 것입니다/,/남았습니다|남아 있습니다/,/한참/];
+function rsDup1207(t){try{const ss=String(t).replace(/<[^>]+>/g,'\n').split(/(?<=[.!?"])\s+|\n/).filter(x=>x.trim());let d=0;for(const re of RSM1207){const n=ss.filter(x=>re.test(x)).length;if(n>1)d+=n-1}const m=ss.filter(x=>/마지막/.test(x)).length;if(m>2)d+=m-2;return d}catch(e){return 0}}
+function rsBest1207(gen){const c0=S.cid;let best=null,bd=1e9;try{for(let i=0;i<10;i++){if(i)S.cid=c0+'~'+i;const t=gen();if(!t)continue;const d=rsDup1207(t);if(d<bd){bd=d;best=t}if(d===0)break}}catch(e){}finally{S.cid=c0}return best!=null?best:gen()}
+{const _rsC=retStory;retStory=function(){try{const k=(ME&&ME.name)+'|'+(S.retY||S.y)+'|v3|'+(S.retNo2?1:0);if(S._rsK===k&&S._rsT!=null)return S._rsT;const t=rsBest1207(_rsC);S._rsK=k;S._rsT=t;return t}catch(e){return _rsC()}}}
 
 /* ===================== 고교·대학 시절 기사/댓글: 어디서 뛰는지 머리말 + 아마추어 맥락 댓글 ===================== */
 function amaCtx(){try{if(!S||!ME)return null;if(S.stage==='hs'){const sc=(SCHOOLS[S.school]||{}).n||'고교';return{k:'hs',lab:'고교야구',where:sc,gr:cl(age()-15,1,3)}}
