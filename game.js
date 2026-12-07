@@ -2683,6 +2683,7 @@ function serEnd(rep,name,won,sB,sP){if(!won)return;const p=serMVPProb(sB,sP),hit
 function bigGreat(x){if(!x)return false;if(x.great)return true;if(isP()){const o=x.ipO||0,r=x.ra||0;return(o>=18&&r<=1)||(o>=21&&r<=2)||(o>=24&&r<=3)||(o>=3&&r===0&&(x.sv||0)>0)}
   const h=x.gH||0,hr=x.gHR||0,rbi=x.gRBI||0;return hr>=2||(hr>=1&&rbi>=2)||h>=3||rbi>=3}
 function bigPools(x){const n=ME.name,t=(x.title||'오늘 경기').replace(/ \d+차전$/,m=>m),l=x.line||'',nz=jo(n,'은','는');return{
+ CW:[`${n} 올라오면 그냥 경기 끝이다`,`뒷문 걱정 없다 ${n} 있으니까`,`${n} 등장곡 나올 때 이미 이긴 거임`,`마무리가 이래야지 ㄹㅇ`,`${n} 표정 하나 안 변하네 강심장`,`가을에 이런 마무리 있으면 든든하다`,`${n} 올라오자마자 정리 끝`,`마지막 아웃 잡을 때 소리 질렀다`],/* 12/7 시뮬: 1이닝 세이브에 '이게 에이스지'·'숫자만 봐도 지린다' 같은 선발용 칭찬이 붙던 것 */
  PW:[`${n} 오늘 미쳤다 진짜`,`가을 ${n}은 차원이 다르네`,`${t} ${n} 투구 평생 기억한다`,`이게 에이스지 ㄹㅇ`,`${n} 공 하나하나가 예술이었다`,`상대 타선 오늘 ${n}한테 농락당함`,`${n} 내려갈 때 기립박수 소름 돋았다`,`빅게임 피처 인정합니다`,`${n} 연봉 두 배로 올려줘라`,`존 구석구석 다 찌르네 ㄷㄷ 제구 미쳤음`,`팬질 10년 만에 이런 가을 투구 처음 봄`,`${n} 아니었으면 시리즈 넘어갔다`,`중계진도 감탄 연발하더라`,`${n} 오늘 MVP 아니면 폭동남`,`직관 간 사람들 진짜 부럽다`,`오늘부터 ${n} 가을 에이스로 부른다`,`이 경기 하이라이트 100번 돌려본다`,`${n} 결정구 들어갈 때마다 소름`,`가을에 이렇게 던지면 레전드 되는 거임`,`${n} 보면서 울컥한 사람 나뿐이냐`,`${l} ㄷㄷㄷ 숫자만 봐도 지린다`],
  PL:[`${nz} 무죄`,`${n} 혼자 야구했다`,`${l} 던졌는데 지는 게 말이 되냐`,`타선 ${n}한테 무릎 꿇고 사과해라`,`${n} 오늘 할 거 다 했다 고개 들어라`,`에이스는 오늘도 에이스였다`,`${n}한테 패전 붙으면 진짜 화난다`,`이 투구가 묻히는 게 너무 아깝다`,`타자들 오늘 ${n}한테 밥 사라`,`${n} 덕분에 끝까지 희망 가졌다`,`${n} 내려갈 때 박수 쳐준 팬들 리스펙`,`오늘 진 건 100% 타선 탓임`],
  BW:[`${n} 가을의 사나이`,`미스터 옥토버 ${n}`,`${n} 타구 나갈 때 집에서 소리 질렀다`,`큰 경기에서 해주는 게 진짜 스타다`,`${n} 클러치 미쳤다 진짜`,`${n} 타석만 되면 뭔가 일어날 것 같음`,`오늘 표값 하나도 안 아깝다`,`${n} 시리즈 MVP 각`,`${t} 주인공은 ${n}`,`오늘 ${n} 타격은 그냥 예술`,`상대 투수 ${n} 타석 때 떨었을 듯`,`이래서 ${n} 데려왔지`,`${n} 가을 DNA 확실함`,`방망이에 불붙었다 ㄷㄷ`,`소름 돋아서 팔 털 다 섰음`,`이 장면 평생 짤로 돈다`,`${l} ㅋㅋㅋ 이게 사람이냐`],
@@ -2695,7 +2696,7 @@ function bigPools(x){const n=ME.name,t=(x.title||'오늘 경기').replace(/ \d+�
 const NEGRX=/못 이김|탓|먹튀|실망|답답|내려|2군|방출|폭망|ㅉㅉ|노답|못 던|방화|털렸|무너|빼라|역적|쫄보|작아|거품|울렁|조용했|한 건 없|경기력은 별로|운도 좀|침묵|사라지는|지분/;
 {const _c6=comments;comments=function(tone,x){let out=_c6(tone,x);try{
   if(x&&(x.ps||x.intl)&&bigGreat(x)){const P=bigPools(x),win=x.win!==false,mk=(t,hi)=>{seenAdd(t);return{nk:pick(NICKS),fl:S.pro&&S.pro.team!=null&&R()<.6?TEAMS[S.pro.team].nick:null,t,up:Math.round(ri(hi?300:120,hi?1500:500)*(1+S.rel.fame/25)),dn:ri(0,8),ago:pick(AGO),re:R()<.35?[{nk:pick(NICKS),t:pick(['ㄹㅇ','인정합니다','이건 팩트','오늘 진짜 미쳤음','눈물 남 ㅠ','222']),up:ri(20,120)}]:[]}};
-    let base=(isP()?(win?P.PW:P.PL):(win?P.BW:P.BL)).slice();if(x.intl)base=P.IN.concat(base);if(win&&/한국시리즈|월드시리즈/.test(x.title||''))base=base.concat(P.KS);
+    let base=(isP()?(win?((x.ipO||0)<15&&(x.sv||0)>0&&!x.great?P.CW:P.PW):P.PL):(win?P.BW:P.BL)).slice();if(x.intl)base=P.IN.concat(base);if(win&&/한국시리즈|월드시리즈/.test(x.title||''))base=base.concat(P.KS);
     base=base.filter(t=>!seenHas(t));const hype=[];const n=['ring','ws'].includes(tone)?3:6;for(let i=0;i<n&&base.length;i++)hype.push(mk(base.splice(ri(0,base.length-1),1)[0],i<3));
     hype.sort((a,b)=>b.up-a.up);const keep=out.filter(c=>!NEGRX.test(c.t)&&!c.troll);out=['ring','ws'].includes(tone)?hype.concat(keep):hype.concat(keep.slice(0,2));
     if(R()<.7){const tl=pick(isP()?P.TP:P.TB),rs=P.TR.slice(),re=[];for(let i=0;i<ri(2,3);i++)re.push({nk:pick(NICKS),t:rs.splice(ri(0,rs.length-1),1)[0],up:Math.round(ri(150,700)*(1+S.rel.fame/30))});
