@@ -24143,6 +24143,21 @@ if (typeof mlbStandings === 'function') { const _ms1207 = mlbStandings; mlbStand
   try { if (!r || !r.g || !r.out) return r; const W = Math.max(0, (typeof lastLgWAR === 'function' ? lastLgWAR('MLB') : 0) || 0), ex = .005 + .005 * Math.tanh(W / 8);
     for (const lg of ['AL', 'NL']) { const rows = r.out[lg] || [], row = rows.find(x => x.me); if (!row) continue; row.w = Math.max(0, Math.min(r.g, Math.round(row.w + r.g * ex))); row.l = r.g - row.w; rows.sort((a, b) => b.w - a.w || a.l - b.l); } } catch (e) {} return r; }; }
 
+/* 12/7 유저 '월이 자연스럽게 안 흘러감 · 한 번에 채워짐': 월 칩을 CSS 지연 애니메이션(0.28초 간격 → 5칸이면 1.6초라 1.5초 화면이 먼저 닫힘 · 동작 줄이기 폰은 한 번에 파랗게)
+   대신 타이머로 한 칸씩 · 막대도 같은 시계로 · 다시 그려져도 이어서 */
+const SIMSTEP = { t0: 0, D: 1500, key: null, iv: null, f: 0, t: 1 };
+function simTick() { try { const ov = document.querySelector('.simov'); if (!ov) { clearInterval(SIMSTEP.iv); SIMSTEP.iv = null; return; }
+    const ch = [...ov.querySelectorAll('.simm .mo')], n = ch.length, el = Date.now() - SIMSTEP.t0, span = Math.max(400, SIMSTEP.D - 300), step = n ? (span - 80) / n : span;
+    ch.forEach((c, j) => { const on = el >= 80 + j * step; if (on !== c.classList.contains('on')) c.classList.toggle('on', on); });
+    const b = ov.querySelector('.simbar b.sb'); if (b) { const q = Math.min(1, Math.max(0, el / span)); b.style.transform = `scaleX(${(SIMSTEP.f + (SIMSTEP.t - SIMSTEP.f) * q).toFixed(3)})`; } } catch (e) {} }
+{ const _vs = vSim; vSim = function () { let h = _vs(); try {
+    const key = ui.st || ui.simV || 'x'; if (SIMSTEP.key !== key) { SIMSTEP.key = key; SIMSTEP.t0 = Date.now(); SIMSTEP.D = reduce() ? 1100 : 1500; }
+    const V = ui.simV, ms = V ? V.ms : PMON[S.phase], st = V ? V.from : 0, to = V ? V.to : ms.length; SIMSTEP.f = st / ms.length; SIMSTEP.t = to / ms.length;
+    h = h.replace(/<span style="--i:(\d+)">/g, '<span class="mo" style="animation:none">').replace(/(<div class="simbar"><b)[^>]*>/, `$1 class="sb" style="animation:none;transform:scaleX(${SIMSTEP.f.toFixed(3)})">`);
+    setTimeout(() => { simTick(); if (!SIMSTEP.iv) SIMSTEP.iv = setInterval(simTick, 40); }, 0);
+  } catch (e) {} return h; }; }
+try { const s = document.createElement('style'); s.textContent = '.simm span.mo{transition:background .22s ease,color .22s ease,transform .22s ease;transform:scale(.92)}.simm span.mo.on{background:#3182f6;color:#fff;transform:scale(1)}html.rm .simm span.mo:not(.on){background:rgba(255,255,255,.1)!important;color:inherit!important}html.rm .simm span.mo.on{background:#3182f6!important;color:#fff!important}.simbar b.sb{transform-origin:left;transition:none}'; document.head.appendChild(s); } catch (e) {}
+
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
    · 시즌: 같은 달에 타격·투구 둘 다 시뮬 (선발이면 6일 로테이션 → 시즌 선발 20~24번, 체력이 아주 높고 피로가 낮은 달은 5일 간격(시즌 환산 29번), 등판 전후 휴식으로 타석 경기 4/6~5/6 · 등판일은 지명타자로 타석 · 체력 곡선)
