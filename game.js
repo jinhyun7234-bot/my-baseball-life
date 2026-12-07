@@ -4224,7 +4224,7 @@ function mlbSeed(){const {out}=mlbStandings(),lg=myMLBLg(),i=out[lg].findIndex(x
 mlbPost=function(rep){const p=S.pro;const playing=ONE.includes(S.prevRole||'')&&!ME.inj&&!psSlump(),myW=S.rows.filter(r=>r.y===S.y&&r.lv==='MLB').reduce((a,r)=>a+rowWAR(r),0);
   const sd=mlbSeed(),lgN=sd.lg==='AL'?'아메리칸리그':'내셔널리그';if(!sd.row||sd.rank>6){rep.lines.push(`${jo(p.tname,"은","는")} ${lgN} ${sd.rank}위로 포스트시즌 진출에 실패했다.`);S.mlbRes={y:S.y,res:`최종 ${sd.rank}위`};return}
   const bye=sd.rank<=2;rep.lines.push(`${p.tname}, ${lgN} ${sd.rank}위로 포스트시즌 ${bye?'디비전 시리즈 직행':'진출'}!`);news(`${S.y} ${p.tname} 포스트시즌 진출 (${lgN} ${sd.rank}위).`);
-  const pct=sd.row.w/Math.max(1,sd.row.w+sd.row.l),myR=LV.MLB+(pct-.5)*18+(S.rel.chem-50)*.065+(S.rel.coach-50)*.02,psB=blankB(),psP=blankP();let alive=true,reached='와일드카드 탈락';
+  const pct=sd.row.w/Math.max(1,sd.row.w+sd.row.l),myR=LV.MLB+(pct-.5)*18+(S.rel.chem-50)*.065+(S.rel.coach-50)*.02+.4+.3*Math.tanh(Math.max(0,myW)/6)/* 12/7 유저: MLB 가을 승률 아주 살짝↑ (기본 + 내 WAR 비례) */,psB=blankB(),psP=blankP();let alive=true,reached='와일드카드 탈락';
   const same=sd.tbl[sd.lg].filter(x=>!x.me),other=sd.tbl[sd.lg==='AL'?'NL':'AL'];
   const rounds=(bye?[]:[['와일드카드 시리즈',2,same.slice(0,6)]]).concat([['디비전 시리즈',3,same.slice(0,4)],['챔피언십 시리즈',4,same.slice(0,3)],['월드시리즈',4,other.slice(0,3)]]);
   for(const [name,need,pool] of rounds){const ot=(typeof mlbRoundOpp==='function'&&mlbRoundOpp())||pick(pool)||{n:pick(MLB30[sd.lg]),w:81,l:81},op=ot.w/Math.max(1,ot.w+ot.l),oR=LV.MLB+(op-.5)*18,oc=crestData(ot.n).c1||'#333',sAd=mlbSeedAdj(sd,ot,name),pw=cl(.5+(myR-oR)*.03+myW*.009+sAd*.02,.3,.76);let wa=0,wb=0,gn=0;const sB=blankB(),sP=blankP();
@@ -24137,6 +24137,11 @@ try{const st=document.createElement('style');st.textContent='.set-acct{flex:none
 {const _sbLo=sbLogout;sbLogout=async function(){const r=await _sbLo.apply(this,arguments);try{if(ui.settings){const ov=document.getElementById('ov');if(ov&&ov.querySelector('[data-st="close"]'))ov.innerHTML=vSettings()}}catch(e){}return r}}
 /* 12/7 시뮬 점검: 폭 360 이하 폰에서 첫 화면 머리줄(제목·구글 버튼·아이콘 4개)이 화면보다 넓어 가로로 5px 밀리던 것 */
 try{const st=document.createElement('style');st.textContent='@media (max-width:380px){html .lp-hd .lp-brand{font-size:1.15rem}html .lp-hd .lp-ic{gap:0}html .lp-hd .lp-ib{width:26px!important}html .lp-brow{gap:5px}html .lp-hd .sbp{padding:0 8px 0 7px;gap:4px}}@media (max-width:340px){html .lp-hd .lp-brand{font-size:1.02rem}html .lp-hd .lp-ib{width:24px!important;font-size:.9rem}}';document.head.appendChild(st)}catch(e){}
+
+/* 12/7 유저: MLB 가을야구 진출 아주 살짝↑ — 기본 +0.5%p 승률 + 내 MLB WAR 비례 최대 +0.5%p (부드러운 곡선) */
+if (typeof mlbStandings === 'function') { const _ms1207 = mlbStandings; mlbStandings = function () { const r = _ms1207.apply(this, arguments);
+  try { if (!r || !r.g || !r.out) return r; const W = Math.max(0, (typeof lastLgWAR === 'function' ? lastLgWAR('MLB') : 0) || 0), ex = .005 + .005 * Math.tanh(W / 8);
+    for (const lg of ['AL', 'NL']) { const rows = r.out[lg] || [], row = rows.find(x => x.me); if (!row) continue; row.w = Math.max(0, Math.min(r.g, Math.round(row.w + r.g * ex))); row.l = r.g - row.w; rows.sort((a, b) => b.w - a.w || a.l - b.l); } } catch (e) {} return r; }; }
 
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
