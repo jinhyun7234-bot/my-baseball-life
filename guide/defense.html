@@ -61,9 +61,9 @@ function ui(){if(document.getElementById('migbox'))return;
   document.getElementById('migskip').onclick=function(){try{sessionStorage.setItem('bb_mig_skip','1')}catch(e){}d.parentNode.removeChild(d)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ui);else ui();
 }catch(e){}})();</script>
-<title>수비와 포지션 이동 - 수비범위·타구처리·어깨, 지명타자 전향 | 나의 야구 인생</title><meta name="description" content="나의 야구 인생 수비 가이드: 수비범위, 타구처리, 어깨 능력치의 차이와 포지션 이동, 나이에 따른 수비 하락, 지명타자 전향 시점을 정리했어요.">
+<title>수비가 떨어지기 시작할 때, 지명타자 전향까지 | 나의 야구 인생</title><meta name="description" content="나의 야구 인생 수비 이야기: 수비범위, 타구처리, 어깨가 포지션마다 어떻게 다르게 쓰이는지, 나이가 들며 수비가 떨어질 때 포지션을 옮기거나 지명타자로 바꾸는 과정을 정리했어요.">
 <link rel="canonical" href="https://my-baseball-life.com/guide/defense"><meta name="robots" content="index,follow">
-<meta property="og:title" content="수비와 포지션 이동 - 수비범위·타구처리·어깨, 지명타자 전향 | 나의 야구 인생"><meta property="og:description" content="나의 야구 인생 수비 가이드: 수비범위, 타구처리, 어깨 능력치의 차이와 포지션 이동, 나이에 따른 수비 하락, 지명타자 전향 시점을 정리했어요.">
+<meta property="og:title" content="수비가 떨어지기 시작할 때, 지명타자 전향까지 | 나의 야구 인생"><meta property="og:description" content="나의 야구 인생 수비 이야기: 수비범위, 타구처리, 어깨가 포지션마다 어떻게 다르게 쓰이는지, 나이가 들며 수비가 떨어질 때 포지션을 옮기거나 지명타자로 바꾸는 과정을 정리했어요.">
 <meta property="og:url" content="https://my-baseball-life.com/guide/defense"><meta property="og:type" content="article"><meta property="og:site_name" content="나의 야구 인생">
 <meta property="og:image" content="https://my-baseball-life.com/icons/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="ko_KR">
@@ -88,49 +88,23 @@ ul.d{padding-left:20px;margin:8px 0}ul.d li{margin:4px 0}
 .tw{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:top}th{font-weight:700;white-space:nowrap}td:first-child{white-space:nowrap}tr:last-child td{border-bottom:0}
 .note{font-size:14px;color:var(--mut);border-left:3px solid var(--ln);padding:2px 0 2px 12px;margin:14px 0}
-.mail{font-size:18px;font-weight:700;user-select:all;word-break:break-all}</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "나의 야구 인생", "item": "https://my-baseball-life.com/"}, {"@type": "ListItem", "position": 2, "name": "수비와 포지션 이동", "item": "https://my-baseball-life.com/guide/defense"}]}</script></head><body>
+.mail{font-size:18px;font-weight:700;user-select:all;word-break:break-all}</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "나의 야구 인생", "item": "https://my-baseball-life.com/"}, {"@type": "ListItem", "position": 2, "name": "수비가 떨어지기 시작할 때, 지명타자 전향까지", "item": "https://my-baseball-life.com/guide/defense"}]}</script></head><body>
 <header><a href="/">⚾ 나의 야구 인생</a></header>
-<main><h1>수비와 포지션 이동</h1>
-<p class="lead">수비는 타격만큼 기록에 바로 드러나지는 않지만, 팀 기여도와 1군 자리를 지키는 데 큰 역할을 해요.</p>
-<h2>1. 수비 능력치 세 가지</h2>
-<ul class="d">
-<li><b>수비범위:</b> 얼마나 멀리 있는 타구까지 쫓아가 잡는지 정해요. 유격수, 중견수처럼 넓은 영역을 맡는 포지션에서 가장 중요해요.</li>
-<li><b>타구처리:</b> 잡은 공을 실수 없이 처리하는 능력이에요. 실책 수와 직결돼요. 내야수라면 특히 중요해요.</li>
-<li><b>어깨:</b> 송구의 힘과 정확도예요. 3루수, 우익수, 포수처럼 먼 거리를 던져야 하는 자리에서 차이가 커요.</li>
-</ul>
-<p>세 능력치는 포지션마다 무게가 달라요. 유격수는 수비범위와 어깨를 모두 요구하고, 2루수는 수비범위와 타구처리가 중심이에요. 1루수는 상대적으로 부담이 적은 대신 타격으로 증명해야 해요.</p>
-<h2>2. 수비 WAR</h2>
-<p>시즌 기록의 수비 WAR(dWAR)은 그 포지션 평균 수비수와 비교해 얼마나 실점을 막았는지 보여 줘요. 플러스면 평균보다 잘 막았다는 뜻이고, 마이너스면 수비에서 점수를 내줬다는 뜻이에요. 수비 WAR이 꾸준히 높으면 타격이 조금 부진한 해에도 감독이 쉽게 라인업에서 빼지 않아요.</p>
-<h2>3. 포지션 이동</h2>
-<p>커리어 도중에 포지션을 옮기는 일은 흔해요. 이동은 보통 수비 부담이 큰 자리에서 작은 자리로 이뤄져요.</p>
-<ul class="d">
-<li>유격수 → 2루수·3루수</li>
-<li>중견수 → 좌익수·우익수</li>
-<li>3루수·외야수 → 1루수</li>
-<li>어느 포지션이든 → 지명타자</li>
-</ul>
-<p>반대 방향 이동은 쉽지 않아요. 1루수가 갑자기 유격수를 맡으면 수비범위가 따라가지 못해 실책이 늘어요. 포수는 전문성이 강한 자리라 다른 포지션과 자유롭게 오가기 어려워요.</p>
-<h2>4. 나이와 수비</h2>
-<p>수비 능력은 20대 후반부터 조금씩 떨어지기 시작해요. 특히 수비범위는 발과 반응 속도에 기대는 능력이라 나이를 가장 정직하게 탄다고 생각하면 돼요. 타격은 경험으로 버틸 수 있지만 수비는 그렇지 않아서, 30대 중반에 접어들면 포지션 이동을 고민할 시점이 와요.</p>
-<h2>5. 지명타자 전향</h2>
-<p>타격은 여전히 팀에 보탬이 되는데 수비에서 점수를 크게 내주기 시작하면 구단이 지명타자 전향을 제안할 수 있어요. 지명타자가 되면 수비 부담이 사라지고 타석에만 집중하게 돼요.</p>
-<ul class="d">
-<li><b>장점:</b> 수비로 깎이던 기여도가 사라지고, 부상 위험도 줄어요. 타격 기록이 좋은 베테랑이라면 커리어를 몇 년 더 이어 갈 수 있어요.</li>
-<li><b>단점:</b> 수비 가치가 없으니 타격으로만 평가받아요. 지명타자는 리그에서 가장 잘 치는 타자들이 모이는 자리라 같은 기록이라도 상대 평가는 더 엄격해요.</li>
-</ul>
-<p class="note">지명타자 자리에서는 수비 능력치를 쓰지 않아요. 클럽하우스 라인업에서도 지명타자 칸에 선 선수는 타격과 주루만 반영돼요.</p>
-<h2>6. 포지션별 한 줄 정리</h2>
-<div class="tw"><table>
-<tr><th>포지션</th><th>핵심 수비 능력치</th></tr>
-<tr><td>포수</td><td>어깨, 타구처리 (투수 리드와 도루 저지)</td></tr>
-<tr><td>1루수</td><td>타구처리</td></tr>
-<tr><td>2루수</td><td>수비범위, 타구처리</td></tr>
-<tr><td>3루수</td><td>어깨, 타구처리</td></tr>
-<tr><td>유격수</td><td>수비범위, 어깨</td></tr>
-<tr><td>좌익수</td><td>수비범위</td></tr>
-<tr><td>중견수</td><td>수비범위, 주루</td></tr>
-<tr><td>우익수</td><td>어깨, 수비범위</td></tr>
-</table></div>
-<p>포지션별 성장 순서는 <a href="/guide/positions">포지션 가이드</a>에 더 자세히 정리돼 있어요.</p><a class="cta" href="/">지금 무료로 플레이 ›</a><nav class="g"><a href="/">게임 시작</a><a href="/guide/">게임 방법</a><a href="/guide/positions">포지션 가이드</a><a href="/guide/pitcher">투수 가이드</a><a href="/guide/training">훈련과 컨디션</a><a href="/guide/career">커리어 공략</a><a href="/guide/hof">명예의 전당</a><a href="/guide/faq">자주 묻는 질문</a><a href="/guide/batting">타자 능력치</a><a href="/guide/defense">수비와 포지션 이동</a><a href="/guide/pitches">구종 가이드</a><a href="/guide/bullpen">불펜과 마무리</a><a href="/guide/twoway">이도류</a><a href="/guide/fa-mlb">FA와 메이저리그 계약</a><a href="/guide/postseason">가을야구</a><a href="/guide/national">국가대표와 병역</a><a href="/guide/life">야구장 밖의 인생</a><a href="/guide/injury">부상과 피로 관리</a><a href="/guide/clubhouse">클럽하우스</a><a href="/guide/stats">기록 용어 사전</a><a href="/guide/updates">업데이트 소식</a></nav></main>
+<main><h1>수비가 떨어지기 시작할 때, 지명타자 전향까지</h1>
+<p class="lead">수비는 타격만큼 숫자로 눈에 잘 안 띄어요. 그래서 많은 분들이 신경을 덜 쓰는데, 커리어 후반에 가면 수비 때문에 갈림길이 생겨요.</p>
+<h2>수비 능력치는 세 개예요</h2>
+<p>수비범위, 타구처리, 어깨가 있어요. 수비범위는 얼마나 멀리 있는 공까지 따라가는지, 타구처리는 잡은 공을 실수 없이 처리하는지, 어깨는 송구가 얼마나 강하고 정확한지예요.</p>
+<p>포지션마다 중요한 게 달라요. 유격수는 셋 다 필요하지만 특히 수비범위와 어깨가 중요하고, 2루수는 수비범위와 타구처리가 중심이에요. 3루수와 우익수는 어깨가 약하면 바로 티가 나요. 1루수는 부담이 적은 대신 방망이로 먹고살아야 하는 자리고요.</p>
+<h2>수비 WAR이 마이너스면 감독이 고민해요</h2>
+<p>시즌 기록에 dWAR이라는 숫자가 있는데, 같은 포지션 평균 수비수보다 실점을 얼마나 잘 막았는지를 보여 줘요. 이게 플러스면 타격이 좀 부진한 해에도 라인업에서 잘 안 빠져요. 반대로 마이너스가 크게 나오면 방망이가 웬만큼 좋아도 평가가 깎여요.</p>
+<h2>나이가 들면 수비범위부터 줄어요</h2>
+<p>수비는 20대 후반부터 조금씩 내려가요. 처음엔 거의 티가 안 나는데, 서른 중반쯤 되면 수비범위가 줄어든 게 기록에 보여요. 처음 만들었을 때는 이 하락 폭이 너무 커서, 테스트해 보면서 몇 번에 걸쳐 완만하게 다듬었어요. 지금은 그때보다 훨씬 자연스럽게 떨어지는 편이에요.</p>
+<h2>포지션 이동은 보통 한 방향이에요</h2>
+<p>유격수에서 2루수나 3루수로, 중견수에서 코너 외야로, 내외야에서 1루로 가는 식이에요. 반대로 1루수가 갑자기 유격수를 맡는 건 거의 불가능하다고 보시면 돼요. 포수는 워낙 특수한 자리라 다른 포지션이랑 자유롭게 오가지 않아요.</p>
+<h2>지명타자 전향 제안</h2>
+<p>타격은 여전히 괜찮은데 수비 WAR이 플러스에서 큰 마이너스로 확 떨어진 시즌이 오면, 겨울에 구단이 지명타자 전향 얘기를 꺼내요. 이건 원래 없던 기능이에요. 공격 WAR은 1.5인데 수비 때문에 가을야구 엔트리에도 못 들고 은퇴로 밀리는 커리어를 보고 나서 넣었어요.</p>
+<p>지명타자가 되면 수비 부담이 없어져서 몇 년은 더 뛸 수 있어요. 대신 방망이 하나로만 평가받는 자리라 기준이 꽤 엄격해요. 테스트 봇 기록으로 보면 타자 커리어의 절반 정도가 은퇴 전에 지명타자로 자리를 옮겼어요. 생각보다 흔한 길이에요.</p>
+<p>참고로 클럽하우스에서 카드를 지명타자 칸에 세우면 수비 능력치는 아예 안 써요. 타격이랑 주루만 반영돼요.</p>
+<p>포지션별로 어떤 능력치를 먼저 올리면 좋은지는 <a href="/guide/positions">포지션 가이드</a>에 따로 적어 뒀어요.</p><a class="cta" href="/">지금 무료로 플레이 ›</a><nav class="g"><a href="/">게임 시작</a><a href="/guide/">가이드 전체 보기</a><a href="/guide/positions">포지션 가이드</a><a href="/guide/batting">타자 능력치, 뭐부터 올려야 할까</a><a href="/guide/career">커리어 공략</a></nav></main>
 <footer><div class="fl"><a href="/about">소개</a><a href="/contact">문의하기</a><a href="/privacy">개인정보처리방침</a><a href="https://www.instagram.com/my_baseball_life7234/" target="_blank" rel="noopener">인스타그램</a></div>나의 야구 인생 · 무료 야구 커리어 웹게임 · 등장 인물과 기록은 모두 가상이에요.</footer>
 </body></html>
