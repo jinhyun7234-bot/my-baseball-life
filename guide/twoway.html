@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* v857t 예전 주소(my-baseball-life.pages.dev) → 새 주소(my-baseball-life.com)로 이사
+   · 저장된 커리어가 없으면 바로 새 주소로 넘김 (같은 경로 그대로)
+   · 커리어가 있으면 안내창 → 버튼 누르면 새 창(새 주소 mig.html)을 열어 저장 데이터를 그대로 넘기고, 끝나면 이 창도 새 주소로
+   · 새 창이 막히거나(팝업 차단·인앱 브라우저·홈 화면 앱) 응답이 없으면 같은 창에서 주소 뒤(#)에 나눠 담아 오가며 넘김
+     (아이폰·사파리는 주소 길이 한도가 짧아 4만5천 자씩, 그 밖은 60만 자씩) · 다 받으면 새 주소가 예전 주소에 '옮김 끝' 표시를 남김
+   · "지금은 여기서 계속" → 이 탭에서는 다시 안 띄움 (다음에 열면 다시 안내) · 예전 주소 데이터는 지우지 않음 */
+(function(){try{
+var H='my-baseball-life.pages.dev',NEW='https://my-baseball-life.com';
+if(location.hostname!==H)return;
+var dest=NEW+location.pathname+location.search+location.hash,ls=null,has=false,done=false,skip=false;
+try{ls=window.localStorage;done=!!ls.getItem('bb_mig_com');for(var i=0;i<ls.length;i++){var k0=ls.key(i);if(/^bb_slot_/.test(k0)||k0==='bb_career_v2'){has=true;break}}}catch(e){}
+if(!has||done){location.replace(dest);return}
+try{skip=!!sessionStorage.getItem('bb_mig_skip')}catch(e){}
+if(skip)return;
+var w=null,sent=false,timer=null,fb=null,busy=false;
+function items(){var o={};for(var i=0;i<ls.length;i++){var k=ls.key(i);if(/^bb_/.test(k)&&!/^bb_mig/.test(k))o[k]=ls.getItem(k)}return o}
+function back(){return location.pathname+location.search}
+function payload(){return{items:items(),back:back()}}
+function msg(t){var m=document.getElementById('migmsg');if(m)m.textContent=t}
+function finish(){try{ls.setItem('bb_mig_com',String(Date.now()))}catch(e){}location.replace(dest)}
+function b64(u){var s='';for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function utf8(s){if(window.TextEncoder)return new TextEncoder().encode(s);var b=unescape(encodeURIComponent(s)),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function enc(json){if(window.CompressionStream&&window.Response&&window.Blob)return new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(b){return'z'+b64(new Uint8Array(b))},function(){return'b'+b64(utf8(json))});return Promise.resolve('b'+b64(utf8(json)))}
+function ios(){var u=navigator.userAgent||'';return/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function chunk(){var u=navigator.userAgent||'';return(!ios()&&/Chrome\/\d|Chromium\/\d|Firefox\/\d/.test(u))?600000:45000}
+function oops(t){busy=false;msg(t||'옮기지 못했어요. 잠시 뒤 다시 눌러 주세요.')}
+function frag(){clearTimeout(fb);if(busy)return;busy=true;msg('옮기는 중…');var json;
+  try{json=JSON.stringify(payload())}catch(e){oops();return}
+  enc(json).then(function(s){var CH=chunk(),n=Math.max(1,Math.ceil(s.length/CH)),id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    try{sessionStorage.setItem('bb_mig_buf',JSON.stringify({id:id,s:s,n:n,ch:CH,back:back()}))}catch(e){if(n>1){oops('이 브라우저에서는 옮기기 어려워요. 크롬이나 사파리에서 열어 주세요.');return}}
+    location.href=NEW+'/mig#c='+id+'.0.'+n+'.'+s.slice(0,CH)})['catch'](function(){oops()})}
+window.addEventListener('message',function(e){
+  if(e.origin!==NEW||!e.data||typeof e.data!=='object')return;
+  if(e.data.t==='mig-ready'&&w&&!sent){sent=true;clearTimeout(fb);try{w.postMessage({t:'mig-data',p:payload()},NEW)}catch(er){sent=false;frag()}}
+  else if(e.data.t==='mig-done'){clearTimeout(timer);finish()}
+  else if(e.data.t==='mig-fail'){clearTimeout(timer);sent=false;busy=false;msg(e.data.why==='quota'?'새 주소 저장 공간이 모자라요. 안 쓰는 커리어를 지우고 다시 눌러 주세요.':'새 주소에 저장하지 못했어요. 다시 눌러 주세요.')}});
+/* 뒤로 가기로 이 화면에 돌아오면(bfcache) 다시 확인 */
+window.addEventListener('pageshow',function(e){if(!e.persisted)return;var d0=false;try{d0=!!ls.getItem('bb_mig_com')}catch(x){}if(d0){location.replace(dest);return}busy=false;sent=false;msg('')});
+function start(){if(busy)return;msg('옮기는 중…');sent=false;
+  var u=navigator.userAgent||'',sa=false;try{sa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){}
+  var inApp=sa||/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(u)||(ios()&&!/Safari\//.test(u));
+  if(inApp){frag();return}
+  try{w=window.open(NEW+'/mig','_blank')}catch(e){w=null}
+  if(!w){frag();return}
+  clearTimeout(fb);fb=setTimeout(function(){if(!sent){try{w.close()}catch(e){}frag()}},8000);
+  clearTimeout(timer);timer=setTimeout(function(){if(!busy)msg('잘 안 되면 한 번 더 눌러 주세요.')},20000)}
+function ui(){if(document.getElementById('migbox'))return;
+  var d=document.createElement('div');d.id='migbox';
+  d.setAttribute('style','position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:rgba(5,10,20,.92);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box');
+  d.innerHTML='<div style="max-width:360px;width:100%;background:#121a2b;border:1px solid #2a3550;border-radius:18px;padding:22px;color:#e8eef8;text-align:center;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;font-family:Pretendard,system-ui,-apple-system,\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif">'
+    +'<div style="font-size:19px;font-weight:800;margin-bottom:8px">주소가 바뀌었어요</div>'
+    +'<div style="font-size:15px;color:#a9b6cc">이제 <b style="color:#fff">my-baseball-life.com</b>에서 해요.<br>버튼을 누르면 저장된 커리어도 그대로 옮겨져요.</div>'
+    +'<button id="migbtn" type="button" style="margin-top:16px;width:100%;padding:13px;border:0;border-radius:12px;background:#3182f6;color:#fff;font-size:16px;font-weight:700;cursor:pointer">커리어 옮기고 새 주소로 가기</button>'
+    +'<div id="migmsg" style="margin-top:10px;font-size:13px;color:#ffb4b4;min-height:18px"></div>'
+    +'<button id="migskip" type="button" style="margin-top:2px;background:none;border:0;color:#7f8ca3;font-size:13px;text-decoration:underline;cursor:pointer">지금은 여기서 계속할게요</button></div>';
+  document.body.appendChild(d);
+  document.getElementById('migbtn').onclick=start;
+  document.getElementById('migskip').onclick=function(){try{sessionStorage.setItem('bb_mig_skip','1')}catch(e){}d.parentNode.removeChild(d)}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ui);else ui();
+}catch(e){}})();</script>
+<title>이도류 가이드 - 투수와 타자를 동시에 | 나의 야구 인생</title><meta name="description" content="나의 야구 인생 이도류 가이드: 이도류를 시작하는 방법, 성장 포인트를 나누는 법, 피로 관리, 포지션과 불펜 이도류, 이도류 커리어의 장단점을 정리했어요.">
+<link rel="canonical" href="https://my-baseball-life.com/guide/twoway"><meta name="robots" content="index,follow">
+<meta property="og:title" content="이도류 가이드 - 투수와 타자를 동시에 | 나의 야구 인생"><meta property="og:description" content="나의 야구 인생 이도류 가이드: 이도류를 시작하는 방법, 성장 포인트를 나누는 법, 피로 관리, 포지션과 불펜 이도류, 이도류 커리어의 장단점을 정리했어요.">
+<meta property="og:url" content="https://my-baseball-life.com/guide/twoway"><meta property="og:type" content="article"><meta property="og:site_name" content="나의 야구 인생">
+<meta property="og:image" content="https://my-baseball-life.com/icons/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="ko_KR">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/favicon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#08111f">
+<style>:root{--bg:#f6f7fb;--fg:#141a26;--mut:#5a6478;--card:#fff;--ln:#dfe3ec;--acc:#c8102e}
+@media (prefers-color-scheme:dark){:root{--bg:#08111f;--fg:#e8ecf4;--mut:#9aa6bd;--card:#101c30;--ln:#22314d;--acc:#ff5a6e}}
+*{box-sizing:border-box}body{word-break:keep-all;margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 Pretendard,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+main,header,footer{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-block:20px 0}header a{color:var(--mut);text-decoration:none;font-size:14px}
+h1{font-size:28px;line-height:1.3;margin:12px 0 8px;text-wrap:balance}h2{font-size:20px;margin:32px 0 8px}
+p,li{color:var(--fg)}.mut{color:var(--mut)}a{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;margin:10px 0}
+.card b{display:block;margin-bottom:2px}.rank{font-weight:600}
+.cta{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px;margin:18px 0}
+nav.g{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0;font-size:15px}
+footer{padding-block:32px;color:var(--mut);font-size:13px;border-top:1px solid var(--ln);margin-top:24px}
+footer .fl{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:10px;font-size:14px}footer .fl a{color:var(--mut);text-decoration:none}footer .fl a:hover{color:var(--fg)}
+.lead{font-size:17px;color:var(--mut);margin:0 0 8px}
+h3{font-size:17px;margin:22px 0 4px}
+ul.d{padding-left:20px;margin:8px 0}ul.d li{margin:4px 0}
+.tw{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:top}th{font-weight:700;white-space:nowrap}td:first-child{white-space:nowrap}tr:last-child td{border-bottom:0}
+.note{font-size:14px;color:var(--mut);border-left:3px solid var(--ln);padding:2px 0 2px 12px;margin:14px 0}
+.mail{font-size:18px;font-weight:700;user-select:all;word-break:break-all}</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "나의 야구 인생", "item": "https://my-baseball-life.com/"}, {"@type": "ListItem", "position": 2, "name": "이도류 가이드", "item": "https://my-baseball-life.com/guide/twoway"}]}</script></head><body>
+<header><a href="/">⚾ 나의 야구 인생</a></header>
+<main><h1>이도류 가이드</h1>
+<p class="lead">마운드에서 던지고 타석에서도 치는 이도류는 이 게임에서 가장 어렵고, 그만큼 가장 큰 기록을 남길 수 있는 길이에요.</p>
+<h2>1. 이도류란</h2>
+<p>이도류는 투수와 타자를 함께 하는 선수예요. 실제 메이저리그에서도 오타니 쇼헤이가 보여 준 것처럼, 한 선수가 선발 투수로 던지고 다른 날에는 타자로 나서요. 게임에서도 투수 기록과 타자 기록이 따로 쌓이고, 은퇴하면 두 기록이 모두 커리어에 남아요.</p>
+<h2>2. 성장 포인트 나누기</h2>
+<p>이도류의 가장 큰 고민은 성장 포인트예요. 같은 포인트를 투구와 타격에 나눠 써야 하니 한쪽만 하는 선수보다 성장이 느려요. 처음부터 반반으로 나누면 양쪽 모두 1군 수준에 닿기까지 시간이 오래 걸려요.</p>
+<ul class="d">
+<li><b>한쪽 먼저:</b> 투수나 타자 중 하나를 먼저 1군 수준으로 끌어올린 뒤 다른 쪽을 키우는 방법이에요. 1군 정착이 빨라요.</li>
+<li><b>균형형:</b> 양쪽을 고르게 키우는 방법이에요. 전성기는 늦게 오지만 오면 크게 와요.</li>
+</ul>
+<p>어느 쪽이든 20대 중반까지는 인내가 필요해요. 이 시기를 넘기면 투수와 타자 양쪽에서 동시에 기록을 쌓는 시즌이 찾아와요.</p>
+<h2>3. 피로 관리</h2>
+<p>이도류는 쉬는 날이 거의 없어요. 선발 등판 다음 날에도 타석에 서고, 타자로 뛴 다음 날 마운드에 오르기도 해요. 피로가 쌓이면 투구와 타격이 함께 흔들리고 부상 위험도 커져요. 휴식을 권하는 선택지가 나오면 가볍게 넘기지 말고, 시즌 전체를 보고 판단하세요.</p>
+<h2>4. 수비 포지션과 지명타자</h2>
+<p>이도류 타자는 지명타자로 나서는 경우가 많지만, 수비 포지션을 맡을 수도 있어요. 외야수나 1루수처럼 수비 부담이 상대적으로 적은 자리가 체력 관리에 유리해요. 유격수나 포수 같은 자리를 맡으면 기록은 화려해질 수 있지만 몸에 무리가 더 가요.</p>
+<h2>5. 불펜 이도류</h2>
+<p>선발 대신 불펜을 맡는 이도류도 있어요. 경기 후반 한 이닝을 막고, 다른 날에는 타자로 나서는 방식이에요. 선발보다 투구 이닝이 적어 피로 부담이 덜하고, 타자로 뛰는 경기 수를 늘릴 수 있어요. 대신 투수 WAR은 선발 이도류보다 낮게 쌓여요.</p>
+<h2>6. 이도류를 내려놓는 시점</h2>
+<p>나이가 들면 투구와 타격 중 한쪽이 먼저 떨어지기 시작해요. 이때 한쪽을 내려놓는 선택지가 나와요. 투수를 내려놓고 타자에 집중하면 커리어를 몇 년 더 이어 갈 수 있고, 반대도 마찬가지예요. 둘 다 끝까지 붙잡는 것도 하나의 선택이에요. 마지막까지 이도류로 은퇴한 선수의 기록은 그 자체로 특별해요.</p>
+<h2>7. 이도류의 장단점 정리</h2>
+<div class="tw"><table>
+<tr><th>장점</th><th>단점</th></tr>
+<tr><td>WAR을 투수·타자 양쪽에서 쌓아 통산 기록이 커요</td><td>성장 포인트가 나뉘어 초반 성장이 느려요</td></tr>
+<tr><td>기사와 팬 반응이 크고 인기가 빨리 올라요</td><td>피로와 부상 위험이 커요</td></tr>
+<tr><td>클럽하우스에서 카드 한 장으로 야수와 투수를 함께 맡아요</td><td>중간에 한쪽을 포기하면 쌓아 둔 성장이 아까워요</td></tr>
+</table></div><a class="cta" href="/">지금 무료로 플레이 ›</a><nav class="g"><a href="/">게임 시작</a><a href="/guide/">게임 방법</a><a href="/guide/positions">포지션 가이드</a><a href="/guide/pitcher">투수 가이드</a><a href="/guide/training">훈련과 컨디션</a><a href="/guide/career">커리어 공략</a><a href="/guide/hof">명예의 전당</a><a href="/guide/faq">자주 묻는 질문</a><a href="/guide/batting">타자 능력치</a><a href="/guide/defense">수비와 포지션 이동</a><a href="/guide/pitches">구종 가이드</a><a href="/guide/bullpen">불펜과 마무리</a><a href="/guide/twoway">이도류</a><a href="/guide/fa-mlb">FA와 메이저리그 계약</a><a href="/guide/postseason">가을야구</a><a href="/guide/national">국가대표와 병역</a><a href="/guide/life">야구장 밖의 인생</a><a href="/guide/injury">부상과 피로 관리</a><a href="/guide/clubhouse">클럽하우스</a><a href="/guide/stats">기록 용어 사전</a><a href="/guide/updates">업데이트 소식</a></nav></main>
+<footer><div class="fl"><a href="/about">소개</a><a href="/contact">문의하기</a><a href="/privacy">개인정보처리방침</a><a href="https://www.instagram.com/my_baseball_life7234/" target="_blank" rel="noopener">인스타그램</a></div>나의 야구 인생 · 무료 야구 커리어 웹게임 · 등장 인물과 기록은 모두 가상이에요.</footer>
+</body></html>
