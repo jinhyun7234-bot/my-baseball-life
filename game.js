@@ -21924,7 +21924,9 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
   };
   /* ---------- 기록 카드 ---------- */
   function rec874() {
-    const ys = [S.y, S.y - 1, S.y - 2], war = ys.map(y => { try { return S.rows.filter(r => r.y === y && PRO.includes(r.lv)).reduce((s, r) => s + rowWAR(r), 0); } catch (e) { return 0; } });
+    /* 12/9 유저 제보: 스토브리그 협상이 다음 해로 넘어간 뒤 열리면 '이번 시즌 WAR 0'으로 잡힘 — 기록이 있는 마지막 시즌을 기준으로 */
+    let y0 = S.y; try { const yl = S.rows.filter(r => PRO.includes(r.lv) && r.y <= S.y).map(r => r.y); if (yl.length && !yl.includes(S.y)) y0 = Math.max(...yl); } catch (e) {}
+    const ys = [y0, y0 - 1, y0 - 2], war = ys.map(y => { try { return S.rows.filter(r => r.y === y && PRO.includes(r.lv)).reduce((s, r) => s + rowWAR(r), 0); } catch (e) { return 0; } });
     const W = war.map(w => w / WARK(S.pro && S.pro.league || 'KBO')), avg3 = (W[0] + W[1] + W[2]) / 3;
     const ct = careerTot(PRO), P = isP(), aw = S.awards || [], cnt = re => aw.filter(a => re.test(a.n)).length;
     const mvp = cnt(/정규시즌 MVP/), gg = cnt(/골든글러브/), psm = cnt(/(한국시리즈|플레이오프|준플레이오프) MVP/), ring = cnt(/^(한국시리즈|월드시리즈) 우승$/);
@@ -22132,7 +22134,11 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
   const MWS874 = { 2006: ['카디널스', '타이거스'], 2007: ['레드삭스', '로키스'], 2008: ['필리스', '레이스'], 2009: ['양키스', '필리스'], 2010: ['자이언츠', '레인저스'], 2011: ['카디널스', '레인저스'], 2012: ['자이언츠', '타이거스'], 2013: ['레드삭스', '카디널스'], 2014: ['자이언츠', '로열스'], 2015: ['로열스', '메츠'], 2016: ['컵스', '가디언스'], 2017: ['애스트로스', '다저스'], 2018: ['레드삭스', '다저스'], 2019: ['내셔널스', '애스트로스'], 2020: ['다저스', '레이스'], 2021: ['브레이브스', '애스트로스'], 2022: ['애스트로스', '필리스'], 2023: ['레인저스', '다이아몬드백스'], 2024: ['다저스', '양키스'], 2025: ['다저스', '블루제이스'] };
   /* 게임 속 KBO 시즌 기록: 가을야구 끝날 때 최종 순위 저장 (우승팀 맨 앞) */
   { const _ps874 = postseason; postseason = function (rep) { const r = _ps874.apply(this, arguments); try { const o = (S.lg.prev || []).slice(); if (o.length === 10) { let c = Object.keys(S.champs || {}).find(k => S.champs[k] === S.y); if (c == null) { /* 12/7 시뮬 버그: 그해 한국시리즈 우승팀 기록이 없으면(내가 메이저에 있던 해 등) 정규시즌 1위를 우승팀 자리에 넣어서 'N년 연속 정상'이 엉터리(8년 연속 등)로 나오던 것 → 상위 5팀으로 가을야구를 돌려 우승팀을 정함 */ try { const str = S.lg.str || [], P = (a, b) => cl(.62 + ((str[a] || 50) - (str[b] || 50)) * .024, .25, .87), sr = (a, b, need, adv) => { let wa = adv, wb = 0; while (wa < need && wb < need) { R() < P(a, b) ? wa++ : wb++; } return wa >= need ? a : b; }, top = o.slice(0, 5); const wc = sr(top[3], top[4], 2, 1), sp = sr(top[2], wc, 3, 0), po = sr(top[1], sp, 3, 0), ks = sr(top[0], po, 4, 0); c = ks; S.champs = S.champs || {}; if (!(S.champs[ks] > S.y)) S.champs[ks] = S.y; S.champN840 = S.champN840 || {}; S.champN840[ks] = (S.champN840[ks] || 0) + 1; } catch (e) {} } const ord = c != null ? [+c].concat(o.filter(i => i !== +c)) : o; S.tH874 = S.tH874 || {}; S.tH874[S.y] = ord; } } catch (e) {} return r; }; }
-  function mlbYear874(y) { /* 게임 속 메이저 시즌: 게임 순위 공식 그대로 (시드값 고정) */
+  const MY874C = {};
+  function mlbYear874(y) { /* 12/9 유저 제보 '표시되는 승률과 순위가 다름': 옛 공식으로 따로 계산하던 것 → 기록 화면과 같은 순위표(mlbStandings · 162경기)를 그해 기준으로 */
+    try { if (typeof mlbStandings === 'function' && y >= 2026) { let mine = ''; try { mine = myMLBNick() || ''; } catch (e) {} const key = y + '|' + mine; if (MY874C[key]) return MY874C[key];
+        const sy = S.y, mg = mlbGames; let st = null; try { S.y = y; mlbGames = () => 162; st = mlbStandings(); } finally { S.y = sy; mlbGames = mg; }
+        if (st && st.out) { const R0 = {}; for (const lg of ['AL', 'NL']) { const rows = st.out[lg] || []; let seeds = null; try { seeds = typeof mlbSeeds === 'function' ? mlbSeeds(st.out, lg).seeds : null; } catch (e) {} rows.forEach((z, i) => R0[z.n] = { rk: i + 1, w: z.w, ps: seeds ? seeds.includes(z) : i < 6, p: z.w / Math.max(1, z.w + z.l) }); } MY874C[key] = R0; return R0; } } } catch (e) {}
     try { const sd = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000; }; const R0 = {}; for (const lg of ['AL', 'NL']) { const L = MLB30[lg].map(n => ({ n, p: cl(.38 + sd(y + n) * .24 + (sd(y + n + 'x') - .5) * .06, .3, .7) })).sort((a, b) => b.p - a.p); L.forEach((z, i) => R0[z.n] = { rk: i + 1, w: Math.round(162 * z.p), ps: i < 6, p: z.p }); } return R0; } catch (e) { return null; } }
   /* 11/30 유저: 리그 통합 전력 지수 — KBO 10위 40 ~ KBO 1위 60 < MLB 30위 62 ~ MLB 1위 100 (KBO 꼴찌의 2.5배) */
   function pwr874(x) {
