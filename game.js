@@ -30068,8 +30068,23 @@ const LGS = (() => {
   function blankD() { return { inn: {}, ch: 0, runs: 0, E: 0, A: 0, SBA: 0, CS: 0, WP: 0 }; }
   function initSt(p) { p.st = { fat: 0, cond: 0, inj: 0, injN: 0, injG: 0, rest: 9, pday: 0, pdays: 0, lastNP: 0, gp: 0 }; p.s = { b: blankB(), p: blankP(), d: blankD() }; }
 
-  /* ---------- 일정: 10팀 · 팀당 144경기 (상대마다 16번) ---------- */
-  function schedule(n, R) { const days = [], ids = [...Array(n).keys()]; for (let cyc = 0; cyc < 16; cyc++) { const a = ids.slice(); for (let r = 0; r < n - 1; r++) { const day = []; for (let i = 0; i < n / 2; i++) { const x = a[i], y = a[n - 1 - i]; day.push((cyc + r + i) % 2 ? [x, y] : [y, x]); } days.push(day); a.splice(1, 0, a.pop()); } }
+  /* ---------- 일정: 2026 KBO 실제 일정 뼈대를 따름 (12/9 유저 '실제 KBO 일정 참고') ----------
+     3/28(토) 개막 2연전 → 화~목·금~일 3연전, 월요일 휴식 → 7/11 올스타전 전후 휴식(7/10~15) → 휴식 직후 4연전
+     → 9/6까지 팀당 135경기 → 남은 9경기는 9월 잔여 경기. 상대마다 16경기씩 맞춤. */
+  const KDAYS = (() => { const y = 2026, out = [], dt = new Date(y, 2, 28); let n = 0;
+    while (n < 135) { const m = dt.getMonth() + 1, d = dt.getDate(), wd = dt.getDay(); if (wd !== 1 && !(m === 7 && d >= 10 && d <= 15)) { out.push({ m, d, wd }); n++; } dt.setDate(dt.getDate() + 1); }
+    dt.setDate(dt.getDate() + 1); let k = 0; while (n < 144) { const wd = dt.getDay(); if (wd !== 1) { if (k % 3 !== 2) { out.push({ m: dt.getMonth() + 1, d: dt.getDate(), wd, rem: 1 }); n++; } k++; } dt.setDate(dt.getDate() + 1); }
+    return out; })();
+  const HALF = KDAYS.findIndex(x => x.m === 7 && x.d >= 16); /* 전반기 경기 수 (올스타 휴식 전) */
+  function schedule(n, R) { const ids = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    const M = [], a = ids.slice(); for (let r = 0; r < n - 1; r++) { const mt = []; for (let i = 0; i < n / 2; i++) mt.push([a[i], a[n - 1 - i]]); M.push(mt); a.splice(1, 0, a.pop()); }
+    const asbR = 1 + (HALF - 2) / 3, lens = []; for (let r = 0; r < 45; r++) lens.push(r === 0 ? 2 : r === asbR ? 4 : 3);
+    const days = [], home = {}, tot = {}, hk = (x, y) => x < y ? x + '-' + y : y + '-' + x;
+    lens.forEach((len, r) => { const cyc = Math.floor(r / (n - 1)), mt = M[r % (n - 1)], ser = mt.map(([x, y]) => { const k = hk(x, y), h = home[k] = home[k] || {}, hx = h[x] || 0, hy = h[y] || 0, tx = tot[x] || 0, ty = tot[y] || 0; const hm = hx !== hy ? (hx < hy ? x : y) : tx !== ty ? (tx < ty ? x : y) : (R() < .5 ? x : y); return [hm === x ? y : x, hm]; });
+      ser.forEach(([aw, hm]) => { const k = hk(aw, hm); home[k][hm] = (home[k][hm] || 0) + len; tot[hm] = (tot[hm] || 0) + len; });
+      for (let g = 0; g < len; g++) days.push(ser.map(x => x.slice())); });
+    const rem = M.map((mt, i) => i === asbR % (n - 1) ? M[0] : mt); for (let i = rem.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [rem[i], rem[j]] = [rem[j], rem[i]]; }
+    rem.forEach(mt => days.push(mt.map(([x, y]) => { const k = hk(x, y), hx = (home[k] || {})[x] || 0, hy = (home[k] || {})[y] || 0, hm = hx !== hy ? (hx < hy ? x : y) : ((tot[x] || 0) <= (tot[y] || 0) ? x : y), aw = hm === x ? y : x; home[k] = home[k] || {}; home[k][hm] = (home[k][hm] || 0) + 1; tot[hm] = (tot[hm] || 0) + 1; return [aw, hm]; })));
     return days; } /* [원정, 홈] */
 
   /* ---------- 경기 하나 ---------- */
@@ -30187,7 +30202,7 @@ const LGS = (() => {
   function checkLead(G, half, dfs) { const ld = G.R[0] > G.R[1] ? 0 : G.R[1] > G.R[0] ? 1 : null; if (ld !== G.lead) { G.lead = ld; if (ld != null) { G.lp = dfs.cur; G.wc = G.sd[ld].cur; } else { G.lp = null; G.wc = null; } } }
   function applyPA(L, G, half, off, dfs, bat, pit, r, bases, outs, R) {
     const N = L.N, sb = bat.s.b, sp = pit.s.p, g = dfs.pg[pit.id], bt = bat.bt === 'S' ? (pit.th === 'L' ? 'R' : 'L') : bat.bt;
-    const sp1 = pit.th === 'L' ? sb.L : sb.Rh, pp1 = bt === 'L' ? sp.L_ : sp.R_, half1 = L.day < 72 ? 'H1' : 'H2', risp = !!(bases[1] || bases[2]);
+    const sp1 = pit.th === 'L' ? sb.L : sb.Rh, pp1 = bt === 'L' ? sp.L_ : sp.R_, half1 = L.day < HALF ? 'H1' : 'H2', risp = !!(bases[1] || bases[2]);
     const tt = g.tto >= 3 ? sp.T3 : g.tto === 2 ? sp.T2 : sp.T1;
     const rec = (k, v) => { for (const o of [sp1, pp1, sb[half1], tt].concat(risp ? [sb.RISP] : [])) o[k] = (o[k] || 0) + v; };
     sb.PA++; sp.BF++; rec('PA', 1); if (bat._ph) { bat._phPA = true; }
@@ -30227,7 +30242,7 @@ const LGS = (() => {
     const win = G.R[0] > G.R[1] ? 0 : G.R[1] > G.R[0] ? 1 : null;
     for (let i = 0; i < 2; i++) { const s = sides[i];
       for (const id in s.pg) { const p = s.T.roster.find(x => x.id === id), g = s.pg[id], ps = p.s.p; ps.outs += g.outs; ps.R += g.R; ps.ER += g.ER; ps.NP += Math.round(g.np);
-        const h1 = L.day < 72 ? ps.H1 : ps.H2; h1.outs += g.outs; h1.ER += g.ER; h1.K += g.K; h1.BB += g.BB;
+        const h1 = L.day < HALF ? ps.H1 : ps.H2; h1.outs += g.outs; h1.ER += g.ER; h1.K += g.K; h1.BB += g.BB;
         p.st.lastNP = g.np; if (g.start) { p.st.rest = 0; if (g.outs >= 18 && g.ER <= 3) ps.QS++; } else { p.st.pday = 1; p.st.pdays++; }
         if (g.start) p.st.fat = Math.min(100, p.st.fat + Math.max(0, g.np - 105) * .4 + ((p._rest0 || 9) < 5 ? 9 : 0)); }
       s.lineup.concat(s.T.roster.filter(x => s.used.has(x.id) && x.b && !s.lineup.includes(x))).forEach(p => { const pos = s.posOf[p.id]; if (pos && pos !== 'DH') p.s.d.inn[pos] = (p.s.d.inn[pos] || 0) + 1; else if (pos === 'DH') p.s.d.inn.DH = (p.s.d.inn.DH || 0) + 1; });
@@ -30264,7 +30279,7 @@ const LGS = (() => {
   /* ---------- 시즌 진행 ---------- */
   function simDays(L, upto, R) { while (L.day < upto && L.day < 144) { const day = L.sched[L.day];
       for (const [a, h] of day) { const G = playGame(L, a, h, R); recordGame(L, a, h, G); }
-      for (const T of L.teams) dayTick(L, T, true, R); L.day++; if (L.day === 72) allStar(L); } }
+      for (const T of L.teams) dayTick(L, T, true, R); L.day++; if (L.day === HALF) allStar(L); } }
   function recordGame(L, a, h, G) { const ta = L.teams[a], th = L.teams[h]; const st = x => L.stand[x];
     for (const [i, me, op] of [[0, a, h], [1, h, a]]) { const s = st(me), w = G.win == null ? 'D' : G.win === i ? 'W' : 'L'; s[w]++; s.RS += G.R[i]; s.RA += G.R[1 - i]; s.last.push(w); if (s.last.length > 10) s.last.shift(); s.str = s.strK === w ? s.str + 1 : 1; s.strK = w; s.home = s.home || { W: 0, L: 0, D: 0 }; s.away = s.away || { W: 0, L: 0, D: 0 }; (i ? s.home : s.away)[w]++;
       const vs = (s.vs[op] = s.vs[op] || { W: 0, L: 0, D: 0 }); vs[w]++; }
@@ -30315,7 +30330,7 @@ const LGS = (() => {
     if (fin != null) { P.log.push({ ...S, win: fin }); P.lastW = fin; if (P.round === 3) { P.done = true; P.champ = fin; P.ser = null; } else { P.round++; for (const T of L.teams) for (const p of T.roster) { p.st.fat = Math.max(0, p.st.fat - 8); p.st.rest += 2; } psNext(L); } }
     return G; }
 
-  return { TIERS, tierOf, genTeam, teamOvr, slotOvr, defAt, autoOrder, initSt, newLeague, simDays, standings, war, psInit, psPlay, RND, playGame, mutate, nameGen, canPlay, gauss, blankB, blankP, blankD };
+  return { KDAYS, HALF, TIERS, tierOf, genTeam, teamOvr, slotOvr, defAt, autoOrder, initSt, newLeague, simDays, standings, war, psInit, psPlay, RND, playGame, mutate, nameGen, canPlay, gauss, blankB, blankP, blankD };
 })();
 /* ===================== 리그 대전 화면 (클럽하우스 탭) — 리그 모드 · 랭크 대전(준비 중) ===================== */
 const LGK = 'mbl_lg1';
@@ -30394,7 +30409,7 @@ function lgStart() { const o = clubGet(), meta = lgMeta(); if (meta.tier == null
   const L = LGS.newLeague(meta.tier, mine, (Date.now() % 1e9) | 0, keepAI); L.year = (meta.hist.length || 0) + 1; L.half = 0; L.done = false; LGU.L = L; lgMetaSet(meta); lgSave(); }
 function lgRefreshMine() { const L = LGU.L; if (!L) return; const o = clubGet(), old = L.teams[0], T = lgMyTeam(o, old); T.spi = old.spi || 0; L.teams[0] = T; L.N = LGE.norms(L.teams); }
 /* 월 단위 진행 (KBO 일정 느낌: 전반기 3~6월 · 후반기 7~10월) */
-const LG_MON = [[3, 6], [4, 22], [5, 24], [6, 20], [7, 18], [8, 24], [9, 24], [10, 6]];
+const LG_MON = (() => { const o = []; for (const x of LGS.KDAYS) { const l = o[o.length - 1]; if (l && l[0] === x.m) l[1]++; else o.push([x.m, 1]); } return o; })(); /* 실제 KBO 달력에서 달마다 경기 수 */
 function lgMonOf(d) { let c = 0; for (const [m, n] of LG_MON) { c += n; if (d < c) return m; } return 10; }
 function lgRun(upto) { const L = LGU.L; if (!L || LGU.busy) return; lgRefreshMine(); LGU.busy = true; LGU.prog = L.day; const R = LGE.rng(L.rs || 1);
   const step = () => { const n = Math.min(upto, L.day + 2); LGS.simDays(L, n, R); LGU.prog = L.day; render(); if (L.day < upto) setTimeout(step, 55); else { L.rs = R.s(); LGU.busy = false; if (L.day >= 144) lgEndRegular(); lgSave(); render(); } };
@@ -30576,20 +30591,20 @@ function vLgIntro(o) { const tv = clubTeamOvr(o), meta = lgMeta(), ti = meta.tie
   <button class="lg-btn" data-lg="start">시즌 시작</button></div>`; }
 function lgMyRow(L) { const st = LGS.standings(L); return { st, me: st.find(x => x.t.mine) }; }
 function vLgSeason(L, g) { const { st, me } = lgMyRow(L), meta = lgMeta(), T0 = L.teams[0], day = LGU.busy ? LGU.prog : L.day, cm = lgMonOf(Math.max(0, day - 1));
-  const phase = day === 0 ? '개막 전' : day >= 144 ? (L.done ? '시즌 종료' : '가을야구') : LGU.busy ? cm + '월 진행 중' : day === 72 ? '전반기 종료 · 올스타 휴식' : cm + '월';
+  const phase = day === 0 ? '개막 전' : day >= 144 ? (L.done ? '시즌 종료' : '가을야구') : LGU.busy ? cm + '월 진행 중' : day === LGS.HALF ? '전반기 종료 · 올스타 휴식' : cm + '월';
   const monRec = {}; for (const x of L.myLog) { const m = lgMonOf(x.d), mh = x.h === 0, my = x.r[mh ? 1 : 0], ot = x.r[mh ? 0 : 1], r = (monRec[m] = monRec[m] || { W: 0, L: 0, D: 0 }); r[my > ot ? 'W' : my < ot ? 'L' : 'D']++; }
-  let acc = 0; const tl = LG_MON.map(([m, n]) => { const a0 = acc; acc += n; const st2 = day >= acc ? 'd' : day > a0 ? 'c' : ''; const r = monRec[m]; return `<div class="lg-m ${st2}${m === 7 ? ' h2' : ''}"><b>${m}월</b><small>${r ? `${r.W}-${r.L}` : ''}</small></div>`; }).join('');
+  let acc = 0; const tl = LG_MON.map(([m, n]) => { const a0 = acc; acc += n; const st2 = day >= acc ? 'd' : day > a0 ? 'c' : ''; const r = monRec[m]; return `<div class="lg-m ${st2}"><b>${m}월</b><small>${r ? `${r.W}-${r.L}` : ''}</small></div>`; }).join('');
   let h = `<div class="lg-card"><div class="lg-hd"><span class="lg-tn">${lgBadge(T0, 34)}<span class="lg-tt"><h3>${esc(T0.name)}</h3><small>시즌 ${L.year} · ${phase}</small></span></span>${lgTierTag(L.tier)}</div>
   ${day === 0 ? `<div class="lg-big"><b>개막 전<small>${LGS.TIERS[L.tier].n} 10팀</small></b><em>팀 OVR ${LGS.teamOvr(T0).ovr}</em></div>` : `<div class="lg-big"><b>${me.rk}위<small>${me.W}승 ${me.L}패${me.D ? ' ' + me.D + '무' : ''}</small></b><em>승률 ${lgF3(me.pct)}<br>${me.rk === 1 ? (st[1] ? '2위와 ' + st[1].gb.toFixed(1) + '경기 차' : '') : '1위와 ' + me.gb.toFixed(1) + '경기 차'}</em></div>`}
-  <div class="lg-tl">${tl}</div><div class="lg-prog"><div><i style="width:${day / 144 * 100}%"></i></div><span><span>${day < 72 ? '전반기' : '후반기'}</span><b>${day} / 144경기</b></span></div>`;
+  <div class="lg-tl">${tl}</div><div class="lg-prog"><div><i style="width:${day / 144 * 100}%"></i></div><span><span>${day < LGS.HALF ? '전반기' : '후반기'}</span><b>${day} / 144경기</b></span></div>`;
   if (LGU.busy) h += `<button class="lg-btn" disabled>${cm}월 경기 진행 중</button>`;
-  else if (day < 72) h += `<button class="lg-btn" data-lg="run" data-v="72">${day ? '전반기 이어서 진행' : '전반기 진행 (3월~6월)'}</button>`;
+  else if (day < LGS.HALF) h += `<button class="lg-btn" data-lg="run" data-v="${LGS.HALF}">${day ? '전반기 이어서 진행' : '전반기 진행'}</button>`;
   else if (day < 144) h += `<button class="lg-btn" data-lg="run" data-v="144">후반기 진행 (7월~10월)</button><p class="lg-note">올스타 휴식이에요. 라인업 탭에서 주전·백업을 바꾸거나 작전을 고치면 후반기에 바로 반영돼요.</p>`;
   h += `</div>`;
   if (day >= 144 && !LGU.busy) h += vLgPS(L, me);
   if (day > 0) h += vLgMini(L, st);
   if (day > 0) h += vLgRecent(L);
-  if (day > 0 && !LGU.busy && L.day < 144) h += vLgCond(L, day === 72 ? '전반기 결산 · 선수 상태' : '선수 상태');
+  if (day > 0 && !LGU.busy && L.day < 144) h += vLgCond(L, day === LGS.HALF ? '전반기 결산 · 선수 상태' : '선수 상태');
   if (meta.hist.length && !LGU.busy) h += `<div class="lg-card"><div class="lg-hd"><h3>지난 시즌</h3></div><div class="lg-list">${meta.hist.slice().reverse().map(x => `<div class="lg-li"><span class="lg-k">${x.y}</span><span class="n"><b>${LGS.TIERS[x.tier].n} ${x.rk}위${x.champ ? ' · 우승' : ''}</b><small>${x.W}승 ${x.L}패${x.D ? ' ' + x.D + '무' : ''}</small></span>${x.move > 0 ? '<span class="lg-tag b">승격</span>' : x.move < 0 ? '<span class="lg-tag r">강등</span>' : '<span class="lg-tag">잔류</span>'}</div>`).join('')}</div></div>`;
   return h; }
 /* 시즌 화면 리그 순위 (10팀 한눈에) */
@@ -30724,11 +30739,8 @@ if (typeof document !== 'undefined') document.addEventListener('click', e => { c
    참고: OOTP 실시간 진행(진행 중 점수 소식 바), FM 'Continue' 진행 + 받은 소식함 + 월 달력, 컴프매 팀 색 UI.
    하루씩 진행되며 월 달력이 한 칸씩 채워지고, 그날 5경기 결과 · 순위 변동 · 소식이 같이 움직임. */
 const LG_WD = ['일', '월', '화', '수', '목', '금', '토'];
-/* 경기일 달력: 월요일 휴식, 3월 21일 개막, 7월 9~16일 올스타 휴식 */
-const LG_DAYS = (() => { const out = [], y = 2026; for (const [m, n] of LG_MON) { const av = [], last = new Date(y, m, 0).getDate();
-    for (let d = 1; d <= last; d++) { const wd = new Date(y, m - 1, d).getDay(); if (wd === 1) continue; if (m === 3 && d < 21) continue; if (m === 7 && d >= 9 && d <= 16) continue; if (m === 10 && d > 8) continue; av.push([d, wd]); }
-    const pick = (m === 3 || m === 10) ? av.slice(0, n) : Array.from({ length: n }, (_, i) => av[Math.floor(i * av.length / n)]);
-    pick.forEach(([d, wd]) => out.push({ m, d, wd })); } return out; })();
+/* 경기일 달력: 2026 KBO 실제 일정 뼈대 (lg_sim KDAYS) */
+const LG_DAYS = LGS.KDAYS;
 function lgDate(k) { const x = LG_DAYS[Math.max(0, Math.min(143, k))]; return `${x.m}월 ${x.d}일 (${LG_WD[x.wd]})`; }
 function lgMonStart(m) { let c = 0; for (const [mm, n] of LG_MON) { if (mm === m) return c; c += n; } return 0; }
 function lgMonEnd(m) { let c = 0; for (const [mm, n] of LG_MON) { c += n; if (mm === m) return c; } return 144; }
@@ -30747,7 +30759,7 @@ function lgDay(L, R) { const d = L.day, T = L.teams[0], m = lgMonOf(d), s0 = L.s
   L.today = { d, games };
   lgDayNews(L, d, snap, games, rk0, first0);
   if (L.day === lgMonEnd(m)) { lgRecap(L, m); L.rs = R.s(); lgSave(); } /* 달이 끝날 때마다 저장: 진행 중 새로고침해도 지난 달까지는 남음 */
-  if (L.day === 72) lgNews(L, d, '전반기 종료 · 올스타 휴식에 들어가요', 'b'); }
+  if (L.day === LGS.HALF) lgNews(L, d, '전반기 종료 · 7월 11일 올스타전 휴식기에 들어가요', 'b'); if (L.day === 135) lgNews(L, d, '편성된 일정 마무리 · 9월 잔여 경기 9경기만 남았어요', ''); }
 function lgDayNews(L, d, snap, games, rk0, first0) { const T = L.teams[0], g = games.find(x => x.a === 0 || x.h === 0); if (!g) return;
   const mh = g.h === 0, my = g.r[mh ? 1 : 0], ot = g.r[mh ? 0 : 1], op = L.teams[mh ? g.a : g.h], win = my > ot, opn = lgShort(op); let n = 0;
   const say = (t, c) => { if (n < 2) { lgNews(L, d, t, c); n++; } };
@@ -30762,13 +30774,16 @@ function lgDayNews(L, d, snap, games, rk0, first0) { const T = L.teams[0], g = g
     if (!a.inj && p.st.inj > 0) lgNews(L, d, `${p.name} 부상 · ${p.st.inj}경기 결장 예상`, 'r');
     else if (a.inj === 1 && p.st.inj === 0) lgNews(L, d, `${p.name} 부상 털고 복귀`, ''); }
   if (!n) { if (win && ot === 0) say(`${opn}에 ${my}대0 영봉승`, 'b'); else if (my - ot >= 7) say(`${opn} 상대로 ${my}점 폭발`, 'b'); else if (ot - my >= 7) say(`${opn}에 ${ot}점 내주며 대패`, 'r'); }
+  { const pr = k => L.sched[k] && L.sched[k].find(x => x[0] === 0 || x[1] === 0), same = (x, y) => x && y && x[0] === y[0] && x[1] === y[1], cur = pr(d);
+    if (!LG_DAYS[d].rem && !same(pr(d + 1), cur)) { let k = d, w = 0, l = 0; while (k >= 0 && same(pr(k), cur)) { const x = L.myLog.find(z => z.d === k); if (x) { const a = x.r[x.h === 0 ? 1 : 0], b = x.r[x.h === 0 ? 0 : 1]; if (a > b) w++; else if (a < b) l++; } k--; } const len = d - k;
+      if (len >= 3 && w === len) lgNews(L, d, `${opn}와 ${len}연전 싹쓸이`, 'b'); else if (len >= 3 && l === len) lgNews(L, d, `${opn}에 ${len}연전 모두 내줘`, 'r'); } }
   const s = L.stand[0]; if (s.strK === 'W' && [3, 5, 7, 10, 12, 15].includes(s.str)) lgNews(L, d, `${s.str}연승 질주`, 'b'); if (s.strK === 'L' && [3, 5, 7, 10].includes(s.str)) lgNews(L, d, `${s.str}연패 · 분위기 반전이 필요해요`, 'r');
   const rk1 = lgRanks(L), st1 = LGS.standings(L);
   if (d >= 6) { if (rk1[0] === 1 && rk0[0] !== 1) lgNews(L, d, '1위로 올라섰어요', 'b'); else if (rk0[0] === 1 && rk1[0] !== 1) lgNews(L, d, `${lgShort(st1[0].t)}에 1위 자리를 내줬어요`, 'r');
     else if (rk0[0] > 5 && rk1[0] <= 5) lgNews(L, d, '가을야구 마지노선 5위 안으로 진입', 'b'); else if (rk0[0] <= 5 && rk1[0] > 5) lgNews(L, d, '5위 밖으로 밀려났어요', 'r');
     if (st1[0].i !== first0 && st1[0].i !== 0 && first0 !== 0 && d >= 10) lgNews(L, d, `${st1[0].t.name} 1위 탈환`, ''); }
   for (let i = 1; i < L.teams.length; i++) { const x = L.stand[i]; if (x.strK === 'W' && (x.str === 8 || x.str === 11)) lgNews(L, d, `${L.teams[i].name} ${x.str}연승 행진`, ''); } }
-function lgRecap(L, m) { const S = L.mSnap; if (!S || S.m !== m) return; const T = L.teams[0], s = L.stand[0], W = s.W - S.W, Lo = s.L - S.L, D = s.D - S.D, rk1 = lgRanks(L)[0];
+function lgRecap(L, m) { const S = L.mSnap; if (!S || S.m !== m || lgMonEnd(m) - lgMonStart(m) < 6) return; /* 3월(개막 3경기)은 결산 없이 넘어감 */ const T = L.teams[0], s = L.stand[0], W = s.W - S.W, Lo = s.L - S.L, D = s.D - S.D, rk1 = lgRanks(L)[0];
   let bb = null, bv = -1e9, pb = null, pv = -1e9;
   for (const p of T.roster) { const a = S.p[p.id]; if (!a) continue; const b = p.s.b, q = p.s.p;
     const PA = b.PA - a.PA, AB = b.AB - a.AB, H = b.H - a.H, D2 = (b.D2 || 0) - a.D2, D3 = (b.D3 || 0) - a.D3, HR = b.HR - a.HR, RBI = b.RBI - a.RBI, BB = b.BB - a.BB + (b.HBP || 0) - a.HBP, SB = b.SB - a.SB;
@@ -30781,20 +30796,20 @@ function lgRecap(L, m) { const S = L.mSnap; if (!S || S.m !== m) return; const T
 /* 진행: 하루씩 (보통 · 빠르게), 멈추기 가능 */
 lgRun = function (upto) { const L = LGU.L || lgLoad(); if (!L || LGU.busy) return; lgRefreshMine(); LGU.busy = true; LGU.stop = false; LGU.upto = upto; L.rkPrev = lgRanks(L); if (L.recap) L.recap.show = 0; const R = LGE.rng(L.rs || 1);
   const fin = () => { L.rs = R.s(); LGU.busy = false; LGU.stop = false; if (L.day >= 144 && !L.ps) lgEndRegular(); lgSave(); render(); };
-  const step = () => { try { if (LGU.stop || L.day >= upto || L.day >= 144) return fin(); lgDay(L, R); } catch (e) { console.error(e); return fin(); } render(); setTimeout(step, LGU.fast ? 28 : 150); };
+  const step = () => { try { if (LGU.stop || L.day >= upto || L.day >= 144) return fin(); lgDay(L, R); } catch (e) { console.error(e); return fin(); } render(); setTimeout(step, LGU.fast ? 70 : 260); };
   render(); setTimeout(step, 60); };
 
 /* ---------- 화면 조각 ---------- */
 function lgCur(L) { const day = L.day; return day >= 144 ? 10 : lgMonOf(day); }
 function lgMonStrip(L, sel, act) { const day = L.day, mr = {}; for (const x of L.myLog) { const m = lgMonOf(x.d), mh = x.h === 0, my = x.r[mh ? 1 : 0], ot = x.r[mh ? 0 : 1], r = (mr[m] = mr[m] || { W: 0, L: 0, D: 0 }); r[my > ot ? 'W' : my < ot ? 'L' : 'D']++; }
-  return `<div class="lgx-ms">${LG_MON.map(([m, n]) => { const a0 = lgMonStart(m), pct = Math.max(0, Math.min(1, (day - a0) / n)), r = mr[m], cur = LGU.busy && day >= a0 && day < a0 + n;
-    return `<button class="lgx-mc${m === sel ? ' sel' : ''}${pct >= 1 ? ' done' : ''}${cur ? ' live' : ''}${m === 7 ? ' h2' : ''}" data-lg="${act || 'calm'}" data-v="${m}"><b>${m}월</b><small>${r ? r.W + '-' + r.L : pct >= 1 ? '-' : ''}</small><i style="width:${Math.round(pct * 100)}%"></i></button>`; }).join('')}</div>`; }
+  return `<div class="lgx-ms" style="grid-template-columns:repeat(${LG_MON.length},minmax(0,1fr))">${LG_MON.map(([m, n]) => { const a0 = lgMonStart(m), pct = Math.max(0, Math.min(1, (day - a0) / n)), r = mr[m], cur = LGU.busy && day >= a0 && day < a0 + n;
+    return `<button class="lgx-mc${m === sel ? ' sel' : ''}${pct >= 1 ? ' done' : ''}${cur ? ' live' : ''}" data-lg="${act || 'calm'}" data-v="${m}"><b>${m}월</b><small>${r ? r.W + '-' + r.L : pct >= 1 ? '-' : ''}</small><i style="width:${Math.round(pct * 100)}%"></i></button>`; }).join('')}</div>`; }
 function lgCal(L, m) { const a0 = lgMonStart(m), a1 = lgMonEnd(m), log = {}; for (const x of L.myLog) log[x.d] = x;
   const days = LG_DAYS.slice(a0, a1), byDate = {}; days.forEach((x, i) => { byDate[x.d] = a0 + i; });
   const y = 2026, first = days[0].d, last = days[days.length - 1].d, startWd = new Date(y, m - 1, first).getDay(); let s = first - startWd, cells = '';
   const lastRow = last + (6 - new Date(y, m - 1, last).getDay()), mdays = new Date(y, m, 0).getDate();
   for (let dd = s; dd <= lastRow; dd++) { if (dd < 1 || dd > mdays) { cells += '<div class="lgx-c e"></div>'; continue; } const k = byDate[dd];
-    if (k == null) { cells += `<div class="lgx-c off"><i>${dd}</i></div>`; continue; }
+    if (k == null) { const wd = new Date(y, m - 1, dd).getDay(), lb = m === 7 && dd === 11 ? '올스타전' : m === 7 && dd >= 10 && dd <= 15 ? '휴식' : dd < first && m === 3 ? '' : ''; cells += `<div class="lgx-c off${m === 7 && dd === 11 ? ' as' : ''}"><i>${dd}</i>${lb ? `<b>${lb}</b>` : ''}</div>`; continue; }
     const pr = L.sched[k].find(([a, h]) => a === 0 || h === 0), mh = pr[1] === 0, op = L.teams[mh ? pr[0] : pr[1]], g = log[k];
     if (g) { const my = g.r[mh ? 1 : 0], ot = g.r[mh ? 0 : 1], w = my > ot ? 'w' : my < ot ? 'l' : 'd'; cells += `<button class="lgx-c g ${w}${LGU.busy && k === L.day - 1 ? ' now' : ''}" data-lg="team" data-v="${L.teams.indexOf(op)}"><i>${dd}</i>${lgBadge(op, 16)}<b>${my}:${ot}</b></button>`; }
     else cells += `<button class="lgx-c up${k === L.day ? ' nx' : ''}" data-lg="team" data-v="${L.teams.indexOf(op)}"><i>${dd}</i>${lgBadge(op, 16)}<b>${mh ? '홈' : '원정'}</b></button>`; }
@@ -30810,7 +30825,7 @@ function lgRecapV(L) { const R = L.recap; if (!R || !R.show) return ''; const pl
   return `<div class="lg-card lgx-rc"><div class="lg-hd"><h3>${R.m}월 결산</h3><button class="lg-lnk" data-lg="rcx">닫기</button></div><div class="lg-sum"><div><small>${R.m}월 성적</small><b>${R.W}승 ${R.L}패${R.D ? ' ' + R.D + '무' : ''}</b></div><div><small>순위</small><b>${R.rk0 && R.rk0 !== R.rk1 ? R.rk0 + '위 → ' : ''}${R.rk1}위</b></div></div><div class="lg-list">${pl(R.bat, '타')}${pl(R.pit, '투')}</div></div>`; }
 function lgHeadV(L, o) { const T0 = L ? L.teams[0] : null; let sub = '', big = '';
   if (L) { const me = LGS.standings(L).find(x => x.t.mine), day = L.day;
-    sub = `시즌 ${L.year} · ` + (day === 0 ? '3월 21일 개막' : day >= 144 ? (L.done ? '시즌 종료' : '가을야구') : LGU.busy ? lgDate(day - 1) : day === 72 ? '올스타 휴식' : lgDate(day - 1) + '까지');
+    sub = `시즌 ${L.year} · ` + (day === 0 ? '3월 28일 (토) 개막' : day >= 144 ? (L.done ? '시즌 종료' : '가을야구') : LGU.busy ? lgDate(day - 1) : day === LGS.HALF ? '올스타 휴식' : lgDate(day - 1) + '까지');
     big = day ? `<span class="lgx-rk"><b>${me.rk}위</b><small>${me.W}승 ${me.L}패${me.D ? ' ' + me.D + '무' : ''}</small></span>` : ''; }
   const t = T0 || { name: (o.team && o.team.name) || '내 팀', mine: true, lgc: o.team && o.team.lg, c1: o.team && o.team.c1, c2: o.team && o.team.c2 };
   return `<div class="lgx-hd"><div class="lgx-top"><button class="lgx-bk" data-lg="close">‹ 클럽하우스</button><b>리그 대전</b>${lgTierTag(L ? L.tier : (lgMeta().tier || 0))}</div>
@@ -30822,12 +30837,12 @@ function lgHome(L, o, g) { if (!L) return `<div class="lg-mode"><button class="$
   if (day >= 144 && !LGU.busy) return h + vLgPS(L, me) + lgStandX(L, st) + lgNewsV(L, 6) + lgHist();
   if (!LGU.busy) h += lgRecapV(L);
   const cm = day === 0 ? 3 : lgMonOf(day - 1);
-  h += `<div class="lg-card"><div class="lg-hd"><h3>${day < 72 ? '전반기' : '후반기'} 일정</h3><span>${day} / 144경기</span></div>${lgMonStrip(L, cm, 'calm')}<div class="lgx-mh"><b>${cm}월</b><span>${lgMonLine(L, cm)}</span></div>${lgCal(L, cm)}
-  ${day === 72 && !LGU.busy ? '<p class="lg-note">올스타 휴식이에요. 클럽하우스 라인업에서 주전·백업을 바꾸거나 작전 탭에서 작전을 고치면 후반기에 바로 반영돼요.</p>' : ''}</div>`;
+  h += `<div class="lg-card"><div class="lg-hd"><h3>${day < LGS.HALF ? '전반기' : day < 135 ? '후반기' : '잔여 경기'} 일정</h3><span>${day} / 144경기</span></div>${lgMonStrip(L, cm, 'calm')}<div class="lgx-mh"><b>${cm}월</b><span>${lgMonLine(L, cm)}</span></div>${lgCal(L, cm)}
+  ${day === LGS.HALF && !LGU.busy ? '<p class="lg-note">올스타 휴식이에요. 클럽하우스 라인업에서 주전·백업을 바꾸거나 작전 탭에서 작전을 고치면 후반기에 바로 반영돼요.</p>' : ''}</div>`;
   if (day > 0) h += lgToday(L);
   if (day > 0) h += lgStandX(L, st);
   h += lgNewsV(L, LGU.busy ? 5 : 8);
-  if (day > 0 && !LGU.busy) h += vLgCond(L, day === 72 ? '전반기 결산 · 선수 상태' : '선수 상태');
+  if (day > 0 && !LGU.busy) h += vLgCond(L, day === LGS.HALF ? '전반기 결산 · 선수 상태' : '선수 상태');
   if (!LGU.busy) h += lgHist();
   return h; }
 function lgRankLock() { return `<div class="lg-card lg-lock"><b>랭크 대전은 준비 중이에요</b><p class="lg-note">다른 유저 팀과 같은 리그에서 겨루는 모드예요. 리그 모드를 먼저 즐겨 주세요.</p></div>`; }
@@ -30839,8 +30854,8 @@ function lgSched(L, g) { const m = g.cm || lgCur(L); let rows = ''; const a0 = l
   return `<div class="lg-card"><div class="lg-hd"><h3>시즌 일정</h3><span>${L.day} / 144경기</span></div>${lgMonStrip(L, m, 'calm')}<div class="lgx-mh"><b>${m}월</b><span>${lgMonLine(L, m)}</span></div>${lgCal(L, m)}</div><div class="lg-card"><div class="lg-hd"><h3>${m}월 경기</h3><span>누르면 상대 전력</span></div><div class="lg-list">${rows}</div></div>`; }
 function lgActBar(L) { if (!L || ui.club.lg.mode === 'rank') return ''; const day = L.day;
   if (LGU.busy) return `<div class="lgx-act"><div><button class="lgx-b sub" data-lg="stop">멈추기</button><button class="lgx-b" data-lg="spd">${LGU.fast ? '보통 속도로' : '빠르게'}</button></div></div>`;
-  if (day >= 144) return ''; const m = lgMonOf(day), end = lgMonEnd(m), half = day < 72 ? 72 : 144;
-  return `<div class="lgx-act"><div><button class="lgx-b sub" data-lg="run" data-v="${half}">${day < 72 ? '전반기 끝까지' : '정규시즌 끝까지'}</button><button class="lgx-b" data-lg="run" data-v="${end}">${day === 0 ? '개막 · 3월 진행' : m + '월 진행'}</button></div></div>`; }
+  if (day >= 144) return ''; const m = lgMonOf(day), end = lgMonEnd(m), half = day < LGS.HALF ? LGS.HALF : 144;
+  return `<div class="lgx-act"><div><button class="lgx-b sub" data-lg="run" data-v="${half}">${day < LGS.HALF ? '전반기 끝까지' : '정규시즌 끝까지'}</button><button class="lgx-b" data-lg="run" data-v="${end}">${day === 0 ? '개막 · 3월 진행' : m + '월 진행'}</button></div></div>`; }
 const LGX_NAV = [['season', '홈', '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'], ['sched', '일정', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'], ['stand', '순위', '<path d="M5 20V11M12 20V5M19 20v-6"/>'], ['rec', '기록', '<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>'], ['tac', '작전', '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>']];
 function lgNavV(g) { const cur = g.sub === 'teams' ? 'stand' : g.sub; return `<nav class="lgx-nav"><div>${LGX_NAV.map(([k, n, ic]) => `<button class="${cur === k ? 'on' : ''}" data-lg="sub" data-v="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${n}</button>`).join('')}</div></nav>`; }
 function vLgX(o) { lgCss(); lgxCss(); const g = ui.club.lg = ui.club.lg || { mode: 'league', sub: 'season' }; if (!['season', 'sched', 'stand', 'teams', 'rec', 'tac'].includes(g.sub)) g.sub = 'season';
@@ -30887,6 +30902,8 @@ function lgxCss() { if (document.getElementById('lgx-css')) return; const st = d
 .lgx-c b{font:800 11px 'Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
 .lgx-c.e{background:transparent}
 .lgx-c.off{background:transparent;opacity:.55}
+.lgx-c.off b{font-size:10px;color:#c3c3cc}
+.lgx-c.as{opacity:1;background:#2a2633}.lgx-c.as b{color:#ffd27a;font-size:9.5px}
 .lgx-c.up b{color:#a9a9b4;font-weight:700;font-size:10px}
 .lgx-c.up .lg-badge{opacity:.6}
 .lgx-c.nx{box-shadow:inset 0 0 0 1.5px #5c5c68}
