@@ -28173,7 +28173,7 @@ if (typeof module !== 'undefined') module.exports = { cardCalc, cardTier, cardSo
 /* ===================== 12/4 유저: 클럽하우스 — 내 은퇴 선수 카드로 26인 팀 꾸리기 =====================
    · 은퇴하면 카드 1장 자동 (예전 은퇴 슬롯·계정 저장도 처음 열 때 자동으로 카드화)
    · 카드: 통산 50 + 전성기 50 → 능력치 (card_engine) · 등급 10단계 · 얼굴은 전성기 나이 · 내 팀 유니폼
-   · 26인: 주전 9(8포지션+지명) · 벤치 4 · 선발 5 · 불펜 7 · 마무리 1 / 빈칸은 0점
+   · 28인: 주전 9(8포지션+지명) · 벤치 6 · 선발 5 · 불펜 7 · 마무리 1 / 빈칸은 0점
    · 팀 OVR = 주전 40 · 선발 35 · 불펜(마무리 포함) 20 · 벤치 5
    · 비슷한 포지션만 이동 가능 (수비 감점 작게) · 이도류는 한 장으로 야수+투수 동시
    · 이 기기에 저장 + 로그인하면 계정(cloud_saves 'club_v1')에도 · 카드는 영구 보관(로스터에서 빼기만) */
@@ -28181,7 +28181,8 @@ if (typeof module !== 'undefined') module.exports = { cardCalc, cardTier, cardSo
 const CLUB_ON = typeof CLUB_UI_OFF === 'undefined';
 const CLUBK = 'bb_club_v1';
 const CLUB_POS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
-const CLUB_SLOTS = [...CLUB_POS, 'B1', 'B2', 'B3', 'B4', 'SP1', 'SP2', 'SP3', 'SP4', 'SP5', 'RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7', 'CL'];
+const CLUB_BENCH = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6']; /* 12/9 유저: 벤치 2자리 추가 (4 → 6) */
+const CLUB_SLOTS = [...CLUB_POS, ...CLUB_BENCH, 'SP1', 'SP2', 'SP3', 'SP4', 'SP5', 'RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7', 'CL'];
 const CLUB_COLORS = ['#1e40af', '#b91c1c', '#065f46', '#7c3aed', '#0f172a', '#ea580c', '#0e7490', '#be185d', '#a16207', '#374151'];
 const CLUB_CITY = ['서울', '부산', '대구', '광주', '대전', '인천', '수원', '창원', '울산', '청주', '전주', '제주', '포항', '춘천'];
 /* 포지션 이동 감점 (OVR 기준) — 같은 포지션 0 · 비슷한 자리만 허용 */
@@ -28310,7 +28311,7 @@ function clubCanSlot(c, slot) {
 function clubTeamOvr(o) {
   const t = o.team, s = t.slots || {}, C = o.cards;
   const v = k => clubSlotOvr(C[s[k]], k), avg = ks => ks.reduce((a, k) => a + v(k), 0) / ks.length;
-  const lineup = avg(CLUB_POS), sp = avg(['SP1', 'SP2', 'SP3', 'SP4', 'SP5']), pen = (avg(['RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7']) * 7 + v('CL') * 1.6) / 8.6, bench = avg(['B1', 'B2', 'B3', 'B4']);
+  const lineup = avg(CLUB_POS), sp = avg(['SP1', 'SP2', 'SP3', 'SP4', 'SP5']), pen = (avg(['RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7']) * 7 + v('CL') * 1.6) / 8.6, bench = (() => { const b = CLUB_BENCH.map(v).sort((x, y) => y - x).slice(0, 4); return b.reduce((a, x) => a + x, 0) / 4; })(); /* 벤치 점수는 6자리 중 상위 4명 — 자리만 늘어서 기존 팀 점수가 깎이지 않게 */
   const ids = new Set(CLUB_SLOTS.map(k => s[k]).filter(id => id && C[id]));
   return { ovr: Math.round(.4 * lineup + .35 * sp + .2 * pen + .05 * bench), lineup: Math.round(lineup), sp: Math.round(sp), pen: Math.round(pen), bench: Math.round(bench), n: ids.size };
 }
@@ -28486,7 +28487,7 @@ function clubCrest(i, c1, c2, sz) { try { const d = CREST[i]; if (!d) return '';
 function clubTeamName(t) { return (t.name || '').trim() || '이름 없는 팀'; }
 function vClubTeamHead(o, tv) {
   const t = o.team, nm = clubTeamName(t);
-  return `<div class="tm">${t.lg != null && typeof CREST !== 'undefined' && CREST[t.lg] ? `<div class="clcrest lgo">${clubCrest(t.lg, t.c1, t.c2, 52)}</div>` : `<div class="clcrest" style="background:${esc(t.c1 || '#1e40af')};color:${esc(t.c2 || '#ffffff')}">${esc(nm.replace(/\s/g, '').slice(0, 2))}</div>`}<div style="flex:1;min-width:0"><span class="tmn"><b>${esc(nm)}</b>${ui.club && !ui.club.other ? '<button class="tmed" data-club="edit">팀 꾸미기</button>' : ''}</span><small>${esc([t.city, '감독 ' + (t.mgr || '나'), tv.n + '/26명'].filter(Boolean).join(' · '))}</small></div><div class="big">${tv.ovr}<small>팀 OVR</small></div></div>
+  return `<div class="tm">${t.lg != null && typeof CREST !== 'undefined' && CREST[t.lg] ? `<div class="clcrest lgo">${clubCrest(t.lg, t.c1, t.c2, 52)}</div>` : `<div class="clcrest" style="background:${esc(t.c1 || '#1e40af')};color:${esc(t.c2 || '#ffffff')}">${esc(nm.replace(/\s/g, '').slice(0, 2))}</div>`}<div style="flex:1;min-width:0"><span class="tmn"><b>${esc(nm)}</b>${ui.club && !ui.club.other ? '<button class="tmed" data-club="edit">팀 꾸미기</button>' : ''}</span><small>${esc([t.city, '감독 ' + (t.mgr || '나'), tv.n + '/' + CLUB_SLOTS.length + '명'].filter(Boolean).join(' · '))}</small></div><div class="big">${tv.ovr}<small>팀 OVR</small></div></div>
   <div class="sub4"><div>타선<b>${tv.lineup}</b></div><div>선발<b>${tv.sp}</b></div><div>불펜<b>${tv.pen}</b></div><div>벤치<b>${tv.bench}</b></div></div>`;
 }
 const CLUB_XY = { CF: [50, 3], LF: [16.8, 13.5], RF: [83.2, 13.5], SS: [32.4, 34.5], '2B': [67.6, 34.5], '3B': [13.4, 55.5], '1B': [86.6, 55.5], SP1: [50, 53.5], C: [50, 77.5], DH: [86.6, 78.5] }; /* 12/7 유저: 카드끼리 겹치지 않게 (필드 조금 길게 · 카드 조금 작게 · 1루와 지명타자 사이 띄움) */
@@ -28560,10 +28561,10 @@ function vClub() {
   h += `${vClubTabs(u.tab, o)}`;
   h += vClubField(o);
   const sub = u.sub || 'order';
-  h += `<div class="tabs"><button class="${sub === 'order' ? 'on' : ''}" data-club="sub" data-v="order">타순</button><button class="${sub === 'bench' ? 'on' : ''}" data-club="sub" data-v="bench">벤치 4</button><button class="${sub === 'sp' ? 'on' : ''}" data-club="sub" data-v="sp">선발 5</button><button class="${sub === 'pen' ? 'on' : ''}" data-club="sub" data-v="pen">불펜 8</button><button class="${sub === 'out' ? 'on' : ''}" data-club="sub" data-v="out">명단 제외</button></div><div class="lst">`;
+  h += `<div class="tabs"><button class="${sub === 'order' ? 'on' : ''}" data-club="sub" data-v="order">타순</button><button class="${sub === 'bench' ? 'on' : ''}" data-club="sub" data-v="bench">벤치 ${CLUB_BENCH.length}</button><button class="${sub === 'sp' ? 'on' : ''}" data-club="sub" data-v="sp">선발 5</button><button class="${sub === 'pen' ? 'on' : ''}" data-club="sub" data-v="pen">불펜 8</button><button class="${sub === 'out' ? 'on' : ''}" data-club="sub" data-v="out">명단 제외</button></div><div class="lst">`;
   const HD = '<span class="dh" aria-label="끌어서 옮기기">≡</span>';
   if (sub === 'order') { const ord = (t.order && t.order.length === 9 ? t.order : CLUB_POS); h += ord.map((k, i) => vClubRow(o, k, i + 1, HD).replace('<button class="r"', `<button class="r" data-oi="${i}"`)).join(''); }
-  else if (sub === 'bench') h += ['B1', 'B2', 'B3', 'B4'].map((k, i) => vClubRow(o, k, i + 1, HD)).join('');
+  else if (sub === 'bench') h += CLUB_BENCH.map((k, i) => vClubRow(o, k, i + 1, HD)).join('');
   else if (sub === 'sp') h += ['SP1', 'SP2', 'SP3', 'SP4', 'SP5'].map((k, i) => vClubRow(o, k, i + 1, HD)).join('');
   else if (sub === 'out') { /* 12/6 유저: 명단 제외 탭 — 바로 자리 넣기 */
     const X = Object.values(o.cards).filter(c => c && clubStatus(o, c)[1] === 'x').sort((a, b) => b.ovr - a.ovr);
@@ -28654,7 +28655,7 @@ function vClubRank() {
   const L = L0.slice(); if (me && mi0 < 0 && myRank && myRank <= 100 && (CLUBR.list || CLUBR.my != null)) L.splice(Math.min(myRank - 1, L.length), 0, { user_id: me, team_name: clubTeamName(t), city: t.city || '', mgr: t.mgr || (SBA && SBA.nick) || '', c1: t.c1, c2: t.c2, lg: t.lg, ovr: tv.ovr, n: tv.n });
   const mi = me ? L.findIndex(r => r.user_id === me) : -1;
   const crest = r => r.lg != null && typeof CREST !== 'undefined' && CREST[r.lg] ? clubCrest(r.lg, r.c1 || '#1e40af', r.c2 || '#fff', 34) : `<span class="rk-ini" style="background:${esc(r.c1 || '#1e40af')};color:${esc(r.c2 || '#fff')}">${esc(String(r.team_name || '').replace(/\s/g, '').slice(0, 2))}</span>`;
-  let h = `<div class="rkme"><div class="rkme-n"><small>내 팀 순위</small><b>${myRank ? myRank + '위' : '—'}</b></div><div class="rkme-t">${crest({ lg: t.lg, c1: t.c1, c2: t.c2, team_name: clubTeamName(t) })}<span><b>${esc(clubTeamName(t))}</b><small>${tv.n}/26명 · ${me ? (myRank ? '순위에 올라가 있어요' : '순위 집계 중') : '구글 로그인하면 순위에 올라가요'}</small></span></div><div class="rkme-o">${tv.ovr}<small>팀 OVR</small></div></div>`;
+  let h = `<div class="rkme"><div class="rkme-n"><small>내 팀 순위</small><b>${myRank ? myRank + '위' : '—'}</b></div><div class="rkme-t">${crest({ lg: t.lg, c1: t.c1, c2: t.c2, team_name: clubTeamName(t) })}<span><b>${esc(clubTeamName(t))}</b><small>${tv.n}/${CLUB_SLOTS.length}명 · ${me ? (myRank ? '순위에 올라가 있어요' : '순위 집계 중') : '구글 로그인하면 순위에 올라가요'}</small></span></div><div class="rkme-o">${tv.ovr}<small>팀 OVR</small></div></div>`;
   h += `<div class="rkh"><span>순위</span><span>팀</span><span>팀 OVR</span></div><div class="rklist">`;
   for (let i = 0; i < 100; i++) { const r = L[i];
     if (!r) { h += `<div class="rkr em"><span class="k">${i + 1}</span><span class="nm">빈 자리</span><span class="ov">-</span></div>`; continue; }
@@ -28957,9 +28958,9 @@ function clubAutoFill(o) { try { const C = o.cards, cards = Object.values(C).fil
     const P = []; cards.forEach(c => { if (c.bovr == null) return; CLUB_POS.forEach(k => { if (clubCanSlot(c, k)) { const v = clubSlotOvr(c, k); if (v > 0) P.push([v + (k === c.bpos ? .01 : 0), c, k]); } }); });
     P.sort((a, b) => b[0] - a[0]); const filled = new Set();
     for (const [, c, k] of P) { if (filled.has(k) || used.has(c.id) || !okT(c)) continue; if (isT(c) && usedP.has(c.id) && tw !== c.id) continue; s[k] = c.id; used.add(c.id); filled.add(k); if (isT(c)) tw = c.id; if (filled.size === CLUB_POS.length) break; }
-    /* 벤치 4 */
+    /* 벤치 6 */
     const bn = cards.filter(c => c.bovr != null && !used.has(c.id) && !usedP.has(c.id) && !isT(c)).sort((a, b) => b.bovr - a.bovr);
-    ['B1', 'B2', 'B3', 'B4'].forEach((k, i) => { const c = bn[i]; if (c) { s[k] = c.id; used.add(c.id); } });
+    CLUB_BENCH.forEach((k, i) => { const c = bn[i]; if (c) { s[k] = c.id; used.add(c.id); } });
     o.team.order = CLUB_POS.slice(); try { clubAutoOrder(o); } catch (e) {}
     return Object.values(s).filter(Boolean).length; } catch (e) { return 0; } }
 /* ===================== 12/5 유저: 카드 디자인 v2 · 은퇴 카드 공개 연출 · 사인볼 카드 뽑기 연출 =====================
