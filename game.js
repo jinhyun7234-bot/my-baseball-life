@@ -29818,6 +29818,21 @@ if (typeof document !== 'undefined') { document.addEventListener('click', e => {
 if (typeof drawGo === 'function') { const _dg = drawGo; drawGo = async function (n, kind) { const before = (() => { try { return new Set(Object.keys(clubGet().cards)); } catch (e) { return new Set(); } })(); const r = await _dg.apply(this, arguments);
     try { const C = clubGet().cards, got = Object.keys(C).filter(id => !before.has(id)).map(id => C[id]); if (got.length) tlc({ k: 'draw', n, kind, ovr: got.map(c => c.ovr), role: got.map(c => c.kind === 'P' ? (c.role === 'SP' ? 'SP' : (c.rp || 'RP')) : c.bpos) }); } catch (e) {} return r; }; }
 if (typeof clubMint === 'function') { const _cm = clubMint; clubMint = function (cid) { const r = _cm.apply(this, arguments); try { if (r && typeof r === 'object') tlc({ k: 'mint', ovr: r.ovr, kind: r.kind, pos: r.bpos || r.role || null, tier: (cardTier(r.ovr) || {}).en || null }); } catch (e) {} return r; }; }
+/* 12/9 유저 건의(클릭 수 너무 많음): 정규시즌 종료 화면에서 가을야구 건너뛰기 — 가을야구 경기 화면을 전부 흐름 화면 하나(시리즈별 스코어 한 줄씩)로 */
+function psMeLine(g) { try { if (isP()) { const p = g.mp || {}; if (!p.G && !p.outs) return '등판 없음'; const o = p.outs || 0; return `${Math.floor(o / 3) || ''}${['', '⅓', '⅔'][o % 3]}이닝 ${p.R ? p.R + '실점' : '무실점'}${p.K ? ' ' + p.K + 'K' : ''}`; }
+  const b = g.mb || {}; if (!b.G && !b.PA) return '출전 없음'; return `${b.AB || 0}타수 ${b.H || 0}안타${b.HR ? ' ' + b.HR + '홈런' : ''}${b.RBI ? ' ' + b.RBI + '타점' : ''}${b.BB ? ' ' + b.BB + '볼넷' : ''}`; } catch (e) { return ''; } }
+function psSkipAll() { try { const Q = S.queue; let i = 0; while (i < Q.length && Q[i] && Q[i].type === 'regend') i++; const st = i, lines = []; let ser = '';
+  const isPSg = it => it && it.type === 'game' && it.g && PSN.test(it.g.title || '');
+  while (i < Q.length) { const it = Q[i];
+    if (isPSg(it)) { const g = it.g, my = g.my != null ? g.my : 0, nm = psSerName(g.title), m = String(g.sub || '').match(/(\d+)승 (\d+)패/); let w = m ? +m[1] : 0, l = m ? +m[2] : 0; g.win ? w++ : l++;
+      if (nm !== ser) { lines.push({ h: 1, t: nm, s: g.ab ? `vs ${g.ab[1 - my]}` : '' }); ser = nm; }
+      lines.push({ t: g.title, w: !!g.win, sc: g.R ? `${g.R[my]}:${g.R[1 - my]}` : '', me: psMeLine(g), st: `시리즈 ${w}승 ${l}패` }); i++; continue; }
+    if (it && it.type === 'psflow') { (it.lines || []).forEach(l => { if (l.h) { const nm = psSerName(String(l.t).replace(/ 시작$/, '')); if (nm !== ser) { lines.push({ h: 1, t: nm, s: l.s || '' }); ser = nm; } else if (l.s && !lines[lines.length - 1].s) { const hh = [...lines].reverse().find(x => x.h); if (hh && !hh.s) hh.s = l.s; } } else { const nm = psSerName(l.t); if (nm !== ser) { lines.push({ h: 1, t: nm, s: '' }); ser = nm; } lines.push(l); } }); i++; continue; }
+    break; }
+  Q.splice(0, i, ...(lines.length ? [{ type: 'psflow', y: S.y, lines, final: true }] : []));
+  ui.gpause = false; clearTimeout(ui.gt); save(); afterQueue(); ui.anim = true; render(); window.scrollTo(0, 0); return true; } catch (e) { return false; } }
+{ const _rdPS = _render; _render = function (app, nav, bar, ov) { const r = _rdPS.apply(this, arguments); try { const q = S && !ui.simming && nextQ(); if (q && q.type === 'regend' && q.ok && S.queue.some(x => x && x.type === 'game' && x.g && PSN.test(x.g.title || '')) && bar && !bar.querySelector('[data-act="psallskip"]')) bar.insertAdjacentHTML('afterbegin', `<button class="btn" data-act="psallskip">가을야구 건너뛰기</button>`); } catch (e) {} return r; }; }
+if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="psallskip"]'); if (!b || !S) return; e.stopPropagation(); e.preventDefault(); psSkipAll(); }, true);
 /* 정식 구성 (club-preview에서 정식처럼 확인용): 체험판에서 넣었던 가짜 카드·재화·체험 커리어를 한 번 지움 */
 (function () { try { const o = JSON.parse(localStorage.getItem(CLUBK) || 'null');
   let relDone = false; try { relDone = !!localStorage.getItem('bb_relV1'); } catch (e) {}
