@@ -29736,7 +29736,8 @@ function ntcShow() { try { if (document.querySelector('.ntc')) return; ntcCss();
   el.innerHTML = `<div class="ntc-box" role="dialog" aria-label="공지사항"><div class="ntc-tag">공지사항</div><div class="ntc-body">${NTC_HTML}</div><div class="ntc-ft"><button class="no" data-ntc="never">다시 보지 않기</button><button class="ok" data-ntc="close">닫기</button></div></div>`;
   el.addEventListener('click', e => { const b = e.target.closest('[data-ntc]'); if (!b) return; e.stopPropagation(); if (b.dataset.ntc === 'never') { try { localStorage.setItem(NTC_KEY, '1'); } catch (x) {} } try { sessionStorage.setItem(NTC_KEY, '1'); } catch (x) {} el.remove(); });
   document.body.appendChild(el); } catch (e) {} }
-if (typeof window !== 'undefined') window.addEventListener('load', () => setTimeout(() => { try {
+const NTC_ON = false; /* 12/9 유저: 공지 내림 — 다시 띄우려면 true */
+if (NTC_ON && typeof window !== 'undefined') window.addEventListener('load', () => setTimeout(() => { try {
   let off = false; try { off = !!localStorage.getItem(NTC_KEY) || !!sessionStorage.getItem(NTC_KEY); } catch (e) {} if (off) return;
   if (NTC_H0.indexOf('#club') === 0 || /handoff/.test(NTC_H0) || (ui && ui.club)) return; /* 입구 버튼으로 바로 온 경우엔 클럽하우스 먼저 */
   if (typeof S !== 'undefined' && S && ui && ui.screen !== 'title') return; ntcShow(); } catch (e) {} }, 1200));
