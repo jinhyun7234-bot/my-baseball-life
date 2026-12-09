@@ -30045,7 +30045,7 @@ const LGS = (() => {
   const STY = ['small', 'bal', 'big'], APP = ['wait', 'norm', 'agg'], SHF = ['off', 'pull', 'all'];
   function genTeam(R, ovr, idx, used, nameUsed) {
     let nm; for (let t = 0; t < 40; t++) { nm = CITY[Math.floor(R() * CITY.length)] + ' ' + NICK[Math.floor(R() * NICK.length)]; if (!nameUsed.has(nm)) break; } nameUsed.add(nm);
-    const pal = PAL[Math.floor(R() * PAL.length)], t = { id: 'ai' + idx, name: nm, c1: pal[0], c2: pal[1], mine: false, roster: [], order: [], pos: {}, bench: [], sp: [], rp: [], cl: null, role: {} };
+    const pal = PAL[Math.floor(R() * PAL.length)], t = { id: 'ai' + idx, name: nm, c1: pal[0], c2: pal[1], sh: ['shield', 'round', 'hex', 'dia'][Math.floor(R() * 4)], mine: false, roster: [], order: [], pos: {}, bench: [], sp: [], rp: [], cl: null, role: {} };
     const sd = 4.5, pid = () => 'a' + idx + '_' + t.roster.length; let fgB = 0, fgP = 0; const fB = () => fgB < 1 && R() < .2 && ++fgB, fP = () => fgP < 2 && R() < .35 && ++fgP;
     for (const pos of E.POS9) { const p = genBat(R, ovr + 2 + gauss(R) * sd, pos, used, pid(), fB()); t.roster.push(p); t.order.push(p.id); t.pos[p.id] = pos; }
     const bpos = ['C', ['2B', 'SS'][Math.floor(R() * 2)], ['LF', 'CF', 'RF'][Math.floor(R() * 3)], ['1B', '3B'][Math.floor(R() * 2)], ['SS', '2B', '3B'][Math.floor(R() * 3)], ['CF', 'LF'][Math.floor(R() * 2)]];
@@ -30393,10 +30393,13 @@ function lgStart() { const o = clubGet(), meta = lgMeta(); if (meta.tier == null
   if (keepAI) keepAI.forEach(t => { t.roster.forEach(LGS.initSt); });
   const L = LGS.newLeague(meta.tier, mine, (Date.now() % 1e9) | 0, keepAI); L.year = (meta.hist.length || 0) + 1; L.half = 0; L.done = false; LGU.L = L; lgMetaSet(meta); lgSave(); }
 function lgRefreshMine() { const L = LGU.L; if (!L) return; const o = clubGet(), old = L.teams[0], T = lgMyTeam(o, old); T.spi = old.spi || 0; L.teams[0] = T; L.N = LGE.norms(L.teams); }
+/* 월 단위 진행 (KBO 일정 느낌: 전반기 3~6월 · 후반기 7~10월) */
+const LG_MON = [[3, 6], [4, 22], [5, 24], [6, 20], [7, 18], [8, 24], [9, 24], [10, 6]];
+function lgMonOf(d) { let c = 0; for (const [m, n] of LG_MON) { c += n; if (d < c) return m; } return 10; }
 function lgRun(upto) { const L = LGU.L; if (!L || LGU.busy) return; lgRefreshMine(); LGU.busy = true; LGU.prog = L.day; const R = LGE.rng(L.rs || 1);
-  const step = () => { const n = Math.min(upto, L.day + 6); LGS.simDays(L, n, R); LGU.prog = L.day; if (L.day < upto) { lgPaint(); requestAnimationFrame(step); } else { L.rs = R.s(); LGU.busy = false; if (L.day >= 144) lgEndRegular(); lgSave(); render(); } };
-  render(); requestAnimationFrame(step); }
-function lgPaint() { const el = document.querySelector('.lg-prog b'), bar = document.querySelector('.lg-prog i'); const L = LGU.L; if (el) el.textContent = L.day + ' / 144경기'; if (bar) bar.style.width = (L.day / 144 * 100) + '%'; }
+  const step = () => { const n = Math.min(upto, L.day + 2); LGS.simDays(L, n, R); LGU.prog = L.day; render(); if (L.day < upto) setTimeout(step, 55); else { L.rs = R.s(); LGU.busy = false; if (L.day >= 144) lgEndRegular(); lgSave(); render(); } };
+  render(); setTimeout(step, 80); }
+function lgPaint() {}
 function lgEndRegular() { const L = LGU.L; LGS.war(L); const st = LGS.standings(L), me = st.find(x => x.t.mine); L.regRank = me.rk; LGS.psInit(L); L.psMine = L.ps.seeds.includes(0); L.psOpt = { sp: 'rot', sty: 'bal', bp: 'norm' }; lgPsAdvance(L, LGE.rng(L.rs || 1)); if (L.ps.done) lgSeasonEnd(); }
 /* 우리 팀 시리즈가 나올 때까지 다른 시리즈만 진행 (우리 경기는 작전 고른 뒤 한 경기씩) */
 function lgPsAdvance(L, R) { let g = 0; while (!L.ps.done && g++ < 60) { const S = L.ps.ser; if (S && (S.hi === 0 || S.lo === 0)) break; LGS.psPlay(L, R, null); } L.rs = R.s(); }
@@ -30449,7 +30452,8 @@ function lgCss() { if (document.getElementById('lg-css')) return; const st = doc
 .lg-sub button{flex:1 0 auto;min-width:56px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #34343e;background:transparent;color:#d4d4d8;font:700 13px 'Noto Sans KR',sans-serif}
 .lg-sub button.on{background:#3182f6;color:#fff;border-color:#3182f6}
 .lg-card{background:#212128;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
-.lg-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lg-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.lg-hd .lg-tn{min-width:0;flex:1}
 .lg-hd h3{margin:0;font:800 16px 'Noto Sans KR',sans-serif;color:#f4f4f5}
 .lg-hd>span:not(.lg-tier):not(.lg-tn){font:600 12px 'Noto Sans KR',sans-serif;color:#c3c3cc;text-align:right}
 .lg-tier{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;font:800 12px 'Noto Sans KR',sans-serif;background:#18181d;border:1px solid currentColor;white-space:nowrap}
@@ -30529,10 +30533,30 @@ function lgCss() { if (document.getElementById('lg-css')) return; const st = doc
 .lg-cardtop{display:flex;justify-content:center}
 .lg-cardtop .cc-L{max-width:240px;width:100%}
 @media(max-width:380px){.lg-tbl table{font-size:12.5px}.lg-tbl td,.lg-tbl th{padding-left:6px;padding-right:6px}}
+.lg-tl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.lg-m{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 5px;border-radius:9px;background:#1b1b21;min-width:0}
+.lg-m b{font:800 12px 'Noto Sans KR',sans-serif;color:#8d8e99}
+.lg-m small{font:700 10.5px 'Noto Sans KR',sans-serif;color:#c3c3cc;min-height:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lg-m.d{background:#22304b}.lg-m.d b{color:#cfe0ff}
+.lg-m.c{background:#3182f6}.lg-m.c b,.lg-m.c small{color:#fff}
+.lg-m.h2{margin-left:6px}
+.lg-tt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lg-tt h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-tt small{font:600 12px 'Noto Sans KR',sans-serif;color:#c3c3cc}
+.lg-lnk{border:0;background:none;color:#7fb0ff;font:700 13px 'Noto Sans KR',sans-serif;padding:4px 0}
 .club .tabs.t5 button{font-size:12px;padding:0 2px;letter-spacing:-.4px;white-space:nowrap;min-width:0}
 `; document.head.appendChild(st); }
+const LG_ABBR = { '썬더스': 'TH', '블레이저스': 'BZ', '팰컨스': 'FC', '코메츠': 'CM', '나이츠': 'KN', '파이어버즈': 'FB', '웨이브스': 'WV', '스타즈': 'ST', '울브즈': 'WF', '해머즈': 'HM', '스톰': 'SM', '레이븐스': 'RV', '세일러스': 'SL', '마운티스': 'MT', '크라운즈': 'CR', '배저스': 'BD', '호크스': 'HK', '플래시': 'FL', '아이언스': 'IR', '드래곤플라이즈': 'DF', '스파크스': 'SP', '스틸러즈': 'SR', '그리폰즈': 'GR', '오로라': 'AR' };
+/* AI 팀 엠블럼 (오리지널 · 모양 4종 + 영문 약자) */
+function lgCrest(t, sz) { const nk = (t.name || '').split(' ').pop(), m = LG_ABBR[nk] || nk.slice(0, 1); let hs = 0; for (const ch of t.name || '') hs = (hs * 31 + ch.charCodeAt(0)) >>> 0; const sh = t.sh || ['shield', 'round', 'hex', 'dia'][hs % 4], c1 = t.c1, c2 = t.c2, ko = !LG_ABBR[nk];
+  const shp = sh === 'round' ? `<circle cx="20" cy="20" r="18" fill="${c1}" stroke="${c2}" stroke-width="2.4"/><circle cx="20" cy="20" r="13.8" fill="none" stroke="${c2}" stroke-width=".9" opacity=".5"/>`
+    : sh === 'hex' ? `<path d="M20 2.2 35.6 11.1V28.9L20 37.8 4.4 28.9V11.1Z" fill="${c1}" stroke="${c2}" stroke-width="2.4" stroke-linejoin="round"/>`
+    : sh === 'dia' ? `<rect x="7" y="7" width="26" height="26" rx="4" transform="rotate(45 20 20)" fill="${c1}" stroke="${c2}" stroke-width="2.4"/>`
+    : `<path d="M20 2.4 35.4 7.4V19C35.4 28.6 28.8 34.6 20 37.8 11.2 34.6 4.6 28.6 4.6 19V7.4Z" fill="${c1}" stroke="${c2}" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 11.5H32" stroke="${c2}" stroke-width="1" opacity=".5"/>`;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 40 40" aria-hidden="true">${shp}<text x="20" y="${sh === 'shield' ? 23 : 21}" text-anchor="middle" dominant-baseline="middle" fill="${c2}" font-family="${ko ? "'Black Han Sans','Noto Sans KR',sans-serif" : "'Barlow Condensed','Arial Narrow',sans-serif"}" font-weight="800" font-size="${ko ? 16 : m.length >= 2 ? 15 : 20}">${esc(m)}</text></svg>`; }
 function lgBadge(t, sz) { sz = sz || 24; if (t.mine && t.lgc != null && typeof CREST !== 'undefined' && CREST[t.lgc]) return `<span class="lg-badge" style="width:${sz}px;height:${sz}px;background:transparent">${clubCrest(t.lgc, t.c1, t.c2, sz)}</span>`;
-  const nm = (t.name || '').split(' ').pop() || t.name; return `<span class="lg-badge" style="width:${sz}px;height:${sz}px;background:${esc(t.c1)};color:${esc(t.c2)};font-size:${Math.round(sz * .42)}px">${esc(nm.slice(0, 1))}</span>`; }
+  if (t.mine) { const nm = (t.name || '').replace(/\s/g, ''); return `<span class="lg-badge" style="width:${sz}px;height:${sz}px;background:${esc(t.c1)};color:${esc(t.c2)};font-size:${Math.round(sz * .36)}px;border-radius:${Math.round(sz * .28)}px">${esc(nm.slice(0, 2))}</span>`; }
+  return `<span class="lg-badge" style="width:${sz}px;height:${sz}px;background:transparent">${lgCrest(t, sz)}</span>`; }
 function lgTierTag(i) { const T = LGS.TIERS[i]; return `<span class="lg-tier" style="color:${T.c}">${T.n}</span>`; }
 
 function vLg(o) { lgCss(); const u = ui.club, g = u.lg = u.lg || { mode: 'league', sub: 'season' };
@@ -30551,20 +30575,26 @@ function vLgIntro(o) { const tv = clubTeamOvr(o), meta = lgMeta(), ti = meta.tie
   ${tv.n < CLUB_SLOTS.length ? `<p class="lg-note">빈 자리 ${CLUB_SLOTS.length - tv.n}칸은 대체 선수가 채워요. 라인업 탭에서 채우면 더 강해져요.</p>` : ''}
   <button class="lg-btn" data-lg="start">시즌 시작</button></div>`; }
 function lgMyRow(L) { const st = LGS.standings(L); return { st, me: st.find(x => x.t.mine) }; }
-function vLgSeason(L, g) { const { st, me } = lgMyRow(L), T = LGS.TIERS[L.tier], meta = lgMeta();
-  let h = `<div class="lg-card"><div class="lg-hd"><h3>시즌 ${L.year}</h3>${lgTierTag(L.tier)}</div>
-  ${L.day === 0 ? `<div class="lg-big"><b>개막 전<small>${LGS.TIERS[L.tier].n} 10팀</small></b><em>팀 OVR ${LGS.teamOvr(L.teams[0]).ovr}</em></div>` : `<div class="lg-big"><b>${me.rk}위<small>${me.W}승 ${me.L}패${me.D ? ' ' + me.D + '무' : ''}</small></b><em>승률 ${lgF3(me.pct)}<br>${me.rk === 1 ? (st[1] ? '2위와 ' + (st[1].gb ? st[1].gb.toFixed(1) : '0') + '경기 차' : '') : '1위와 ' + me.gb.toFixed(1) + '경기 차'}</em></div>`}
-  <div class="lg-prog"><div><i style="width:${(LGU.busy ? LGU.prog : L.day) / 144 * 100}%"></i><i class="h" style="width:50%"></i></div><span><span>${L.day < 72 ? '전반기' : L.day < 144 ? '후반기' : '정규시즌 끝'}</span><b>${LGU.busy ? LGU.prog : L.day} / 144경기</b></span></div>`;
-  if (LGU.busy) h += `<button class="lg-btn" disabled>경기 진행 중</button>`;
-  else if (L.day < 72) h += `<button class="lg-btn" data-lg="run" data-v="72">${L.day ? '전반기 이어서 진행' : '전반기 진행'}</button><p class="lg-note">전반기가 끝나면 멈춰요. 그때 라인업과 작전을 바꿀 수 있어요.</p>`;
-  else if (L.day < 144) h += `<button class="lg-btn" data-lg="run" data-v="144">후반기 진행</button><p class="lg-note">라인업 탭에서 주전과 백업을 바꾼 뒤 진행하면 바로 반영돼요.</p>`;
+function vLgSeason(L, g) { const { st, me } = lgMyRow(L), meta = lgMeta(), T0 = L.teams[0], day = LGU.busy ? LGU.prog : L.day, cm = lgMonOf(Math.max(0, day - 1));
+  const phase = day === 0 ? '개막 전' : day >= 144 ? (L.done ? '시즌 종료' : '가을야구') : LGU.busy ? cm + '월 진행 중' : day === 72 ? '전반기 종료 · 올스타 휴식' : cm + '월';
+  const monRec = {}; for (const x of L.myLog) { const m = lgMonOf(x.d), mh = x.h === 0, my = x.r[mh ? 1 : 0], ot = x.r[mh ? 0 : 1], r = (monRec[m] = monRec[m] || { W: 0, L: 0, D: 0 }); r[my > ot ? 'W' : my < ot ? 'L' : 'D']++; }
+  let acc = 0; const tl = LG_MON.map(([m, n]) => { const a0 = acc; acc += n; const st2 = day >= acc ? 'd' : day > a0 ? 'c' : ''; const r = monRec[m]; return `<div class="lg-m ${st2}${m === 7 ? ' h2' : ''}"><b>${m}월</b><small>${r ? `${r.W}-${r.L}` : ''}</small></div>`; }).join('');
+  let h = `<div class="lg-card"><div class="lg-hd"><span class="lg-tn">${lgBadge(T0, 34)}<span class="lg-tt"><h3>${esc(T0.name)}</h3><small>시즌 ${L.year} · ${phase}</small></span></span>${lgTierTag(L.tier)}</div>
+  ${day === 0 ? `<div class="lg-big"><b>개막 전<small>${LGS.TIERS[L.tier].n} 10팀</small></b><em>팀 OVR ${LGS.teamOvr(T0).ovr}</em></div>` : `<div class="lg-big"><b>${me.rk}위<small>${me.W}승 ${me.L}패${me.D ? ' ' + me.D + '무' : ''}</small></b><em>승률 ${lgF3(me.pct)}<br>${me.rk === 1 ? (st[1] ? '2위와 ' + st[1].gb.toFixed(1) + '경기 차' : '') : '1위와 ' + me.gb.toFixed(1) + '경기 차'}</em></div>`}
+  <div class="lg-tl">${tl}</div><div class="lg-prog"><div><i style="width:${day / 144 * 100}%"></i></div><span><span>${day < 72 ? '전반기' : '후반기'}</span><b>${day} / 144경기</b></span></div>`;
+  if (LGU.busy) h += `<button class="lg-btn" disabled>${cm}월 경기 진행 중</button>`;
+  else if (day < 72) h += `<button class="lg-btn" data-lg="run" data-v="72">${day ? '전반기 이어서 진행' : '전반기 진행 (3월~6월)'}</button>`;
+  else if (day < 144) h += `<button class="lg-btn" data-lg="run" data-v="144">후반기 진행 (7월~10월)</button><p class="lg-note">올스타 휴식이에요. 라인업 탭에서 주전·백업을 바꾸거나 작전을 고치면 후반기에 바로 반영돼요.</p>`;
   h += `</div>`;
-  if (L.day >= 72 && L.day < 144 && !LGU.busy) h += vLgCond(L, '전반기 결산 · 선수 상태');
-  if (L.day >= 144) h += vLgPS(L, me);
-  if (L.day > 0) h += vLgRecent(L);
-  if (L.day > 0 && L.day < 72 && !LGU.busy) h += vLgCond(L, '선수 상태');
-  if (meta.hist.length) h += `<div class="lg-card"><div class="lg-hd"><h3>지난 시즌</h3></div><div class="lg-list">${meta.hist.slice().reverse().map(x => `<div class="lg-li"><span class="lg-k">${x.y}</span><span class="n"><b>${LGS.TIERS[x.tier].n} ${x.rk}위${x.champ ? ' · 우승' : ''}</b><small>${x.W}승 ${x.L}패${x.D ? ' ' + x.D + '무' : ''}</small></span>${x.move > 0 ? '<span class="lg-tag b">승격</span>' : x.move < 0 ? '<span class="lg-tag r">강등</span>' : '<span class="lg-tag">잔류</span>'}</div>`).join('')}</div></div>`;
+  if (day >= 144 && !LGU.busy) h += vLgPS(L, me);
+  if (day > 0) h += vLgMini(L, st);
+  if (day > 0) h += vLgRecent(L);
+  if (day > 0 && !LGU.busy && L.day < 144) h += vLgCond(L, day === 72 ? '전반기 결산 · 선수 상태' : '선수 상태');
+  if (meta.hist.length && !LGU.busy) h += `<div class="lg-card"><div class="lg-hd"><h3>지난 시즌</h3></div><div class="lg-list">${meta.hist.slice().reverse().map(x => `<div class="lg-li"><span class="lg-k">${x.y}</span><span class="n"><b>${LGS.TIERS[x.tier].n} ${x.rk}위${x.champ ? ' · 우승' : ''}</b><small>${x.W}승 ${x.L}패${x.D ? ' ' + x.D + '무' : ''}</small></span>${x.move > 0 ? '<span class="lg-tag b">승격</span>' : x.move < 0 ? '<span class="lg-tag r">강등</span>' : '<span class="lg-tag">잔류</span>'}</div>`).join('')}</div></div>`;
   return h; }
+/* 시즌 화면 리그 순위 (10팀 한눈에) */
+function vLgMini(L, st) { return `<div class="lg-card"><div class="lg-hd"><h3>리그 순위</h3><button class="lg-lnk" data-lg="sub" data-v="stand">전체 보기 ›</button></div><div class="lg-tbl"><table><thead><tr><th>순위</th><th class="l">팀</th><th>승</th><th>패</th><th>무</th><th>승률</th><th>차</th></tr></thead><tbody>
+  ${st.map(x => `<tr class="${x.t.mine ? 'me' : ''}${x.rk === 5 ? ' cut' : ''}" data-lg="team" data-v="${x.i}"><td>${x.rk}</td><td class="l"><span class="lg-tn">${lgBadge(x.t, 22)}${esc(x.t.mine ? x.t.name : x.t.name.split(' ').pop())}</span></td><td>${x.W}</td><td>${x.L}</td><td>${x.D}</td><td>${lgF3(x.pct)}</td><td>${x.rk === 1 ? '-' : x.gb.toFixed(1)}</td></tr>`).join('')}</tbody></table></div></div>`; }
 function vLgRecent(L) { const lg = L.myLog.slice(-10).reverse(); if (!lg.length) return '';
   return `<div class="lg-card"><div class="lg-hd"><h3>최근 경기</h3><span>${(() => { const s = L.stand[0]; return '최근 10경기 ' + s.last.filter(x => x === 'W').length + '승 ' + s.last.filter(x => x === 'L').length + '패'; })()}</span></div><div class="lg-list">${lg.map(x => { const mineH = x.h === 0, op = L.teams[mineH ? x.a : x.h], my = x.r[mineH ? 1 : 0], ot = x.r[mineH ? 0 : 1], res = my > ot ? '승' : my < ot ? '패' : '무';
     return `<div class="lg-li"><span class="lg-k${res === '승' ? ' g' : ''}">${res}</span><span class="n"><b>${mineH ? 'vs' : '@'} ${esc(op.name)}</b><small>${x.d + 1}경기째</small></span><span class="v">${my} : ${ot}</span></div>`; }).join('')}</div></div>`; }
@@ -30622,7 +30652,7 @@ function vLgTeam(L, ti, st) { const T = L.teams[ti], by = id => T.roster.find(p 
   const pit = (p, k) => `<button class="lg-li" data-lg="pl" data-v="${esc(p.id)}" data-t="${ti}"><span class="lg-k">${k}</span><span class="n"><b>${esc(p.name)}${p.filler ? ' <span class="lg-tag">대체</span>' : ''}</b><small>${p.th === 'L' ? '좌완' : '우완'} · ${lgPitches(p)} · ERA ${lgEra(p.s.p)}</small></span>${p.st.inj ? `<span class="lg-tag r">부상</span>` : p === nx ? '<span class="lg-tag b">다음 선발</span>' : ''}<span class="v">${p.povr}</span></button>`;
   return `<button class="lg-btn sub" data-lg="team" data-v="" style="height:40px">‹ 팀 목록</button><div class="lg-card"><div class="lg-hd"><span class="lg-tn">${lgBadge(T, 36)}<h3>${esc(T.name)}</h3></span><span>${s.rk}위 · ${s.W}승 ${s.L}패</span></div>
   <div class="lg-grid"><div><small>팀 OVR</small><b>${ov.ovr}</b></div><div><small>타선</small><b>${ov.lu}</b></div><div><small>선발</small><b>${ov.sp}</b></div><div><small>불펜</small><b>${ov.pen}</b></div><div><small>벤치</small><b>${ov.bench}</b></div><div><small>득실</small><b>${s.RS - s.RA > 0 ? '+' : ''}${s.RS - s.RA}</b></div></div>
-  <p class="lg-note">작전: ${lgTacText(T)}</p>${!T.mine && s ? `<p class="lg-note">우리와 상대 전적: ${(() => { const v = L.stand[0].vs[ti] || { W: 0, L: 0, D: 0 }; return `${v.W}승 ${v.L}패${v.D ? ' ' + v.D + '무' : ''}`; })()}</p>` : ''}
+  <p class="lg-note">${T.mine ? '우리 팀 작전' : '상대 팀 작전 (볼 수만 있어요)'}: ${lgTacText(T)}</p>${!T.mine && s ? `<p class="lg-note">우리와 상대 전적: ${(() => { const v = L.stand[0].vs[ti] || { W: 0, L: 0, D: 0 }; return `${v.W}승 ${v.L}패${v.D ? ' ' + v.D + '무' : ''}`; })()}</p>` : ''}
   <p class="lg-sec">타순</p><div class="lg-list">${T.order.map((id, i) => bat(by(id), i + 1)).join('')}</div>
   <p class="lg-sec">벤치 (순번 높을수록 자주 나가요)</p><div class="lg-list">${T.bench.map((id, i) => { const p = by(id); return bat(p, 'B' + (i + 1)).replace('<span class="v">', `<span class="lg-tag">${(LG_ROLE.find(r => r[0] === (T.role[id] || 'auto')) || LG_ROLE[0])[1]}</span><span class="v">`); }).join('')}</div>
   <p class="lg-sec">선발 로테이션</p><div class="lg-list">${T.sp.map((id, i) => pit(by(id), i + 1)).join('')}</div>
@@ -30630,7 +30660,7 @@ function vLgTeam(L, ti, st) { const T = L.teams[ti], by = id => T.roster.find(p 
 
 /* 작전 */
 function vLgTac(L) { const T = L.teams[0], by = id => T.roster.find(p => p.id === id);
-  return `<div class="lg-card"><div class="lg-hd"><h3>시즌 작전</h3><span>144경기 내내 적용</span></div>${LG_TAC.map(x => `<div class="lg-opt"><b>${x.n}</b><div class="lg-chips">${x.o.map(([k, n]) => `<button class="${T.tac[x.k] === k ? 'on' : ''}" data-lg="tac" data-k="${x.k}" data-v="${k}">${n}</button>`).join('')}</div><p>${(x.o.find(y => y[0] === T.tac[x.k]) || x.o[0])[2]}</p></div>`).join('')}</div>
+  return `<div class="lg-card"><div class="lg-hd"><h3>우리 팀 시즌 작전</h3><span>144경기 내내 적용</span></div>${LG_TAC.map(x => `<div class="lg-opt"><b>${x.n}</b><div class="lg-chips">${x.o.map(([k, n]) => `<button class="${T.tac[x.k] === k ? 'on' : ''}" data-lg="tac" data-k="${x.k}" data-v="${k}">${n}</button>`).join('')}</div><p>${(x.o.find(y => y[0] === T.tac[x.k]) || x.o[0])[2]}</p></div>`).join('')}</div>
   <div class="lg-card"><div class="lg-hd"><h3>벤치 역할</h3><span>순번은 라인업 탭에서</span></div>${T.bench.map((id, i) => { const p = by(id); return `<div class="lg-opt"><b>B${i + 1} · ${esc(p.name)} <span class="lg-tag">${LG_POSK[p.bpos] || ''}</span></b><div class="lg-chips">${LG_ROLE.map(([k, n]) => `<button class="${(T.role[id] || 'auto') === k ? 'on' : ''}" data-lg="role" data-k="${esc(id)}" data-v="${k}">${n}</button>`).join('')}</div></div>`; }).join('')}
   <p class="lg-note">대타는 7회 이후 접전에, 대주자는 1점 승부 후반에, 대수비는 리드한 후반에 나가요. 유틸리티는 주전이 쉬는 날 먼저 나가요.</p></div>
   <div class="lg-card"><div class="lg-hd"><h3>선수별 작전</h3><span>선수를 눌러서 바꿔요</span></div><div class="lg-list">${[...T.order, ...T.bench, ...T.sp, ...T.rp, T.cl].filter((id, i, a) => a.indexOf(id) === i).map(by).filter(p => p && !p.filler).map(p => { const pt = p.ptac || {}, isP = !T.order.includes(p.id) && !T.bench.includes(p.id), defs = isP ? LG_PTP : LG_PTB, on = defs.filter(x => pt[x.k] && pt[x.k] !== x.o[0][0]).map(x => x.o.find(y => y[0] === pt[x.k])[1]);
