@@ -106,7 +106,7 @@ img{max-width:100%}[hidden]{display:none!important}
 </style>
 <script>window.WEB_BUILD=true;window.APP_VER='1.0.0'</script>
 <script defer src="config.js"></script>
-<script defer src="game.js?v=66d013524e"></script>
+<script defer src="game.js?v=d269879adf"></script>
 <title>나의 야구 인생 - 무료 야구 선수 키우기 웹게임 | KBO·메이저리그 커리어</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
@@ -1327,7 +1327,7 @@ var c=JSON.parse(localStorage.getItem('bb_lp_spr')||'null');if(c&&c.src&&c.d===n
 (function(){if(!('serviceWorker' in navigator)||location.protocol==='file:')return;var had=!!navigator.serviceWorker.controller,done=false;
 window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){})});
 navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had||done)return;done=true;
- var onTitle=false;try{onTitle=typeof ui!=='undefined'&&ui&&ui.screen==='title'&&!ui.slotEdit&&!ui.slotDel}catch(e){}
+ var onTitle=false;try{onTitle=typeof ui!=='undefined'&&ui&&ui.screen==='title'&&!ui.slotEdit&&!ui.slotDel&&!ui.club&&!ui.hof}catch(e){}
  var once=false;try{once=sessionStorage.getItem('bb_swr')===String(Date.now()/6e4|0)}catch(e){}
  if(onTitle&&!once){try{sessionStorage.setItem('bb_swr',String(Date.now()/6e4|0))}catch(e){}location.reload();return}
  try{var t=document.createElement('div');t.textContent='새 버전이 준비됐어요 · 다음에 열면 적용돼요';t.style.cssText='position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;background:rgba(17,24,39,.92);color:#fff;font-size:13px;padding:9px 14px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.3);transition:opacity .4s';document.body.appendChild(t);setTimeout(function(){t.style.opacity='0';setTimeout(function(){t.remove()},500)},4000)}catch(e){}});
