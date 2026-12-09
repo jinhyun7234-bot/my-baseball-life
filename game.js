@@ -1137,10 +1137,13 @@ function limitBreak(rep){
     S.queue.unshift({type:'award',a:{kind:'lb',title:'LIMIT BREAK',sub:`${LBL[k]} ${Math.floor(DV(v))} — 100의 벽이 깨졌다. 이제 110까지 성장할 수 있다.`,extra:[`${LBL[k]} 최대치 100 → 110`],y:S.y}});
     break}}
 
+/* 12/10 유저: 실제 영구결번 번호는 등번호로 못 고르게 (예: 자이언츠 10·11번). 구단 순서 = TEAMS (트윈스·베어스·히어로즈·랜더스·위즈·이글스·라이온스·타이거스·자이언츠·다이노스), MLB는 전 구단 42번 */
+const RETN1210={0:[9,33,41],1:[21,54],3:[26],5:[21,23,35,52],6:[10,21,22,36],7:[7,18],8:[10,11]};
+function rnBan1210(c){try{if(c&&c.team!=null&&RETN1210[c.team])return RETN1210[c.team].slice();if(c&&/MLB/.test(String(c.tname||'')+String(c.ab||'')))return[42]}catch(e){}return[]}
 /* ===================== CONTRACT CEREMONY ===================== */
 function contractQ(c){const t=c.team!=null?TEAMS[c.team]:null;
   c.tname=c.tname||(t?`${t.city} ${t.nick}`:teamLabel());c.color=t?t.c:(c.tname.includes('MLB')?'#0b3a6f':'#1c1c1c');c.ab=t?t.nick:c.tname.includes('MLB')?'MLB':c.tname.includes('NPB')?'NPB':'PRO';
-  c.nums=shuffle([1,2,3,5,7,8,9,10,11,13,17,18,19,21,22,25,27,31,33,34,47,51,52,55,61,99]).slice(0,5);if(ME.num&&!c.nums.includes(ME.num))c.nums[0]=ME.num;c.num=ME.num||c.nums[0];
+  {const ban=rnBan1210(c);c.nums=shuffle([1,2,3,5,7,8,9,10,11,13,17,18,19,21,22,25,27,31,33,34,47,51,52,55,61,99].filter(n=>!ban.includes(n))).slice(0,5);const keep=ME.num&&!ban.includes(+ME.num);if(keep&&!c.nums.includes(ME.num))c.nums[0]=ME.num;c.num=keep?ME.num:c.nums[0];}
   c.no=`제 ${S.y}-${ri(100,999)}호`;c.date=`${S.y}년 ${PHASE[S.phase]==='후반기'?'11':'1'}월 ${ri(2,28)}일`;c.sig=[];c.signed=false;
   c.quote=pick(c.kind==='draft'||c.kind==='dev'?['"이 유니폼을 입는 게 꿈이었습니다. 신인왕이 목표입니다."','"하루라도 빨리 1군에서 팬들께 인사드리겠습니다."','"부모님께 가장 먼저 감사드리고 싶습니다."']
     :c.kind==='abroad'||c.kind==='minor'?['"더 큰 무대에서 한국 야구의 힘을 보여주겠습니다."','"두렵기보다 설렙니다. 부딪혀 보겠습니다."']
@@ -8974,8 +8977,8 @@ function pitDivAdj(){try{if(!isP()||!S||S.stage!=='pro'||!S.pro||S.pro.league!==
 {const _mp=mePitPA;mePitPA=function(bR,risp,tired){return _mp(bR-pitDivAdj(),risp,tired)}}
 
 /* 등번호 없는 채로 은퇴하면 '등번호 번 영구결번'·'No.-' 나오던 문제 */
-{const _rt3=retire;retire=function(why){try{if(ME&&!ME.num)ME.num=ri(1,99)}catch(e){}return _rt3.apply(this,arguments)}}
-{const _ms9=monthStep;monthStep=function(rep){_ms9(rep);try{if(S.stage==='pro'&&ME&&!ME.num)ME.num=ri(1,99)}catch(e){}}}
+{const _rt3=retire;retire=function(why){try{if(ME&&!ME.num){const bn=S.pro&&S.pro.league==='KBO'?rnBan1210({team:S.pro.team}):[];let n=ri(1,99);while(bn.includes(n))n=ri(1,99);ME.num=n}}catch(e){}return _rt3.apply(this,arguments)}}
+{const _ms9=monthStep;monthStep=function(rep){_ms9(rep);try{if(S.stage==='pro'&&ME&&!ME.num){const bn=S.pro&&S.pro.league==='KBO'?rnBan1210({team:S.pro.team}):[];let n=ri(1,99);while(bn.includes(n))n=ri(1,99);ME.num=n}}catch(e){}}}
 
 /* 불펜 보직 승격·강등 알림 (잘하면 대우, 못하면 강등) */
 {const RK={CL:3,SU:2,MR:1};const _msN=monthStep;monthStep=function(rep){_msN(rep);const r=S.role;try{if(!isP()||S.stage!=='pro'||!S.pro||S.pro.dev||!(S.m>=4&&S.m<=9))return;
