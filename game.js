@@ -23699,13 +23699,14 @@ function ksStreak1207(t){let st=1;try{for(let y=S.y-1;y>=2015;y--){const o=psYo1
 /* 12/7 댓글 점검: 이미 메이저에서 뛰던 선수가 메이저 팀과 FA 계약해도 '크보 자존심 보여주고 와라' 같은 첫 진출 댓글이 붙던 것 */
 {const _cmA=comments;comments=function(tone,x){let out=_cmA.apply(this,arguments);try{if(String(tone)==='abroad'&&Array.isArray(out)&&(S.rows||[]).some(r=>r.lv==='MLB'&&((r.b&&r.b.PA)||(r.p&&r.p.outs)))){const bad=/크보|KBO|국위선양|해외에서도|현지 적응|통할까|자존심|돌아와라|넘어가서|진출/;out=out.filter(c=>c&&!bad.test(String(c.t||''))).map(c=>{if(c&&Array.isArray(c.re))c.re=c.re.filter(r=>!bad.test(String(typeof r==='string'?r:r&&r.t||'')));return c})}}catch(e){}return out}}
 function psKp1204(y){try{const h=(S.psH1203||[]).find(z=>z.y===y);if(h)return[h.top[0],h.po];return PSK1204[y]||null}catch(e){return null}}
-function psGapT1204(t,kind){try{for(let y=S.y-1;y>=2015;y--){if(kind==='ks'){const k=psKp1204(y);if(k&&k.includes(t))return S.y-y}else{const o=psYo1204(y);if(o){const i=o.indexOf(t);if(i>=0&&i<5)return S.y-y}}}if(kind==='ks'&&PSK0_1204[t])return S.y-PSK0_1204[t];return null}catch(e){return null}}
+function psGapT1204(t,kind){try{for(let y=S.y-1;y>=2015;y--){if(kind==='ks'){const k=psKp1204(y);if((k&&k.includes(t))||(S.champs&&S.champs[t]===y))return S.y-y}else{const o=psYo1204(y);if(o){const i=o.indexOf(t);if(i>=0&&i<5)return S.y-y}}}if(kind==='ks'&&PSK0_1204[t])return S.y-PSK0_1204[t];return null}catch(e){return null}}
 function psStreak1204(t){let n=0;try{for(let y=S.y-1;y>=2015;y--){const o=psYo1204(y);if(!o)break;const i=o.indexOf(t);if(i>=0&&i<5)n++;else break}}catch(e){}return n}
 function psRankAt1204(t,y){const o=psYo1204(y);if(!o)return null;const i=o.indexOf(t);return i<0?null:i+1}
 function psKsGap1204(t){return psGapT1204(t,'ks')}
 /* 정규시즌 1위 마지막 해 (실제: 트윈스 2025·베어스 2019·히어로즈 없음·랜더스 2022·위즈 2026·이글스 1992·라이온스 2015·타이거스 2024·자이언츠 없음·다이노스 2020) + 게임 속 기록(S.rs1H1204) */
 const RS1B1204=[2025,2019,null,2022,2026,1992,2015,2024,null,2020];
-function rs1Gap1204(t){try{let last=RS1B1204[t];const H=S.rs1H1204||{};Object.keys(H).forEach(y=>{y=+y;if(y<S.y&&H[y]===t&&(last==null||y>last))last=y});return last==null?'never':S.y-last}catch(e){return null}}
+/* 12/10 유저 버그: 작년에 우승했는데 '지난 6년 동안 듣고 싶었던 이야기' → 정규시즌 1위 기록이 rs1H1204(12/4~)에만 있어서 그 전 시즌이 빠졌음. 가을야구 대진 기록(psH1203, 12/3~)의 1번 시드도 정규시즌 1위로 같이 봄 */
+function rs1Gap1204(t){try{let last=RS1B1204[t];const H=S.rs1H1204||{},ys=Object.keys(H).filter(y=>H[y]===t).map(Number);(S.psH1203||[]).forEach(h=>{if(h&&Array.isArray(h.top)&&h.top[0]===t)ys.push(+h.y)});ys.forEach(y=>{if(y<S.y&&(last==null||y>last))last=y});return last==null?'never':S.y-last}catch(e){return null}}
 
 function myPsGap1204(){try{const ys=Object.keys(S.postY||{}).map(Number).filter(y=>y<S.y&&S.postY[y]&&(((S.postY[y].b||{}).G||0)+((S.postY[y].p||{}).G||0))>0);return ys.length?{n:ys.length,g:S.y-Math.max(...ys)}:{n:0,g:null}}catch(e){return{n:0,g:null}}}
 /* 메이저·아마추어 시절처럼 KBO 시즌을 안 돌린 해는 기록이 비어서 'N년 만'·가뭄이 틀어짐 → 가을 시작할 때 빈 해를 전력 기반으로 조용히 채움 (순위·대진·우승팀) */
@@ -23930,7 +23931,7 @@ function tl1204(x){try{const L=x&&x.lsc,me=x&&x.mySide;if(!Array.isArray(L)||!Ar
 /* 12/4 유저: 'N년 만의 한국시리즈·N년 만에 맛본 가을야구' — 팀 역사(실제+게임) 기반 + 본인이 오랜만에 가을야구면 그것도
    ① 정규시즌 종료 화면에 한 줄씩  ② 우리 팀 가을 첫 경기·한국시리즈 1차전 기사에 캐스터·팬 댓글 (진 경기엔 캐스터 X, 팬 댓글만 담담하게) */
 {const _rE1204=regEndItem;regEndItem=function(){const q=_rE1204.apply(this,arguments);try{if(q&&q.ok&&S.pro.league==='KBO'){const my=S.pro.team,myN=TEAMS[my].nick,r=+String(q.rank).replace(/\D/g,''),g=psGapT1204(my,'ps'),kg=psGapT1204(my,'ks'),st=psStreak1204(my),me=myPsGap1204(),N=[];
-  if(r===1){const rg=rs1Gap1204(my);if(rg==='never')N.push(`창단 첫 정규시즌 우승! 아무도 아직 외쳐 보지 못했던 이야기`);else if(typeof rg==='number'&&rg>=5)N.push(`지난 ${rg}년 동안 듣고 싶었던 이야기, ${S.y} 정규시즌 우승은 ${myN}`)}
+  if(r===1){const rg=rs1Gap1204(my),lc=(S.champs||{})[my],cg=lc!=null&&lc<S.y?S.y-lc:null;/* 최근에 한국시리즈 우승한 팀한테 'N년 동안 듣고 싶었던' 같은 갈증 멘트는 안 맞음 */if(cg===1)N.push(`디펜딩 챔피언 ${myN}, ${S.y} 정규시즌 1위까지 거머쥐었다`);else if(rg==='never')N.push(cg?`${myN} 창단 첫 정규시즌 1위`:`창단 첫 정규시즌 우승! 아무도 아직 외쳐 보지 못했던 이야기`);else if(typeof rg==='number'&&rg>=5)N.push(cg&&cg<rg?`${myN}, ${rg}년 만의 정규시즌 1위`:`지난 ${rg}년 동안 듣고 싶었던 이야기, ${S.y} 정규시즌 우승은 ${myN}`)}
   if(r===1&&kg&&kg>=5)N.push(`${kg}년 만의 한국시리즈 무대가 기다린다`);
   if(g&&g>=3)N.push(g>=8?`지난 ${g-1}년 동안 ${myN} 팬들이 가장 듣고 싶었던 이야기, ${S.y}년 가을! ${g}년 만의 가을야구`:`${myN}, ${g}년 만에 다시 가을야구로`);else if(st>=2)N.push(`${st+1}년 연속 가을야구`);
   if(me.n===0&&!ME.inj)N.push(`${ME.name}의 생애 첫 가을야구`);else if(me.g&&me.g>=4)N.push(`${ME.name}에게는 ${me.g}년 만의 가을 무대`);
