@@ -22084,6 +22084,8 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
   FACM_SSEOL.f.push(["출처가 커뮤 캡처면 걸러라", ["캡처의 캡처 ㅋㅋ", "원본 아무도 모름"]], ["매일 썰 나오는데 매일 다른 팀이네 ㅋㅋ", ["오늘은 어디냐", "썰 돌림판 돌리는 중"]], ["이 계정 작년에도 다 틀렸다", ["적중률 0%", "그래도 또 퍼짐 ㅋㅋ"]], ["오피셜 아니면 다 소설이다", ["맞는 말", "도장 찍을 때까지 안 믿는다"]], ["썰 하나에 팬들만 감정 소모함", ["스토브리그 국룰", "그래도 기다리는 재미는 있다"]]);
 
   /* 사인 기사: 협상 태도(언플·타 구단 카드·과한 요구 / 잔류 인터뷰·의리 카드·더 적게 받고 잔류)에 따라 댓글 */
+  /* 12/10 구단별 영구결번 수 (실제 2025년까지: 트윈스 3·베어스 2·히어로즈 0·랜더스 1·위즈 0·이글스 4·라이온스 4·타이거스 2·자이언츠 2·다이노스 0) + 게임 속 내 영결 */
+  function rnCnt1210(t) { const B0 = [3, 2, 0, 1, 0, 4, 4, 2, 2, 0]; let n = B0[t] || 0; try { if (S.retNo && TEAMS[t] && String(S.retNo.team || '').includes(TEAMS[t].nick)) n++; n += ((S.rnAdd1210 || {})[t] || 0); } catch (e) {} return n; }
   function behCm874(B) {
     if (!B) return; const a = S.arts && S.arts[0]; if (!a || !Array.isArray(a.cm)) return;
     const moved = !B.orig, dirty = B.dirty >= 3, loyal = B.loyal >= 2, L = [];
@@ -22119,13 +22121,33 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     /* 12/10 유저: 팀에 해 준 게 많은 원클럽맨 잔류에 '오버페이 아님?'은 애바 → 레전드 잔류는 '해 준 거에 비하면 대우가 아쉽다'·'영결 확정' 쪽으로.
        나이 많고 원소속팀 제안 하나뿐이었으면 '그 나이에 갈 팀이 있겠냐'도 (실제 노장 FA 반응: 시장은 냉정, 원클럽맨은 낭만의 마지막 보루) */
     const P9 = []; let leg9 = false;
-    try { const h9 = ach874(), kt = new Set((S.rows || []).filter(r => r.lv === 'KBO').map(r => String(r.team || '').replace(/ 퓨처스$/, ''))), one = !moved && kt.size === 1 && h9.yrs >= 6, num = ME.num;
+    try { const h9 = ach874(), kt = new Set((S.rows || []).filter(r => r.lv === 'KBO').map(r => String(r.team || '').replace(/ 퓨처스$/, ''))), one = !moved && kt.size === 1 && h9.yrs >= 6, num = ME.num, gn = (() => { try { return giv(ME.name); } catch (e) { return ME.name; } })();
+      const tI = B.team != null ? B.team : B.cur, nk = TEAMS[tI] ? TEAMS[tI].nick : (h9.nk || '구단'), n0 = rnCnt1210(tI), nth = n0 + 1, yrs = h9.yrs || 0, rich = (B.py || 0) >= 200000, P = (a, k) => { const z = pick(a); P9.push(z); };
       leg9 = !moved && (h9.big || one);
       if (leg9) {
-        P9.push((B.py || 0) >= 200000 ? pick([['레전드 대우면 이 정도는 줘야지', ['해 준 게 얼만데 하나도 안 아깝다', '돈값은 이미 다 했다', '프랜차이즈 값까지 포함이다']], ['오버페이 소리 하는 사람은 이 선수가 해 준 거 모르는 거다', ['기록 보고 와라 ㅋㅋ', '이 팀 역사를 쓴 선수다']]])
-          : pick([['해 준 거에 비하면 대우가 좀 아쉽다', ['이 정도 선수한테 이것밖에 안 주냐', '그래도 남아 준 게 어디냐', '선수가 많이 양보한 듯']], ['레전드 대우치고는 좀 짜다', ['돈보다 팀을 택한 거지', '구단이 선수 마음 알고 있었을 듯', '그래서 더 고맙다']], ['돈 욕심 안 내고 남았네 이게 진짜 프차다', ['요즘 이런 선수 없다', '이 팀에서 은퇴하는 거 보고 싶다']], ['의리 할인 제대로 받았네 구단은 고마워해야 함', ['ㄹㅇ 남는 장사다', '은퇴 후에라도 꼭 갚아라']]]));
-        if (one) P9.push(pick([[num && num !== '-' ? `${num}번 영결 확정 ㅋㅋ` : '영결 확정 ㅋㅋ', ['영결 안 하면 프런트 반성해라', '은퇴식 직관 예약', '이제 이 번호 아무도 못 단다']], ['원클럽맨 확정이네 영결 각', ['동상까지 가자 ㅋㅋ', '은퇴식은 무조건 간다']], ['여기서 시작해서 여기서 끝나는 거 보기 좋다', ['요즘 보기 힘든 그림이다', '낭만 그 자체']]]));
-        else P9.push(pick([['프런트는 이 선수한테 빚진 거다 은퇴 후까지 챙겨라', ['코치 자리 보장해라', '은퇴식 성대하게 해 줘라']], ['이 팀 역사에 이름 남긴 선수다 끝까지 대우해 줘라', ['영결도 생각해 봐야 함', '구단 레전드 맞다']]])); }
+        const A = [];
+        /* ① 대우: 연 20억 이상이면 '대우해 줬네', 아래면 '해 준 거에 비하면 아쉽다' */
+        A.push(rich ? pick([[`${nk} 대우해 줬네`, ['이번엔 프런트 칭찬한다', '레전드 대우는 이렇게 하는 거다', '해 준 게 얼만데 아깝지 않다']], [`${nk} 프런트 이번엔 일했다`, ['돈 쓸 데 제대로 썼다', '이건 박수 쳐 줘야 함']], ['레전드 대우면 이 정도는 줘야지', ['해 준 게 얼만데 하나도 안 아깝다', '돈값은 이미 다 했다', '프랜차이즈 값까지 포함이다']], ['오버페이 소리 하는 사람은 이 선수가 해 준 거 모르는 거다', ['기록 보고 와라 ㅋㅋ', `${nk} 역사를 쓴 선수다`]]])
+          : pick([['해 준 거에 비하면 대우가 좀 아쉽다', ['이 정도 선수한테 이것밖에 안 주냐', '그래도 남아 준 게 어디냐', '선수가 많이 양보한 듯']], ['레전드 대우치고는 좀 짜다', ['돈보다 팀을 택한 거지', '구단이 선수 마음 알고 있었을 듯', '그래서 더 고맙다']], [`${nk}는 의리 할인 제대로 받았네`, ['구단은 평생 고마워해야 함', '은퇴 후에라도 꼭 갚아라', 'ㄹㅇ 남는 장사다']], ['돈 욕심 안 내고 남았네 이게 진짜 프차다', ['요즘 이런 선수 없다', `${nk}에서 은퇴하는 거 보고 싶다`]], [`${gn}한테 이 금액이면 ${nk}가 남는 장사지`, ['선수가 손해 보고 남은 거다', '대신 은퇴식은 성대하게 해 줘라']]]));
+        /* ② 영구결번: 구단별 실제 영결 수(2025년까지) + 게임 속 영결 반영해 'N번째' */
+        if (one) A.push(n0 === 0 ? pick([[`${nk} 첫 영구결번각인가`, ['창단 첫 영결은 무조건 이 선수다', `${nk} 역사에 이름 박제`, '등번호 벌써 걸어 놔라']], [`${nk} 창단 첫 영결 1순위`, ['이견 없음', `${num}번 아무도 못 달게 해라`, '은퇴식 날 무조건 직관 간다']], [`${nk} 역사상 첫 영구결번이 ${jo(gn, '이', '')}면 그림 완벽하다`, ['이건 구단이 알아서 하겠지', '첫 영결 주인공 자격 충분']]])
+          : pick([[`${nk} ${nth}번째 영결이네`, [`${nk} 영결 ${n0}명밖에 없는데 다음은 무조건 이 선수`, '은퇴식 날 무조건 간다', '이건 이견 없다']], [`${nk} ${nth}번째 영결감 1순위`, ['다른 후보 생각도 안 난다', `${num}번 유니폼 지금 사 둬야 함`]], [`${num}번 ${nk} ${nth}번째 영결 확정 ㅋㅋ`, ['영결 안 하면 프런트 반성해라', '이제 이 번호 아무도 못 단다']], [`${nk} 영결 명단에 ${nth}번째로 이름 올리자`, ['구단 레전드 계보 잇는다', '은퇴식 직관 예약']]]));
+        /* ③ 원클럽맨 낭만 */
+        if (one) A.push(pick([[`${yrs}시즌 ${nk} 유니폼만 입었다 원클럽맨 낭만 지켰다`, ['요즘 같은 FA 시대에 이게 되네', '낭만야구 아직 안 죽었다']], ['원클럽맨 낭만 이게 맞지', ['돈 따라 다 떠나는 시대에 귀하다', '이런 선수 하나쯤은 있어야 팀이 산다']], [`여기서 시작해서 여기서 끝나는 거 보기 좋다`, ['요즘 보기 힘든 그림이다', '낭만 그 자체']], [`${nk} 하면 ${jo(gn, '이', '')}지 다른 유니폼은 상상이 안 된다`, ['평생 우리 선수', '동상 세워라 ㅋㅋ']]]));
+        else A.push(pick([['프런트는 이 선수한테 빚진 거다 은퇴 후까지 챙겨라', ['코치 자리 보장해라', '은퇴식 성대하게 해 줘라']], [`${nk} 역사에 이름 남긴 선수다 끝까지 대우해 줘라`, ['영결도 생각해 봐야 함', '구단 레전드 맞다']]]));
+        shuffle(A).slice(0, ri(2, 3)).forEach(z => P9.push(z)); }
+      else if (!moved) { /* 레전드 아닌 잔류: 계약 내용별로 골고루 */
+        const C = [];
+        if (B.yrs1 >= 4 && B.ag >= 33) C.push([`${B.ag}살에 ${B.yrs1}년이면 사실상 종신 계약이네`, ['여기서 은퇴하라는 뜻이지', '뒤쪽 계약은 보험이다']]);
+        if (B.yrs1 === 1 && B.ag < 37) C.push(['1년 계약이면 내년에 또 FA다 증명의 해다', ['잘하면 내년에 제대로 받는다', '구단이 일단 간 본 거지']]);
+        if ((B.optR || 0) >= .25) C.push(['옵션 비중 꽤 높네 구단이 안전장치 걸었다', ['성적 내면 다 받는 거다', '요즘 FA는 다 이렇게 한다']]);
+        if ((B.optY || 0) > 0) C.push(['선수 옵션까지 넣었네 에이전트 일 잘했다', ['잘하면 남고 아니면 나가는 구조', '선수한테 유리한 계약이다']]);
+        if (rich) C.push([`${nk}가 진심이었네 이 정도면 붙잡을 만큼 붙잡았다`, ['이번 스토브리그 내부 단속 성공', '이제 성적으로 보여 줘라']]);
+        else if ((B.py || 0) < 50000) C.push(['금액만 보면 소박하다 그래도 남아서 다행', ['시장이 생각보다 차가웠나 보다', '실력으로 다음 계약 따내자']]);
+        C.push(pick([['잔류는 잘했다 이제 야구로 보여 주자', ['스프링캠프부터 달린다', '계약 첫해가 제일 중요하다']], [`${nk} 내부 FA 하나는 잡았네`, ['다음은 외부 영입 가자', '이걸로 끝은 아니겠지']], ['조용히 남았네 협상 깔끔해서 좋다', ['언플 없는 FA 오랜만이다', '서로 윈윈']]]));
+        shuffle(C).slice(0, ri(1, 2)).forEach(z => L.push(z)); }
+      else { const ok = TEAMS[B.cur] ? TEAMS[B.cur].nick : '친정', nw = nk; /* 이적 */
+        L.push(pick([[`${nw} 갤은 오늘 축제다 ㅋㅋ`, ['오피셜 뜨자마자 유니폼 주문했다', '이번 FA 시장 승자는 여기다']], [`${ok} 팬들은 오늘 잠 못 잔다`, ['프차를 이렇게 보내냐', '그동안 고마웠다는 말밖에']], [`${nw} 유니폼 입은 ${gn} 아직 어색하다`, ['한 달이면 익숙해진다 ㅋㅋ', '친정전 첫 타석이 제일 궁금하다']], [`${ok}전 일정부터 찾아봤다`, ['첫 맞대결 무조건 직관', '친정 팬들 반응 궁금하다']]])); }
       if (!moved && B.ag >= 36 && (B.nOff || 0) <= 1) P9.push(pick([[`${B.ag}살에 갈 팀이 있겠냐 재계약이 정답이지`, ['현실적으로 여기밖에 없었다', '그래도 남아서 다행이다', '실력으로 증명하면 된다']], ['다른 팀 제안도 없었는데 길게 끌 이유가 없었지', ['구단이 급할 게 없는 협상이었네', '그래도 대우는 해 줬다']], ['나이 생각하면 이 정도 계약도 감사한 거다', ['노장한테 시장이 냉정하다', '내년에 실력으로 보여 주면 됨']]]));
     } catch (e) {}
     if (B.over && !leg9) { const OV = [['이 금액이면 오버페이 아님?', ['FA 시장가 올라서 이 정도는 함', '먹튀만 안 하면 됨', '연봉 값 하는지 보자']], ['솔직히 좀 많이 줬다 계약 끝날 때쯤 어떨지 모르겠다', ['앞쪽 2년만 잘해도 남는 장사', '뒤쪽은 보험이지']], ['이 돈이면 다른 FA 두 명 잡는다', ['그 두 명이 이만큼 할까', '돈보다 확실한 한 명이 낫다']], ['시장가보다 확실히 세게 불렀네 에이전트 일 잘했다', ['구단이 급했던 듯', '경쟁 붙으면 원래 이럼']]], U9 = cmU874(), C9 = OV.filter(z => !U9.includes(z[0])), z9 = pick(C9.length ? C9 : OV); U9.push(z9[0]); L.push(z9); } /* 11/30 시뮬: FA마다 '오버페이 아님?' 같은 줄 반복 */
@@ -22603,7 +22625,7 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     if (k === 'wait') { wait874(); return ''; }
     if (k === 'sign') {
       const fee = F.agent ? Math.round(gtd874(x) * AG[F.agent].fee / 100) * 100 : 0;
-      const bestT = Math.max(...act874().map(y => y.tot)); const AM = act874(), mlbA = AM.filter(y => y.kind === 'mlb'), kboA = AM.filter(y => y.kind !== 'mlb'), pm = Math.max(0, ...mlbA.map(y => y.tot / Math.max(1, y.yrs))), pk = Math.max(0, ...kboA.map(y => y.tot / Math.max(1, y.yrs))); S._faBeh874 = { ag: age(), pc: !!x.pc, yrs1: x.yrs, toMLB: x.kind === 'mlb', mode: F.mode || 'KBO', pm, pk, nM: mlbA.length, days: F.day, sseol: (F.sseol || []).slice(), y: S.y, dirty: F.dirty + (x.orig ? 0 : 0), loyal: F.loyal + (x.orig && x.tot < bestT * .95 ? 2 : 0), orig: x.orig, cut: (()=>{ const bk = Math.max(0, ...kboA.filter(y => y !== x).map(y => y.tot)); return x.orig && x.kind !== 'mlb' && x.tot < bk * .95 ? bk - x.tot : 0; })(), mlbCut: !!(x.orig && x.kind !== 'mlb' && mlbA.length), /* 12/2 시뮬: '다른 데서 625억 더 준다는데 남았다고?' — 메이저 제안(달러·기간 다름) 총액까지 섞어 빼던 것 → 국내 제안끼리만 비교, 메이저 제안을 뿌리친 건 따로 */ over: x.tot >= F.fv * x.yrs * 1.15, under: x.tot <= F.fv * x.yrs * .9, nOff: AM.length, py: x.tot / Math.max(1, x.yrs), team: x.t, cur: F.cur };
+      const bestT = Math.max(...act874().map(y => y.tot)); const AM = act874(), mlbA = AM.filter(y => y.kind === 'mlb'), kboA = AM.filter(y => y.kind !== 'mlb'), pm = Math.max(0, ...mlbA.map(y => y.tot / Math.max(1, y.yrs))), pk = Math.max(0, ...kboA.map(y => y.tot / Math.max(1, y.yrs))); S._faBeh874 = { ag: age(), pc: !!x.pc, yrs1: x.yrs, toMLB: x.kind === 'mlb', mode: F.mode || 'KBO', pm, pk, nM: mlbA.length, days: F.day, sseol: (F.sseol || []).slice(), y: S.y, dirty: F.dirty + (x.orig ? 0 : 0), loyal: F.loyal + (x.orig && x.tot < bestT * .95 ? 2 : 0), orig: x.orig, cut: (()=>{ const bk = Math.max(0, ...kboA.filter(y => y !== x).map(y => y.tot)); return x.orig && x.kind !== 'mlb' && x.tot < bk * .95 ? bk - x.tot : 0; })(), mlbCut: !!(x.orig && x.kind !== 'mlb' && mlbA.length), /* 12/2 시뮬: '다른 데서 625억 더 준다는데 남았다고?' — 메이저 제안(달러·기간 다름) 총액까지 섞어 빼던 것 → 국내 제안끼리만 비교, 메이저 제안을 뿌리친 건 따로 */ over: x.tot >= F.fv * x.yrs * 1.15, under: x.tot <= F.fv * x.yrs * .9, nOff: AM.length, py: x.tot / Math.max(1, x.yrs), optR: x.optR != null ? x.optR : .15, optY: x.optY || 0, team: x.t, cur: F.cur };
       try { (S.faHist = S.faHist || []).push({ y: S.y, stay: !!(F.med && F.med.stay), moved: !x.orig }); } catch (e) {}
       S.faN = null;
       const gt = gtd874(x); const r = x.kind === 'mlb' ? ACT.abroad(Object.assign({}, x.arg || {}, { lg: 'MLB', yrs: x.yrs, per: Math.round(gt / x.yrs / 1000) * 1000, tname: x.orig ? undefined : x.name, stay: !!x.orig, optY: x.optY || 0, opt: Math.round(gt * .14 / x.yrs / 1000) * 1000 })) : ACT.fa({ team: x.t, yrs: x.yrs, tot: gt, optY: x.optY || 0, ret: F.mode === 'MLB' ? 1 : undefined }); /* 선수 옵션 계약은 보장분만 총액으로 (옵션 해는 같은 연봉으로 연장) */
@@ -24192,6 +24214,15 @@ if (typeof vTitle === 'function') { const _vtGD = vTitle; vTitle = function () {
   const sec = `<section class="lp-card lp-gd"><h2>나의 야구 인생은 어떤 게임인가요</h2><p>고교 야구부 입단부터 드래프트, KBO와 메이저리그, 은퇴식까지 한 선수의 커리어를 직접 키우는 무료 야구 웹게임이에요. 훈련 방향과 시즌 중 선택이 기록과 팬 반응, 은퇴 후 명예의 전당까지 이어져요.</p><div class="lp-gdl">${L.map(([u, t]) => `<a href="${u}">${t}<span>›</span></a>`).join('')}</div><a class="lp-gda" href="/guide/">가이드 전체 보기 ›</a></section>`;
   h = h.replace('<footer class="lp-ft"', sec + '<footer class="lp-ft"'); } } catch (e) {} return h; }; }
 try { const s = document.createElement('style'); s.textContent = '.lp-gd h2{margin:0 0 8px;font-size:1.02rem;font-weight:800}.lp-gd p{margin:0 0 12px;font-size:.9rem;line-height:1.65;color:inherit;opacity:.85;word-break:keep-all}.lp-gdl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lp-gdl a{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 12px;border-radius:12px;background:rgba(127,140,160,.1);color:inherit;text-decoration:none;font-size:.86rem;font-weight:700;min-width:0;word-break:keep-all}.lp-gdl a span{opacity:.5;flex:none}.lp-gda{display:inline-block;margin-top:12px;font-size:.84rem;font-weight:700;color:#3182f6;text-decoration:none}@media (max-width:340px){.lp-gdl{grid-template-columns:1fr}}'; document.head.appendChild(s); } catch (e) {}
+/* 12/10 유저: 은퇴 시즌 결산 팬 반응에 '내년엔 더 자주 보고 싶다' X → 내년·겨울·연봉 얘기는 빼고 작별 인사로 */
+try{if(typeof buildSeasonRecap==='function'){const _bsR1210=buildSeasonRecap;buildSeasonRecap=function(){const q=_bsR1210.apply(this,arguments);try{const y=(q&&q.y)||S.y;if(q&&Array.isArray(q.cm)&&S&&S.stage==='pro'&&(S._tourRet===y||S._tourY===y)){
+  const FUT=/내년|다음 시즌|다음 해|겨울에|이번 겨울|연봉 협상|칼 갈|반등|한 단계 위|스프링캠프|재계약/;q.cm=q.cm.filter(c=>!(c&&FUT.test(String(c.t||''))));
+  const P=isP(),lg=S.pro.league,t=yearTot(y,[lg]),low=P?((t.p&&t.p.outs)||0)<120:((t.b&&t.b.PA)||0)<150,w=(S.rows||[]).filter(r=>r.y===y&&r.lv===lg).reduce((a,r)=>a+rowWAR(r),0),gn=(()=>{try{return giv(ME.name)}catch(e){return ME.name}})();
+  const L=(low?['마지막 시즌이라 많이 못 본 게 아쉽다 그래도 그라운드에 선 모습 다 기억한다',`마지막 해에도 덕아웃 지켜 준 ${gn} 고맙다 후배들이 다 보고 배웠을 거다`,P?'마지막 공 던지는 모습 눈에 담았다':'마지막 타석 눈에 담았다 고마웠다']
+    :w>=2.5?['마지막 시즌까지 이렇게 잘하고 떠나냐 1년만 더 하지 ㅠ','박수 칠 때 떠나는 게 이런 거구나',`은퇴 시즌에도 ${gn}는 ${gn}였다`]
+    :['마지막 시즌 완주한 것만으로도 박수 받을 만하다','끝까지 그라운드 지켜 줘서 고맙다']).concat(['그동안 진짜 수고 많았다 고마웠다','은퇴식 날 무조건 직관 간다','이 유니폼 입은 모습 이제 못 본다니 실감이 안 난다','제2의 인생도 응원한다 코치로 꼭 돌아와라']);
+  const need=Math.max(0,3-q.cm.length),C=L.filter(s=>!q.cm.some(c=>c&&c.t===s)).sort(()=>R()-.5);C.slice(0,Math.max(need,1)).forEach(s=>q.cm.push(mkC(josaFix(s),[],{up:ri(800,4200)})))}}catch(e){}return q}}}catch(e){}
+
 
 /* ===================== 투타겸업 (12/2 정식 출시) =====================
    · 선수 만들기에서 '투타겸업' 선택 → 투수는 선발로 시작, 타자 포지션은 포수~지명타자 전부
