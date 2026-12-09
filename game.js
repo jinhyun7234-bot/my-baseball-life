@@ -29969,8 +29969,12 @@ const LGS = (() => {
   const E = LGE, { cl, z } = E;
 
   /* ---------- 가명: 실제·은퇴 선수 이름에서 한 획 또는 한 글자 (유저) ---------- */
-  const NM_KR = '김현수 양의지 최정 이대호 박병호 강민호 손아섭 최형우 나성범 김재환 박건우 허경민 정수빈 오지환 김현준 구자욱 김지찬 이재현 원태인 박해민 홍창기 문보경 박동원 임찬규 고우석 정우영 김윤식 노시환 문현빈 채은성 하주석 정은원 류현진 문동주 김서현 이정후 김혜성 송성문 안우진 김휘집 최원태 한현희 박민우 손시헌 김주원 서호철 구창모 이용찬 김태군 강백호 황재균 배정대 장성우 박경수 소형준 고영표 엄상백 박영현 김민혁 김상수 오윤석 한동희 전준우 정훈 윤동희 나균안 박세웅 김원중 구승민 황성빈 고승민 최준용 김민석 김도영 박찬호 최원준 이의리 양현종 정해영 김선빈 나지완 안치홍 이우성 한준수 소크라 최지훈 박성한 추신수 김광현 오태곤 한유섬 최주환 김강민 서진용 문승원 노경은 고효준 이지영 김민식 김성현 박종훈 정용진 이승엽 박용택 이병규 김태균 장종훈 송진우 정민철 구대성 선동열 이종범 양준혁 김동주 홍성흔 이호준 박정권 김재현 정근우 이용규 박한이 진갑용 배영수 오승환 윤성환 장원삼 안지만 권혁 임창용 손민한 염종석 이택근 서건창 유한준 이성열 김태완 최준석 장원준 유희관 니퍼트 김강률 이현승 함덕주 박치국 최주환 오재일 오재원 민병헌 김재호 고영민 이원석 박석민 손주영 신민재 홍창기 김대현 김범석 이주헌 원성준 곽빈 최민석 박준순 김택연 이병헌 김기연 양석환 강승호 정철원 안재석 조수행 장승현 김인태 김영우 김진욱 나승엽 손성빈 정보근 유강남 노진혁 김태연 이도윤 최인호 장민재 황준서 조동욱 김규연 이재원 김인환 한승혁 주현상 박상원 윤대경 임종찬 유로결 정우람 안현민 천성호 이강민 김준태 권동진 문상철 장진혁 심우준 조병현 박지환 정준재 고명준 김건우 최지민 윤영철 김호령 변우혁 황동하 김사윤 이창진 홍종표 박정우 김성윤 이성규 류지혁 김영웅 강민성 이호성 배찬승 김무신 양창섭 최지광 백정현 황동재 박진만'.split(' ').filter(Boolean);
-  const NM_FG = '테임즈 로하스 페르난데스 린드블럼 니퍼트 켈리 페디 알칸타라 요키시 뷰캐넌 루친스키 쿠에바스 데스파이네 브룩스 스트레일리 레일리 소사 헥터 후랭코프 오스틴 에레디아 소크라테스 피렐라 러셀 터커 로맥 해커 나바로 밴헤켄 맥과이어 플렉센 미란다 산체스 반즈 윌커슨 엔스 네일 라우어 코너 레예스 디아즈 폰세 와이스 올러 라일리 로건 앤더슨 화이트 헤이수스 데이비슨 힐리어드 톨허스트 카스타노 하트 벤자민 고척'.split(' ').filter(Boolean);
+  /* 12/9 유저: 실제 선수 이름을 바꿀 때 타자·투수가 섞이지 않게 → 타자는 실제 타자 이름에서, 투수는 실제 투수 이름에서 */
+  const KB = '김현수 양의지 최정 이대호 박병호 강민호 손아섭 최형우 나성범 김재환 박건우 허경민 정수빈 오지환 김현준 구자욱 김지찬 이재현 박해민 홍창기 문보경 박동원 노시환 문현빈 채은성 하주석 정은원 이정후 김혜성 송성문 김휘집 박민우 손시헌 김주원 서호철 김태군 강백호 황재균 배정대 장성우 박경수 김민혁 김상수 오윤석 한동희 전준우 정훈 윤동희 황성빈 고승민 김민석 김도영 박찬호 최원준 김선빈 나지완 안치홍 이우성 한준수 최지훈 박성한 추신수 오태곤 한유섬 최주환 김강민 이지영 김민식 김성현 이승엽 박용택 이병규 김태균 장종훈 이종범 양준혁 김동주 홍성흔 이호준 박정권 김재현 정근우 이용규 박한이 진갑용 이택근 서건창 유한준 이성열 김태완 최준석 오재일 오재원 민병헌 김재호 고영민 이원석 박석민 신민재 김범석 이주헌 박준순 김기연 양석환 강승호 안재석 조수행 장승현 김인태 나승엽 손성빈 정보근 유강남 노진혁 김태연 이도윤 최인호 이재원 김인환 임종찬 유로결 안현민 천성호 이강민 김준태 권동진 문상철 장진혁 심우준 박지환 정준재 고명준 김호령 변우혁 이창진 홍종표 박정우 김성윤 이성규 류지혁 김영웅 강민성 박진만'.split(' ');
+  const KP = '원태인 임찬규 고우석 정우영 김윤식 류현진 문동주 김서현 안우진 최원태 한현희 구창모 이용찬 소형준 고영표 엄상백 박영현 나균안 박세웅 김원중 구승민 최준용 이의리 양현종 정해영 김광현 서진용 문승원 노경은 고효준 박종훈 송진우 정민철 구대성 선동열 배영수 오승환 윤성환 장원삼 안지만 권혁 임창용 손민한 염종석 장원준 유희관 김강률 이현승 함덕주 박치국 손주영 김대현 곽빈 최민석 김택연 이병헌 정철원 김영우 김진욱 장민재 황준서 조동욱 김규연 한승혁 주현상 박상원 윤대경 정우람 조병현 김건우 최지민 윤영철 황동하 김사윤 이호성 배찬승 김무신 양창섭 최지광 백정현 황동재'.split(' ');
+  const FB = '테임즈 로하스 페르난데스 오스틴 에레디아 소크라테스 피렐라 러셀 터커 로맥 나바로 레예스 디아즈 데이비슨 힐리어드'.split(' ');
+  const FP = '린드블럼 니퍼트 켈리 페디 알칸타라 요키시 뷰캐넌 루친스키 쿠에바스 데스파이네 브룩스 스트레일리 레일리 소사 헥터 후랭코프 해커 밴헤켄 맥과이어 플렉센 미란다 산체스 반즈 윌커슨 엔스 네일 라우어 코너 폰세 와이스 올러 라일리 로건 앤더슨 화이트 헤이수스 톨허스트 카스타노 하트 벤자민'.split(' ');
+  const NM_KR = KB.concat(KP), NM_FG = FB.concat(FP);
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
   const dec = ch => { const c = ch.charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return null; return [Math.floor(c / 588), Math.floor((c % 588) / 28), c % 28]; };
   const com = (a, b, c) => String.fromCharCode(0xAC00 + a * 588 + b * 28 + c);
@@ -29991,7 +29995,7 @@ const LGS = (() => {
       const s = a.join(''); if (s !== nm && !BADW.test(s) && (foreignName(nm) || [...s].every(x => COMMON.has(x)))) return s;
     } return nm.slice(0, -1) + SYL[Math.floor(R() * SYL.length)];
   }
-  function nameGen(R, used, foreign) { const L = foreign ? NM_FG : NM_KR; for (let t = 0; t < 30; t++) { const n = mutate(L[Math.floor(R() * L.length)], R); if (!used.has(n) && !NM_KR.includes(n) && !NM_FG.includes(n)) { used.add(n); return n; } } const n = mutate(L[0], R) + used.size; used.add(n); return n; }
+  function nameGen(R, used, foreign, kind) { const L = kind === 'P' ? (foreign ? FP : KP) : kind === 'B' ? (foreign ? FB : KB) : foreign ? NM_FG : NM_KR; for (let t = 0; t < 30; t++) { const n = mutate(L[Math.floor(R() * L.length)], R); if (!used.has(n) && !NM_KR.includes(n) && !NM_FG.includes(n)) { used.add(n); return n; } } const n = mutate(L[0], R) + used.size; used.add(n); return n; }
 
   /* ---------- AI 팀 이름 (실제 구단 별명은 안 씀) ---------- */
   const CITY = ['서울', '부산', '대구', '광주', '대전', '인천', '수원', '창원', '울산', '청주', '전주', '제주', '포항', '춘천', '천안', '원주', '안산', '군산', '목포', '여수', '강릉', '경주'];
@@ -30016,7 +30020,7 @@ const LGS = (() => {
     const tr = []; if (b.pow >= ovr + 10 && R() < 0.248) tr.push('파워히터'); if (b.con >= ovr + 9 && R() < 0.203) tr.push('안타 제조기'); if (b.eye >= ovr + 9 && R() < 0.203) tr.push('선구안의 달인'); if (b.spd >= ovr + 10 && R() < 0.225) tr.push('대도');
     if (b.fld >= ovr + 8 && R() < 0.158) tr.push('수비 귀신'); if (b.arm >= ovr + 9 && R() < .4 && /RF|3B|C|SS/.test(pos)) tr.push('레이저빔'); if (b.clu >= ovr + 8 && R() < 0.158) tr.push('찬스에 강함');
     if (R() < 0.027) tr.push('찬스에 약함'); if (b.vis <= ovr - 8 && R() < 0.158) tr.push('삼진 머신'); if (R() < 0.023) tr.push('유리몸'); if (R() < 0.023) tr.push('승부사');
-    const pl = { id, name: nameGen(R, used, foreign), hand: th + bt, th: th === '좌투' ? 'L' : 'R', bt: bt === '좌타' ? 'L' : bt === '양타' ? 'S' : 'R', kind: 'B', bpos: pos, role: null, b, p: null, pt: {}, tr: new Set(tr),
+    const pl = { id, name: nameGen(R, used, foreign, 'B'), hand: th + bt, th: th === '좌투' ? 'L' : 'R', bt: bt === '좌타' ? 'L' : bt === '양타' ? 'S' : 'R', kind: 'B', bpos: pos, role: null, b, p: null, pt: {}, tr: new Set(tr),
       dur: Math.round(cl(62 + gauss(R) * 12, 30, 95)), men: Math.round(cl(62 + gauss(R) * 12, 30, 95)), we: Math.round(cl(62 + gauss(R) * 12, 30, 95)), ovr: Math.round(ovr), bovr: Math.round(ovr), povr: null, foreign: !!foreign };
     pl.elig = [pos, 'DH', ...(ADJ[pos] || []).filter(() => R() < .55)]; return pl;
   }
@@ -30029,7 +30033,7 @@ const LGS = (() => {
     const tr = []; if (p.velo >= ovr + 8 && p.stf >= ovr && R() < 0.203) tr.push('탈삼진 머신'); if (p.ctl >= ovr + 9 && R() < 0.203) tr.push('핀포인트 제구'); if ((pt.TS || 0) >= 50 && pt.TS >= p.brk && R() < 0.225) tr.push('땅볼 유도');
     if (p.stf >= ovr + 9 && R() < 0.158) tr.push('회전수 장인'); if (role === 'SP' && p.sta >= ovr + 14 && R() < 0.225) tr.push('이닝이터'); if (role === 'RP' && R() < 0.068) tr.push('철완'); if (p.clu >= ovr + 8 && R() < 0.158) tr.push('강심장');
     if (R() < 0.027) tr.push('새가슴'); if (p.ctl <= ovr - 8 && R() < 0.135) tr.push('홈런 허용 체질'); if (R() < 0.023) tr.push('유리몸');
-    const pl = { id, name: nameGen(R, used, foreign), hand: th + (R() < .8 ? (th === '좌투' ? '좌타' : '우타') : '우타'), th: th === '좌투' ? 'L' : 'R', bt: 'R', kind: 'P', bpos: null, role, b: null, p, pt, tr: new Set(tr),
+    const pl = { id, name: nameGen(R, used, foreign, 'P'), hand: th + (R() < .8 ? (th === '좌투' ? '좌타' : '우타') : '우타'), th: th === '좌투' ? 'L' : 'R', bt: 'R', kind: 'P', bpos: null, role, b: null, p, pt, tr: new Set(tr),
       dur: Math.round(cl(62 + gauss(R) * 12, 30, 95)), men: Math.round(cl(62 + gauss(R) * 12, 30, 95)), we: Math.round(cl(62 + gauss(R) * 12, 30, 95)), ovr: Math.round(ovr), bovr: null, povr: Math.round(ovr), foreign: !!foreign };
     E.prepP(pl); return pl;
   }
@@ -30091,7 +30095,7 @@ const LGS = (() => {
   function playGame(L, ai, hi, R, opt) {
     opt = opt || {}; const A = L.teams[ai], H = L.teams[hi], big = !!opt.ps;
     const sides = [prepSide(L, A, H, R, opt.ps && opt.ps[ai]), prepSide(L, H, A, R, opt.ps && opt.ps[hi])];
-    const G = { R: [0, 0], line: [[], []], inn: 1, H: [0, 0], E: [0, 0], lead: null, lp: null, wc: null, sd: sides };
+    const G = { R: [0, 0], line: [[], []], inn: 1, H: [0, 0], E: [0, 0], lead: null, lp: null, wc: null, sd: sides }; if (opt && opt.ps) G.pbp = [];
     for (const s of sides) { s.lineup.forEach(p => { p.s.b.G++; p.s.b.GS++; p.st.gp = 1; }); s.sp.s.p.G++; s.sp.s.p.GS++; }
     let half = 0; const MAXI = 12;
     for (G.inn = 1; ; ) {
@@ -30111,7 +30115,7 @@ const LGS = (() => {
           pg.bf++; pg.tto = Math.floor(pg.seen[bat.id] = (pg.seen[bat.id] || 0) + 1);
           const r = E.pa(L, bat, pit, { pg, risp, tac: off.tac, dtac: dfs.tac, def: dfs.def, big }, R);
           pg.np += r.pit + (R() - .5) * 1.5; pg.pfat = Math.max(0, (pg.np - pg.lim) / 10) * 4;
-          const res = applyPA(L, G, half, off, dfs, bat, pit, r, bases, outs, R); outs = res.outs; bases = res.bases; runs += res.runs;
+          const res = applyPA(L, G, half, off, dfs, bat, pit, r, bases, outs, R); outs = res.outs; bases = res.bases; runs += res.runs; if (G.pbp && res.runs > 0) G.pbp.push([G.inn, half, bat.name, r.t, res.runs, G.R[0], G.R[1], pit.name]); /* 가을야구 문자중계용 득점 장면 */
           off.bi = (off.bi + 1) % 9;
         }
         G.line[half].push(runs); G.R[half] += 0; /* 점수는 scoreRun에서 */
@@ -30370,9 +30374,9 @@ const LG_PSO = [
 /* 저장 크기 줄이기: 기록 중 0은 빼고 저장 → 불러올 때 빈 기록 틀에 다시 채움 */
 function lgStrip(o) { if (o && typeof o === 'object' && !Array.isArray(o)) { const r = {}; for (const k in o) { const v = o[k]; if (v === 0) continue; const x = lgStrip(v); if (x && typeof x === 'object' && !Array.isArray(x) && !Object.keys(x).length) continue; r[k] = typeof v === 'number' ? Math.round(v * 1000) / 1000 : x; } return r; } return o; }
 function lgFillZ(o, t) { for (const k in t) { if (t[k] && typeof t[k] === 'object') { o[k] = o[k] || {}; lgFillZ(o[k], t[k]); } else if (o[k] == null) o[k] = t[k]; } return o; }
-function lgSave() { try { const L = LGU.L; if (!L) { localStorage.removeItem(LGK); return; } const ser = JSON.stringify(L, function (k, v) { if (v instanceof Set) return { __s: [...v] }; if (k === 'N' || k === 'dslot' || k === '_rest0' || k === '_rp' || k === '_er' || k === '_ph' || k === '_phPA' || k === '_lastSP') return undefined; if (k === 's' && v && v.b && v.p) return lgStrip(v); return v; });
+function lgSave() { try { const L = LGU.L; if (!L) { localStorage.removeItem(LGK); return; } const ser = JSON.stringify(L, function (k, v) { if (v instanceof Set) return { __s: [...v] }; if (k === 'N' || k === 'dslot' || k === '_rest0' || k === '_rp' || k === '_er' || k === '_ph' || k === '_phPA' || k === '_lastSP') return undefined; if ((k === 's' || k === 'sps') && v && v.b && v.p) return lgStrip(v); return v; });
     try { localStorage.setItem(LGK, ser); } catch (e) { try { if (typeof clubFreeSpace === 'function') clubFreeSpace(); localStorage.setItem(LGK, ser); } catch (e2) {} } } catch (e) {} }
-function lgLoad() { if (LGU.L) return LGU.L; try { const s = localStorage.getItem(LGK); if (!s) return null; const L = JSON.parse(s, (k, v) => v && v.__s ? new Set(v.__s) : v); L.teams.forEach(t => t.roster.forEach(p => { if (!(p.tr instanceof Set)) p.tr = new Set(p.tr || []); if (p.p) LGE.prepP(p); p.s = lgFillZ(p.s || {}, { b: LGS.blankB(), p: LGS.blankP(), d: LGS.blankD() }); })); L.N = LGE.norms(L.teams); LGU.L = L; return L; } catch (e) { return null; } }
+function lgLoad() { if (LGU.L) return LGU.L; try { const s = localStorage.getItem(LGK); if (!s) return null; const L = JSON.parse(s, (k, v) => v && v.__s ? new Set(v.__s) : v); L.teams.forEach(t => t.roster.forEach(p => { if (!(p.tr instanceof Set)) p.tr = new Set(p.tr || []); if (p.p) LGE.prepP(p); p.s = lgFillZ(p.s || {}, { b: LGS.blankB(), p: LGS.blankP(), d: LGS.blankD() }); if (p.sps) p.sps = lgFillZ(p.sps, { b: LGS.blankB(), p: LGS.blankP(), d: LGS.blankD() }); })); L.N = LGE.norms(L.teams); LGU.L = L; return L; } catch (e) { return null; } }
 function lgMeta() { try { return JSON.parse(localStorage.getItem(LGK + 'm') || 'null') || { tier: null, protect: 0, hist: [], tac: null, role: {} }; } catch (e) { return { tier: null, protect: 0, hist: [], tac: null, role: {} }; } }
 function lgMetaSet(m) { try { localStorage.setItem(LGK + 'm', JSON.stringify(m)); } catch (e) {} }
 
@@ -30384,9 +30388,9 @@ function lgMyTeam(o, keep) {
   const R = LGE.rng(Date.now() % 100000 + 7), used = new Set(), have = {};
   const card = id => { if (!id || !C[id]) return null; if (have[id]) return have[id]; const c = C[id]; let p = LGE.fromCard(c);
     p.elig = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'].filter(k => k === c.bpos || (typeof clubMoveOk === 'function' && clubMoveOk(c, k) && k !== 'C'));
-    const k0 = byKeep[id]; if (k0) { p.st = k0.st; p.s = k0.s; } have[id] = p; T.roster.push(p); return p; };
+    const k0 = byKeep[id]; if (k0) { p.st = k0.st; p.s = k0.s; p.sps = k0.sps; } have[id] = p; T.roster.push(p); return p; };
   const fill = (kind, pos, role) => { const lo = LGS.TIERS[meta.tier != null ? meta.tier : 0].lo; const id = 'f_' + (kind === 'B' ? pos : role) + T.roster.length;
-    const k0 = byKeep[id]; const g = kind === 'B' ? lgFillB(R, lo - 12, pos, used, id) : lgFillP(R, lo - 12, role, used, id); g.filler = true; if (k0) { g.st = k0.st; g.s = k0.s; g.name = k0.name; } T.roster.push(g); return g; };
+    const k0 = byKeep[id]; const g = kind === 'B' ? lgFillB(R, lo - 12, pos, used, id) : lgFillP(R, lo - 12, role, used, id); g.filler = true; if (k0) { g.st = k0.st; g.s = k0.s; g.sps = k0.sps; g.name = k0.name; } T.roster.push(g); return g; };
   const ord = (t.order && t.order.length === 9 ? t.order : CLUB_POS);
   for (const pos of ord) { let p = card(s[pos]); if (!p || !p.b) p = fill('B', pos); T.order.push(p.id); T.pos[p.id] = pos; }
   for (const k of CLUB_BENCH) { const p = card(s[k]); if (p && p.b && !T.order.includes(p.id)) T.bench.push(p.id); }
@@ -30394,7 +30398,7 @@ function lgMyTeam(o, keep) {
   for (const k of ['RP1', 'RP2', 'RP3', 'RP4', 'RP5', 'RP6', 'RP7']) { let p = card(s[k]); if (!p || !p.p) p = fill('P', null, 'RP'); else if (p.role === 'SP' && !T.sp.includes(p.id)) p.role = 'RP'; T.rp.push(p.id); }
   { let p = card(s.CL); if (!p || !p.p) p = fill('P', null, 'RP'); T.cl = p.id; }
   /* 포수가 벤치에 없으면 대체 포수 한 명 (경기에 포수는 꼭 있어야 해서) */
-  if (!T.bench.some(id => { const p = T.roster.find(x => x.id === id); return p && p.bpos === 'C'; })) { const g = lgFillB(R, LGS.TIERS[meta.tier != null ? meta.tier : 0].lo - 14, 'C', used, 'f_C2'); g.filler = true; if (byKeep.f_C2) { g.st = byKeep.f_C2.st; g.s = byKeep.f_C2.s; g.name = byKeep.f_C2.name; } T.roster.push(g); T.bench.push(g.id); }
+  if (!T.bench.some(id => { const p = T.roster.find(x => x.id === id); return p && p.bpos === 'C'; })) { const g = lgFillB(R, LGS.TIERS[meta.tier != null ? meta.tier : 0].lo - 14, 'C', used, 'f_C2'); g.filler = true; if (byKeep.f_C2) { g.st = byKeep.f_C2.st; g.s = byKeep.f_C2.s; g.sps = byKeep.f_C2.sps; g.name = byKeep.f_C2.name; } T.roster.push(g); T.bench.push(g.id); }
   T.bench.forEach(id => T.role[id] = (meta.role || {})[id] || (T.roster.find(x => x.id === id).bpos === 'C' ? 'C2' : 'auto'));
   T.roster.forEach(p => { if (!p.st) LGS.initSt(p); p.ptac = (meta.ptac || {})[p.id] || null; });
   return T;
@@ -30405,7 +30409,7 @@ function lgFillP(R, ovr, role, used, id) { const t = LGS.genTeam(R, ovr, 'f', us
 /* ---------- 시즌 시작 · 진행 ---------- */
 function lgStart() { const o = clubGet(), meta = lgMeta(); if (meta.tier == null) meta.tier = 0; /* 12/9 유저: 누구나 실버 리그부터 올라감 */
   const mine = lgMyTeam(o), prev = lgLoad(); let keepAI = prev && prev.tier === meta.tier && prev.done ? prev.teams.filter(t => !t.mine) : null; if (keepAI && new Set(keepAI.map(t => t.name.split(' ').pop())).size < keepAI.length) keepAI = null;
-  if (keepAI) keepAI.forEach(t => { t.roster.forEach(LGS.initSt); });
+  if (keepAI) keepAI.forEach(t => { t.roster.forEach(p => { LGS.initSt(p); delete p.sps; }); });
   const L = LGS.newLeague(meta.tier, mine, (Date.now() % 1e9) | 0, keepAI); L.year = (meta.hist.length || 0) + 1; L.half = 0; L.done = false; LGU.L = L; lgMetaSet(meta); lgSave(); }
 function lgRefreshMine() { const L = LGU.L; if (!L) return; const o = clubGet(), old = L.teams[0], T = lgMyTeam(o, old); T.spi = old.spi || 0; L.teams[0] = T; L.N = LGE.norms(L.teams); }
 /* 월 단위 진행 (KBO 일정 느낌: 전반기 3~6월 · 후반기 7~10월) */
@@ -30744,6 +30748,7 @@ const LG_DAYS = LGS.KDAYS;
 function lgDate(k) { const x = LG_DAYS[Math.max(0, Math.min(143, k))]; return `${x.m}월 ${x.d}일 (${LG_WD[x.wd]})`; }
 function lgMonStart(m) { let c = 0; for (const [mm, n] of LG_MON) { if (mm === m) return c; c += n; } return 0; }
 function lgMonEnd(m) { let c = 0; for (const [mm, n] of LG_MON) { c += n; if (mm === m) return c; } return 144; }
+function lgJ(w, a, b) { const c = (w || '').charCodeAt((w || '').length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? b : a; } /* 받침 있으면 b(과), 없으면 a(와) */
 function lgShort(t) { return t.mine ? t.name : t.name.split(' ').pop(); }
 function lgRanks(L) { const o = {}; LGS.standings(L).forEach(x => { o[x.i] = x.rk; }); return o; }
 
@@ -30776,7 +30781,7 @@ function lgDayNews(L, d, snap, games, rk0, first0) { const T = L.teams[0], g = g
   if (!n) { if (win && ot === 0) say(`${opn}에 ${my}대0 영봉승`, 'b'); else if (my - ot >= 7) say(`${opn} 상대로 ${my}점 폭발`, 'b'); else if (ot - my >= 7) say(`${opn}에 ${ot}점 내주며 대패`, 'r'); }
   { const pr = k => L.sched[k] && L.sched[k].find(x => x[0] === 0 || x[1] === 0), same = (x, y) => x && y && x[0] === y[0] && x[1] === y[1], cur = pr(d);
     if (!LG_DAYS[d].rem && !same(pr(d + 1), cur)) { let k = d, w = 0, l = 0; while (k >= 0 && same(pr(k), cur)) { const x = L.myLog.find(z => z.d === k); if (x) { const a = x.r[x.h === 0 ? 1 : 0], b = x.r[x.h === 0 ? 0 : 1]; if (a > b) w++; else if (a < b) l++; } k--; } const len = d - k;
-      if (len >= 3 && w === len) lgNews(L, d, `${opn}와 ${len}연전 싹쓸이`, 'b'); else if (len >= 3 && l === len) lgNews(L, d, `${opn}에 ${len}연전 모두 내줘`, 'r'); } }
+      if (len >= 3 && w === len) lgNews(L, d, `${opn}${lgJ(opn, '와', '과')} ${len}연전 싹쓸이`, 'b'); else if (len >= 3 && l === len) lgNews(L, d, `${opn}에 ${len}연전 모두 내줘`, 'r'); } }
   const s = L.stand[0]; if (s.strK === 'W' && [3, 5, 7, 10, 12, 15].includes(s.str)) lgNews(L, d, `${s.str}연승 질주`, 'b'); if (s.strK === 'L' && [3, 5, 7, 10].includes(s.str)) lgNews(L, d, `${s.str}연패 · 분위기 반전이 필요해요`, 'r');
   const rk1 = lgRanks(L), st1 = LGS.standings(L);
   if (d >= 6) { if (rk1[0] === 1 && rk0[0] !== 1) lgNews(L, d, '1위로 올라섰어요', 'b'); else if (rk0[0] === 1 && rk1[0] !== 1) lgNews(L, d, `${lgShort(st1[0].t)}에 1위 자리를 내줬어요`, 'r');
@@ -30834,7 +30839,7 @@ function lgHome(L, o, g) { if (!L) return `<div class="lg-mode"><button class="$
   const st = LGS.standings(L), me = st.find(x => x.t.mine), day = L.day; let h = '';
   if (!LGU.busy && day === 0) h += `<div class="lg-mode"><button class="${g.mode !== 'rank' ? 'on' : ''}" data-lg="mode" data-v="league">리그 모드</button><button class="${g.mode === 'rank' ? 'on' : ''}" data-lg="mode" data-v="rank">랭크 대전<small>준비 중</small></button></div>`;
   if (g.mode === 'rank' && !LGU.busy) return h + lgRankLock();
-  if (day >= 144 && !LGU.busy) return h + vLgPS(L, me) + lgStandX(L, st) + lgNewsV(L, 6) + lgHist();
+  if (day >= 144 && !LGU.busy) return LGU.live ? vLgPS(L, me) : h + vLgPS(L, me) + lgStandX(L, st) + lgNewsV(L, 6) + lgHist();
   if (!LGU.busy) h += lgRecapV(L);
   const cm = day === 0 ? 3 : lgMonOf(day - 1);
   h += `<div class="lg-card"><div class="lg-hd"><h3>${day < LGS.HALF ? '전반기' : day < 135 ? '후반기' : '잔여 경기'} 일정</h3><span>${day} / 144경기</span></div>${lgMonStrip(L, cm, 'calm')}<div class="lgx-mh"><b>${cm}월</b><span>${lgMonLine(L, cm)}</span></div>${lgCal(L, cm)}
@@ -30846,7 +30851,7 @@ function lgHome(L, o, g) { if (!L) return `<div class="lg-mode"><button class="$
   if (!LGU.busy) h += lgHist();
   return h; }
 function lgRankLock() { return `<div class="lg-card lg-lock"><b>랭크 대전은 준비 중이에요</b><p class="lg-note">다른 유저 팀과 같은 리그에서 겨루는 모드예요. 리그 모드를 먼저 즐겨 주세요.</p></div>`; }
-function lgHist() { const meta = lgMeta(); if (!meta.hist.length) return ''; return `<div class="lg-card"><div class="lg-hd"><h3>지난 시즌</h3></div><div class="lg-list">${meta.hist.slice().reverse().map(x => `<div class="lg-li"><span class="lg-k">${x.y}</span><span class="n"><b>${LGS.TIERS[x.tier].n} ${x.rk}위${x.champ ? ' · 우승' : ''}</b><small>${x.W}승 ${x.L}패${x.D ? ' ' + x.D + '무' : ''}</small></span>${x.move > 0 ? '<span class="lg-tag b">승격</span>' : x.move < 0 ? '<span class="lg-tag r">강등</span>' : '<span class="lg-tag">잔류</span>'}</div>`).join('')}</div></div>`; }
+function lgHist() { const meta = lgMeta(); if (!meta.hist.length) return ''; const arcY = new Set(lgArc().map(x => x.y)); return `<div class="lg-card"><div class="lg-hd"><h3>지난 시즌</h3><span>누르면 결과 · 기록</span></div><div class="lg-list">${meta.hist.slice().reverse().map(x => `<${arcY.has(x.y) ? `button data-lg="rev" data-v="${x.y}"` : 'div'} class="lg-li"><span class="lg-k">${x.y}</span><span class="n"><b>${LGS.TIERS[x.tier].n} ${x.rk}위${x.champ ? ' · 우승' : ''}</b><small>${x.W}승 ${x.L}패${x.D ? ' ' + x.D + '무' : ''}</small></span>${x.move > 0 ? '<span class="lg-tag b">승격</span>' : x.move < 0 ? '<span class="lg-tag r">강등</span>' : '<span class="lg-tag">잔류</span>'}</${arcY.has(x.y) ? 'button' : 'div'}>`).join('')}</div></div>`; }
 function lgSched(L, g) { const m = g.cm || lgCur(L); let rows = ''; const a0 = lgMonStart(m), a1 = lgMonEnd(m), log = {}; for (const x of L.myLog) log[x.d] = x;
   for (let k = a0; k < a1; k++) { const pr = L.sched[k].find(([a, h]) => a === 0 || h === 0), mh = pr[1] === 0, op = L.teams[mh ? pr[0] : pr[1]], x = log[k];
     let res = '<span class="v lgx-pend">예정</span>'; if (x) { const my = x.r[mh ? 1 : 0], ot = x.r[mh ? 0 : 1], r = my > ot ? '승' : my < ot ? '패' : '무'; res = `<span class="lg-tag ${r === '승' ? 'b' : r === '패' ? 'r' : ''}">${r}</span><span class="v">${my} : ${ot}</span>`; }
@@ -30854,18 +30859,24 @@ function lgSched(L, g) { const m = g.cm || lgCur(L); let rows = ''; const a0 = l
   return `<div class="lg-card"><div class="lg-hd"><h3>시즌 일정</h3><span>${L.day} / 144경기</span></div>${lgMonStrip(L, m, 'calm')}<div class="lgx-mh"><b>${m}월</b><span>${lgMonLine(L, m)}</span></div>${lgCal(L, m)}</div><div class="lg-card"><div class="lg-hd"><h3>${m}월 경기</h3><span>누르면 상대 전력</span></div><div class="lg-list">${rows}</div></div>`; }
 function lgActBar(L) { if (!L || ui.club.lg.mode === 'rank') return ''; const day = L.day;
   if (LGU.busy) return `<div class="lgx-act"><div><button class="lgx-b sub" data-lg="stop">멈추기</button><button class="lgx-b" data-lg="spd">${LGU.fast ? '보통 속도로' : '빠르게'}</button></div></div>`;
-  if (day >= 144) return ''; const m = lgMonOf(day), end = lgMonEnd(m), half = day < LGS.HALF ? LGS.HALF : 144;
+  if (day >= 144) { const one = (a, v, t) => `<div class="lgx-act"><div class="one"><button class="lgx-b" data-lg="${a}" data-v="${v}">${t}</button></div></div>`;
+    if (LGU.live) return one('livex', '', '결과 바로 보기'); if (!L.ps) return '';
+    if (L.done) return `<div class="lgx-act"><div><button class="lgx-b sub" data-lg="rev" data-v="${L.year}">시즌 결과 · 기록</button><button class="lgx-b" data-lg="next">다음 시즌 시작</button></div></div>`;
+    const S = L.ps.ser; if (S && (S.hi === 0 || S.lo === 0)) return `<div class="lgx-act"><div><button class="lgx-b sub" data-lg="psall">가을야구 건너뛰기</button><button class="lgx-b" data-lg="psgo">${S.g + 1}차전 시작</button></div></div>`;
+    return one('psall', '', L.psMine ? '남은 가을야구 결과 보기' : '가을야구 결과 보기'); }
+  const m = lgMonOf(day), end = lgMonEnd(m), half = day < LGS.HALF ? LGS.HALF : 144;
   return `<div class="lgx-act"><div><button class="lgx-b sub" data-lg="run" data-v="${half}">${day < LGS.HALF ? '전반기 끝까지' : '정규시즌 끝까지'}</button><button class="lgx-b" data-lg="run" data-v="${end}">${day === 0 ? '개막 · 3월 진행' : m + '월 진행'}</button></div></div>`; }
 const LGX_NAV = [['season', '홈', '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'], ['sched', '일정', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'], ['stand', '순위', '<path d="M5 20V11M12 20V5M19 20v-6"/>'], ['rec', '기록', '<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>'], ['tac', '작전', '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>']];
-function lgNavV(g) { const cur = g.sub === 'teams' ? 'stand' : g.sub; return `<nav class="lgx-nav"><div>${LGX_NAV.map(([k, n, ic]) => `<button class="${cur === k ? 'on' : ''}" data-lg="sub" data-v="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${n}</button>`).join('')}</div></nav>`; }
-function vLgX(o) { lgCss(); lgxCss(); const g = ui.club.lg = ui.club.lg || { mode: 'league', sub: 'season' }; if (!['season', 'sched', 'stand', 'teams', 'rec', 'tac'].includes(g.sub)) g.sub = 'season';
+function lgNavV(g) { const cur = g.sub === 'teams' ? 'stand' : g.sub === 'review' ? 'season' : g.sub; return `<nav class="lgx-nav"><div>${LGX_NAV.map(([k, n, ic]) => `<button class="${cur === k ? 'on' : ''}" data-lg="sub" data-v="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${n}</button>`).join('')}</div></nav>`; }
+function vLgX(o) { lgCss(); lgxCss(); lgxCss2(); const g = ui.club.lg = ui.club.lg || { mode: 'league', sub: 'season' }; if (!['season', 'sched', 'stand', 'teams', 'rec', 'tac', 'review'].includes(g.sub)) g.sub = 'season';
   const L = lgLoad(); let body;
-  if (!L || g.sub === 'season') body = lgHome(L, o, g);
+  if (g.sub === 'review') body = lgRevView(g);
+  else if (!L || g.sub === 'season') body = lgHome(L, o, g);
   else if (g.sub === 'sched') body = lgSched(L, g);
   else if (g.sub === 'stand' || g.sub === 'teams') body = `<div class="lg-mode"><button class="${g.sub === 'stand' ? 'on' : ''}" data-lg="sub" data-v="stand">순위표</button><button class="${g.sub === 'teams' ? 'on' : ''}" data-lg="sub" data-v="teams">팀 전력</button></div>` + (g.sub === 'stand' ? vLgStand(L) : vLgTeams(L, g));
   else if (g.sub === 'rec') body = vLgRec(L, g);
   else body = vLgTac(L);
-  return `<div class="lgx${LGU.busy ? ' busy' : ''}">${lgHeadV(L, o)}<div class="lg lgx-body">${body}</div>${L ? lgNavV(g) : ''}${lgActBar(L)}</div>`; }
+  return `<div class="lgx${LGU.busy ? ' busy' : ''}">${lgHeadV(L, o)}<div class="lg lgx-body">${body}</div>${L ? lgNavV(g) : ''}${g.sub === 'review' ? '' : lgActBar(L)}</div>`; }
 function lgxCss() { if (document.getElementById('lgx-css')) return; const st = document.createElement('style'); st.id = 'lgx-css'; st.textContent = `
 .lgx{min-height:100vh;background:#17171c;color:#f4f4f5;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
 .lgx-hd,.lgx-body{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
@@ -30946,6 +30957,7 @@ function lgxCss() { if (document.getElementById('lgx-css')) return; const st = d
 .lgx-act>div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 1.4fr;gap:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
 .lgx-b{height:50px;border-radius:14px;border:0;background:#3182f6;color:#fff;font:800 15px 'Noto Sans KR',sans-serif;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
 .lgx-b.sub{background:#2c2c35;color:#ececf1}
+.lgx-act>div.one{grid-template-columns:1fr}
 .lgx .lg-mode{background:#212128}
 `; document.head.appendChild(st); }
 
@@ -30964,11 +30976,212 @@ if (typeof document !== 'undefined') document.addEventListener('click', e => { c
     case 'spd': LGU.fast = !LGU.fast; break;
     case 'calm': g.cm = +v; if (g.sub === 'season') g.sub = 'sched'; break;
     case 'rcx': if (L && L.recap) { L.recap.show = 0; lgSave(); } break;
-    case 'start': case 'next': g.sub = 'season'; g.cm = null; break;
+    case 'start': case 'next': g.sub = 'season'; g.cm = null; g.psr = null; LGU.live = null; clearInterval(LGU.liveT); break;
     case 'team': if (!ui.club.lgx) return; break;
+    case 'rev': g.sub = 'review'; g.ry = +v; g.rvt = 'sum'; window.scrollTo(0, 0); break;
+    case 'rvt': g.rvt = v; break;
+    case 'rls': g.rls = v; break;
+    case 'psr': g.psr = g.psr === +v ? null : +v; break;
+    case 'livex': LGU.live = null; clearInterval(LGU.liveT); break;
     default: return;
   }
   render(); }, true);
+
+/* ===== 12/9 (2) 시즌 결과 · 시상 분리 · 가을야구 =====
+   참고: KBO 시상식(타자·투수 개인 부문 + MVP), KBO 골든글러브(포지션별 10명),
+   Baseball Mogul·OOTP 가을야구 대진표(라운드별 승수, 시리즈 상세, 시리즈 MVP), 문자중계식 이닝 공개. */
+
+/* --- 가을야구 기록은 정규시즌 기록과 따로 (전에는 섞여서 시상·기록이 오염됐음) --- */
+function lgPsSn(p) { const s = p.sps; return s ? { H: s.b.H, AB: s.b.AB, HR: s.b.HR, RBI: s.b.RBI, BB: s.b.BB + s.b.HBP, D2: s.b.D2, D3: s.b.D3, outs: s.p.outs, ER: s.p.ER, K: s.p.K, W: s.p.W, SV: s.p.SV } : { H: 0, AB: 0, HR: 0, RBI: 0, BB: 0, D2: 0, D3: 0, outs: 0, ER: 0, K: 0, W: 0, SV: 0 }; }
+function lgSerMvp(L, e) { const T = L.teams[e.win]; let best = null, bv = -1e9;
+  for (const p of T.roster) { const a = (e.snap || {})[p.id] || lgPsSn({}), c = lgPsSn(p), d = {}; for (const k in c) d[k] = c[k] - (a[k] || 0);
+    const tb = d.H + d.D2 + 2 * d.D3 + 3 * d.HR, vb = tb + .7 * d.BB + .5 * d.RBI - .3 * (d.AB - d.H), vp = d.outs * .3 - d.ER * 1.4 + d.K * .2 + d.W + d.SV * .8;
+    if (d.AB + d.BB > 0 && vb > bv) { bv = vb; best = { id: p.id, ti: e.win, name: p.name, txt: `${d.AB}타수 ${d.H}안타 · ${d.HR}홈런 · ${d.RBI}타점` }; }
+    if (d.outs > 0 && vp > bv) { bv = vp; best = { id: p.id, ti: e.win, name: p.name, txt: `${d.W ? d.W + '승 · ' : ''}${d.SV ? d.SV + '세이브 · ' : ''}${lgIP(d.outs)}이닝 ${d.ER}자책 · 삼진 ${d.K}개` }; } }
+  return best; }
+{ const _pp = LGS.psPlay; LGS.psPlay = function (L, R, o) { const P = L.ps, S = P && P.ser; if (!S) return _pp.apply(this, arguments);
+    const sw = () => { for (const T of L.teams) for (const p of T.roster) { if (!p.sps) p.sps = { b: LGS.blankB(), p: LGS.blankP(), d: LGS.blankD() }; const t = p.s; p.s = p.sps; p.sps = t; } };
+    if (!S.snap) { S.snap = {}; for (const ti of [S.hi, S.lo]) for (const p of L.teams[ti].roster) S.snap[p.id] = lgPsSn(p); }
+    const n0 = P.log.length; let G; sw(); try { G = _pp.apply(this, arguments); } finally { sw(); }
+    if (P.log.length > n0) { const e = P.log[P.log.length - 1]; e.mvp = lgSerMvp(L, e); delete e.snap; }
+    return G; }; }
+{ const _bx = lgBox; lgBox = function (L, G) { const B = _bx(L, G); if (G.pbp) B.pbp = G.pbp.slice(-24); return B; }; }
+
+/* --- 시상: 정규시즌 MVP / 타자 부문 / 투수 부문 / 골든글러브 (KBO와 같은 구성) --- */
+lgAwards = function (L) { LGS.war(L); const all = L.teams.flatMap((t, ti) => t.roster.filter(p => !p.filler).map(p => ({ p, t, ti }))), b = x => x.p.s.b, q = x => x.p.s.p, out = [];
+  const top = (a, f) => a.length ? a.slice().sort((x, y) => f(y) - f(x))[0] : null, add = (g, n, x, v) => { if (x) out.push({ g, n, id: x.p.id, ti: x.ti, v }); };
+  const bw = x => x.p.w ? x.p.w.o + x.p.w.d : 0, pw = x => x.p.w ? x.p.w.p : 0, bats = all.filter(x => b(x).PA > 0), pits = all.filter(x => q(x).outs > 0), qb = bats.filter(x => b(x).PA >= 446), qp = pits.filter(x => q(x).outs >= 432);
+  const mvp = top(all, x => x.p.w ? x.p.w.war : 0); add('mvp', '정규시즌 MVP', mvp, mvp && `WAR ${mvp.p.w.war.toFixed(2)}`);
+  const tb = x => b(x).H + b(x).D2 + 2 * b(x).D3 + 3 * b(x).HR;
+  let x = top(qb, x => b(x).H / b(x).AB); add('b', '타율', x, x && lgAvg(b(x)));
+  x = top(bats, x => b(x).H); add('b', '안타', x, x && b(x).H + '개');
+  x = top(bats, x => b(x).HR); add('b', '홈런', x, x && b(x).HR + '개');
+  x = top(bats, x => b(x).RBI); add('b', '타점', x, x && b(x).RBI + '점');
+  x = top(bats, x => b(x).R); add('b', '득점', x, x && b(x).R + '점');
+  x = top(qb, x => +lgObp(b(x)) || 0); add('b', '출루율', x, x && lgObp(b(x)));
+  x = top(qb, x => tb(x) / b(x).AB); add('b', '장타율', x, x && lgSlg(b(x)));
+  x = top(bats, x => b(x).SB); add('b', '도루', x, x && b(x).SB + '개');
+  x = top(qp, x => -q(x).ER / q(x).outs); add('p', '평균자책점', x, x && lgEra(q(x)));
+  x = top(pits, x => q(x).W); add('p', '승리', x, x && q(x).W + '승');
+  x = top(pits.filter(x => q(x).W >= 10), x => q(x).W / Math.max(1, q(x).W + q(x).L)); add('p', '승률', x, x && lgF3(q(x).W / Math.max(1, q(x).W + q(x).L)));
+  x = top(pits, x => q(x).K); add('p', '탈삼진', x, x && q(x).K + '개');
+  x = top(pits, x => q(x).SV); add('p', '세이브', x, x && q(x).SV + '개');
+  x = top(pits, x => q(x).HLD); add('p', '홀드', x, x && q(x).HLD + '개');
+  /* 골든글러브: 투수(규정이닝·10승·30세이브·30홀드 중 하나), 야수는 그 포지션 주전으로 300타석 이상, WAR 순 */
+  const posOf = x => x.t.pos[x.p.id] || x.p.bpos, gp = pits.filter(x => q(x).outs >= 432 || q(x).W >= 10 || q(x).SV >= 30 || q(x).HLD >= 30);
+  x = top(gp.length ? gp : pits, pw); add('gg', '투수', x, x && `WAR ${pw(x).toFixed(2)}`);
+  for (const [k, n] of [['C', '포수'], ['1B', '1루수'], ['2B', '2루수'], ['3B', '3루수'], ['SS', '유격수']]) { const c = bats.filter(x => posOf(x) === k); x = top(c.filter(x => b(x).PA >= 300).length ? c.filter(x => b(x).PA >= 300) : c, bw); add('gg', n, x, x && `WAR ${bw(x).toFixed(2)}`); }
+  { const c = bats.filter(x => ['LF', 'CF', 'RF'].includes(posOf(x))), cq = c.filter(x => b(x).PA >= 300); (cq.length >= 3 ? cq : c).slice().sort((a, y) => bw(y) - bw(a)).slice(0, 3).forEach(x => add('gg', '외야수', x, `WAR ${bw(x).toFixed(2)}`)); }
+  { const c = bats.filter(x => posOf(x) === 'DH'); x = top(c.filter(x => b(x).PA >= 297).length ? c.filter(x => b(x).PA >= 297) : c, bw); add('gg', '지명타자', x, x && `WAR ${bw(x).toFixed(2)}`); }
+  return out; };
+const LG_AWG = [['mvp', '정규시즌 MVP'], ['b', '타자 부문'], ['p', '투수 부문'], ['gg', '골든글러브']];
+function lgAwardsHtml(list, live) { /* list: {g,n,name,team,v,mine,id,ti} */ if (!list || !list.length) return '';
+  return LG_AWG.map(([g, gn]) => { const a = list.filter(x => (x.g || 'b') === g); if (!a.length) return '';
+    return `${g === 'mvp' ? '' : `<p class="lg-sec">${gn}</p>`}<div class="lgx-aw${g === 'mvp' ? ' one' : ''}">${a.map(x => { const tag = live && x.id ? `button data-lg="pl" data-v="${esc(x.id)}" data-t="${x.ti}"` : 'div';
+      return `<${tag} class="lgx-awi${x.mine ? ' me' : ''}"><small>${esc(x.n)}</small><b>${esc(x.name)}</b><span>${esc(x.team)} · ${esc(x.v)}</span></${tag.split(' ')[0]}>`; }).join('')}</div>`; }).join(''); }
+function lgAwList(L) { return (L.awards || []).map(a => { const t = L.teams[a.ti], p = t && t.roster.find(x => x.id === a.id); return p ? { g: a.g || (a.n === 'MVP' ? 'mvp' : ['평균자책점', '다승', '탈삼진', '세이브'].includes(a.n) ? 'p' : 'b'), n: a.n, name: p.name, team: lgShort(t), v: a.v, mine: !!t.mine, id: a.id, ti: a.ti } : null; }).filter(Boolean); }
+vLgAwards = function (L) { return lgAwardsHtml(lgAwList(L), true); };
+
+/* --- 내 가을야구 결과 한 줄 --- */
+function lgPsRes(L) { const P = L.ps; if (!P) return '-'; if (!P.seeds.includes(0)) return '진출 실패'; if (P.champ === 0) return '우승';
+  const lost = P.log.find(e => (e.hi === 0 || e.lo === 0) && e.win !== 0); if (lost) return lost.r === 3 ? '준우승' : ['와일드카드', '준PO', 'PO'][lost.r] + ' 탈락'; return '진행 중'; }
+
+/* --- 시즌 기록 보관 (시즌마다 1개, 최근 12시즌) --- */
+const LGH = LGK + 'h';
+function lgArc() { try { return JSON.parse(localStorage.getItem(LGH) || '[]'); } catch (e) { return []; } }
+function lgTm(t) { return { name: t.name, c1: t.c1, c2: t.c2, sh: t.sh, mine: !!t.mine, lgc: t.lgc }; }
+const LG_BK = ['G', 'PA', 'AB', 'H', 'D2', 'D3', 'HR', 'R', 'RBI', 'BB', 'HBP', 'K', 'SB', 'CS', 'SF'], LG_PK = ['G', 'GS', 'W', 'L', 'SV', 'HLD', 'outs', 'BF', 'H', 'HR', 'BB', 'HBP', 'K', 'ER', 'QS'];
+const lgPick = (o, ks) => { const r = {}; ks.forEach(k => { r[k] = o[k] || 0; }); return r; };
+function lgArchive(L) { if (!L || !L.done) return; LGS.war(L); const st = LGS.standings(L), me = st.find(x => x.t.mine), T = L.teams[0], P = L.ps;
+  const all = L.teams.flatMap((t, ti) => t.roster.filter(p => !p.filler).map(p => ({ p, t, ti }))), lead = { b: [], p: [] };
+  for (const [side, cats] of [['b', LG_RCB], ['p', LG_RCP]]) for (const c of cats) { let a = all.filter(x => side === 'b' ? x.p.s.b.PA > 0 : x.p.s.p.outs > 0); if (c[4] === 'q') a = a.filter(x => side === 'b' ? x.p.s.b.PA >= 446 : x.p.s.p.outs >= 432);
+    a.sort((x, y) => c[2](y.p) - c[2](x.p)); lead[side].push([c[1], a.slice(0, 5).map(x => ({ n: x.p.name, t: lgShort(x.t), v: String(c[3](x.p)), m: x.t.mine ? 1 : 0 }))]); }
+  const A = { y: L.year, tier: L.tier, rk: L.regRank || me.rk, W: me.W, L: me.L, D: me.D, ps: lgPsRes(L), move: L.move || 0, champ: lgTm(L.teams[P.champ]),
+    stand: st.map(x => ({ t: lgTm(x.t), rk: x.rk, W: x.W, L: x.L, D: x.D, pct: x.pct, gb: x.gb, RS: x.RS, RA: x.RA })),
+    ser: P.log.map(e => ({ r: e.r, hi: lgTm(L.teams[e.hi]), lo: lgTm(L.teams[e.lo]), wh: e.w[e.hi] || 0, wl: e.w[e.lo] || 0, win: e.win === e.hi ? 'hi' : 'lo', mvp: e.mvp ? { name: e.mvp.name, txt: e.mvp.txt } : null, g: e.games.map(g => [g.a === e.hi ? 1 : 0, g.r[0], g.r[1]]) })),
+    aw: lgAwList(L).map(({ g, n, name, team, v, mine }) => ({ g, n, name, team, v, mine })),
+    bat: T.roster.filter(p => p.s.b.PA > 0).sort((a, b) => b.s.b.PA - a.s.b.PA).map(p => ({ n: p.name, pos: LG_POSK[T.pos[p.id]] || LG_POSK[p.bpos] || '', f: p.filler ? 1 : 0, b: lgPick(p.s.b, LG_BK), w: p.w ? +(p.w.o + p.w.d).toFixed(2) : 0 })),
+    pit: T.roster.filter(p => p.s.p.outs > 0).sort((a, b) => b.s.p.outs - a.s.p.outs).map(p => ({ n: p.name, role: T.cl === p.id ? '마무리' : p.role === 'SP' ? '선발' : '불펜', f: p.filler ? 1 : 0, p: lgPick(p.s.p, LG_PK), w: p.w ? +p.w.p.toFixed(2) : 0 })),
+    lead };
+  const arr = lgArc().filter(x => x.y !== A.y); arr.push(A); arr.sort((a, b) => a.y - b.y); while (arr.length > 12) arr.shift();
+  try { localStorage.setItem(LGH, JSON.stringify(arr)); } catch (e) { try { arr.shift(); localStorage.setItem(LGH, JSON.stringify(arr)); } catch (e2) {} } }
+{ const _se = lgSeasonEnd; lgSeasonEnd = function () { const L = LGU.L, was = L && L.done; _se.apply(this, arguments); if (L && L.done && !was) { lgArchive(L); const me = L.ps && L.ps.champ === 0; lgNews(L, 143, me ? '한국시리즈 우승 · 시즌 결과와 선수 기록을 확인해 보세요' : `시즌 종료 · ${lgPsRes(L)}`, me ? 'b' : ''); } }; }
+
+/* --- 가을야구 대진표 (KBO 사다리: 5위·4위 → 3위 → 2위 → 1위) --- */
+const LG_RN = ['와일드카드', '준플레이오프', '플레이오프', '한국시리즈'], LG_RNEED = ['4위 1승 안고 2선승', '3선승', '3선승', '4선승'];
+function lgBracket(L, g) { const P = L.ps, s = P.seeds, rk = ti => s.indexOf(ti) + 1; let h = '';
+  for (let r = 0; r < 4; r++) { const e = P.log.find(x => x.r === r), cur = P.ser && P.ser.r === r ? P.ser : null, hi = r === 0 ? s[3] : s[3 - r];
+    const lo = e ? e.lo : cur ? cur.lo : r === 0 ? s[4] : null, S = e || cur, wh = S ? S.w[hi] || 0 : 0, wl = S && lo != null ? S.w[lo] || 0 : 0, win = e ? e.win : null;
+    const tm = (ti, w) => ti == null ? `<div class="lgx-bt tbd"><span class="sd"></span><span class="nm">${r === 0 ? '' : LG_RN[r - 1] + ' 승자'}</span><b></b></div>` : `<div class="lgx-bt${win === ti ? ' w' : win != null ? ' l' : ''}${L.teams[ti].mine ? ' me' : ''}"><span class="sd">${rk(ti)}위</span>${lgBadge(L.teams[ti], 22)}<span class="nm">${esc(lgShort(L.teams[ti]))}</span><b>${S ? w : ''}</b></div>`;
+    const open = g.psr === r && S;
+    h += `<button class="lgx-br${cur ? ' cur' : ''}${e ? ' done' : ''}" data-lg="psr" data-v="${r}"><div class="lgx-bh"><b>${LG_RN[r]}</b><span>${e ? (e.mvp ? '시리즈 MVP ' + esc(e.mvp.name) : '종료') : cur ? (cur.g ? cur.g + 1 + '차전 차례' : '곧 시작') : LG_RNEED[r]}</span></div>${tm(hi, wh)}${tm(lo, wl)}</button>`;
+    if (open) h += `<div class="lgx-bg">${S.games.map((x, i) => { const hiHome = x.h === hi, sh = hiHome ? x.r[1] : x.r[0], sl = hiHome ? x.r[0] : x.r[1];
+      return `<div><span>${i + 1}차전</span><span class="v">${esc(lgShort(L.teams[hi]))} <b class="${sh > sl ? 'w' : ''}">${sh}</b> : <b class="${sl > sh ? 'w' : ''}">${sl}</b> ${esc(lgShort(L.teams[lo]))}</span><small>${esc(lgShort(L.teams[x.h]))} 홈</small></div>`; }).join('') || '<p class="lg-note">아직 경기가 없어요.</p>'}${e && e.mvp ? `<p class="lg-note">시리즈 MVP ${esc(e.mvp.name)} · ${esc(e.mvp.txt)}</p>` : ''}</div>`; }
+  return `<div class="lg-card"><div class="lg-hd"><h3>가을야구 대진표</h3><span>누르면 경기별 결과</span></div><div class="lgx-brs">${h}</div></div>`; }
+
+/* --- 내 가을야구 경기: 이닝별로 열리는 문자중계 --- */
+const LG_PT_KO = { HR: '홈런', '1B': '적시타', '2B': '적시 2루타', '3B': '적시 3루타', BB: '밀어내기 볼넷', HBP: '밀어내기 몸에 맞는 공', E: '상대 실책', GO: '내야 땅볼', FO: '희생플라이', SF: '희생플라이' };
+function lgLiveV(L) { const B = L.lastPS, k = LGU.live.k, A = L.teams[B.a], H = L.teams[B.h], na = Math.ceil(k / 2), nh = Math.floor(k / 2);
+  const ra = B.line[0].slice(0, na).reduce((t, v) => t + (+v || 0), 0), rh = B.line[1].slice(0, nh).reduce((t, v) => t + (+v || 0), 0), inn = Math.ceil(k / 2) || 1, half = k % 2 ? '초' : '말', end = k >= B.line[0].length + B.line[1].length;
+  const S = LGU.live.ser, ev = (B.pbp || []).filter(x => (x[0] - 1) * 2 + x[1] < k).reverse();
+  return `<div class="lg-card lgx-live"><div class="lg-hd"><h3>${esc(S.n)} ${S.g}차전</h3><span>${end ? '경기 종료' : `<i class="lgx-dot"></i> ${inn}회${half}`}</span></div>
+  <div class="lg-score"><div class="t">${lgBadge(A, 40)}<b>${esc(lgShort(A))}</b></div><div class="s">${ra} : ${rh}</div><div class="t">${lgBadge(H, 40)}<b>${esc(lgShort(H))}</b></div></div>
+  <div class="lg-tbl"><table><thead><tr><th class="l">팀</th>${B.line[0].map((_, i) => `<th>${i + 1}</th>`).join('')}<th>R</th></tr></thead><tbody>${[0, 1].map(i => `<tr${(i ? H : A).mine ? ' class="me"' : ''}><td class="l">${esc(lgShort(i ? H : A))}</td>${B.line[0].map((_, j) => `<td>${j < (i ? nh : na) && B.line[i][j] != null ? B.line[i][j] : ''}</td>`).join('')}<td><b>${i ? rh : ra}</b></td></tr>`).join('')}</tbody></table></div>
+  <div class="lgx-nw">${ev.length ? ev.map(x => `<div class="lgx-n ${(x[1] === 0 ? A : H).mine ? 'b' : 'r'}"><small>${x[0]}회${x[1] ? '말' : '초'}</small><span>${esc(x[2])} ${LG_PT_KO[x[3]] || '득점'} · ${x[4]}점 (${x[5]}:${x[6]})</span></div>`).join('') : '<p class="lg-note">아직 점수가 나지 않았어요.</p>'}</div></div>`; }
+{ const _pg = lgPsGame; lgPsGame = function (skip) { const L = LGU.L, before = L && L.lastPS, S = L && L.ps && L.ps.ser; const info = S ? { n: S.n, g: S.g + 1 } : null; _pg.apply(this, arguments);
+    if (!skip && L && L.lastPS && L.lastPS !== before && info) { LGU.live = { k: 0, ser: info }; const tot = L.lastPS.line[0].length + L.lastPS.line[1].length;
+      clearInterval(LGU.liveT); LGU.liveT = setInterval(() => { if (!LGU.live) { clearInterval(LGU.liveT); return; } LGU.live.k++; if (LGU.live.k > tot) { clearInterval(LGU.liveT); LGU.live = null; } render(); }, 420); } }; }
+function lgPsResultBanner(L) { const P = L.ps, B = L.lastPS; if (!B) return ''; const me = B.a === 0 ? 0 : 1, my = B.r[me], ot = B.r[1 - me], last = P.log[P.log.length - 1], S = P.ser;
+  let t, c = my > ot ? 'b' : 'r';
+  if (P.champ === 0) { t = '한국시리즈 우승'; c = 'y'; }
+  else if (S && (S.hi === 0 || S.lo === 0)) { const o = S.hi === 0 ? S.lo : S.hi; t = `${my > ot ? '승리' : my < ot ? '패배' : '무승부'} · 시리즈 ${S.w[0] || 0}승 ${S.w[o] || 0}패`; }
+  else if (last && (last.hi === 0 || last.lo === 0)) t = last.win === 0 ? `${LG_RN[last.r]} 통과` : `${LG_RN[last.r]}에서 탈락`;
+  else return '';
+  return `<div class="lgx-ban ${c}"><b>${t}</b><span>${esc(lgShort(L.teams[B.a]))} ${B.r[0]} : ${B.r[1]} ${esc(lgShort(L.teams[B.h]))}</span></div>`; }
+function lgChampV(L) { const P = L.ps, C = L.teams[P.champ], ks = P.log.find(e => e.r === 3), mine = P.champ === 0, res = lgPsRes(L), meta = lgMeta();
+  return `<div class="lg-card lgx-champ${mine ? ' me' : ''}"><small>시즌 ${L.year} · ${LGS.TIERS[L.tier].n}</small>${lgBadge(C, 64)}<h2>${esc(C.name)}</h2><p>${mine ? '한국시리즈 우승' : '한국시리즈 우승 팀'}</p>${ks && ks.mvp ? `<p class="lgx-mvp">한국시리즈 MVP <b>${esc(ks.mvp.name)}</b><br><span>${esc(ks.mvp.txt)}</span></p>` : ''}</div>
+  <div class="lg-card"><div class="lg-sum"><div><small>정규시즌</small><b>${L.regRank}위</b></div><div><small>가을야구</small><b>${res}</b></div><div><small>다음 시즌</small><b>${L.move > 0 ? '승격' : L.move < 0 ? '강등' : '잔류'}</b></div></div><p class="lg-note">다음 시즌은 ${LGS.TIERS[meta.tier].n}에서 시작해요.${L.move > 0 ? ' 올라간 첫 시즌은 강등되지 않아요.' : ''}</p></div>`; }
+vLgPS = function (L, me) { const P = L.ps, g = ui.club.lg; if (!P) return ''; if (LGU.live && L.lastPS) return lgLiveV(L);
+  if (L.done) return lgChampV(L) + `<div class="lg-card"><div class="lg-hd"><h3>시즌 시상</h3><span>정규시즌 기록 기준</span></div>${vLgAwards(L)}</div>` + lgBracket(L, g);
+  let h = lgPsResultBanner(L); const S = P.ser, mineIn = S && (S.hi === 0 || S.lo === 0);
+  if (mineIn) { const op = L.teams[S.hi === 0 ? S.lo : S.hi], oi = L.teams.indexOf(op), need = S.need, mw = S.w[0] || 0, ow = S.w[oi] || 0;
+    const stake = ow === need - 1 && mw === need - 1 ? '최종전 · 이기는 팀이 올라가요' : ow === need - 1 ? '지면 탈락' : mw === need - 1 ? (S.r === 3 ? '이기면 우승' : '이기면 다음 라운드') : '';
+    const nxt = lgNextSP(L, op, false), myN = lgNextSP(L, L.teams[0], L.psOpt.sp === 'ace');
+    h += `<div class="lg-card"><div class="lg-hd"><h3>${S.n} ${S.g + 1}차전</h3>${stake ? `<span class="lg-tag ${ow === need - 1 ? 'r' : 'b'}">${stake}</span>` : `<span>우리 ${mw}승 · 상대 ${ow}승</span>`}</div>
+    <div class="lg-list">${[[L.teams[0], myN], [op, nxt]].map(([t, p]) => p ? `<button class="lg-li" data-lg="pl" data-v="${esc(p.id)}" data-t="${L.teams.indexOf(t)}">${lgBadge(t)}<span class="n"><b>${esc(p.name)}</b><small>${esc(lgShort(t))} 선발 · ${p.th === 'L' ? '좌완' : '우완'} · ${lgPitches(p)}</small></span><span class="v">${lgEra(p.s.p)}<small>시즌 ERA</small></span></button>` : '').join('')}</div>
+    ${LG_PSO.map(x => `<div class="lg-opt"><b>${x.n}</b><div class="lg-chips">${x.o.map(([k, n]) => `<button class="${L.psOpt[x.k] === k ? 'on' : ''}" data-lg="pso" data-k="${x.k}" data-v="${k}">${n}</button>`).join('')}</div><p>${(x.o.find(y => y[0] === L.psOpt[x.k]) || x.o[0])[2]}</p></div>`).join('')}</div>`; }
+  else h += `<div class="lg-card"><p class="lg-note" style="margin:0">${L.psMine ? '우리 팀의 가을야구는 끝났어요. 남은 시리즈 결과를 볼 수 있어요.' : '이번 시즌은 가을야구에 나가지 못했어요. 다른 팀들의 가을야구 결과를 볼 수 있어요.'}</p></div>`;
+  h += lgBracket(L, g); if (L.lastPS) h += `<div class="lg-card"><div class="lg-hd"><h3>지난 경기</h3></div>${vLgBox(L, L.lastPS)}</div>`; return h; };
+
+/* --- 시즌 결과 화면 --- */
+function lgRevView(g) { const arc = lgArc(), L = LGU.L || lgLoad(); if (L && L.done && !arc.some(x => x.y === L.year)) { lgArchive(L); return lgRevView(g); }
+  if (!arc.length) return `<div class="lg-card"><p class="lg-note" style="margin:0">아직 끝난 시즌이 없어요. 시즌을 마치면 여기서 결과와 선수 기록을 볼 수 있어요.</p></div>`;
+  const A = arc.find(x => x.y === g.ry) || arc[arc.length - 1], t = g.rvt || 'sum';
+  let h = `<div><button class="lgx-bk" data-lg="sub" data-v="season">‹ 홈으로</button></div>`;
+  if (arc.length > 1) h += `<div class="lg-chips">${arc.map(x => `<button class="${x === A ? 'on' : ''}" data-lg="rev" data-v="${x.y}">시즌 ${x.y}</button>`).join('')}</div>`;
+  h += `<div class="lg-card"><div class="lg-hd"><h3>시즌 ${A.y} 결과</h3><span>${LGS.TIERS[A.tier].n}</span></div><div class="lg-sum"><div><small>정규시즌</small><b>${A.rk}위</b></div><div><small>가을야구</small><b>${esc(A.ps)}</b></div><div><small>다음 시즌</small><b>${A.move > 0 ? '승격' : A.move < 0 ? '강등' : '잔류'}</b></div></div><p class="lg-note">${A.W}승 ${A.L}패${A.D ? ' ' + A.D + '무' : ''} · 우승 ${esc(A.champ.name)}</p></div>`;
+  h += `<div class="lg-mode" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="${t === 'sum' ? 'on' : ''}" data-lg="rvt" data-v="sum">요약</button><button class="${t === 'team' ? 'on' : ''}" data-lg="rvt" data-v="team">우리 팀 기록</button><button class="${t === 'lead' ? 'on' : ''}" data-lg="rvt" data-v="lead">개인 순위</button></div>`;
+  if (t === 'sum') { h += `<div class="lg-card"><div class="lg-hd"><h3>시즌 시상</h3><span>정규시즌 기준</span></div>${lgAwardsHtml(A.aw, false)}</div>`;
+    h += `<div class="lg-card"><div class="lg-hd"><h3>최종 순위</h3></div><div class="lg-tbl"><table><thead><tr><th>순위</th><th class="l">팀</th><th>승</th><th>패</th><th>무</th><th>승률</th><th>차</th><th>득점</th><th>실점</th></tr></thead><tbody>${A.stand.map(x => `<tr class="${x.t.mine ? 'me' : ''}${x.rk === 5 ? ' cut' : ''}"><td>${x.rk}</td><td class="l"><span class="lg-tn">${lgBadge(x.t, 22)}${esc(lgShort(x.t))}</span></td><td>${x.W}</td><td>${x.L}</td><td>${x.D}</td><td>${lgF3(x.pct)}</td><td>${x.rk === 1 ? '-' : x.gb.toFixed(1)}</td><td>${x.RS}</td><td>${x.RA}</td></tr>`).join('')}</tbody></table></div></div>`;
+    h += `<div class="lg-card"><div class="lg-hd"><h3>가을야구</h3></div><div class="lg-list">${A.ser.map(e => { const W = e.win === 'hi' ? e.hi : e.lo, Lz = e.win === 'hi' ? e.lo : e.hi, ww = e.win === 'hi' ? e.wh : e.wl, lw = e.win === 'hi' ? e.wl : e.wh;
+      return `<div class="lg-li${W.mine || Lz.mine ? ' me' : ''}">${lgBadge(W, 26)}<span class="n"><b>${LG_RN[e.r]} · ${esc(lgShort(W))} 승리</b><small>vs ${esc(lgShort(Lz))}${e.mvp ? ' · MVP ' + esc(e.mvp.name) : ''}</small></span><span class="v">${ww}승 ${lw}패</span></div>`; }).join('')}</div></div>`; }
+  else if (t === 'team') { const ba = A.bat.filter(x => x.b.PA > 0), pa = A.pit;
+    h += `<div class="lg-card"><div class="lg-hd"><h3>타자 기록</h3><span>${ba.length}명</span></div><div class="lg-tbl lgx-st"><table><thead><tr><th class="l">선수</th><th>경기</th><th>타석</th><th>타율</th><th>안타</th><th>홈런</th><th>타점</th><th>득점</th><th>도루</th><th>볼넷</th><th>삼진</th><th>출루율</th><th>장타율</th><th>OPS</th><th>WAR</th></tr></thead><tbody>${ba.map(x => { const b = x.b; return `<tr><td class="l"><b>${esc(x.n)}</b><small>${esc(x.pos)}</small></td><td>${b.G}</td><td>${b.PA}</td><td>${lgAvg(b)}</td><td>${b.H}</td><td>${b.HR}</td><td>${b.RBI}</td><td>${b.R}</td><td>${b.SB}</td><td>${b.BB}</td><td>${b.K}</td><td>${lgObp(b)}</td><td>${lgSlg(b)}</td><td><b>${lgOps(b)}</b></td><td>${x.w.toFixed(2)}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+    h += `<div class="lg-card"><div class="lg-hd"><h3>투수 기록</h3><span>${pa.length}명</span></div><div class="lg-tbl lgx-st"><table><thead><tr><th class="l">선수</th><th>경기</th><th>선발</th><th>승</th><th>패</th><th>세</th><th>홀</th><th>이닝</th><th>ERA</th><th>삼진</th><th>볼넷</th><th>WHIP</th><th>QS</th><th>WAR</th></tr></thead><tbody>${pa.map(x => { const p = x.p; return `<tr><td class="l"><b>${esc(x.n)}</b><small>${esc(x.role)}</small></td><td>${p.G}</td><td>${p.GS}</td><td>${p.W}</td><td>${p.L}</td><td>${p.SV}</td><td>${p.HLD}</td><td>${lgIP(p.outs)}</td><td><b>${lgEra(p)}</b></td><td>${p.K}</td><td>${p.BB}</td><td>${lgWhip(p)}</td><td>${p.QS}</td><td>${x.w.toFixed(2)}</td></tr>`; }).join('')}</tbody></table></div><p class="lg-note">정규시즌 기록이에요. 가을야구 기록은 따로 모아요.</p></div>`; }
+  else { const sd = g.rls === 'p' ? 'p' : 'b', cats = A.lead[sd];
+    h += `<div class="lg-card"><div class="lg-mode" style="background:#1b1b21"><button class="${sd === 'b' ? 'on' : ''}" data-lg="rls" data-v="b">타자</button><button class="${sd === 'p' ? 'on' : ''}" data-lg="rls" data-v="p">투수</button></div><div class="lgx-ld">${cats.map(([n, a]) => `<div class="lgx-lc"><b>${n}</b>${a.map((x, i) => `<div class="${x.m ? 'me' : ''}"><span class="k">${i + 1}</span><span class="nm">${esc(x.n)}<small>${esc(x.t)}</small></span><span class="v">${esc(x.v)}</span></div>`).join('') || '<p class="lg-note">해당 선수 없음</p>'}</div>`).join('')}</div></div>`; }
+  return h; }
+
+/* 선수 시트에 가을야구 기록 한 줄 */
+{ const _vp = vLgPl; vLgPl = function (L, id) { const h = _vp.apply(this, arguments), f = lgFindP(L, id, arguments[2]); if (!f || !f.p.sps) return h; const s = f.p.sps, b = s.b, p = s.p; if (!b.PA && !p.outs) return h;
+  return h + `<p class="lg-sec">가을야구</p><div class="lg-grid">${b.PA ? `<div><small>타율</small><b>${lgAvg(b)}</b></div><div><small>홈런</small><b>${b.HR}</b></div><div><small>타점</small><b>${b.RBI}</b></div>` : ''}${p.outs ? `<div><small>이닝</small><b>${lgIP(p.outs)}</b></div><div><small>ERA</small><b>${lgEra(p)}</b></div><div><small>삼진</small><b>${p.K}</b></div>` : ''}</div>`; }; }
+
+function lgxCss2() { if (document.getElementById('lgx-css2')) return; const st = document.createElement('style'); st.id = 'lgx-css2'; st.textContent = `
+.lgx-aw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.lgx-aw.one{grid-template-columns:1fr}
+.lgx-awi{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;border:0;border-radius:12px;background:#1b1b21;padding:10px 12px;color:#f4f4f5}
+.lgx-awi small{font:700 11.5px 'Noto Sans KR',sans-serif;color:#9cc3ff}
+.lgx-awi b{font:800 14.5px 'Noto Sans KR',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgx-awi span{font:600 12px 'Noto Sans KR',sans-serif;color:#c3c3cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgx-awi.me{box-shadow:inset 0 0 0 1.5px #3182f6}
+.lgx-aw.one .lgx-awi{background:#232a3a;padding:14px}.lgx-aw.one .lgx-awi b{font-size:18px}
+.lgx-brs{display:flex;flex-direction:column;gap:8px}
+.lgx-br{display:flex;flex-direction:column;gap:4px;border:0;border-radius:12px;background:#1b1b21;padding:10px 12px;color:#f4f4f5;text-align:left}
+.lgx-br.cur{box-shadow:inset 0 0 0 1.5px #3182f6}
+.lgx-bh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:2px}
+.lgx-bh b{font:800 14px 'Noto Sans KR',sans-serif}.lgx-bh span{font:600 11.5px 'Noto Sans KR',sans-serif;color:#c3c3cc;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgx-bt{display:flex;align-items:center;gap:8px;min-height:28px;color:#d4d4d8}
+.lgx-bt .sd{width:28px;font:700 11px 'Noto Sans KR',sans-serif;color:#a9a9b4}
+.lgx-bt .nm{flex:1;min-width:0;font:700 13.5px 'Noto Sans KR',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgx-bt b{font:900 16px 'Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums;min-width:16px;text-align:right}
+.lgx-bt.w{color:#fff}.lgx-bt.w b{color:#9cc3ff}.lgx-bt.l{opacity:.55}.lgx-bt.tbd .nm{color:#8a8a96;font-weight:600}
+.lgx-bt.me .nm{color:#9cc3ff}
+.lgx-bg{display:flex;flex-direction:column;gap:2px;margin:-4px 0 4px;padding:6px 12px;background:#1b1b21;border-radius:0 0 12px 12px}
+.lgx-bg>div{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #2c2c35;font:600 12.5px 'Noto Sans KR',sans-serif;color:#d4d4d8}
+.lgx-bg>div:first-child{border-top:0}.lgx-bg b{font-weight:900;color:#a9a9b4}.lgx-bg b.w{color:#fff}.lgx-bg small{color:#a9a9b4;font-size:11px}
+.lgx-ban{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px;border-radius:16px;margin-bottom:12px;background:#1d2c4a}
+.lgx-ban.r{background:#3a1f25}.lgx-ban.y{background:#3a3016}
+.lgx-ban b{font:900 20px 'Noto Sans KR',sans-serif;color:#fff}.lgx-ban span{font:700 13px 'Noto Sans KR',sans-serif;color:#d4d4d8}
+.lgx-champ{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:22px 16px!important}
+.lgx-champ.me{background:linear-gradient(180deg,#3a3016,#212128 70%)!important;box-shadow:inset 0 0 0 1.5px #c9a227}
+.lgx-champ small{font:700 12px 'Noto Sans KR',sans-serif;color:#c3c3cc}
+.lgx-champ h2{margin:0;font:400 24px 'Black Han Sans','Noto Sans KR',sans-serif;color:#fff}
+.lgx-champ p{margin:0;font:700 13.5px 'Noto Sans KR',sans-serif;color:#e4e4e7}
+.lgx-champ.me p{color:#ffd27a}
+.lgx-champ .lgx-mvp{margin-top:4px;font-weight:600;color:#d4d4d8!important}.lgx-mvp b{color:#fff}.lgx-mvp span{font-size:12px;color:#c3c3cc}
+.lgx-live .lg-score .s{font-variant-numeric:tabular-nums}
+.lgx-st td.l{position:sticky;left:0;background:#1b1b21;z-index:1;min-width:84px}
+.lgx-st td.l b{display:block;font-size:12.5px;white-space:nowrap}.lgx-st td.l small{display:block;font-size:10.5px;color:#a9a9b4}
+.lgx-st th.l{position:sticky;left:0;background:#1b1b21;z-index:2}
+.lgx-ld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lgx-lc{background:#1b1b21;border-radius:12px;padding:10px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.lgx-lc>b{font:800 13px 'Noto Sans KR',sans-serif;color:#9cc3ff;margin-bottom:2px}
+.lgx-lc>div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:6px;align-items:center;font:600 12px 'Noto Sans KR',sans-serif;color:#d4d4d8}
+.lgx-lc>div.me .nm{color:#9cc3ff}
+.lgx-lc .k{color:#a9a9b4;font-weight:800}.lgx-lc .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgx-lc .nm small{margin-left:4px;color:#a9a9b4;font-size:10.5px}
+.lgx-lc .v{font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.lgx-hb{display:flex;align-items:center;justify-content:space-between;gap:8px}
+`; document.head.appendChild(st); }
 /* 정식 구성 (club-preview에서 정식처럼 확인용): 체험판에서 넣었던 가짜 카드·재화·체험 커리어를 한 번 지움 */
 (function () { try { const o = JSON.parse(localStorage.getItem(CLUBK) || 'null');
   let relDone = false; try { relDone = !!localStorage.getItem('bb_relV1'); } catch (e) {}
