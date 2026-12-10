@@ -29910,3 +29910,14 @@ if (typeof document !== 'undefined') document.addEventListener('click', e => { c
     try { if (L0 || L2 || L3) { const o = clubGet(); let ch = false; if (L0 && !o[PVG]) { o[PVG] = L0; ch = true; } if (L2 && !o.pvG2) { o.pvG2 = L2; ch = true; } if (L3 && !o.pvG3) { o.pvG3 = L3; ch = true; } if (ch) localStorage.setItem(CLUBK, JSON.stringify(o)); } } catch (e) {}
     const g = grant(); if (g) { try { render(); } catch (e) {} } return r || g; }; }
 } catch (e) {} })();
+
+/* 12/11 유저: 구단별 팀 로고(마스코트 엠블럼) — 게임 속 KBO 10개 구단 + 클럽하우스 로고 선택지에 추가 */
+const EMB_KBO={'트윈스':'gemini','베어스':'grizzly','히어로즈':'captain','랜더스':'seadog','위즈':'wizard','이글스':'eagle','라이온스':'lion','타이거스':'gwangju','자이언츠':'busan','다이노스':'rex'};
+const EMB_IDX0=CREST.length;
+['busan','gwangju','grizzly','gemini','captain','seadog','lion','eagle','wizard','rex'].forEach(k=>{const kn=Object.keys(EMB_KBO).find(n=>EMB_KBO[n]===k),b=CREST.find(c=>c.k[0]===kn)||{};CREST.push({k:['__emb_'+k],m:b.m||'',c1:b.c1||'#1e40af',c2:b.c2||'#ffffff',sh:'round',img:'sp/emb_'+k+'.webp'})});
+CREST.forEach(c=>{if(EMB_KBO[c.k[0]])c.img='sp/emb_'+EMB_KBO[c.k[0]]+'.webp'});
+let _embOff=0;
+{const _cr=crest;crest=function(name,sz=20,fb){const d=crestData(name,fb);if(d&&d.img&&!_embOff)return`<img class="px crest emb" src="${d.img}" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px" alt="" aria-hidden="true" draggable="false" decoding="async">`;return _cr(name,sz,fb)}}
+/* 클럽하우스: 원래 로고(0~)는 예전처럼 내 팀 색으로, 새로 추가한 마스코트 엠블럼은 그림 그대로 */
+if(typeof clubCrest==='function'){const _cc=clubCrest;clubCrest=function(i,c1,c2,sz){if(i>=EMB_IDX0)return crest(CREST[i].k[0],sz);_embOff++;try{return _cc(i,c1,c2,sz)}finally{_embOff--}}}
+try{const st=document.createElement('style');st.textContent='.crest.emb{image-rendering:auto;border-radius:50%;object-fit:contain}.cllg button img{max-width:100%;max-height:100%}.cllg button:has(.cllg-ini){order:-2}.cllg button:has(img.emb){order:-1}';document.head.appendChild(st)}catch(e){}
