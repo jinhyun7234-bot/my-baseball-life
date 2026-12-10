@@ -28702,6 +28702,8 @@ function vClubRank() {
   /* 12/6 유저: 1~100등 + 내 팀 몇 등인지 (아직 비어 있어도 틀은 보이게) */
   const o = clubGet(), tv = clubTeamOvr(o), t = o.team, me = (typeof SBA !== 'undefined' && SBA.user) ? SBA.user.id : null, cfg = typeof hofCfg === 'function' && hofCfg();
   if (cfg && !CLUBR.list && !CLUBR.err && !CLUBR.busy) setTimeout(clubRankLoad, 0);
+  /* 12/11 테스터 '팀 순위 실시간 반영 안 됨': 서버에 올라간 내 팀 기록이 옛날 OVR이면 내 자리가 틀리게 나옴 → 내 줄은 지금 이 기기 팀으로 바꾸고 다시 줄 세움 */
+  if (me && CLUBR.list) { const mine = { team_name: clubTeamName(t), city: t.city || '', c1: t.c1, c2: t.c2, lg: t.lg, ovr: tv.ovr, lineup: tv.lineup, sp: tv.sp, pen: tv.pen, bench: tv.bench, n: tv.n }; let hit = false; CLUBR.list = CLUBR.list.map(r => r.user_id === me ? (hit = true, { ...r, ...mine }) : r); if (hit) CLUBR.list.sort((x, y) => (y.ovr || 0) - (x.ovr || 0)); else if (CLUBR.list.length < 100 || tv.ovr > (CLUBR.list[CLUBR.list.length - 1] || {}).ovr) CLUBR.my = CLUBR.list.filter(r => (r.ovr || 0) > tv.ovr).length + 1; }
   const L0 = CLUBR.list || [], mi0 = me ? L0.findIndex(r => r.user_id === me) : -1, myRank = mi0 >= 0 ? mi0 + 1 : (CLUBR.my != null ? CLUBR.my : (me && CLUBR.list && L0.length < 100 ? L0.filter(r => r.ovr > tv.ovr).length + 1 : null));
   /* 12/6 유저 '내가 1위인데 1위가 빈 자리': 서버 목록에 아직 내 팀이 안 들어왔으면 내 순위 자리에 내 팀을 끼워서 보여 줌 */
   const L = L0.slice(); if (me && mi0 < 0 && myRank && myRank <= 100 && (CLUBR.list || CLUBR.my != null)) L.splice(Math.min(myRank - 1, L.length), 0, { user_id: me, team_name: clubTeamName(t), city: t.city || '', mgr: t.mgr || (SBA && SBA.nick) || '', c1: t.c1, c2: t.c2, lg: t.lg, ovr: tv.ovr, n: tv.n });
