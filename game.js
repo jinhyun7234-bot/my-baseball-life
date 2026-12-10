@@ -30342,7 +30342,7 @@ const LGS = (() => {
   /* ---------- 리그 만들기 ---------- */
   function newLeague(tierI, mine, seed, keepAI) {
     const R = E.rng(seed), T = TIERS[tierI], used = new Set(mine.roster.map(p => p.name)), nameUsed = new Set([mine.name]); const teams = [mine];
-    const center = tierI === 4 ? 96 : (T.lo + T.hi) / 2;
+    const center = (tierI === 4 ? 96 : (T.lo + T.hi) / 2) + 2; /* 12/10 유저 '난이도 살짝 올리자': AI 팀 전력 +2 */
     if (keepAI && keepAI.length === 9) keepAI.forEach(t => teams.push(t)); else for (let i = 0; i < 9; i++) teams.push(genTeam(R, center + gauss(R) * 0.3, i, used, nameUsed));
     teams.forEach(t => { t.spi = 0; t.roster.forEach(initSt); });
     const L = { v: 1, tier: tierI, seed, day: 0, teams, sched: schedule(10, R), stand: teams.map(() => ({ W: 0, L: 0, D: 0, RS: 0, RA: 0, last: [], str: 0, strK: '', vs: {} })), myLog: [], ps: null, rs: R.s() };
@@ -30456,7 +30456,7 @@ function lgFillB(R, ovr, pos, used, id) { const t = LGS.genTeam(R, ovr, 'f', use
 function lgFillP(R, ovr, role, used, id) { const t = LGS.genTeam(R, ovr, 'f', used, new Set()); const p = t.roster.find(x => x.role === role) || t.roster[20]; p.id = id; p.name = '대체 ' + (role === 'SP' ? '선발' : '불펜'); return p; }
 
 /* ---------- 시즌 시작 · 진행 ---------- */
-function lgStart() { const o = clubGet(), meta = lgMeta(); if (meta.tier == null) meta.tier = 0; /* 12/9 유저: 누구나 실버 리그부터 올라감 */
+function lgStart() { const o = clubGet(), meta = lgMeta(); if (meta.tier == null || meta.tier < 2) meta.tier = 2; /* 12/10 유저: 유저 대부분 OVR 90 이상 → 플래티넘 리그부터 시작, 플래티넘 아래로는 안 내려감 */
   const mine = lgMyTeam(o), prev = lgLoad(); let keepAI = prev && prev.tier === meta.tier && prev.done ? prev.teams.filter(t => !t.mine) : null; if (keepAI && new Set(keepAI.map(t => t.name.split(' ').pop())).size < keepAI.length) keepAI = null;
   if (keepAI) keepAI.forEach(t => { t.roster.forEach(p => { LGS.initSt(p); delete p.sps; }); });
   const L = LGS.newLeague(meta.tier, mine, (Date.now() % 1e9) | 0, keepAI); L.year = (meta.hist.length || 0) + 1; L.half = 0; L.done = false; LGU.L = L; lgMetaSet(meta); lgSave(); }
@@ -30477,7 +30477,7 @@ function lgPsGame(skipAll) { const L = LGU.L; if (!L || !L.ps) return; lgRefresh
   L.rs = R.s(); if (L.ps.done) lgSeasonEnd(); lgSave(); }
 function lgBox(L, G) { const s = G.sides.map(x => x.id), ti = s.map(id => L.teams.findIndex(t => t.id === id)); return { a: ti[0], h: ti[1], r: G.R.slice(), line: G.line.map(x => x.slice()), H: G.H.slice(), E: G.E.slice(), sp: G.sides.map(x => x.sp) }; }
 function lgSeasonEnd() { const L = LGU.L; if (L.done) return; LGS.war(L); const meta = lgMeta(), st = LGS.standings(L), me = st.find(x => x.t.mine), champ = L.ps.champ === 0;
-  let move = 0; if (me.rk <= 2 && meta.tier < 4) move = 1; else if (me.rk >= 9 && meta.tier > 0 && !meta.protect) move = -1;
+  let move = 0; if (me.rk <= 2 && meta.tier < 4) move = 1; else if (me.rk >= 9 && meta.tier > 2 && !meta.protect) move = -1;
   L.move = move; L.done = true; L.awards = lgAwards(L);
   meta.hist.push({ y: L.year, tier: meta.tier, rk: me.rk, W: me.W, L: me.L, D: me.D, champ, move });
   meta.protect = move === 1 ? 1 : 0; meta.tier += move; lgMetaSet(meta); }
@@ -30637,7 +30637,7 @@ function vLg(o) { lgCss(); const u = ui.club, g = u.lg = u.lg || { mode: 'league
   return h + '</div>'; }
 function vLgIntro(o) { const tv = clubTeamOvr(o), meta = lgMeta(), ti = meta.tier != null ? meta.tier : 0, T = LGS.TIERS[ti];
   return `<div class="lg-card"><div class="lg-hd"><h3>리그 모드</h3>${lgTierTag(ti)}</div>
-  <p class="lg-note">내 라인업 그대로 AI 9팀과 144경기를 치러요. 모든 팀은 실버 리그에서 시작해요. 정규시즌 1·2위는 다음 시즌에 한 단계 위 리그로 올라가고 9·10위는 내려가요.</p>
+  <p class="lg-note">내 라인업 그대로 AI 9팀과 144경기를 치러요. 모든 팀은 플래티넘 리그에서 시작해요. 정규시즌 1·2위는 다음 시즌에 한 단계 위 리그로 올라가고 9·10위는 내려가요. 플래티넘 아래로는 내려가지 않아요.</p>
   <div class="lg-grid"><div><small>내 팀 OVR</small><b>${tv.ovr}</b></div><div><small>상대 팀 수준</small><b>${Math.round(T.lo)}${ti === 4 ? '+' : '~' + Math.floor(T.hi)}</b></div><div><small>경기 수</small><b>144</b></div></div>
   <div class="lg-list">${LGS.TIERS.map((x, i) => `<div class="lg-li"><span class="lg-k${i === ti ? ' g' : ''}">${i + 1}</span><span class="n"><b>${x.n}</b><small>상대 팀 OVR ${Math.round(x.lo)}${i === 4 ? ' 이상' : '~' + Math.floor(x.hi)}</small></span>${i === ti ? '<span class="lg-tag b">시작 리그</span>' : ''}</div>`).join('')}</div>
   ${tv.n < CLUB_SLOTS.length ? `<p class="lg-note">빈 자리 ${CLUB_SLOTS.length - tv.n}칸은 대체 선수가 채워요. 라인업 탭에서 채우면 더 강해져요.</p>` : ''}
@@ -30882,7 +30882,7 @@ function lgHeadV(L, o) { const T0 = L ? L.teams[0] : null; let sub = '', big = '
     sub = `시즌 ${L.year} · ` + (day === 0 ? '3월 28일 (토) 개막' : day >= 144 ? (L.done ? '시즌 종료' : '가을야구') : LGU.busy ? lgDate(day - 1) : day === LGS.HALF ? '올스타 휴식' : lgDate(day - 1) + '까지');
     big = day ? `<span class="lgx-rk"><b>${me.rk}위</b><small>${me.W}승 ${me.L}패${me.D ? ' ' + me.D + '무' : ''}</small></span>` : ''; }
   const t = T0 || { name: (o.team && o.team.name) || '내 팀', mine: true, lgc: o.team && o.team.lg, c1: o.team && o.team.c1, c2: o.team && o.team.c2 };
-  return `<div class="lgx-hd"><div class="lgx-top"><button class="lgx-bk" data-lg="close">‹ 클럽하우스</button><b>리그 대전</b>${lgTierTag(L ? L.tier : (lgMeta().tier || 0))}</div>
+  return `<div class="lgx-hd"><div class="lgx-top"><button class="lgx-bk" data-lg="close">‹ 클럽하우스</button><b>리그 대전</b>${lgTierTag(L ? L.tier : Math.max(2, lgMeta().tier || 0))}</div>
   <div class="lgx-team">${lgBadge(t, 40)}<span class="lg-tt"><h3>${esc(t.name)}</h3><small>${LGU.busy ? '<i class="lgx-dot"></i>' : ''}${esc(sub || '시즌 준비')}</small></span>${big}</div></div>`; }
 function lgHome(L, o, g) { if (!L) return `<div class="lg-mode"><button class="${g.mode !== 'rank' ? 'on' : ''}" data-lg="mode" data-v="league">리그 모드</button><button class="${g.mode === 'rank' ? 'on' : ''}" data-lg="mode" data-v="rank">랭크 대전<small>준비 중</small></button></div>` + (g.mode === 'rank' ? lgRankLock() : vLgIntro(o));
   const st = LGS.standings(L), me = st.find(x => x.t.mine), day = L.day; let h = '';
