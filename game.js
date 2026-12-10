@@ -6421,6 +6421,7 @@ function _render(app,nav,bar,ov){
   document.getElementById('ov').innerHTML=vSheet()+(ui.toast?`<div class="toast" role="status">${esc(ui.toast)}</div>`:'')}
 function postRender(app){document.body.classList.toggle('fs',ui.screen==='title'||!!(S&&(ui.simming||ui.recap!=null||(nextQ()&&nextQ().type==='award'))));
   ui.bump=null;ui.pop=false;
+  if(ui.cuOnly){ui.cuOnly=false;countUps()}
   if(ui.anim){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');countUps();ui.anim=false;clearTimeout(ui.at);ui.at=setTimeout(()=>app.classList.remove('enter'),1400)}
   if(document.getElementById('confetti')&&!ui.confDone){ui.confDone=true;setTimeout(confetti,250)}
   gameAuto()}
@@ -6443,7 +6444,7 @@ function onClick(e){
     case'crpos':keepName();cr.pos=d.v;break;
     case'crhand':keepName();cr.hand=d.v;break;
     case'crbody':keepName();cr.body=d.v;break;
-    case'reroll':keepName();ui.anim=true;{cr.rr=(cr.rr||0)+1;cr.z=rollZ();cr.pts+=Object.values(cr.alloc).reduce((x,y)=>x+y,0);cr.alloc={}}break;
+    case'reroll':keepName();ui.cuOnly=true;{cr.rr=(cr.rr||0)+1;cr.z=rollZ();cr.pts+=Object.values(cr.alloc).reduce((x,y)=>x+y,0);cr.alloc={}}break;
     case'al':{keepName();const k=d.k,dd=+d.d,cur=cr.alloc[k]||0;if(dd>0&&cr.pts>0){cr.alloc[k]=cur+1;cr.pts--}else if(dd<0&&cur>0){cr.alloc[k]=cur-1;cr.pts++}break}
     case'start':keepName();cr.school=+document.getElementById('crschool').value;newCareer(cr);ui.cr=null;ui.tab='turn';ui.anim=true;ui.guide='flow';save();window.scrollTo(0,0);break;
     case'tab':ui.anim=ui.tab!==d.v;ui.tab=d.v;if(d.v==='news'&&S.arts[0])S.arts[0].seen=true;window.scrollTo(0,0);break;
