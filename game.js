@@ -31267,3 +31267,8 @@ let _embOff=0;
 /* 클럽하우스: 원래 로고(0~)는 예전처럼 내 팀 색으로, 새로 추가한 마스코트 엠블럼은 그림 그대로 */
 if(typeof clubCrest==='function'){const _cc=clubCrest;clubCrest=function(i,c1,c2,sz){if(i>=EMB_IDX0)return crest(CREST[i].k[0],sz);_embOff++;try{return _cc(i,c1,c2,sz)}finally{_embOff--}}}
 try{const st=document.createElement('style');st.textContent='.crest.emb{image-rendering:auto;border-radius:50%;object-fit:contain}.cllg button img{max-width:100%;max-height:100%}.cllg button:has(.cllg-ini){order:-2}.cllg button:has(img.emb){order:-1}';document.head.appendChild(st)}catch(e){}
+
+/* 12/12 테스터 제보: 이도류는 구속·구위를 아무리 올려도 직구가 F — 직구 성장(구속·구위 성장의 절반)이 '투수일 때만' 걸려 있어 이도류는 빠져 있었음
+   → 이도류도 같이 오르게 + 이미 키운 이도류 세이브는 한 번만 직구를 구속·구위 수준으로 맞춰 줌 */
+{const _grFB1212=grow;grow=function(k,amt){const r=_grFB1212(k,amt);try{if(amt>0&&(k==='stf'||k==='velo')&&ME&&ME.tw&&!isP()&&ME.pt&&ME.pt.FB>0)_grFB1212('FB',amt*.5)}catch(e){}return r}}
+{const _ldFB1212=load;load=function(){const s=_ldFB1212.apply(this,arguments);try{const m=s&&s.me;if(m&&m.tw&&m.pt&&m.pt.FB>0&&m.r&&!s._fbTw1212){const t=Math.min(80,((m.r.velo||0)+(m.r.stf||0))/2-2);if(t>m.pt.FB)m.pt.FB=t;s._fbTw1212=1}}catch(e){}return s}}
