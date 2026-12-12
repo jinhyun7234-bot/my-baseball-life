@@ -29928,3 +29928,12 @@ try{const st=document.createElement('style');st.textContent='.crest.emb{image-re
    → 이도류도 같이 오르게 + 이미 키운 이도류 세이브는 한 번만 직구를 구속·구위 수준으로 맞춰 줌 */
 {const _grFB1212=grow;grow=function(k,amt){const r=_grFB1212(k,amt);try{if(amt>0&&(k==='stf'||k==='velo')&&ME&&ME.tw&&!isP()&&ME.pt&&ME.pt.FB>0)_grFB1212('FB',amt*.5)}catch(e){}return r}}
 {const _ldFB1212=load;load=function(){const s=_ldFB1212.apply(this,arguments);try{const m=s&&s.me;if(m&&m.tw&&m.pt&&m.pt.FB>0&&m.r&&!s._fbTw1212){const t=Math.min(80,((m.r.velo||0)+(m.r.stf||0))/2-2);if(t>m.pt.FB)m.pt.FB=t;s._fbTw1212=1}}catch(e){}return s}}
+
+/* 12/13 유저: 선수마다 랜덤으로 딱 한 가지 훈련만 효율 두 배급 (포지션 상관없이 순수 랜덤 · 처음 5번까지만)
+   — 그 훈련을 메인·서브로 골랐을 때만, 그 훈련이 올려 주는 능력치 성장 ×2 · 한 턴(기간)을 1번으로 셈 · 화면엔 따로 안 알려 줌 */
+const HOT1213={m:2,n:5};
+function hotTr1213(){try{if(!ME||!S||S.me!==ME)return null;if(!ME.hotTr){const ids=Object.keys(menus()).filter(id=>id!=='rest');if(!ids.length)return null;ME.hotTr={id:ids[Math.floor(R()*ids.length)],n:0,t:null}}return ME.hotTr}catch(e){return null}}
+{const _grHot=grow;grow=function(k,amt){try{if(amt>0&&typeof TRN853!=='undefined'&&TRN853!=null&&S&&S.plan){const h=hotTr1213();
+    if(h&&[S.plan.main,S.plan.sub].includes(h.id)){const M=menus(),w=M[h.id]&&M[h.id].w;
+      if(w&&(TRN853==='brk'?h.id==='brk':(TRN853===k&&k in w))){const cur=S.y*10+S.phase;if(h.t===cur||h.n<HOT1213.n){if(h.t!==cur){h.n++;h.t=cur}arguments[1]=amt=amt*HOT1213.m}}}}}catch(e){}
+  return _grHot.apply(this,arguments)}}
