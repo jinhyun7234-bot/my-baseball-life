@@ -16826,6 +16826,8 @@ function elite858c() {
   const keys = isP() ? PIT : ['con', 'pow', 'eye', 'vis', 'spd', 'rng', 'fld', 'arm'];
   keys.forEach(k => { if (k in ME.r) one(ME.r, k); });
   if (isP() && ME.pt) PITCHES.forEach(k => { if (ME.pt[k] > 0) one(ME.pt, k); });
+  /* 12/13 유저: 이도류는 타격 쪽만 받던 것 → 투구 능력치(구속·구위 등)·구종도 똑같이 받게 */
+  if (ME.tw && !isP()) { PIT.forEach(k => { if (k in ME.r) one(ME.r, k); }); if (ME.pt) PITCHES.forEach(k => { if (ME.pt[k] > 0) one(ME.pt, k); }); }
 }
 if (typeof phaseEnd === 'function') {
   const _pe858c = phaseEnd;
