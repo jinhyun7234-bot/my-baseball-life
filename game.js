@@ -29931,7 +29931,7 @@ try{const st=document.createElement('style');st.textContent='.crest.emb{image-re
 
 /* 12/13 유저: 선수마다 랜덤으로 딱 한 가지 훈련만 효율 두 배급 (포지션 상관없이 순수 랜덤 · 처음 5번까지만)
    — 그 훈련을 메인·서브로 골랐을 때만, 그 훈련이 올려 주는 능력치 성장 ×2 · 한 턴(기간)을 1번으로 셈 · 화면엔 따로 안 알려 줌 */
-const HOT1213={m:2,n:5};
+const HOT1213={m:1.7,n:10};   /* 12/13 유저: 2배·5번 → 1.7배·10번 */
 function hotTr1213(){try{if(!ME||!S||S.me!==ME)return null;if(!ME.hotTr){const ids=Object.keys(menus()).filter(id=>id!=='rest');if(!ids.length)return null;ME.hotTr={id:ids[Math.floor(R()*ids.length)],n:0,t:null}}return ME.hotTr}catch(e){return null}}
 {const _grHot=grow;grow=function(k,amt){try{if(amt>0&&typeof TRN853!=='undefined'&&TRN853!=null&&S&&S.plan){const h=hotTr1213();
     if(h&&[S.plan.main,S.plan.sub].includes(h.id)){const M=menus(),w=M[h.id]&&M[h.id].w;
