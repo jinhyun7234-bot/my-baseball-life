@@ -29950,7 +29950,7 @@ const NS2={HN:['반곱슬','가르마','리프컷','울프컷','뽀글머리','�
   SK:[['밝은 톤','#f6dcd9'],['웜 톤','#f1cdb6'],['태닝 톤','#dfb596'],['브라운 톤','#c4957a']],SKM:[[1,1,1],[.985,.955,.865],[.93,.85,.745],[.83,.70,.585]],
   N2:[100,100,100],NK:100,W:132,H:264,I:{},blank:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='};
 if(typeof document!=='undefined'){const ks=[];for(let b=0;b<3;b++)for(const v of['none','bat','glove'])ks.push(`b${b}_${v}`);for(let h=0;h<10;h++)for(let c=0;c<5;c++)ks.push(`h${h}_${c}`);
-  let left=ks.length;ks.forEach(k=>{const im=new Image();im.onload=im.onerror=()=>{if(--left===0){try{for(const c in _nsc)if(c.startsWith('v2|'))delete _nsc[c];render()}catch(e){}}};im.src=`sp/v2${k}.webp?a3`;NS2.I[k]=im})}
+  let left=ks.length;ks.forEach(k=>{const im=new Image();im.onload=im.onerror=()=>{if(--left===0){try{for(const c in _nsc)if(c.startsWith('v2|'))delete _nsc[c];render()}catch(e){}}};im.src=`sp/v2${k}.webp?a4`;NS2.I[k]=im})}
 function ns2Var(){try{if(S&&S.me)return isP()?'glove':'bat';const cr=ui&&ui.cr;if(cr){if(!cr.lookDone)return'none';return cr.type==='P'?'glove':'bat'}}catch(e){}return'bat'}
 {const _nu2=nsURL;nsURL=function(key,o){o=o||{};const m=/^npg?(\d)_(\d+)(?:_(\d+)_(\d+))?(?:_([bg]))?$/.exec(key);if(!m)return _nu2(key,o);
   const b=Math.min(2,+m[1]),h=(+m[2])%10,c=(+(m[3]||0))%5,s=(+(m[4]||0))%4,v=o.v||(m[5]==='g'?'glove':m[5]==='b'?'bat':ns2Var());
@@ -29960,7 +29960,7 @@ function ns2Var(){try{if(S&&S.me)return isP()?'glove':'bat';const cr=ui&&ui.cr;i
   /* 피부 픽셀은 그림에 알파 254로 표시해 둠 → 층마다 피부 톤 · (몸만) 팀 색 */
   const lay=(im,team)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);try{const d=g.getImageData(0,0,c.width,c.height),p=d.data;
       for(let i=0;i<p.length;i+=4){const a=p[i+3];if(a<10)continue;if(a===254){if(s>0){p[i]=p[i]*k[0];p[i+1]=p[i+1]*k[1];p[i+2]=p[i+2]*k[2]}p[i+3]=255;continue}
-        if(team){const [hh,ss,l]=rgb2hsl(p[i],p[i+1],p[i+2]);if(hh>=200&&hh<=258&&ss>=.22&&l<=.7&&l>=.04){const L=cl(l*(team[2]/.3),.05,.88);const q=hsl2rgb(team[0],cl(team[1]*Math.min(1.2,ss/.4),0,1),L);p[i]=q[0];p[i+1]=q[1];p[i+2]=q[2]}}}
+        /* 팀 색은 그림에 알파 253으로 표시한 부분(신발·벨트·손목밴드·언더셔츠)만. 흰 유니폼의 그늘·외곽선은 물들이지 않고 채도만 낮춤 */const tm=a===253;if(tm)p[i+3]=255;if(team){const [hh,ss,l]=rgb2hsl(p[i],p[i+1],p[i+2]);if(tm){const L=cl(l*(team[2]/.3),.05,.88);const q=hsl2rgb(team[0],cl(team[1]*Math.min(1.2,ss/.4),0,1),L);p[i]=q[0];p[i+1]=q[1];p[i+2]=q[2]}else if(hh>=200&&hh<=258&&ss>=.22&&l<=.7&&l>=.04){const q=hsl2rgb(hh,ss*.3,l);p[i]=q[0];p[i+1]=q[1];p[i+2]=q[2]}}}
       g.putImageData(d,0,0)}catch(e){}return c};
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');if(o.flip){x.translate(W,0);x.scale(-1,1)}
   x.drawImage(lay(bi,TT),0,0);x.drawImage(lay(hi,null),0,NS2.N2[b]-NS2.NK);
