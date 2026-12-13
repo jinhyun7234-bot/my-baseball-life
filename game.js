@@ -29956,18 +29956,14 @@ function ns2Var(){try{if(S&&S.me)return isP()?'glove':'bat';const cr=ui&&ui.cr;i
   const b=Math.min(2,+m[1]),h=(+m[2])%10,c=(+(m[3]||0))%5,s=(+(m[4]||0))%4,v=o.v||(m[5]==='g'?'glove':m[5]==='b'?'bat':ns2Var());
   const ck=`v2|${b}|${h}|${c}|${s}|${v}|${o.team||''}|${o.flip?1:0}|${o.bust?1:0}`;if(_nsc[ck])return _nsc[ck];
   const bi=NS2.I[`b${b}_${v}`],hi=NS2.I[`h${h}_${c}`];if(!bi||!bi.width||!hi||!hi.width)return NS2.blank;
-  const W=NS2.W,H=o.bust?NS2.W:NS2.H;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  if(o.flip){x.translate(W,0);x.scale(-1,1)}x.drawImage(bi,0,0);
-  if(o.team){try{const d=x.getImageData(0,0,W,H),p=d.data,TT=hexHsl(o.team);
-    for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const [hh,ss,l]=rgb2hsl(p[i],p[i+1],p[i+2]);
-      if(hh>=200&&hh<=258&&ss>=.22&&l<=.7&&l>=.04){const L=cl(l*(TT[2]/.3),.05,.88);const q=hsl2rgb(TT[0],cl(TT[1]*Math.min(1.2,ss/.4),0,1),L);p[i]=q[0];p[i+1]=q[1];p[i+2]=q[2]}}
-    x.putImageData(d,0,0)}catch(e){}}
-  x.drawImage(hi,0,NS2.N2[b]-NS2.NK);
-  if(s>0){try{const k=NS2.SKM[s],d=x.getImageData(0,0,W,H),p=d.data;
-    for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const r=p[i],g=p[i+1],bb=p[i+2],mx=Math.max(r,g,bb),mn=Math.min(r,g,bb);if(mx<158||r<=g||r<bb)continue;const sa=(mx-mn)/mx;if(sa<=.035||sa>=.42)continue;
-      const dl=Math.max(mx-mn,1e-6);let hu=(mx===r?((g-bb)/dl)%6:mx===g?(bb-r)/dl+2:(r-g)/dl+4)*60;if(hu<0)hu+=360;if(!(hu<27||hu>340))continue;
-      p[i]=r*k[0];p[i+1]=g*k[1];p[i+2]=bb*k[2]}
-    x.putImageData(d,0,0)}catch(e){}}
+  const W=NS2.W,H=o.bust?NS2.W:NS2.H,k=NS2.SKM[s];let TT=null;try{if(o.team)TT=hexHsl(o.team)}catch(e){}
+  /* 피부 픽셀은 그림에 알파 254로 표시해 둠 → 층마다 피부 톤 · (몸만) 팀 색 */
+  const lay=(im,team)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);try{const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+      for(let i=0;i<p.length;i+=4){const a=p[i+3];if(a<10)continue;if(a===254){if(s>0){p[i]=p[i]*k[0];p[i+1]=p[i+1]*k[1];p[i+2]=p[i+2]*k[2]}p[i+3]=255;continue}
+        if(team){const [hh,ss,l]=rgb2hsl(p[i],p[i+1],p[i+2]);if(hh>=200&&hh<=258&&ss>=.22&&l<=.7&&l>=.04){const L=cl(l*(team[2]/.3),.05,.88);const q=hsl2rgb(team[0],cl(team[1]*Math.min(1.2,ss/.4),0,1),L);p[i]=q[0];p[i+1]=q[1];p[i+2]=q[2]}}}
+      g.putImageData(d,0,0)}catch(e){}return c};
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');if(o.flip){x.translate(W,0);x.scale(-1,1)}
+  x.drawImage(lay(bi,TT),0,0);x.drawImage(lay(hi,null),0,NS2.N2[b]-NS2.NK);
   return _nsc[ck]=cv.toDataURL('image/png')}}
 nsKey=function(me){const L=me.look||{};let v='';try{const mine=me===ME||(S&&me===S.me)||(ui&&ui.cr&&!S);if(!mine&&me.type)v=me.type==='P'?'_g':'_b'}catch(e){}return`np${nsBi(me)}_${(L.nh|0)%10}_${(L.nhc|0)%5}_${(L.nsk|0)%4}${v}`};
 vLookStep=(function(_old){return function(){const cr=ui.cr;if(!cr.look)cr.look=randLook();const L=cr.look;if(L.nh==null)L.nh=0;if(L.nhc==null)L.nhc=0;if(L.nsk==null)L.nsk=0;if(!['마른','표준','거구'].includes(cr.body))cr.body='표준';
