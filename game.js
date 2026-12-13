@@ -7553,7 +7553,7 @@ function wrCount(){try{document.querySelectorAll('.wr-cnt').forEach(el=>{if(el.d
 {const _vv=vHofView;vHofView=function(){let h=_vv();try{const v=ui.hof&&ui.hof.view;if(!v||v.mode!=='recap')return h;const L=HOFD['v:'+v.id];if(!L||!L.row||!L.row.extra||!Array.isArray(L.row.extra.sl)||!L.row.extra.sl.length)return h;
   const sl=L.row.extra.sl,i=cl(v.i||0,0,sl.length-1),s=sl[i]||{};const old=!s.th;const ss=old?{...s,th:['green','pink','blue','sun','purple','teal','red','gold'][i%8]}:s;
   const a=h.indexOf('<div class="hv-rcp"'),b=h.indexOf('<div class="row" style="gap:8px"><button class="btn" style="flex:1" data-hof="vstep"');if(a<0||b<0)return h;
-  let av='';try{const lk=L.row.extra.look||{};if(ss.av&&lk.nh!=null){const fake={look:{nh:lk.nh,nhc:lk.nhc|0,nsk:lk.nsk|0},body:lk.body||'표준'};av=nsImg(nsURL(nsKey(fake),{team:(L.row.extra.D&&L.row.extra.D.av&&L.row.extra.D.av.c1)||null}),150)}}catch(e){}
+  let av='';try{const lk=L.row.extra.look||{};if(ss.av&&lk.nh!=null){const fake={look:{nh:lk.nh,nhc:lk.nhc|0,nsk:lk.nsk|0},body:lk.body||'표준',type:L.row.kind||'B'};av=nsImg(nsURL(nsKey(fake),{team:(L.row.extra.D&&L.row.extra.D.av&&L.row.extra.D.av.c1)||null}),150)}}catch(e){}
   h=h.slice(0,a)+wrSlide(ss,i,sl.length,{embed:1,av})+h.slice(b)}catch(e){}setTimeout(wrCount,30);return h}}
 /* 해외(MLB·NPB) 계약도 기록 → 리캡 '인생 계약'은 KBO FA와 해외 계약 중 원화 기준 총액이 가장 큰 것 */
 {const _ab=ACT.abroad;ACT.abroad=function(a){const r=_ab(a);try{if(a&&a.per&&a.yrs)(S.abList=S.abList||[]).push({y:S.y+1,lg:a.lg,tname:S.pro&&S.pro.tname||a.tname||a.lg,yrs:a.yrs,tot:a.per*a.yrs})}catch(e){}return r}}
@@ -31302,7 +31302,7 @@ function ns2Var(){try{if(S&&S.me)return isP()?'glove':'bat';const cr=ui&&ui.cr;i
   const b=Math.min(2,+m[1]),h=(+m[2])%10,c=(+(m[3]||0))%5,s=(+(m[4]||0))%4,v=o.v||(m[5]==='g'?'glove':m[5]==='b'?'bat':ns2Var());
   const ck=`v2|${b}|${h}|${c}|${s}|${v}|${o.team||''}|${o.flip?1:0}|${o.bust?1:0}`;if(_nsc[ck])return _nsc[ck];
   const bi=NS2.I[`b${b}_${v}`],hi=NS2.I[`h${h}_${c}`];if(!bi||!bi.width||!hi||!hi.width)return NS2.blank;
-  const W=NS2.W,H=o.bust?NS2.N2[b]+38:NS2.H;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const W=NS2.W,H=o.bust?NS2.W:NS2.H;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   if(o.flip){x.translate(W,0);x.scale(-1,1)}x.drawImage(bi,0,0);
   if(o.team){try{const d=x.getImageData(0,0,W,H),p=d.data,TT=hexHsl(o.team);
     for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const [hh,ss,l]=rgb2hsl(p[i],p[i+1],p[i+2]);
