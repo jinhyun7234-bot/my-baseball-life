@@ -6857,13 +6857,13 @@ if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e
 if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-st="home"]');if(!b)return;e.stopPropagation();e.preventDefault();ui.settings=false;try{save()}catch(x){}ui.screen='title';ui.sheet=null;render();window.scrollTo(0,0)},true);
 
 /* 새 캐릭터 일러스트 (헤어 8 x 체형 3, 여자친구 8) */
-const NSPR={"np0_0": "sp/0dc1665d1392bf.webp", "np0_1": "sp/32e54a194d7ac0.webp", "np0_2": "sp/d1070f9807497d.webp", "np0_3": "sp/d8e4ef2e5a212f.webp", "np0_4": "sp/3f872deaf49566.webp", "np0_5": "sp/c86625a32a9ad1.webp", "np0_6": "sp/f0b5681bdb7a3b.webp", "np0_7": "sp/ade23ef38c1181.webp", "np1_0": "sp/28298565c29e08.webp", "np1_1": "sp/3c8e53c82ea393.webp", "np1_2": "sp/0f28e5aace3d5d.webp", "np1_3": "sp/8b309d11306a94.webp", "np1_4": "sp/c2062a1a351d88.webp", "np1_5": "sp/63f03a764ca33d.webp", "np1_6": "sp/c3cb52e2df6ccc.webp", "np1_7": "sp/37744f61e0b0e0.webp", "np2_0": "sp/4aef419c14465d.webp", "np2_1": "sp/1754c97aab4809.webp", "np2_2": "sp/71d917587c5eb4.webp", "np2_3": "sp/db2145d4f87489.webp", "np2_4": "sp/b8a6fc53819b01.webp", "np2_5": "sp/3a3d4201eaec74.webp", "np2_6": "sp/22aeb55adf6777.webp", "np2_7": "sp/dfebfb407cce86.webp", "ngf0": "sp/64d62e1aea7685.webp", "ngf1": "sp/46a74b025d4d15.webp", "ngf2": "sp/45162eba197582.webp", "ngf3": "sp/5d6be0643025b9.webp", "ngf4": "sp/b56926ecf5cbe2.webp", "ngf5": "sp/59b8fa9b560ce3.webp", "ngf6": "sp/efb60ffb1ad991.webp", "ngf7": "sp/06e85d8075694f.webp"};
+const NSPR={"np0_0": "sp/0dc1665d1392bf.webp", "np0_1": "sp/32e54a194d7ac0.webp", "np0_2": "sp/d1070f9807497d.webp", "np0_3": "sp/d8e4ef2e5a212f.webp", "np0_4": "sp/3f872deaf49566.webp", "np0_5": "sp/c86625a32a9ad1.webp", "np0_6": "sp/f0b5681bdb7a3b.webp", "np0_7": "sp/ade23ef38c1181.webp", "np1_0": "sp/28298565c29e08.webp", "np1_1": "sp/3c8e53c82ea393.webp", "np1_2": "sp/0f28e5aace3d5d.webp", "np1_3": "sp/8b309d11306a94.webp", "np1_4": "sp/c2062a1a351d88.webp", "np1_5": "sp/63f03a764ca33d.webp", "np1_6": "sp/c3cb52e2df6ccc.webp", "np1_7": "sp/37744f61e0b0e0.webp", "np2_0": "sp/4aef419c14465d.webp", "np2_1": "sp/1754c97aab4809.webp", "np2_2": "sp/71d917587c5eb4.webp", "np2_3": "sp/db2145d4f87489.webp", "np2_4": "sp/b8a6fc53819b01.webp", "np2_5": "sp/3a3d4201eaec74.webp", "np2_6": "sp/22aeb55adf6777.webp", "np2_7": "sp/dfebfb407cce86.webp", "ngf0": "sp/v2gf0.webp", "ngf1": "sp/v2gf1.webp", "ngf2": "sp/v2gf2.webp", "ngf3": "sp/v2gf3.webp", "ngf4": "sp/v2gf4.webp", "ngf5": "sp/v2gf5.webp", "ngf6": "sp/v2gf6.webp", "ngf7": "sp/v2gf7.webp", "ngf8": "sp/v2gf8.webp", "ngf9": "sp/v2gf9.webp"};
 
 /* ===================== 새 캐릭터 일러스트: 헤어 8 × 체형 3 · 여자친구 8 ===================== */
 const NS_HAIR=['반곱슬','가르마','리프컷','울프컷','뽀글머리','반묶음','투블럭','장발'];
 const NS_BODY=[['마른','마른형',''],['표준','보통형',''],['거구','근육형','']];
 const NSI={};
-if(typeof document!=='undefined'&&typeof NSPR!=='undefined'){let left=Object.keys(NSPR).length;for(const k in NSPR){const im=new Image();im.onload=im.onerror=()=>{if(--left===0){try{render()}catch(e){}}};im.src=NSPR[k];NSI[k]=im}}
+if(typeof document!=='undefined'&&typeof NSPR!=='undefined'){let left=Object.keys(NSPR).filter(k=>!/^np/.test(k)).length;for(const k in NSPR){if(/^np/.test(k))continue;const im=new Image();im.onload=im.onerror=()=>{if(--left===0){try{render()}catch(e){}}};im.src=NSPR[k];NSI[k]=im}}
 function nsHas(me){try{const L=me&&me.look;return !!(L&&L.nh!=null&&typeof NSPR!=='undefined')}catch(e){return false}}
 function nsBi(me){return Math.max(0,['마른','표준','거구'].indexOf(me&&me.body||'표준'))}
 const _nsc={};
@@ -6903,7 +6903,7 @@ if(typeof document!=='undefined'){document.addEventListener('click',e=>{const b=
 
 const NSPRG={"npg0_0": "sp/30be8439da21b8.webp", "npg0_1": "sp/a07d68aa23ff7e.webp", "npg0_2": "sp/554bb1c13f00c0.webp", "npg0_3": "sp/76f80941b9f65e.webp", "npg0_4": "sp/c8db046c22e2e6.webp", "npg0_5": "sp/7efa06de620288.webp", "npg0_6": "sp/37677175fe1834.webp", "npg0_7": "sp/185f2fdf16c543.webp", "npg1_0": "sp/7cb6ed70bbe0bb.webp", "npg1_1": "sp/45291ebeee5715.webp", "npg1_2": "sp/83cc729f777b4c.webp", "npg1_3": "sp/c9577da4474dcc.webp", "npg1_4": "sp/b0b5f65cb91720.webp", "npg1_5": "sp/36eac66ae7fb18.webp", "npg1_6": "sp/3a2fa297c97d37.webp", "npg1_7": "sp/62fd9b0632664b.webp", "npg2_0": "sp/2cd98c7e4c87f3.webp", "npg2_1": "sp/cae808aa649a43.webp", "npg2_2": "sp/7f7eb54dbd909d.webp", "npg2_3": "sp/971a135797ec9e.webp", "npg2_4": "sp/b82ae0fe32ff05.webp", "npg2_5": "sp/aff7f539d7b7f0.webp", "npg2_6": "sp/86f714ac1b51f4.webp", "npg2_7": "sp/bcb0bacd7a8a5e.webp"};
 /* 투수 캐릭터: 방망이 대신 글러브 든 일러스트 (헤어 8 × 체형 3) */
-if(typeof NSPR!=='undefined'){Object.assign(NSPR,NSPRG);if(typeof document!=='undefined'){let left=Object.keys(NSPRG).length;for(const k in NSPRG){const im=new Image();im.onload=im.onerror=()=>{if(--left===0){try{for(const c in _nsc)delete _nsc[c];render()}catch(e){}}};im.src=NSPRG[k];NSI[k]=im}}}
+if(typeof NSPR!=='undefined'){Object.assign(NSPR,NSPRG);if(typeof document!=='undefined'){let left=0;for(const k in {}){const im=new Image();im.onload=im.onerror=()=>{if(--left===0){try{for(const c in _nsc)delete _nsc[c];render()}catch(e){}}};im.src=NSPRG[k];NSI[k]=im}}}
 function nsPitCtx(){try{if(S&&S.me)return isP();return !!(ui&&ui.cr&&ui.cr.type==='P')}catch(e){return false}}
 {const _nu=nsURL;nsURL=function(key,o){try{if(/^np\d_\d$/.test(key)&&nsPitCtx()&&NSPRG['npg'+key.slice(2)])key='npg'+key.slice(2)}catch(e){}return _nu(key,o)}}
 
@@ -6972,7 +6972,7 @@ function hofSan(v,d){d=d||0;if(d>6)return null;if(typeof v==='string')return v.r
   if(typeof v==='number')return isFinite(v)?v:0;if(typeof v==='boolean'||v==null)return v;if(Array.isArray(v))return v.slice(0,60).map(x=>hofSan(x,d+1));
   if(typeof v==='object'){const o={};for(const k in v){if(k==='pre'||typeof v[k]==='function')continue;o[k]=hofSan(v[k],d+1)}return o}return null}
 function hofExtra(){const D=cardData();D.teams=(D.teams||[]).map(t=>({name:t.name,kind:t.kind,y1:t.y1,n:t.n}));let sl=[];try{sl=recapSlides().map(s=>hofSan(s))}catch(e){}
-  const L=ME.look||{};let st=null;try{let o=0,d=0;S.rows.forEach(r=>{if(!PRO.includes(r.lv)||!r.b||!r.b.PA||isP())return;const x=bWARsplit(r.b,r.lv);if(isFinite(x.o))o+=x.o;if(isFinite(x.d))d+=x.d});const t=careerTot(PRO);st=isP()?{gs:t.p.GS||0,cg:t.p.CG||0}:{owar:Math.round(o*10)/10,dwar:Math.round(d*10)/10,r:t.b.R||0,bb:t.b.BB||0}}catch(e){}return{v:1,D:hofSan(D),look:{nh:L.nh!=null?L.nh:null,body:ME.body||'표준'},sl,st}}
+  const L=ME.look||{};let st=null;try{let o=0,d=0;S.rows.forEach(r=>{if(!PRO.includes(r.lv)||!r.b||!r.b.PA||isP())return;const x=bWARsplit(r.b,r.lv);if(isFinite(x.o))o+=x.o;if(isFinite(x.d))d+=x.d});const t=careerTot(PRO);st=isP()?{gs:t.p.GS||0,cg:t.p.CG||0}:{owar:Math.round(o*10)/10,dwar:Math.round(d*10)/10,r:t.b.R||0,bb:t.b.BB||0}}catch(e){}return{v:1,D:hofSan(D),look:{nh:L.nh!=null?L.nh:null,nhc:L.nhc|0,nsk:L.nsk|0,body:ME.body||'표준'},sl,st}}
 async function hofPost(rec){return hofReq('hof_records',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(rec)})}
 async function hofSend(rec){const post=async()=>{try{return await hofPost(rec)}catch(e){await new Promise(z=>setTimeout(z,1200));return hofPost(rec)}};let r=await post();if(r.status>=400&&r.status!==409&&rec.extra){const x=rec.extra;delete rec.extra;r=await post();rec.extra=x}if(!r.ok&&r.status!==409){try{const j=await r.clone().json();r._why=String(j.message||j.code||'').slice(0,80)}catch(e){}}return r}
 hofSubmit=async function(owner){const rec=hofRecord(owner);try{rec.extra=hofExtra()}catch(e){}save();const r=await hofSend(rec);
@@ -6992,9 +6992,9 @@ function hofRowD(r){const P=r.kind==='P',sea=r.years||0;return{name:r.nick,pos:H
 async function hofCardMake(key){const H=HOFD[key];if(!H||!H.row||H.card)return;const r=H.row,x=r.extra&&r.extra.D?r.extra:null;
   try{const D=x?JSON.parse(JSON.stringify(x.D)):hofRowD(r);D.teams=D.teams||[];D.tro=D.tro||[];D.pills=D.pills||[];D.av=D.av||{c1:'#3182f6',c2:'#1b64da'};
     if(!/^#[0-9a-fA-F]{3,8}$/.test(D.av.c1||''))D.av.c1='#3182f6';if(!/^#[0-9a-fA-F]{3,8}$/.test(D.av.c2||''))D.av.c2='#1b64da';
-    const lk=x&&x.look||{},nh=lk.nh!=null&&lk.nh>=0&&lk.nh<8?lk.nh|0:(_h32(String(r.career_id))%8),body=['마른','표준','거구'].includes(lk.body)?lk.body:'표준';
+    const lk=x&&x.look||{},nh=lk.nh!=null&&lk.nh>=0&&lk.nh<10?lk.nh|0:(_h32(String(r.career_id))%8),body=['마른','표준','거구'].includes(lk.body)?lk.body:'표준';
     try{await Promise.all(['400 80px "Black Han Sans"','800 80px "Barlow Condensed"','800 30px "Noto Sans KR"','700 30px "Noto Sans KR"'].map(f=>document.fonts.load(f)))}catch(e){}
-    const fake={name:D.name,body,look:{nh},pos:'SS',type:r.kind};const url=nsURL(nsKey(fake),{team:D.av.c1});
+    const fake={name:D.name,body,look:{nh,nhc:lk.nhc|0,nsk:lk.nsk|0},pos:'SS',type:r.kind};const url=nsURL(nsKey(fake),{team:D.av.c1});
     const im=await new Promise(res=>{const i=new Image();i.onload=i.onerror=()=>res(i);i.src=url});
     /* v704: 그릴 글자로 폰트를 먼저 불러옴 (글꼴 섞임 방지) · 늦게 오면 다시 그림 */
     try{if(typeof cvFonts704==='function'){const late=await cvFonts704(()=>{const kM=ME,kC=_spCard;try{ME=fake;_spCard=im;drawCard(D)}finally{ME=kM;_spCard=kC}});if(late&&!H._fontRetry){H._fontRetry=1;late.then(ok=>{try{if(ok&&HOFD[key]===H&&H.card&&H.card!=='err'){H.card='';hofCardMake(key)}}catch(e){}})}}}catch(e){}
@@ -7553,7 +7553,7 @@ function wrCount(){try{document.querySelectorAll('.wr-cnt').forEach(el=>{if(el.d
 {const _vv=vHofView;vHofView=function(){let h=_vv();try{const v=ui.hof&&ui.hof.view;if(!v||v.mode!=='recap')return h;const L=HOFD['v:'+v.id];if(!L||!L.row||!L.row.extra||!Array.isArray(L.row.extra.sl)||!L.row.extra.sl.length)return h;
   const sl=L.row.extra.sl,i=cl(v.i||0,0,sl.length-1),s=sl[i]||{};const old=!s.th;const ss=old?{...s,th:['green','pink','blue','sun','purple','teal','red','gold'][i%8]}:s;
   const a=h.indexOf('<div class="hv-rcp"'),b=h.indexOf('<div class="row" style="gap:8px"><button class="btn" style="flex:1" data-hof="vstep"');if(a<0||b<0)return h;
-  let av='';try{const lk=L.row.extra.look||{};if(ss.av&&lk.nh!=null){const fake={look:{nh:lk.nh},body:lk.body||'표준'};av=nsImg(nsURL(nsKey(fake),{team:(L.row.extra.D&&L.row.extra.D.av&&L.row.extra.D.av.c1)||null}),150)}}catch(e){}
+  let av='';try{const lk=L.row.extra.look||{};if(ss.av&&lk.nh!=null){const fake={look:{nh:lk.nh,nhc:lk.nhc|0,nsk:lk.nsk|0},body:lk.body||'표준'};av=nsImg(nsURL(nsKey(fake),{team:(L.row.extra.D&&L.row.extra.D.av&&L.row.extra.D.av.c1)||null}),150)}}catch(e){}
   h=h.slice(0,a)+wrSlide(ss,i,sl.length,{embed:1,av})+h.slice(b)}catch(e){}setTimeout(wrCount,30);return h}}
 /* 해외(MLB·NPB) 계약도 기록 → 리캡 '인생 계약'은 KBO FA와 해외 계약 중 원화 기준 총액이 가장 큰 것 */
 {const _ab=ACT.abroad;ACT.abroad=function(a){const r=_ab(a);try{if(a&&a.per&&a.yrs)(S.abList=S.abList||[]).push({y:S.y+1,lg:a.lg,tname:S.pro&&S.pro.tname||a.tname||a.lg,yrs:a.yrs,tot:a.per*a.yrs})}catch(e){}return r}}
@@ -29497,7 +29497,7 @@ function drawCardFromHof(r) { try { const D = r.xd || { rw: r.xr, st: r.xs, hand
     if (D.rw && D.rw.length) { const d = cardInputFromHof({ ...r, extra: { rw: D.rw, st } }); c = cardCalc(d); }
     if (!c || !c.ovr) return null; const yrs = (D.rw || []).map(a => a[0]); const pts = st.pk && st.pk.pt ? Object.keys(st.pk.pt).map(k => ({ k, v: st.pk.pt[k] })).sort((a, b) => b.v - a.v).slice(0, 5) : [];
     return { id: 'h_' + r.career_id, src: r.career_id, name: r.nick || '', hand: D.hand || '', kind: c.kind, bpos: c.bat ? (/^(P|SP|RP)$/.test(c.bat.pos) ? null : c.bat.pos) : null, role: c.pit ? c.pit.role : null, y0: yrs.length ? Math.min(...yrs) : (r.end_y || 2050) - (r.years || 15) + 1, y1: Math.max(r.end_y || 0, yrs.length ? Math.max(...yrs) : (r.end_y || 2050)),
-      ovr: c.ovr, bovr: c.bat ? Math.round(c.bat.ovr) : null, povr: c.pit ? Math.round(c.pit.ovr) : null, br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pboost: c.pit ? Math.round(c.pit.boost * 10) / 10 : 0, pts, skills: st.sk || [], look: r.lk && r.lk.nh != null ? { nh: r.lk.nh } : null, body: (r.lk && r.lk.body) || '표준', hof: true, v: 3, tm: r.team || '', lg: [...new Set((D.rw || []).map(a => ({ K: 'KBO', M: 'MLB', N: 'NPB' })[a[1]]).filter(Boolean))] };
+      ovr: c.ovr, bovr: c.bat ? Math.round(c.bat.ovr) : null, povr: c.pit ? Math.round(c.pit.ovr) : null, br: c.bat ? c.bat.r : null, pr: c.pit ? c.pit.r : null, pboost: c.pit ? Math.round(c.pit.boost * 10) / 10 : 0, pts, skills: st.sk || [], look: r.lk && r.lk.nh != null ? { nh: r.lk.nh, nhc: r.lk.nhc | 0, nsk: r.lk.nsk | 0 } : null, body: (r.lk && r.lk.body) || '표준', hof: true, v: 3, tm: r.team || '', lg: [...new Set((D.rw || []).map(a => ({ K: 'KBO', M: 'MLB', N: 'NPB' })[a[1]]).filter(Boolean))] };
   } catch (e) { return null; } }
 let _drawPoolP = null;
 /* 12/6: 예전에 능력치 없이 뽑힌 카드(- 로 보이던 것)를 같은 OVR·같은 종류로 능력치만 채워 줌 */
@@ -31289,3 +31289,69 @@ function hotTr1213(){try{if(!ME||!S||S.me!==ME)return null;if(!ME.hotTr){const i
    → 화면이 가려지는 순간 기다리던 올리기를 바로 보냄 */
 if (typeof document !== 'undefined') { const clubFlush1213 = () => { try { if (_clubT) { clearTimeout(_clubT); _clubT = null; clubCloudPush(); clubTeamPush(); } } catch (e) {} try { if (typeof _clT !== 'undefined' && _clT && typeof cloudPush === 'function') { clearTimeout(_clT); _clT = null; cloudPush(); } } catch (e) {} };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') clubFlush1213(); }); window.addEventListener('pagehide', clubFlush1213); }
+
+/* ===================== 캐릭터 v2 (12/13): 머리 10종 · 머리색 5 · 체형 3 · 피부 2 · 빈손/배트/글러브 ===================== */
+const NS2={HN:['반곱슬','가르마','리프컷','울프컷','뽀글머리','반묶음','투블럭','장발','빡빡이','레게머리'],
+  HC:[['검정','#2b2733'],['진갈색','#5f3a27'],['금발','#cc9e42'],['은발','#9098ac'],['파랑','#2a50a6']],
+  SK:[['밝은 톤','#f6dcd9'],['웜 톤','#f1cdb6'],['태닝 톤','#dfb596'],['브라운 톤','#c4957a']],SKM:[[1,1,1],[.985,.955,.865],[.93,.85,.745],[.83,.70,.585]],
+  N2:[100,100,100],NK:100,W:132,H:264,I:{},blank:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='};
+if(typeof document!=='undefined'){const ks=[];for(let b=0;b<3;b++)for(const v of['none','bat','glove'])ks.push(`b${b}_${v}`);for(let h=0;h<10;h++)for(let c=0;c<5;c++)ks.push(`h${h}_${c}`);
+  let left=ks.length;ks.forEach(k=>{const im=new Image();im.onload=im.onerror=()=>{if(--left===0){try{for(const c in _nsc)if(c.startsWith('v2|'))delete _nsc[c];render()}catch(e){}}};im.src=`sp/v2${k}.webp`;NS2.I[k]=im})}
+function ns2Var(){try{if(S&&S.me)return isP()?'glove':'bat';const cr=ui&&ui.cr;if(cr){if(!cr.lookDone)return'none';return cr.type==='P'?'glove':'bat'}}catch(e){}return'bat'}
+{const _nu2=nsURL;nsURL=function(key,o){o=o||{};const m=/^npg?(\d)_(\d+)(?:_(\d+)_(\d+))?(?:_([bg]))?$/.exec(key);if(!m)return _nu2(key,o);
+  const b=Math.min(2,+m[1]),h=(+m[2])%10,c=(+(m[3]||0))%5,s=(+(m[4]||0))%4,v=o.v||(m[5]==='g'?'glove':m[5]==='b'?'bat':ns2Var());
+  const ck=`v2|${b}|${h}|${c}|${s}|${v}|${o.team||''}|${o.flip?1:0}|${o.bust?1:0}`;if(_nsc[ck])return _nsc[ck];
+  const bi=NS2.I[`b${b}_${v}`],hi=NS2.I[`h${h}_${c}`];if(!bi||!bi.width||!hi||!hi.width)return NS2.blank;
+  const W=NS2.W,H=o.bust?NS2.N2[b]+38:NS2.H;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  if(o.flip){x.translate(W,0);x.scale(-1,1)}x.drawImage(bi,0,0);
+  if(o.team){try{const d=x.getImageData(0,0,W,H),p=d.data,TT=hexHsl(o.team);
+    for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const [hh,ss,l]=rgb2hsl(p[i],p[i+1],p[i+2]);
+      if(hh>=200&&hh<=258&&ss>=.22&&l<=.7&&l>=.04){const L=cl(l*(TT[2]/.3),.05,.88);const q=hsl2rgb(TT[0],cl(TT[1]*Math.min(1.2,ss/.4),0,1),L);p[i]=q[0];p[i+1]=q[1];p[i+2]=q[2]}}
+    x.putImageData(d,0,0)}catch(e){}}
+  x.drawImage(hi,0,NS2.N2[b]-NS2.NK);
+  if(s>0){try{const k=NS2.SKM[s],d=x.getImageData(0,0,W,H),p=d.data;
+    for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const r=p[i],g=p[i+1],bb=p[i+2],mx=Math.max(r,g,bb),mn=Math.min(r,g,bb);if(mx<158||r<=g||r<bb)continue;const sa=(mx-mn)/mx;if(sa<=.035||sa>=.42)continue;
+      const dl=Math.max(mx-mn,1e-6);let hu=(mx===r?((g-bb)/dl)%6:mx===g?(bb-r)/dl+2:(r-g)/dl+4)*60;if(hu<0)hu+=360;if(!(hu<27||hu>340))continue;
+      p[i]=r*k[0];p[i+1]=g*k[1];p[i+2]=bb*k[2]}
+    x.putImageData(d,0,0)}catch(e){}}
+  return _nsc[ck]=cv.toDataURL('image/png')}}
+nsKey=function(me){const L=me.look||{};let v='';try{const mine=me===ME||(S&&me===S.me)||(ui&&ui.cr&&!S);if(!mine&&me.type)v=me.type==='P'?'_g':'_b'}catch(e){}return`np${nsBi(me)}_${(L.nh|0)%10}_${(L.nhc|0)%5}_${(L.nsk|0)%4}${v}`};
+vLookStep=(function(_old){return function(){const cr=ui.cr;if(!cr.look)cr.look=randLook();const L=cr.look;if(L.nh==null)L.nh=0;if(L.nhc==null)L.nhc=0;if(L.nsk==null)L.nsk=0;if(!['마른','표준','거구'].includes(cr.body))cr.body='표준';
+  const bi=nsBi({body:cr.body}),nh=L.nh%10,hc=L.nhc%5,sk=L.nsk%4,K=(h,c)=>`np${bi}_${h}_${c}_${sk}`;
+  return`<div class="lkstep"><div class="lkhead"><span class="eb">STEP 1 · 외모</span><h1>나만의 선수 만들기</h1><p class="small muted">머리 모양과 머리색, 체형, 피부 톤을 골라요. 은퇴할 때까지 이 모습으로 뛰고, 은퇴 카드에도 나와요.</p></div>
+  <div class="lkstage"><div class="lkbig nsbig">${nsImg(nsURL(K(nh,hc),{v:'none'}),236)}</div></div>
+  <div class="avname">${NS2.HN[nh]} · ${NS2.HC[hc][0]} · ${NS_BODY[bi][1]}</div>
+  <div class="avbody"><span>체형</span>${NS_BODY.map(([k,n])=>`<button class="avb ${cr.body===k?'on':''}" data-nb="${k}"><b>${n}</b></button>`).join('')}</div>
+  <div class="avbody"><span>머리색</span>${NS2.HC.map(([n,c],i)=>`<button class="avsw ${hc===i?'on':''}" data-nhc="${i}" aria-label="${n}" title="${n}"><i style="background:${c}"></i></button>`).join('')}</div>
+  <div class="avbody"><span>피부</span>${NS2.SK.map(([n,c],i)=>`<button class="avsw ${sk===i?'on':''}" data-nsk="${i}" aria-label="${n}" title="${n}"><i style="background:${c}"></i></button>`).join('')}</div>
+  <div class="avbody"><span>머리 모양</span></div>
+  <div class="avgrid avg5">${NS2.HN.map((n,i)=>`<button class="avc ${nh===i?'on':''}" data-nh="${i}" aria-label="${n}">${nsImg(nsURL(K(i,hc),{bust:true,v:'none'}),60)}<span>${n}</span></button>`).join('')}</div></div>`}})(vLookStep);
+if(typeof document!=='undefined'){document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nhc],[data-nsk]');if(!b||!ui.cr)return;e.stopPropagation();const cr=ui.cr;if(!cr.look)cr.look=randLook();
+    if(b.dataset.nhc!=null)cr.look.nhc=+b.dataset.nhc;else cr.look.nsk=+b.dataset.nsk;try{haptic(8)}catch(er){}render()},true);
+  const st=document.createElement('style');st.textContent='.avsw{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);padding:3px;cursor:pointer;flex:none}.avsw i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}.avsw.on{border-color:#3182f6;box-shadow:0 0 0 2px rgba(49,130,246,.3)}.avgrid.avg5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.avg5 .avc{padding:5px 1px 7px}.avg5 .avc img{max-width:100%;object-fit:contain}';document.head.appendChild(st)}
+
+/* 진행 중인 커리어에서도 외모(머리 모양·머리색·피부 톤) 바꾸기 */
+function ns2EdOpen(){if(typeof document==='undefined'||!ME)return;ns2EdClose();if(!ME.look)ME.look=randLook();const L=ME.look;if(L.nh==null)L.nh=0;if(L.nhc==null)L.nhc=0;if(L.nsk==null)L.nsk=0;
+  const w=document.createElement('div');w.id='ns2ed';w.innerHTML='<div class="ns2ed-bg" data-ns2x="1"></div><div class="ns2ed-box" role="dialog" aria-label="외모 바꾸기"><div id="ns2ed-in"></div></div>';document.body.appendChild(w);ns2EdDraw()}
+function ns2EdClose(){const w=typeof document!=='undefined'&&document.getElementById('ns2ed');if(w)w.remove()}
+function ns2EdDraw(){const el=document.getElementById('ns2ed-in');if(!el||!ME)return;const L=ME.look,bi=nsBi(ME),nh=(L.nh|0)%10,hc=(L.nhc|0)%5,sk=(L.nsk|0)%4,K=(h,c)=>`np${bi}_${h}_${c}_${sk}`;let team=null;try{team=spTeam()}catch(e){}
+  el.innerHTML=`<div class="ns2ed-top"><b>외모 바꾸기</b><button class="btn sm" data-ns2x="1">완료</button></div>
+  <div class="ns2ed-pv">${nsImg(nsURL(K(nh,hc),{team}),190)}</div><div class="avname">${NS2.HN[nh]} · ${NS2.HC[hc][0]} · ${NS2.SK[sk][0]}</div>
+  <div class="avbody"><span>머리색</span>${NS2.HC.map(([n,c],i)=>`<button class="avsw ${hc===i?'on':''}" data-ns2e="nhc" data-v="${i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div>
+  <div class="avbody"><span>피부</span>${NS2.SK.map(([n,c],i)=>`<button class="avsw ${sk===i?'on':''}" data-ns2e="nsk" data-v="${i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div>
+  <div class="avbody"><span>머리 모양</span></div>
+  <div class="avgrid avg5">${NS2.HN.map((n,i)=>`<button class="avc ${nh===i?'on':''}" data-ns2e="nh" data-v="${i}" aria-label="${n}">${nsImg(nsURL(K(i,hc),{bust:true,team}),56)}<span>${n}</span></button>`).join('')}</div>`}
+if(typeof document!=='undefined'){document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+    if(t.closest('[data-ns2x]')){e.stopPropagation();e.preventDefault();ns2EdClose();try{render()}catch(er){}return}
+    const b=t.closest('[data-ns2e]');if(b&&ME&&ME.look){e.stopPropagation();e.preventDefault();ME.look[b.dataset.ns2e]=+b.dataset.v;try{haptic(8)}catch(er){}try{save()}catch(er){}ns2EdDraw();return}
+    if(t.closest('[data-ns2ed]')||(t.closest('.avtile')&&S&&S.me&&!document.getElementById('ns2ed'))){e.stopPropagation();e.preventDefault();ns2EdOpen()}},true);
+  const st=document.createElement('style');st.textContent='#ns2ed{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center}.ns2ed-bg{position:absolute;inset:0;background:rgba(0,0,0,.6)}.ns2ed-box{position:relative;width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--card,#1c1d24);color:var(--ink,#fff);border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box}.ns2ed-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:1.05rem}.ns2ed-pv{display:flex;justify-content:center;padding:6px 0}.avtile{cursor:pointer}.avbody{flex-wrap:wrap}';document.head.appendChild(st)}
+{const _vs2=vSettings;vSettings=function(){let h=_vs2.apply(this,arguments);try{if(S&&S.me&&typeof h==='string')h+=`<div class="card"><span class="lbl">외모</span><button class="btn" data-ns2ed="1" style="width:100%;margin-top:8px">머리 모양 · 머리색 · 피부 톤 바꾸기</button></div>`}catch(e){}return h}}
+/* 여자친구: 치어리더 · 아나운서 인연은 전용 그림 */
+try{if(typeof GFM!=='undefined'&&!GFM.includes('구단 응원단 치어리더'))GFM.push('구단 응원단 치어리더')}catch(e){}
+const NS2GF={};
+{const _le=lifeEvents;lifeEvents=function(){const out=_le.apply(this,arguments);try{(out||[]).forEach(q=>{const c=(q&&q.ch||[]).find(c=>c.act==='gfstart'&&c.arg&&c.arg.n);if(!c)return;const pic=/치어리더/.test(q.text||'')?8:/아나운서/.test(q.text||'')?9:null;if(pic!=null){c.arg.pic=pic;NS2GF[c.arg.n]=pic}else delete NS2GF[c.arg.n]})}catch(e){}return out}}
+{const _g=ACT.gfstart;ACT.gfstart=function(a){const r=_g.apply(this,arguments);try{if(S.gf&&a&&a.pic!=null)S.gf.pic=a.pic}catch(e){}return r}}
+{const _m=ACT.marry;ACT.marry=function(a){const p=S.gf&&S.gf.pic;const r=_m.apply(this,arguments);try{if(p!=null&&S.married&&S.married.pic==null)S.married.pic=p}catch(e){}return r}}
+{const _pt=portrait;portrait=function(kind,seed,size=200){try{if(kind==='gf'){let pic=null;if(S&&S.gf&&S.gf.n===seed&&S.gf.pic!=null)pic=S.gf.pic;else if(S&&S.married&&S.married.n===seed&&S.married.pic!=null)pic=S.married.pic;else if(NS2GF[seed]!=null&&!(S&&(S.gf||S.married)))pic=NS2GF[seed];if(pic==null&&S&&Array.isArray(S.queue))for(const q of S.queue){const c=(q&&q.ch||[]).find(c=>c.act==='gfstart'&&c.arg&&c.arg.n===seed&&c.arg.pic!=null);if(c){pic=c.arg.pic;break}}
+    if(pic!=null&&NSPR['ngf'+pic]){const H=Math.round((size>=200?300:size>=130?200:size)*.95);return nsImg(nsURL('ngf'+pic),H,'ngf')}}}catch(e){}return _pt(kind,seed,size)}}
