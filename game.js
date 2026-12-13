@@ -30008,7 +30008,7 @@ const NS2GF={};
 
 /* ===================== 트로피 · 메달 새 그림 (12/13) ===================== */
 const TRX9={M:{mvp:'mvp',crown:'title',bat:'title',hr:'title',sb:'title',so:'title',sv:'title',pit:'title',title:'title',glove:'glove',ring:'ks',ks:'ks',ws:'ws',champ:'champ',medal:'gold',gold:'gold',silver:'silver',bronze:'bronze',trophy:'trophy',star:'star',allstar:'star',rookie:'rookie',hof:'hof',lb:'lb',feat:'feat',record:'record',debut:'debut',slugger:'slugger'},I:{},hint:''};
-if(typeof document!=='undefined'){const ks=[...new Set(Object.values(TRX9.M))];let left=ks.length;ks.forEach(k=>{const im=new Image();im.onload=im.onerror=()=>{if(--left===0){try{render()}catch(e){}}};im.src=`sp/tr2_${k}.webp?k2`;TRX9.I[k]=im});
+if(typeof document!=='undefined'){const ks=[...new Set(Object.values(TRX9.M))];let left=ks.length;ks.forEach(k=>{const im=new Image();im.onload=im.onerror=()=>{if(--left===0){try{render()}catch(e){}}};im.src=`sp/tr2_${k}.webp?k3`;TRX9.I[k]=im});
   const st=document.createElement('style');st.textContent='img.tro,img.tro2{object-fit:contain;image-rendering:auto}';document.head.appendChild(st)}
 function tr2Key(k){const h=TRX9.hint||'';if(k==='medal'&&h)return /은메달/.test(h)?'silver':/동메달/.test(h)?'bronze':'gold';if(k==='ring'&&h)return /월드시리즈/.test(h)?'ws':/한국시리즈/.test(h)?'ks':'champ';return TRX9.M[k]||'trophy'}
 {const _pt2=pxTrophy;pxTrophy=function(k){const g=_pt2(k);try{g._tk=tr2Key(k)}catch(e){}return g}}
