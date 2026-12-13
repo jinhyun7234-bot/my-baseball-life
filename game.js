@@ -31296,7 +31296,7 @@ const NS2={HN:['반곱슬','가르마','리프컷','울프컷','뽀글머리','�
   SK:[['밝은 톤','#f6dcd9'],['웜 톤','#f1cdb6'],['태닝 톤','#dfb596'],['브라운 톤','#c4957a']],SKM:[[1,1,1],[.985,.955,.865],[.93,.85,.745],[.83,.70,.585]],
   N2:[100,100,100],NK:100,W:132,H:264,I:{},blank:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='};
 if(typeof document!=='undefined'){const ks=[];for(let b=0;b<3;b++)for(const v of['none','bat','glove'])ks.push(`b${b}_${v}`);for(let h=0;h<10;h++)for(let c=0;c<5;c++)ks.push(`h${h}_${c}`);
-  let left=ks.length;ks.forEach(k=>{const im=new Image();im.onload=im.onerror=()=>{if(--left===0){try{for(const c in _nsc)if(c.startsWith('v2|'))delete _nsc[c];render()}catch(e){}}};im.src=`sp/v2${k}.webp`;NS2.I[k]=im})}
+  let left=ks.length;ks.forEach(k=>{const im=new Image();im.onload=im.onerror=()=>{if(--left===0){try{for(const c in _nsc)if(c.startsWith('v2|'))delete _nsc[c];render()}catch(e){}}};im.src=`sp/v2${k}.webp?a2`;NS2.I[k]=im})}
 function ns2Var(){try{if(S&&S.me)return isP()?'glove':'bat';const cr=ui&&ui.cr;if(cr){if(!cr.lookDone)return'none';return cr.type==='P'?'glove':'bat'}}catch(e){}return'bat'}
 {const _nu2=nsURL;nsURL=function(key,o){o=o||{};const m=/^npg?(\d)_(\d+)(?:_(\d+)_(\d+))?(?:_([bg]))?$/.exec(key);if(!m)return _nu2(key,o);
   const b=Math.min(2,+m[1]),h=(+m[2])%10,c=(+(m[3]||0))%5,s=(+(m[4]||0))%4,v=o.v||(m[5]==='g'?'glove':m[5]==='b'?'bat':ns2Var());
