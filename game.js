@@ -28312,7 +28312,7 @@ function clubCardFromState() {
   };
 }
 /* 12/4 유저: 계정당 카드 30장까지 · 꽉 차면 '대기 카드'로 보관했다가 방출해서 자리가 나면 받기 */
-const CLUB_MAX = 50; /* 12/6 유저: 30 → 50 */
+const CLUB_MAX = 100; /* 12/6 유저: 30 → 50 · 12/14 유저: 50 → 100 */
 function clubStore(o, c) {
   if (!c || !c.id) return null; o.pend = o.pend || [];
   if (o.cards[c.id]) return o.cards[c.id]; const pi = o.pend.findIndex(x => x && x.id === c.id); if (pi >= 0) return o.pend[pi];
