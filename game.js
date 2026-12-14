@@ -695,6 +695,8 @@ function resolve(t,b,outs){b=b.slice();let runs=0;
     const x=b[1]&&R()<.75,y=b[0]&&!(b[1]&&!x)&&R()<.3,d=[b[2]&&'3루 주자 홈인',b[1]&&(x?'2루 주자 홈까지 쇄도!':'2루 주자 3루까지'),b[0]&&(y?'1루 주자 3루까지':'1루 주자 2루로')].filter(Boolean);runs=b[2]+(x?1:0);return{b:[1,y?0:b[0],(b[1]&&!x)||y?1:0],outs,runs,d}}
   if(t==='GO'){if(b[0]&&outs<2&&R()<.3*(S._dpM||1)){const o=outs+2;if(o<3&&b[2]){runs++;b[2]=0}b[0]=0;return{b,outs:o,runs}}const o=outs+1;if(o<3&&b[2]&&R()<.4){runs++;b[2]=0}if(o<3&&b[1]&&!b[2]&&R()<.5){b[2]=1;b[1]=0}return{b,outs:o,runs}}
   const o=outs+1;if(o<3&&b[2]&&R()<.5){runs++;b[2]=0}return{b,outs:o,runs}}
+/* 12/14 테스터 '가을야구에서 세이브 조건이 아닌데 세이브': 앞서기만 하면 점수 차와 상관없이 세이브·홀드를 주던 것 → 실제 규칙(3점 차 이내 리드 · 주자까지 쳐서 동점 주자가 대기 타석 안 · 3이닝 이상 마무리 중 하나) */
+function svSit1214(lead,on,outs){return lead!=null&&lead>=1&&(lead<=3||lead<=(on||0)+2||outs>=9)}
 function followGame(o){
   const my=o.home?1:0,A=o.home?o.op:o.me,H=o.home?o.me:o.op,name=ME.name;
   const G={title:o.title,sub:o.sub,ab:[A.ab,H.ab],c:[A.c,H.c],line:[[],[]],R:[0,0],Hh:[0,0],BBt:[0,0],Et:[0,0],ev:[],idx:0,my};
@@ -702,7 +704,7 @@ function followGame(o){
   const mb=blankB(),mp=blankP();let pitching=false,pc=0,used=false,phUsed=false,ra=0,prOn=-1;
   const _bigPS0=!o.intl&&/시리즈|플레이오프|와일드카드|챔피언십|디비전/.test(o.title||''),_ace0=isP()&&ovrE()>=66,lim=Math.min(72+(DV(E('sta'))-40)*.85+Math.max(0,DV(E('sta'))-85)*.35+ri(-4,4)+(sk('eater')?7:0)+(_ace0?6:0)-(_bigPS0?7:0)-(S.stage==='hs'?9:0),o.pitchCap||999),role=o.role,isB=!isP();S._pRole=(role==='SP'||role==='ace')?'SP':'RP';let relInn=0;const bigPS=!o.intl&&/시리즈|플레이오프|와일드카드|챔피언십|디비전/.test(o.title||'');const multiG=role==='CL'?R()<cl(.22+(E('sta')-50)*.006+relQ()*1.5+mlBon(),.05,.5):bigPS&&(role==='SU'||role==='MR')&&R()<cl((role==='MR'?.3:.24)+(E('sta')-50)*.006+relQ()*1.5+mlBon()*.6,.04,.52)||(!bigPS&&!o.intl&&role==='MR'&&!S.mopNow&&R()<mlBon()*2);
   const psEnt=role==='MR'?ri(5,7):role==='SU'?((bigPS&&R()<.18)?(R()<.33?5:6):(R()<.45?7:8)):9;let relLead=null;const cl7=bigPS&&role==='CL'&&R()<.06;/* v857: 가을야구 변칙 — 셋업 5~9회 · 마무리 가끔 7회 */
-  let pendC=false,irLeft=0,ueLeft=0,crisisCont=0;const _pev=(typeof pitEval==='function'&&!isB)?pitEval():null,_tier=_pev?_pev.t:2;G.ent=null;
+  let pendC=false,irLeft=0,ueLeft=0,crisisCont=0,relOn1214=0;const _pev=(typeof pitEval==='function'&&!isB)?pitEval():null,_tier=_pev?_pev.t:2;G.ent=null;
   const pCr=(role==='CL'?.36:role==='SU'?.32:role==='MR'?.18:0)*(_tier>=4?1.3:_tier>=3?1.1:_tier<=1?.5:1)*(bigPS?1.15:1);const crisis=!isB&&role!=='SP'&&role!=='none'&&R()<pCr;
   const crIn=bigPS&&role!=='CL'?Math.max(role==='SU'?5:4,psEnt-1):role==='CL'?8:role==='SU'?7:5;
   const st={b:[0,0,0],outs:0,inn:1,half:0,last:null};
@@ -733,7 +735,7 @@ function followGame(o){
           if(R()<cl(.4+(sp-60)*.012,.15,.78)*(sk('thief')?1.15:1)){if(R()<cl(.6+(sp-60)*.012,.45,.94)){b=[0,1,b[2]];prOn=1;st.b=b.slice();mb.SB=(mb.SB||0)+1;G.prIn.sb=1;snap(`${it} ${name}, ${pick(['초구부터 스타트! 2루 도루 성공','투수가 발을 드는 순간 뛰었다, 2루 세이프!','배터리를 흔드는 과감한 2루 도루!'])}`,'me')}
             else{b=[0,b[1],b[2]];outs++;prOn=-1;st.b=b.slice();st.outs=Math.min(3,outs);mb.CS=(mb.CS||0)+1;G.prIn.cs=1;snap(`${it} ${name}, 2루 도루 시도… 포수 송구에 걸려 아웃`,'me bad');if(outs>=3)break}}}
         const risp=b[1]||b[2];let t,me=false;
-        if(pendC&&fld===my&&!pitching){const nb=b[0]+b[1]+b[2];if((outs>=1&&nb>=2)||(outs>=1&&(b[1]||b[2])&&R()<.5)||(outs===2&&nb>=1&&R()<.3)){pendC=false;pitching=true;used=true;relInn=1;relLead=G.R[my]-G.R[1-my];irLeft=nb;const bt=nb===3?'만루':[b[0]?'1':'',b[1]?'2':'',b[2]?'3':''].filter(Boolean).join('·')+'루';G.ent={outs,b:b.slice(),bt,inn,ir:nb,lead:relLead,irs:0,irsH:0,irsSF:0,end:null};crisisCont=inn<9&&(role==='CL'||R()<.5)?1:0;
+        if(pendC&&fld===my&&!pitching){const nb=b[0]+b[1]+b[2];if((outs>=1&&nb>=2)||(outs>=1&&(b[1]||b[2])&&R()<.5)||(outs===2&&nb>=1&&R()<.3)){pendC=false;pitching=true;used=true;relInn=1;relLead=G.R[my]-G.R[1-my];irLeft=nb;relOn1214=nb;const bt=nb===3?'만루':[b[0]?'1':'',b[1]?'2':'',b[2]?'3':''].filter(Boolean).join('·')+'루';G.ent={outs,b:b.slice(),bt,inn,ir:nb,lead:relLead,irs:0,irsH:0,irsSF:0,end:null};crisisCont=inn<9&&(role==='CL'||R()<.5)?1:0;
           snap(`${it} ${outs}사 ${bt} 위기 — ${name} 긴급 등판! (${relLead>0?`${relLead}점 리드`:relLead===0?'동점':`${-relLead}점 차`})`,'sub')}}
         if(bat===my&&(isB||S._TWG)&&(((role==='start'||S._TWG)&&idx[bat]%9===spot)||(role==='bench'&&inn>=6&&!phUsed&&((risp&&Math.abs(G.R[bat]-G.R[fld])<=2&&R()<(inn>=8?.8:.5))||(idx[bat]%9===spot&&inn>=9&&Math.abs(G.R[bat]-G.R[fld])<=3))))){me=true;S._bctx={b:b.slice(),inn,outs,diff:G.R[bat]-G.R[fld]};if(role==='bench'&&!phUsed)G.phCtx={outs,b:b.slice(),inn,diff:G.R[bat]-G.R[fld],bt:(b[0]&&b[1]&&b[2])?'만루':[b[0]?'1':'',b[1]?'2':'',b[2]?'3':''].filter(Boolean).join('·')+(b[0]||b[1]||b[2]?'루':'')};st.b=b.slice();st.outs=outs;snap(`${it} ${outs}아웃${b[0]||b[1]||b[2]?` · 주자 ${[b[0]?'1':'',b[1]?'2':'',b[2]?'3':''].filter(Boolean).join('·')}루`:''} — ${name} ${role==='bench'?'대타로 ':''}타석에 들어선다${risp?' (득점권!)':''}`,'meup');if(role==='bench')phUsed=true;S.big=true;S._bctx={outs,inn,my:G.R[bat],op:G.R[fld],b:b.slice()};t=meBatPA(T[fld].pR,risp)}
         else if(fld===my&&pitching){me=true;S.big=true;const tired=(Math.max(0,pc-lim*.75)*.18+Math.max(0,pc-lim*.9)*.22)*cl(1.15-(DV(E('sta'))-50)*.006,.8,1.25);S._pInn=inn;S._pctx={outs,inn,my:G.R[fld],op:G.R[bat],b:b.slice(),pc};t=mePitPA(T[bat].bR,risp,tired);{const ce=cl((eff('ctl')-T[bat].bR)*.008,-.1,.18);pc+=t==='K'?ri(4,6):t==='BB'?ri(4,7):Math.max(1,ri(1,5)-(ce>0&&R()<ce?1:0)+(ce<0&&R()<-ce?1:0))}}
@@ -772,7 +774,7 @@ function followGame(o){
   if(G.R[0]===G.R[1]){const w=R()<.5?0:1;G.R[w]++;G.line[w][G.line[w].length-1]++;snap(`연장 혈투 끝 ${G.ab[w]} 결승점!`,'sc')}
   if(o.forceWin!=null&&(G.R[my]>G.R[1-my])!==o.forceWin){const s=o.forceWin?my:1-my,d=Math.abs(G.R[my]-G.R[1-my])+1;G.forced=d;G.R[s]+=d;{const L0=G.line[0],L1=G.line[1];if(s===1){if(L1.length<L0.length)L1.push(d);else L1[L1.length-1]+=d}else{L0[L0.length-1]+=d;if(L1.length<L0.length)L1.push(0)}}snap(`${o.forceWin?'막판 대역전! ':'막판 통한의 실점… '}${G.ab[s]} ${d}점`,'sc')}
   G.win=G.R[my]>G.R[1-my];
-  if(!isB&&(mp.outs||used)){mp.G=1;if(role==='SP'){mp.GS=1;if(G.win&&mp.outs>=15&&ra<=G.R[my]-1&&spHeld867(G,my,mp.outs))mp.W=1;else if(!G.win&&ra>=3)mp.L=1}else if(mp.outs&&role==='CL'&&G.win&&ra===0&&relLead!=null&&relLead>=1)mp.SV=1;else if(mp.outs&&G.win&&ra===0&&relLead!=null&&relLead>=1)mp.HLD=1;else if(mp.outs&&G.win&&relLead!=null&&relLead<=0&&ra<=1&&R()<.6)mp.W=1;else if(!G.win&&relLead!=null&&relLead>=0&&ra>=1&&R()<.75)mp.L=1}
+  if(!isB&&(mp.outs||used)){mp.G=1;G.svL1214=relLead;G.svOn1214=relOn1214;if(role==='SP'){mp.GS=1;if(G.win&&mp.outs>=15&&ra<=G.R[my]-1&&spHeld867(G,my,mp.outs))mp.W=1;else if(!G.win&&ra>=3)mp.L=1}else if(mp.outs&&role==='CL'&&G.win&&ra===0&&svSit1214(relLead,relOn1214,mp.outs))mp.SV=1;else if(mp.outs&&role!=='CL'&&G.win&&ra===0&&svSit1214(relLead,relOn1214,mp.outs))mp.HLD=1;else if(mp.outs&&G.win&&relLead!=null&&relLead<=0&&ra<=1&&R()<.6)mp.W=1;else if(!G.win&&relLead!=null&&relLead>=0&&ra>=1&&R()<.75)mp.L=1}
   if((isB||S._TWG)&&(mb.PA||G.prIn))mb.G=1;
   G.mvp=S._TWG?((mp.outs>=18&&ra<=2)||(mp.outs>=15&&ra<=3&&(mb.HR>=1||mb.H>=3||mb.RBI>=3))):isB?(mb.HR>=1||mb.H>=3||mb.RBI>=3):(mp.outs>=18&&ra<=2)||(mp.SV&&mp.K>=2);
   G.mb=mb;G.mp=mp;
@@ -3409,8 +3411,8 @@ ACT.kidT=function(a){const f=a.f,k=(S.children||[])[a.i];if(f.fat)ME.fat=cl(ME.f
 {const _vs3=vSheet;vSheet=function(){let h=_vs3();try{const q=nextQ();if(q&&q.nameKid&&ui.sheet==='q'&&!ui.tip&&!ui.guide&&ui.art==null&&ui.res==null){if(!S._kidPh){const used=(S.children||[]).map(k=>k.n),pool=KIDN[S._kidSex||'아들'].filter(x=>!used.includes(x));S._kidPh=pick(pool.length?pool:KIDN[S._kidSex||'아들'])}const ph=S._kidPh;h=h.replace(/(<p style="white-space:pre-line">[^<]*<\/p>)/,`$1<input type="text" id="kidname" maxlength="6" placeholder="${ph} (비워두면 이 이름)" class="kidin" aria-label="아이 이름">`)}}catch(e){}return h}}
 /* 가족 카드 (능력치 화면) */
 function vFamily(){if(!S.married&&!S.gf)return'';const ks=S.children||[];
-  return`<div class="card"><span class="lbl">가족</span>${S.gf&&!S.married?`<div class="row"><span class="sp">💕 ${esc(S.gf.n)} <span class="tiny muted">(${S.y-S.gf.since+1}년째 연애)</span></span><span class="small">호감 <b class="num">${Math.round(S.gf.aff)}</b></span></div>${bar(S.gf.aff,'good')}`:''}
-  ${S.married?`<div class="row"><span class="sp">💍 ${esc(S.married.n)} <span class="tiny muted">(${S.married.y}년 결혼)</span></span><span class="small">호감 <b class="num">${Math.round(S.married.aff??70)}</b></span></div>`:''}
+  return`<div class="card"><span class="lbl">가족</span>${S.gf&&!S.married?`<div class="row"><span class="sp">💕 ${esc(S.gf.n)} <span class="tiny muted">(${partAgeT1214(S.gf)?partAgeT1214(S.gf)+' · ':''}${S.y-S.gf.since+1}년째 연애)</span></span><span class="small">호감 <b class="num">${Math.round(S.gf.aff)}</b></span></div>${bar(S.gf.aff,'good')}`:''}
+  ${S.married?`<div class="row"><span class="sp">💍 ${esc(S.married.n)} <span class="tiny muted">(${partAgeT1214(S.married)?partAgeT1214(S.married)+' · ':''}${S.married.y}년 결혼)</span></span><span class="small">호감 <b class="num">${Math.round(S.married.aff??70)}</b></span></div>`:''}
   ${ks.map(k=>`<div class="row small"><span class="sp">${k.sex==='딸'?'👧':'👦'} ${esc(k.n)} <span class="tiny muted">${k.sex} · ${kidAge(k)}살</span></span><span class="tiny">유대 <b class="num">${Math.round(k.bond)}</b></span></div>`).join('')}
   ${ks.length?`<div class="tiny muted">올해 육아: ${PSTYLE[S.pstyle??1][0]}</div>`:''}</div>`}
 {const _vs4=vStats;vStats=function(){return _vs4()+vFamily()}}
@@ -6219,7 +6221,7 @@ function vShop(){let h=header();
       <div class="ledg"><div><span>월 수입</span><b class="up">+${money(inc)}</b></div><div><span>월 생활비</span><b class="dn">−${money(lc)}</b></div><div><span>관리 서비스 (연)</span><b>${at?money(at):'-'}</b></div></div>
       <div class="tiny muted" style="margin-top:2px">생활 방식</div><div class="seg">${Object.entries(BUD).map(([k,b])=>`<button class="${(S.budget||'norm')===k?'on':''}" data-act="budg" data-v="${k}">${b.n}</button>`).join('')}</div>
       <div class="tiny muted">${BUD[S.budget||'norm'].d} · 집·차를 살수록 유지비가 늘어요</div>
-      ${S.married?`<div class="small">💍 ${S.married.n} 씨와 결혼 (${S.married.y})</div>`:S.gf?`<div class="row small"><span class="sp">💑 ${jo(S.gf.n,'과','와')} 연애 중</span><span style="color:#e2557a">${'♥'.repeat(Math.max(1,Math.round(S.gf.aff/20)))}${'♡'.repeat(5-Math.max(1,Math.round(S.gf.aff/20)))}</span></div>`:''}</div>`}
+      ${S.married?`<div class="small">💍 ${S.married.n} 씨${partAgeT1214(S.married)?`(${partAgeT1214(S.married)})`:''}와 결혼 (${S.married.y})</div>`:S.gf?`<div class="row small"><span class="sp">💑 ${S.gf.n}${partAgeT1214(S.gf)?`(${partAgeT1214(S.gf)})`:''}${jo(S.gf.n,'과','와').slice(S.gf.n.length)} 연애 중</span><span style="color:#e2557a">${'♥'.repeat(Math.max(1,Math.round(S.gf.aff/20)))}${'♡'.repeat(5-Math.max(1,Math.round(S.gf.aff/20)))}</span></div>`:''}</div>`}
   h+=`<div class="card" style="gap:0"><span class="lbl" style="padding-bottom:6px">🏏 장비 · 관리</span>${ITEMS.filter(it=>!it.hide&&it.cat!=='life'&&(it.t==='A'||it.t===ME.type)).map(it=>{const has=owned(it.id),phOk=(it.ph==null||it.ph===S.phase)&&!(it.id==='camp'&&S.campY===S.y),can=S.money>=it.p&&(!has||it.once)&&phOk;
     const until=S.me.items[it.id]&&S.me.items[it.id]!==true?S.me.items[it.id]-S.turn:0;
     return`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="sp"><div style="font-weight:700;font-size:.9rem">${it.n}</div><div class="tiny muted">${it.d}${until>0?` · ${until}턴 남음`:''}</div>${it.yr&&has?`<button class="chip ${(S.auto||{})[it.id]?'on':''}" style="margin-top:6px;cursor:pointer" data-act="autot" data-k="${it.id}">${(S.auto||{})[it.id]?'자동 갱신 ✓':'자동 갱신 꺼짐'}</button>`:''}</div>${has&&!it.once?'<span class="chip up">보유</span>':`<button class="btn sm ${can?'pri':''}" data-act="buy" data-k="${it.id}" ${can?'':'disabled'}>${money(it.p)}</button>`}</div>`}).join('')}</div>`;
@@ -30022,3 +30024,50 @@ function tr2Key(k){const h=TRX9.hint||'';if(k==='medal'&&h)return /은메달/.te
 {const _ps2=pxSVG;pxSVG=function(g,size,o){o=o||{};try{if(g&&g._tk){const im=TRX9.I[g._tk];if(im&&im.width){const s=o.h||size;return`<img class="${o.cls||'px'} tro2" src="${im.src}" width="${s}" height="${s}" style="width:${s}px;height:${s}px" alt="" aria-hidden="true" draggable="false">`}}}catch(e){}return _ps2(g,size,o)}}
 {const _pd2=pxDraw;pxDraw=function(ctx,g,x0,y0,sc){try{if(g&&g._tk){const im=TRX9.I[g._tk];if(im&&im.width){const b=g.w*sc,pad=b*.12;const q=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high'}catch(e){}ctx.drawImage(im,x0-pad,y0-pad,b+pad*2,b+pad*2);ctx.imageSmoothingEnabled=q;return}}}catch(e){}return _pd2(ctx,g,x0,y0,sc)}}
 {const _va2=vAward;vAward=function(a){TRX9.hint=(a&&(a.title||''))+' '+(a&&a.sub||'');try{return _va2.apply(this,arguments)}finally{TRX9.hint=''}}}
+
+/* ===================== 12/14 테스터: 포스팅으로 나간 선수의 KBO 복귀 (실제 규정) =====================
+   포스팅은 FA 자격 전에 구단 허락으로 나가는 것 → 돌아올 땐 원소속 구단하고만 계약할 수 있고, 복귀 뒤 4시즌을 뛰어야 FA 자격이 생김.
+   그동안은 FA 계약(계약금+다년)이 아니라 해마다 연봉 계약. (FA로 해외에 나간 선수는 지금까지처럼 여러 구단과 FA 협상) */
+function postOut1214() { try { const o = S && S.postOut; return o && o.t >= 0 && TEAMS[o.t] && S.pro && S.pro.league !== 'KBO' ? o : null; } catch (e) { return null; } }
+function postPer1214(tot, yrs) { return Math.max(5000, Math.round(tot / Math.max(1, yrs || 1) * .75 / 1000) * 1000); }
+function postFix1214() { try { const o = postOut1214(); if (!o) return; const T = TEAMS[o.t], nm = `${T.city} ${T.nick}`;
+  /* 1) 일반 선택 카드(계약 만료·방출·전역 뒤 KBO 복귀 제안): 원소속 구단 한 곳만 · 1년 연봉 */
+  (S.queue || []).forEach(q => { if (!q || q.type || !Array.isArray(q.ch) || q._po1214) return; const fa = q.ch.filter(c => c && c.act === 'fa' && c.arg && c.arg.team != null); if (!fa.length) return; q._po1214 = 1;
+    const keep = fa.find(c => c.arg.team === o.t) || fa.slice().sort((a, b) => (b.arg.tot / (b.arg.yrs || 1)) - (a.arg.tot / (a.arg.yrs || 1)))[0], per = postPer1214(keep.arg.tot, keep.arg.yrs);
+    q.ch = q.ch.filter(c => !(c && c.act === 'fa' && c.arg && c.arg.team != null) || c === keep);
+    keep.arg = { team: o.t, yrs: 1, tot: per, ret: keep.arg.ret }; keep.t = `KBO 복귀: ${nm} · 원소속 구단`; keep.s = `1년 연봉 ${money(per)} · FA 자격은 복귀 후 4시즌 뒤`; delete keep.d;
+    if (typeof q.text === 'string' && !/포스팅으로 떠난/.test(q.text)) q.text = q.text.replace(/\n*KBO 원소속팀과 다른 구단들이 관심을 보이고 있다\.?/, '') + `\n\n포스팅으로 떠난 선수는 KBO에 돌아올 때 원소속 구단 ${T.nick}하고만 계약할 수 있다.`; });
+  /* 2) FA 협상판: KBO 구단은 원소속 한 곳만 · 1년 연봉 · 뒤늦게 뛰어드는 KBO 구단 없음 */
+  const F = S.faN; if (F && F.tm) { const ks = Object.values(F.tm).filter(z => z && z.kind !== 'mlb' && /^\d+$/.test(String(z.t)));
+    if (ks.length) { let k = ks.find(z => +z.t === o.t); if (!k) { k = ks.slice().sort((a, b) => b.tot / (b.yrs || 1) - a.tot / (a.yrs || 1))[0]; delete F.tm[k.t]; k.t = o.t; F.tm[o.t] = k; }
+      ks.forEach(z => { if (z !== k) delete F.tm[z.t]; });
+      if (!k.post1214) { const per = postPer1214(k.tot, k.yrs); k.post1214 = 1; k.kind = 'kbo'; k.yrs = 1; k.optY = 0; k.tot = k.start = per; k.base = per; delete k.optL; try { news(`포스팅으로 떠난 선수는 KBO에 돌아올 때 원소속 구단 ${T.nick}하고만 계약할 수 있다. (1년 연봉 계약 · FA 자격은 복귀 후 4시즌 뒤)`); } catch (e) {} }
+      else if (k.yrs !== 1 || k.optY) { k.tot = Math.round(k.tot / Math.max(1, k.yrs) / 1000) * 1000; k.yrs = 1; k.optY = 0; } }
+    if (Array.isArray(F.late)) F.late = F.late.filter(z => z && !/^\d+$/.test(String(z.t)));
+    /* 협상 테이블: 연봉 계약이라 기간·옵션 구조 바꾸기는 없음 */
+    (S.queue || []).forEach(q => { if (q && Array.isArray(q.ch)) q.ch = q.ch.filter(c => !(c && c.act === 'fa874' && c.arg && +c.arg.t === o.t && /^\d+$/.test(String(c.arg.t)) && (c.arg.k === 'structPick' || c.arg.k === 'optPick'))); }); }
+} catch (e) {} }
+/* 나갈 때 표시: KBO에서 FA 자격 없이(=포스팅) 해외로 */
+if (typeof ACT === 'object' && typeof ACT.abroad === 'function') { const _abP1214 = ACT.abroad; ACT.abroad = function (a) { let mark = null; try { const p = S.pro; if (p && p.league === 'KBO' && a && !a.stay && a.lg && a.lg !== 'KBO') mark = (S._poSign1214 || !(p.lastFA || (p.service || 0) >= (p.faReq || 8))) ? { t: p.team, y: S.y } : 0; } catch (e) {} const r = _abP1214.apply(this, arguments); try { if (mark) S.postOut = mark; else if (mark === 0) delete S.postOut; } catch (e) {} return r; }; }
+/* 돌아올 때: 원소속 구단 · 1년 연봉 계약 · 4시즌 뒤 FA */
+if (typeof ACT === 'object' && typeof ACT.fa === 'function') { const _faP1214 = ACT.fa; ACT.fa = function (a) { const o = postOut1214(); if (!o || !a || a.team == null) return _faP1214.apply(this, arguments);
+  const per = a.yrs === 1 && a.team === o.t ? a.tot : postPer1214(a.tot, a.yrs); const r = _faP1214.call(this, { team: o.t, yrs: 1, tot: per, cheap: true, ret: a.ret });
+  try { const p = S.pro; p.years = 1; p.salary = Math.max(3300, Math.round(per / 100) * 100); p.opt = 0; p.optY = 0; p.optT = null; p.optK = null; p.lastFA = 0; p.faReq = (p.service || 0) + 4; p.posted = true; p.postRet = S.y; delete S.postOut; news(`원소속 구단 ${TEAMS[o.t].nick}에 복귀했다. 포스팅으로 나갔던 선수라 4시즌을 더 뛰어야 FA 자격을 얻는다.`); } catch (e) {} return `원소속 구단 ${TEAMS[o.t].nick}와 1년 연봉 ${money(per)}에 계약했다. FA 자격은 4시즌 뒤.`; }; }
+/* 화면에 뜨기 전·고르기 전에 항상 맞춤 */
+if (typeof choose === 'function') { const _chP1214 = choose; choose = function (i) { postFix1214(); try { const q = S.queue[0], c = q && q.ch && q.ch[i]; S._poSign1214 = q && /포스팅 결과/.test(q.title || '') && c && c.act === 'abroad' ? 1 : 0; } catch (e) {} let r; try { r = _chP1214.apply(this, arguments); } finally { try { delete S._poSign1214; } catch (e) {} } postFix1214(); return r; }; }
+if (typeof render === 'function') { const _rdP1214 = render; render = function () { postFix1214(); return _rdP1214.apply(this, arguments); }; }
+/* 이미 해외에 나가 있는 예전 저장: KBO에서 FA 연한을 못 채우고 나갔으면 포스팅으로 봄 */
+if (typeof load === 'function') { const _ldP1214 = load; load = function () { const s = _ldP1214.apply(this, arguments); try { const p = s && s.pro; if (p && s.stage === 'pro' && p.league && p.league !== 'KBO' && !s.postOut && !s._poChk1214) { s._poChk1214 = 1; const kr = (s.rows || []).filter(r => r.lv === 'KBO'); if (kr.length && !(s.faList || []).length) { const ys = new Set(kr.map(r => r.y)).size, last = kr.slice().sort((x, y) => y.y - x.y)[0], t = tIdxOf(last.team); if (t >= 0 && ys < (p.faReq && p.faReq < 20 ? p.faReq : 8)) s.postOut = { t, y: last.y }; } } } catch (e) {} return s; }; }
+
+/* ===================== 12/14 테스터: 여자친구·아내 나이 표시 =====================
+   만날 때 태어난 해를 정해 두고 해마다 한 살씩. 예전 저장은 이름·만난 해로 한 번 정해서 그대로 유지. */
+function partBy1214(seed, meetY) { try { const myBy = S.y - age(), myAt = (meetY || S.y) - myBy; let h = 7; const s = String(seed || '') + '|' + (meetY || 0); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  if (myAt < 20) return myBy; /* 학생 때 만났으면 동갑 */ const D = [-3, -2, -1, -1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 5]; let by = myBy + D[h % D.length]; if ((meetY || S.y) - by < 20) by = (meetY || S.y) - 20; return by; } catch (e) { return null; } }
+function partAge1214(o) { try { if (!o) return null; if (o.by == null) { const meet = o.since != null ? o.since : (o.metY != null ? o.metY : o.y); o.by = partBy1214(o.n, meet); } return o.by == null ? null : S.y - o.by; } catch (e) { return null; } }
+function partAgeT1214(o) { const a = partAge1214(o); return a != null && a > 0 ? `${a}세` : ''; }
+if (typeof ACT === 'object') {
+  if (typeof ACT.gfstart === 'function') { const _gs1214 = ACT.gfstart; ACT.gfstart = function (a) { const r = _gs1214.apply(this, arguments); try { if (S.gf && S.gf.by == null) S.gf.by = a && a.by != null ? a.by : partBy1214(S.gf.n, S.gf.since); } catch (e) {} return r; }; }
+  if (typeof ACT.marry === 'function') { const _mr1214 = ACT.marry; ACT.marry = function (a) { let by = null, since = null; try { if (S.gf) { partAge1214(S.gf); by = S.gf.by; since = S.gf.since; } } catch (e) {} const r = _mr1214.apply(this, arguments); try { if (S.married && S.married.by == null && by != null) { S.married.by = by; if (since != null) S.married.metY = since; } } catch (e) {} return r; }; }
+}
+/* 새 인연 카드에도 나이 (고른 뒤 나이가 그대로 이어지게 선택지에 같이 실어 둠) */
+if (typeof lifeEvents === 'function') { const _le1214 = lifeEvents; lifeEvents = function () { const out = _le1214.apply(this, arguments); try { (out || []).forEach(q => { const c = (q && q.ch || []).find(c => c.act === 'gfstart' && c.arg && c.arg.n); if (!c || c.arg.by != null) return; let by = partBy1214(c.arg.n, S.y); if (by == null) return; if (/동창|같은 학교|동기|첫사랑/.test(q.text || '')) by = S.y - age(); /* 동창·동기는 동갑 */ c.arg.by = by; const a = S.y - by; if (a > 0 && typeof q.text === 'string' && !/\d+세/.test(q.text)) q.text = q.text.replace(c.arg.n, `${c.arg.n}(${a}세)`); }); } catch (e) {} return out; }; }
