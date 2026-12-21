@@ -911,13 +911,13 @@ const ACT={
     else if(a.k==='demand'){if(R()<.5){v=Math.round(v*1.12/100)*100;S.rel.coach-=2;msg=`요구가 받아들여졌다. ${money(v)}.`}else{S.rel.coach-=4;msg=`구단은 꿈쩍하지 않았다. ${money(v)}에 사인.`}}
     else{S.rel.coach-=8;if(R()<.45){v=Math.round(a.f*1.1/100)*100;msg=`연봉조정에서 이겼다! ${money(v)}.`}else{v=Math.round(v*.95/100)*100;msg=`조정에서 졌다. ${money(v)}.`}}
     const old=p.salary;p.salary=Math.max(3300,v);p.years=1;news(`${S.y+1} 연봉 ${money(p.salary)}.`);if(p.salary>=old*1.5&&p.salary>=10000)article(`${ME.name}, 연봉 ${money(p.salary)}… ${Math.round((p.salary/old-1)*100)}% 인상`,(()=>{const r=p.salary/old-1;return r>=3?'구단 역대급 인상률이다.':r>=1.5?'파격적인 인상이다. 구단이 확실하게 대우했다.':r>=.8?'큰 폭의 인상이다. 올해 활약을 그대로 인정받았다.':'기분 좋은 인상이다. 내년 활약이 더 기대된다.'})(),'salary');return msg},
-  fa(a){const p=S.pro,moved=p.league!=='KBO'||p.team!==a.team;p.league='KBO';p.minor=false;/* 12/3: 메이저 마이너 계약 꼬리표가 KBO 복귀 뒤에도 남아 다년계약 중 2군 방출되던 것 */p.team=a.team;p.years=a.yrs;p.salary=Math.round(a.tot/a.yrs*(a.cheap?1:.45)/100)*100;p.opt=a.cheap?0:Math.round(a.tot*.15/a.yrs/100)*100;
-    if(!a.cheap){S.money+=Math.round(a.tot*.4);p.lastFA=p.service;(S.faList=S.faList||[]).push({y:S.y+1,team:a.team,yrs:a.yrs,tot:a.tot})}
+  fa(a){const p=S.pro,moved=p.league!=='KBO'||p.team!==a.team;p.league='KBO';p.minor=false;/* 12/3: 메이저 마이너 계약 꼬리표가 KBO 복귀 뒤에도 남아 다년계약 중 2군 방출되던 것 */p.team=a.team;p.years=a.yrs;p.salary=Math.round(a.tot/a.yrs*(a.cheap?1:a.noBonus?.85:.45)/100)*100;/* 12/21 테스터: 비FA 다년계약은 계약금이 없음(noBonus) → 그만큼 연봉으로 */p.opt=a.cheap?0:Math.round(a.tot*.15/a.yrs/100)*100;
+    if(!a.cheap){if(!a.noBonus)S.money+=Math.round(a.tot*.4);p.lastFA=p.service;(S.faList=S.faList||[]).push({y:S.y+1,team:a.team,yrs:a.yrs,tot:a.tot})}
     if(a.tot>=100000)S.ach.fa100=S.y;if(moved){S.rel.coach=50;S.rel.chem=cl(S.rel.chem-8,25,100);S.rel.fame=cl(S.rel.fame-3,0,100);S.coach=mkName()+' 감독'}
     news(`${TEAMS[a.team].city} ${TEAMS[a.team].nick} ${a.yrs}년 ${money(a.tot)} 계약.`);
     if(!a.cheap)article(`${ME.name}, ${jo(TEAMS[a.team].nick,"과","와")} ${a.yrs}년 ${money(a.tot)} ${moved?'이적':'잔류'}`,moved?pick(age()>=36?['새 유니폼을 입은 그는 "마지막 불꽃을 이 팀에서 태우겠다"고 말했다.','"경험으로 팀에 보탬이 되겠다"는 소감을 남겼다.','구단은 "베테랑의 경험이 꼭 필요했다"고 영입 배경을 밝혔다.']:['새 유니폼을 입은 그는 "우승하러 왔다"고 말했다.','입단식에서 그는 "새 팬들께 좋은 모습 보여 드리겠다"고 했다.','"새로운 도전이 설렌다. 첫 시즌부터 보여 드리겠다"는 소감을 남겼다.','구단은 "팀에 꼭 필요한 퍼즐"이라며 영입 배경을 밝혔다.']):pick(['"이 팀에서 끝까지 하고 싶다"고 밝혔다.','"팬들 곁에 남게 돼 기쁘다"는 소감을 남겼다.','구단은 "꼭 필요한 선수"라며 잔류를 반겼다.']),(a.tot/a.yrs>=100000||a.tot>=400000)?'faBig':moved?'move':'faFair',{yrs:a.yrs,tot:money(a.tot),bonus:money(a.tot*.25),endAge:age()+a.yrs});
-    contractQ({kind:a.cheap?'basic':'fa',title:a.cheap?'선수 계약서':'FA 계약서',team:a.team,years:a.yrs,total:a.cheap?null:a.tot,bonus:a.cheap?0:Math.round(a.tot*.4),salary:p.salary,moved,note:a.cheap?'1년 계약':`옵션 연 ${money(p.opt)} (WAR 1.5 이상 시 지급) · 최대 ${money(a.tot)}`});
-    return`${a.yrs}년 최대 ${money(a.tot)}${a.cheap?'':` (계약금 ${money(a.tot*.4)} 즉시 지급)`}. ${moved?'새 팀에서 다시 시작한다.':'팀에 남았다.'}`},
+    contractQ({kind:a.cheap?'basic':'fa',title:a.cheap?'선수 계약서':a.noBonus?'비FA 다년계약서':'FA 계약서',team:a.team,years:a.yrs,total:a.cheap?null:a.tot,bonus:a.cheap||a.noBonus?0:Math.round(a.tot*.4),salary:p.salary,moved,note:a.cheap?'1년 계약':`옵션 연 ${money(p.opt)} (WAR 1.5 이상 시 지급) · 최대 ${money(a.tot)}`});
+    return`${a.yrs}년 최대 ${money(a.tot)}${a.cheap?'':a.noBonus?` (계약금 없음 · 연봉 ${money(p.salary)})`:` (계약금 ${money(a.tot*.4)} 즉시 지급)`}. ${moved?'새 팀에서 다시 시작한다.':'팀에 남았다.'}`},
   abroadTry(){const o=ovrE(),offs=abroadOffers(o);
     if(!offs.length){const q=faEvent(o,lastWAR(),fair(o,lastWAR()));q.text='해외 구단의 제안은 오지 않았다. 국내 구단들과 다시 협상한다.';q.ch=q.ch.filter(c=>c.act!=='abroadTry');S.queue.unshift(q);return'해외 시장은 냉정했다.'}
     S.queue.unshift({title:'해외 구단의 제안',text:'에이전트가 받은 제안이다.',ch:[...offs,{t:'국내에 남는다',s:'익숙한 환경·팬 응원 · 세계 무대 도전은 미룬다',act:'stayHome'}]});return'에이전트에게서 연락이 왔다.'},
@@ -4363,7 +4363,9 @@ function myTeamRank(){try{const r=myRankLine();const m=r&&r.t.match(/(\d+)위/);
 function seasonWARs(lg){const by={};S.rows.filter(r=>!lg||r.lv===lg).forEach(r=>{if(PRO.includes(r.lv))by[r.y]=(by[r.y]||0)+rowWAR(r)});return by}
 function cmX(k){S.cmX=S.cmX||{};if(S.cmX[k]===S.y)return false;S.cmX[k]=S.y;return true}
 /* v867r: 선발승은 내려간 뒤에도 리드가 안 넘어갔을 때만 (시뮬: 5.1이닝 3실점 선발이 연장 끝내기 우승 경기에서 '승리투수') — 그 이닝 끝 점수부터 매 이닝 끝에 앞서 있어야 함 */
-function spHeld867(G,my,outs){try{const L=G.line,n=Math.max(L[0].length,L[1].length),ex=Math.max(1,Math.ceil(outs/3));let a=0,b=0;for(let i=0;i<n;i++){a+=L[my][i]||0;b+=L[1-my][i]||0;if(i+1>=ex&&i+1<n&&a<=b)return false}if(my===1&&n>=ex&&a-(L[1][n-1]||0)<=b)return false;return a>b}catch(e){return true}}
+/* 12/21 테스터 '9회까지 동점으로 완투하고 우리 팀이 끝내기 쳤는데 승리투수가 아님': 끝내기 점수가 난 이닝의 초를 내가 던졌으면 그때 마운드의 투수는 나 → 승리투수.
+   (홈) 마지막 이닝 초까지 던졌으면 끝내기 점수도 내 것 · (원정) 내가 내려간 바로 다음 이닝 초에 낸 점수도 아직 내가 기록상 투수 */
+function spHeld867(G,my,outs){try{const L=G.line,n=Math.max(L[0].length,L[1].length),ex=Math.max(1,Math.ceil(outs/3));let a=0,b=0;for(let i=0;i<n;i++){a+=L[my][i]||0;b+=L[1-my][i]||0;if(i+1>=ex&&i+1<n){const a2=my===0&&i+1===ex?a+(L[0][i+1]||0):a;if(a2<=b)return false}}if(my===1&&n>ex&&a-(L[1][n-1]||0)<=b)return false;return a>b}catch(e){return true}}
 function mkC(t,re,o){return Object.assign({nk:pick(NICKS),fl:null,t,up:Math.round(ri(300,1900)*(1+((S.rel&&S.rel.fame)||0)/40)),dn:ri(0,12),nar:1,ago:pick(AGO),re:(re||[]).map(r=>typeof r==='string'?{nk:pick(NICKS),t:r,up:ri(15,320)}:r)},o||{})}
 const isGameX=x=>x&&(x.gPA!=null||x.ipO!=null);
 const fieldPos=()=>!isP()&&ME.pos!=='DH';
@@ -22478,13 +22480,13 @@ function bonus895(rank){try{const d=S._drV||{},cp=typeof d.perf==='number'?d.per
     const ch = [{ t: '사인한다', s: `${X.yrs}년 최대 ${money(X.tot)} · FA 시장엔 안 나간다`, act: 'ext874', arg: { k: 'ok' } }];
     if (!X.more) ch.push({ t: '조금 더 달라고 한다', s: '한 번만 · 구단이 협상을 접을 수도 있다', act: 'ext874', arg: { k: 'more' } });
     ch.push({ t: '거절하고 FA까지 간다', s: '내년 시즌 끝나고 시장 평가를 받아 본다', act: 'ext874', arg: { k: 'no' } });
-    return { title: '비FA 다년계약 제안', text: `${note ? note + '\n\n' : ''}FA를 1년 앞두고 ${nk} 구단이 먼저 다년계약을 제안했다.\n\n${X.yrs}년 최대 ${money(X.tot)}\n계약금 ${money(X.tot * .4)} · 연봉 ${money(X.tot * .45 / X.yrs)} · 옵션 ${money(X.tot * .15)}\n\n사인하면 FA 시장에는 나가지 않는다.`, ch, ext874: 1 };
+    return { title: '비FA 다년계약 제안', text: `${note ? note + '\n\n' : ''}FA를 1년 앞두고 ${nk} 구단이 먼저 다년계약을 제안했다.\n\n${X.yrs}년 최대 ${money(X.tot)}\n연봉 ${money(X.tot * .85 / X.yrs)} · 옵션 ${money(X.tot * .15)} · 계약금 없음\n\n사인하면 FA 시장에는 나가지 않는다.`, ch, ext874: 1 };
   }
   ACT.ext874 = function (a) {
     const X = S._extO; if (!X) return ''; const nk = TEAMS[X.team].nick;
     if (a.k === 'ok') {
       S.queue = S.queue.filter(q => !(q && q.title && /연봉 협상/.test(q.title) && !q.type));
-      const id0x = S.artId || 0; const r = ACT.fa({ team: X.team, yrs: X.yrs, tot: X.tot });
+      const id0x = S.artId || 0; const r = ACT.fa({ team: X.team, yrs: X.yrs, tot: X.tot, noBonus: 1 });
       try { const ar = S.arts && S.arts[0]; if (ar && ar.id > id0x) S.arts = S.arts.filter(z => !(z && z !== ar && z.id > id0x)); /* 12/2 시뮬: 같은 계약으로 '[단독] … 천문학적 계약… FA 시장 역사 새로 썼다' 기사가 비FA 다년계약 기사랑 같이 나가던 것 → 하나만 */ if (ar) { ar.head = `${ME.name}, ${jo(nk, '과', '와')} 비FA 다년계약… ${X.yrs}년 최대 ${money(X.tot)}`; ar.cm = nfaCm902(nk, X); } } catch (e) {}
       (S.extHist = S.extHist || []).push({ y: S.y, acc: 1, tot: X.tot }); S._extO = null; return r;
     }
