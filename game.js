@@ -30073,3 +30073,8 @@ if (typeof ACT === 'object') {
 }
 /* 새 인연 카드에도 나이 (고른 뒤 나이가 그대로 이어지게 선택지에 같이 실어 둠) */
 if (typeof lifeEvents === 'function') { const _le1214 = lifeEvents; lifeEvents = function () { const out = _le1214.apply(this, arguments); try { (out || []).forEach(q => { const c = (q && q.ch || []).find(c => c.act === 'gfstart' && c.arg && c.arg.n); if (!c || c.arg.by != null) return; let by = partBy1214(c.arg.n, S.y); if (by == null) return; if (/동창|같은 학교|동기|첫사랑/.test(q.text || '')) by = S.y - age(); /* 동창·동기는 동갑 */ c.arg.by = by; const a = S.y - by; if (a > 0 && typeof q.text === 'string' && !/\d+세/.test(q.text)) q.text = q.text.replace(c.arg.n, `${c.arg.n}(${a}세)`); }); } catch (e) {} return out; }; }
+
+/* v890: 배경음악을 '나를 야구장에 데려가 줘'(1908년 곡, 저작권 만료)로 — 후속작 마을 곡과 같은 음원. 파일을 못 부르면 예전 합성 음악으로 */
+try{if(typeof AU!=='undefined'){const _st890=AU.startMusic.bind(AU),_sp890=AU.stopMusic.bind(AU);
+  AU.startMusic=function(){try{if(this._syn890)return _st890();if(!this.bgm){const a=new Audio('assets/ball.mp3');a.loop=true;a.volume=.3;a.preload='auto';a.setAttribute('playsinline','');a.addEventListener('error',()=>{this._syn890=1;if(this.timer===-1){this.timer=null;if(this.pref.music)_st890()}});this.bgm=a}this.timer=-1;const p=this.bgm.play();if(p&&p.catch)p.catch(()=>{if(this.timer===-1)this.timer=null})}catch(e){this._syn890=1;_st890()}};
+  AU.stopMusic=function(){try{if(this.bgm)this.bgm.pause()}catch(e){}if(this.timer===-1){this.timer=null;return}return _sp890()}}}catch(e){}
